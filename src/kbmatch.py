@@ -537,3 +537,121 @@ def point_by_chunk(client, chunk_id: str) -> dict | None:
             "title": pl.get("document_title") or pl.get("title"),
             "text": (pl.get("description") or "")[:1200],
             "raw_ref": pl.get("raw_ref")}
+
+
+def _doc_key(pl: dict) -> str:
+    return (pl.get("document_id") or pl.get("source_url")
+            or pl.get("document_title") or pl.get("record_id") or "?")
+
+
+def list_documents(client, q: str | None = None,
+                   product_key: str | None = None, limit: int = 30) -> list[dict]:
+    """Group KB points into source DOCUMENTS (source x document_id/url);
+    the explorer opens one and sees its chunks (chunk unit = one normalized
+    CVE record collected from that document)."""
+    must = []
+    if product_key:
+        must.append(models.FieldCondition(key="product_key",
+                                          match=models.MatchValue(value=product_key)))
+    flt = models.Filter(must=must) if must else None
+    docs: dict[str, dict] = {}
+
+    def add(pl: dict) -> None:
+        key = f"{pl.get('source_name')}|{_doc_key(pl)}"
+        e = docs.setdefault(key, {
+            "document": key, "source": pl.get("source_name"),
+            "url": pl.get("source_url"),
+            "title": pl.get("document_title") or pl.get("product"),
+            "cve": pl.get("cve_id"), "cves": [], "chunks": 0})
+        e["chunks"] += 1
+        if pl.get("cve_id") and pl["cve_id"] not in e["cves"]:
+            e["cves"].append(pl["cve_id"])
+
+    if q:
+        for h in search_kb(client, q, product_key=product_key, limit=50):
+            pl = _payload_for_chunk(client, h["chunk_id"])
+            if pl:
+                add(pl)
+    else:
+        off, scanned = None, 0
+        while True:
+            pts, off = client.scroll(collection_name=config.QDRANT_COLLECTION,
+                                     scroll_filter=flt, with_payload=True,
+                                     limit=64, offset=off)
+            scanned += len(pts)
+            for pt in pts:
+                add(pt.payload or {})
+            if off is None or len(docs) >= limit * 3 or scanned >= 6000:
+                break
+    return list(docs.values())[:limit]
+
+
+def _payload_for_chunk(client, chunk_id: str) -> dict | None:
+    product, _, rid = (chunk_id or "").partition(":")
+    flt = models.Filter(must=[
+        models.FieldCondition(key="record_id", match=models.MatchValue(value=rid))])
+    if product and product != "?":
+        flt.must.insert(0, models.FieldCondition(
+            key="product_key", match=models.MatchValue(value=product)))
+    pts, _ = client.scroll(collection_name=config.QDRANT_COLLECTION,
+                           scroll_filter=flt, with_payload=True, limit=1)
+    return (pts[0].payload if pts else None)
+
+
+def document_of_chunk(client, chunk_id: str) -> dict | None:
+    """Resolve the document key of one chunk, then open the whole document."""
+    pl = _payload_for_chunk(client, chunk_id)
+    if not pl:
+        return None
+    key = f"{pl.get('source_name')}|{_doc_key(pl)}"
+    return read_document(client, key)
+
+
+def read_document(client, doc_key: str) -> dict | None:
+    """Open one document: every chunk collected from it, in order, with text
+    + metadata - the 'open a document and see chunk borders' requirement."""
+    src, _, did = (doc_key or "").partition("|")
+    if not did:
+        return None
+    must = [models.FieldCondition(key="source_name",
+                                  match=models.MatchValue(value=src)),
+            models.Filter(
+                should=[models.FieldCondition(key="document_id",
+                                              match=models.MatchValue(value=did)),
+                        models.FieldCondition(key="source_url",
+                                              match=models.MatchValue(value=did)),
+                        models.FieldCondition(key="document_title",
+                                              match=models.MatchValue(value=did))])]
+    flt = models.Filter(must=must)
+    out, off, scanned = [], None, 0
+    while True:
+        pts, off = client.scroll(collection_name=config.QDRANT_COLLECTION,
+                                 scroll_filter=flt, with_payload=True,
+                                 limit=48, offset=off)
+        scanned += len(pts)
+        for pt in pts:
+            pl = pt.payload or {}
+            if _doc_key(pl) != did:
+                continue
+            out.append({
+                "chunk_id": f"{pl.get('product_key')}:{pl.get('record_id')}",
+                "record_id": pl.get("record_id"),
+                "cve": pl.get("cve_id"),
+                "product_key": pl.get("product_key"),
+                "url": pl.get("source_url"),
+                "doc_title": pl.get("document_title"),
+                "retrieved_at": pl.get("retrieved_at"),
+                "raw_ref": pl.get("raw_ref"),
+                "cvss": pl.get("cvss_score"), "severity": pl.get("severity"),
+                "kev": bool(pl.get("cisa_kev") or pl.get("known_exploited")),
+                "ranges": len(pl.get("affected_ranges") or []),
+                "fixed": [f.get("version") for f in (pl.get("fixed") or [])][:8],
+                "text": pl.get("description") or ""})
+        if off is None:
+            break
+    out.sort(key=lambda c: c["record_id"] or "")
+    if not out:
+        return None
+    return {"document": doc_key, "source": src,
+            "url": out[0].get("url"), "title": out[0].get("doc_title"),
+            "chunks": out}

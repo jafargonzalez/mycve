@@ -104,6 +104,33 @@ li{margin:3px 0}
 .mono{font-family:Consolas,monospace;direction:ltr;unicode-bidi:embed}
 .kbres{border-bottom:1px solid var(--line);padding:8px 4px;font-size:12.5px}
 .kbres b{direction:ltr;display:inline-block}
+.kev{background:#4a0f14;color:#ff8a80;border:1px solid #a3333a;border-radius:5px;
+  padding:0 7px;font-size:11px;font-weight:800;letter-spacing:.4px}
+.finding .fhead{cursor:pointer}
+.finding .fhead:hover b{color:var(--ac)}
+.dl{background:var(--bg3);border:1px solid var(--line);border-radius:7px;
+  color:var(--ac);font-size:11.5px;padding:2px 9px;text-decoration:none}
+#modal{position:fixed;inset:0;background:rgba(4,8,12,.72);display:none;z-index:50;
+  align-items:flex-start;justify-content:center;padding:36px 12px;overflow-y:auto}
+#modal.on{display:flex}
+#modal .sheet{background:var(--bg2);border:1px solid var(--ac2);border-radius:14px;
+  max-width:900px;width:100%;padding:0 0 14px}
+#modal .mhead{display:flex;gap:10px;align-items:center;padding:12px 16px;
+  background:var(--bg3);border-bottom:1px solid var(--line);
+  border-radius:14px 14px 0 0;flex-wrap:wrap;position:sticky;top:0}
+#modal .mbody{padding:12px 16px;max-height:70vh;overflow-y:auto}
+.doc{border:1px dashed #3b4c60;border-radius:10px;padding:10px 12px;margin:10px 0;
+  background:#0e151d}
+.doc .chead{display:flex;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--tx2);
+  border-bottom:1px dotted var(--line);padding-bottom:5px;margin-bottom:6px}
+.doc .chead .tag{background:var(--bg3);border:1px solid var(--line);border-radius:5px;
+  padding:0 6px;direction:ltr}
+.doc pre{margin:6px 0 0;white-space:pre-wrap;font:12px/1.65 Consolas,monospace;
+  direction:ltr;text-align:left;color:#c7d4e2}
+.doc .bnd{color:var(--pu);font-size:11px;letter-spacing:2px;direction:ltr;
+  text-align:center;margin:8px 0 0}
+.kbd{display:inline-block;background:var(--bg3);border:1px solid var(--line);
+  border-radius:5px;padding:0 6px;font:11px Consolas,monospace;direction:ltr;color:var(--ac);cursor:pointer}
 </style>
 </head>
 <body>
@@ -129,7 +156,8 @@ li{margin:3px 0}
       <h2>جست‌وجوی دانش‌محور</h2>
       <input id="kbq" placeholder="متن جست‌وجو…" style="width:100%;margin-bottom:6px">
       <input id="kbp" placeholder="کلید محصول (اختیاری)" style="width:100%;margin-bottom:6px">
-      <button id="kbgo" class="primary">جست‌وجو</button>
+      <button id="kbgo" class="primary">جست‌وجوی تکه‌ها</button>
+      <button id="kbdocs" title="فهرست اسناد منبع">📚 مرور اسناد</button>
       <div id="kbout"></div>
     </div>
   </div>
@@ -138,6 +166,13 @@ li{margin:3px 0}
 <div id="obs">
   <textarea id="txt" placeholder="مشاهده‌ی خود را بنویسید… (مثلاً: dpkg -l نشان می‌دهد openssh-server نسخه 1:8.9p1-3ubuntu0.10 نصب است)"></textarea>
   <button id="btnSend" class="primary">ارسال</button>
+</div>
+
+<div id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="sheet">
+    <div class="mhead" id="mhead"></div>
+    <div class="mbody" id="mbody"></div>
+  </div>
 </div>
 
 <script>
@@ -156,24 +191,26 @@ function bubble(cls,html){const d=el(`<div class="msg ${cls}">${html}</div>`);
 
 function statusChip(st){return `<span class="st ${esc(st)}">${esc(st)}</span>`;}
 
+let LASTREP=null;                       // last report shown (for the detail modal)
+
 function renderReport(rep){
+  LASTREP=rep;
   const fnd=rep.findings.map(f=>{
     const pcs=f.preconditions.map(p=>
       `<li>${statusChip(p.status)}${esc(p.text)} <span class="ev">[${(p.evidence||[]).map(esc).join(', ')||'—'}]</span></li>`).join('');
     const chk=(f.checks||[]).map(c=>
       `<li>✅ <b>${esc(c.action)}</b><br><span style="color:var(--tx2)">اگر درست: ${esc(c.expect_if_true)} | اگر نادرست: ${esc(c.expect_if_false)}</span></li>`).join('');
-    const src=(f.sources||[]).map(s=>
-      `<li>${s.url?`<a href="${esc(s.url)}" target="_blank">${esc(s.source)}</a>`:esc(s.source||'kb')} <span class="ev">${esc(s.chunk_id||'')}</span></li>`).join('');
-    return `<div class="finding">
-      <div class="fhead"><span class="rk">#${f.rank}</span><b>${esc(f.cve)}</b>
-        <span class="chip ${f.applicability_label}">${LAB[f.applicability_label]||f.applicability_label}</span>
-        <span style="font-size:12px;color:var(--tx2)">ریسک ${f.risk}</span>
-        <span class="risk"><i style="width:${f.risk*10}%"></i></span></div>
+    return `<div class="finding" id="fnd-${esc(f.cve)}">
+      <div class="fhead" onclick="openFinding('${esc(f.cve)}')" title="کلیک = جزئیات کامل">
+        <span class="rk">#${f.rank}</span><b>${esc(f.cve)}</b>
+        ${f.kev?'<span class="kev">KEV ⚑</span>':''}
+        <span class="chip ${f.applicability_label}">احتمال صدق: ${LAB[f.applicability_label]||f.applicability_label}</span>
+        <span style="font-size:12px;color:var(--tx2)">اثر/ریسک ${f.risk}</span>
+        <span class="risk"><i style="width:${f.risk*10}%"></i></span>
+        <span style="color:var(--ac);font-size:11px">جزئیات ⌄</span></div>
       ${f.impact?`<div style="font-size:12.5px;color:var(--tx2)">${esc(f.impact)}</div>`:''}
       <details open><summary>پیش‌نیازها (${f.preconditions.length}) و بررسی‌ها</summary>
-        <ul>${pcs}${chk?`<div style="margin-top:6px;color:var(--tx2);font-size:12px">بررسی‌های پیشنهادی:</div><ul>${chk}</ul>`:''}</ul></details>
-      <details><summary>چرا؟ و منابع این یافته (${(f.sources||[]).length})</summary>
-        <pre class="why">${esc(f.why)}</pre><ul>${src}</ul></details>
+        <ul>${pcs}${chk?`<div style="margin-top:6px;color:var(--tx2);font-size:12px">بررسی‌های پیشنهادی (غیرمخرب):</div><ul>${chk}</ul>`:''}</ul></details>
     </div>`}).join('');
   const ruled=rep.ruled_out.map(r=>
     `<span title="${esc(r.reason)}">${esc(r.cve)} <em>${esc(r.reason_key||'')}</em></span>`).join('');
@@ -183,10 +220,12 @@ function renderReport(rep){
   const ch=rep.changes&&rep.changes.length?`<div class="note">🔀 تغییرات: ${rep.changes.map(c=>`<b class="mono">${esc(c.cve)}</b> ${esc(c.reason)}`).join('؛ ')}</div>`:'';
   const as=rep.assets&&rep.assets.length?rep.assets.map(a=>
     `${esc(a.product)} ${a.version?('v'+esc(a.version)):''} (اطمینان ${a.confidence})`).join('، '):'';
+  const dl=SID?`<a class="dl" href="/api/session/${SID}/report/${rep.round}" download>⬇ JSON دور ${rep.round}</a>`:'';
   return `<div class="card">
     <h3>📋 گزارش دور ${rep.round}
       <span class="chip ${rep.status==='final'?'medium':'unknown'}">${rep.status==='final'?'نهایی':'در حال بررسی'}</span>
       <span style="color:var(--tx2);font-weight:400">${esc(as)}</span>
+      ${dl}
       <span style="margin-inline-start:auto;font-weight:400;font-size:11.5px;color:var(--tx2)">${rep.usage.tool_calls} فراخوانی ابزار · ${rep.usage.tokens} توکن · ${rep.usage.seconds} ثانیه</span></h3>
     ${fnd||'<div class="ruled" style="color:var(--tx2)">یافته‌ی فعالی نیست.</div>'}
     ${ruled?`<div class="ruled"><b style="color:var(--tx2)">کنار گذاشته‌شده:</b><br>${ruled}</div>`:''}
@@ -195,6 +234,62 @@ function renderReport(rep){
   </div>`;
 }
 
+/* ---------- finding detail modal (challenge §6: click a CVE -> details) --- */
+function openModal(head, body){$('#mhead').innerHTML=head;$('#mbody').innerHTML=body;
+  $('#modal').classList.add('on');}
+function closeModal(){$('#modal').classList.remove('on');}
+function openFinding(cve){
+  const rep=LASTREP; if(!rep) return;
+  const f=rep.findings.find(x=>x.cve===cve);
+  if(!f){bubble('bot',`<div class="txt">این یافته در گزارش آخرین دور نیست.</div>`);return;}
+  const pcs=f.preconditions.map((p,i)=>
+    `<li><b>p${i+1}</b> ${statusChip(p.status)} ${esc(p.text)}
+     <div class="ev">شاهد: ${(p.evidence||[]).map(esc).join(', ')||'—'}</div></li>`).join('');
+  const chk=(f.checks||[]).map(c=>`<li>✅ <b>${esc(c.action)}</b>
+     <div style="color:var(--tx2)">اگر درست: ${esc(c.expect_if_true)}</div>
+     <div style="color:var(--tx2)">اگر نادرست: ${esc(c.expect_if_false)}</div>
+     ${c.also_resolves&&c.also_resolves.length?`<div class="ev">هم‌زمان روشن می‌کند: ${c.also_resolves.map(esc).join('، ')}</div>`:''}</li>`).join('');
+  const src=(f.sources||[]).map(s=>`<li>${s.url?`<a href="${esc(s.url)}" target="_blank">${esc(s.source)}</a>`:esc(s.source||'kb')}
+     ${s.supports?`<div style="color:var(--tx2);font-size:11.5px">${esc(s.supports)}</div>`:''}
+     ${s.chunk_id?`<span class="kbd" onclick="showChunk('${esc(s.chunk_id)}')">${esc(s.chunk_id)} ⤷ متن تکه + سند</span>`:''}</li>`).join('');
+  openModal(`<b class="mono">${esc(f.cve)}</b>${f.kev?'<span class="kev">KEV ⚑</span>':''}
+      <span class="chip ${f.applicability_label}">احتمال صدق: ${LAB[f.applicability_label]}</span>
+      <span style="font-size:12px;color:var(--tx2)">عدد احتمال: ${f.applicability} · اثر/ریسک: ${f.risk}</span>
+      <button class="dl" style="cursor:pointer;margin-inline-start:auto" onclick="closeModal()">بستن ✕</button>`,
+    `<div class="note" style="border:0;padding:4px 0">${esc(f.why)}</div>
+     ${f.impact?`<div style="font-size:12.5px;color:var(--tx2);margin-bottom:8px">اثر در صورت صدق: ${esc(f.impact)}</div>`:''}
+     <h4 style="margin:10px 0 4px">پیش‌نیازها (${f.preconditions.length})</h4><ul>${pcs||'—'}</ul>
+     <h4 style="margin:10px 0 4px">بررسی‌های پیشنهادی (${(f.checks||[]).length})</h4><ul>${chk||'—'}</ul>
+     <h4 style="margin:10px 0 4px">منابع این یافته (${(f.sources||[]).length}) — کلیک = سند با مرز تکه‌ها</h4><ul>${src||'—'}</ul>`);
+}
+
+/* ---------- document explorer (challenge §7: open doc, see chunk borders) - */
+async function showChunk(cid){
+  try{const d=await J('/api/kb/document_of/'+encodeURIComponent(cid));
+    renderDoc(d, cid);}catch(e){bubble('bot',`<div class="txt">خطا: ${esc(e.message)}</div>`);}
+}
+function renderDoc(d, hl){
+  const chunks=d.chunks.map((c,i)=>`<div class="doc" ${c.chunk_id===hl?'style="border-color:var(--ac)"':''}>
+    <div class="chead"><span class="tag">تکه ${i+1} از ${d.chunks.length}</span>
+      <span class="tag">${esc(c.cve)}</span><span class="tag">${esc(c.source)}</span>
+      ${c.cvss?`<span class="tag">CVSS ${esc(c.cvss)}</span>`:''}
+      ${c.kev?'<span class="kev">KEV</span>':''}
+      <span class="tag">ranges: ${c.ranges}</span>
+      ${c.fixed&&c.fixed.length?`<span class="tag">fixed: ${c.fixed.map(esc).join(', ')}</span>`:''}
+      <span class="tag">${esc(c.raw_ref||'')}</span>
+      ${c.url?`<a class="tag" href="${esc(c.url)}" target="_blank">لینک منبع ↗</a>`:''}</div>
+    <div class="ev mono">${esc(c.chunk_id)}</div>
+    <pre>${esc(c.text)}</pre>
+    <div class="bnd">◆ ─── مرز تکه ─── ◆</div></div>`).join('');
+  openModal(`<b>📄 سند منبع: ${esc(d.title||d.document)}</b>
+    <span style="font-size:11.5px;color:var(--tx2)" class="mono">${esc(d.document)}</span>
+    ${d.url?`<a class="tag" style="color:var(--ac)" href="${esc(d.url)}" target="_blank">متن اصلی ↗</a>`:''}
+    <button class="dl" style="cursor:pointer;margin-inline-start:auto" onclick="closeModal()">بستن ✕</button>`,
+    `<div style="color:var(--tx2);font-size:12.5px">واحد بخش‌بندی: هر رکورد نرمال‌شده‌ی جمع‌آوری‌شده از این سند = یک تکه قابل بازیابی.
+     این سند ${d.chunks.length} تکه دارد (تکهٔ مورد ارجاع مشخص شده):</div>${chunks}`);
+}
+
+
 function renderSources(list){
   const box=$('#srcs');
   if(!list||!list.length){box.innerHTML='<div style="color:var(--tx2);font-size:12.5px">منبعی ثبت نشده.</div>';return;}
@@ -202,15 +297,6 @@ function renderSources(list){
     ${s.chunk_id?`<div class="cves mono" style="cursor:pointer" onclick="showChunk('${esc(s.chunk_id)}')">${esc(s.chunk_id)} ⤷ ریشه‌یابی</div>`:''}
     <div class="cves">${(s.cves||[]).map(esc).join(' ، ')}</div>
     ${s.supports&&s.supports.length?`<div class="cves">${s.supports.map(esc).join(' · ')}</div>`:''}</div>`).join('');
-}
-
-async function showChunk(cid){
-  try{const p=await J('/api/kb/chunk/'+encodeURIComponent(cid));
-    bubble('bot',`<div class="txt"><b class="mono">${esc(p.cve)}</b> — ${esc(p.source)}<br>
-      ${p.url?`<a href="${esc(p.url)}" target="_blank" style="color:var(--ac)">${esc(p.url)}</a><br>`:''}
-      ${p.raw_ref?`<span class="ev">${esc(p.raw_ref)}</span><br>`:''}
-      <pre class="why">${esc(p.text)}</pre></div>`);
-  }catch(e){bubble('bot',`<div class="txt">خطا: ${esc(e.message)}</div>`);}
 }
 
 function after(d){
@@ -361,9 +447,22 @@ $('#kbgo').onclick=async()=>{
   $('#kbout').innerHTML=d.results.map(r=>`<div class="kbres"><b>${esc(r.cve)}</b> · ${esc(r.source)}<br>
     <a href="${esc(r.url)}" target="_blank" style="color:var(--ac)">${esc((r.title||'').slice(0,90))}</a>
     <div style="color:var(--tx2)">${esc((r.text||'').slice(0,160))}…</div>
-    <span class="ev" style="cursor:pointer;color:var(--ac)" onclick="showChunk('${esc(r.chunk_id)}')">${esc(r.chunk_id)} ⤷ متن کامل</span></div>`).join('')
+    <span class="kbd" onclick="showChunk('${esc(r.chunk_id)}')">${esc(r.chunk_id)} ⤷ سند + مرز تکه‌ها</span></div>`).join('')
     ||'<div style="color:var(--tx2)">نتیجه‌ای نبود.</div>';
 };
+$('#kbdocs').onclick=async()=>{
+  const pr=$('#kbp').value.trim();
+  const d=await J('/api/kb/documents?limit=40'+(pr?'&product='+encodeURIComponent(pr):''));
+  $('#kbout').innerHTML=d.documents.map(x=>`<div class="kbres">
+    <b>${esc((x.cves||[]).slice(0,2).join(', '))||'—'}</b>${(x.cves||[]).length>2?` <span class="cves">+${x.cves.length-2} CVE دیگر</span>`:''}
+    · ${esc(x.source)} · <span class="cves">${x.chunks} تکه</span><br>
+    <span class="kbd" onclick="openDoc('${esc(x.document)}')">📄 ${esc((x.title||x.document||'').slice(0,80))} ⤷ باز کردن سند</span></div>`).join('')
+    ||'<div style="color:var(--tx2)">سندی نبود.</div>';
+};
+async function openDoc(key){
+  try{const d=await J('/api/kb/document?key='+encodeURIComponent(key));renderDoc(d);}
+  catch(e){bubble('bot',`<div class="txt">خطا: ${esc(e.message)}</div>`);}
+}
 
 (async()=>{
   await health();

@@ -148,6 +148,7 @@ class Ctx:
                 "destructive": False})
         return Finding(
             cve=cand.cve, why=f"KB version match: {cand.why}",
+            kev=cand.kev,
             impact=(cand.title or cand.description[:150])
                    + (" [CISA KEV]" if cand.kev else ""),
             preconditions=[vp] + derived, checks=checks[:6],
@@ -652,6 +653,7 @@ def build_tools(ctx: Ctx):
                     target.evidence.append(e)
         f = Finding(cve=cve_id,
                     why=why or (f"KB version match: {cand.why}"),
+                    kev=cand.kev,
                     preconditions=pre_list,
                     checks=[{**c, "destructive": False} for c in checks],
                     sources=clean_srcs,

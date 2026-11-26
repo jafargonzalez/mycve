@@ -48,6 +48,7 @@ class Finding:
     applicability_label: str = "unknown"   # high | medium | low | unknown
     applicability: float = 0.3
     risk: float = 5.0
+    kev: bool = False
     risk_adj: float = 0.0             # cumulative risk effect from observations
     impact: str = ""
     preconditions: list[Precondition] = field(default_factory=list)
@@ -60,6 +61,7 @@ class Finding:
                 "applicability_label": self.applicability_label,
                 "applicability": round(self.applicability, 2),
                 "risk": round(self.risk, 1), "impact": self.impact,
+                "kev": self.kev,
                 "why": self.why,
                 "preconditions": [p.as_dict() for p in self.preconditions],
                 "checks": self.checks, "sources": self.sources}

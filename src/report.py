@@ -40,6 +40,7 @@ def _finding_dict(f) -> dict:
             "applicability_label": f.applicability_label,
             "applicability": round(f.applicability, 2),
             "risk": round(f.risk, 1), "impact": f.impact[:300],
+            "kev": bool(f.kev),
             "why": f.why[:1200],
             "preconditions": [{"text": p.text, "status": p.status,
                                "evidence": list(p.evidence)}

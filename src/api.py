@@ -50,6 +50,7 @@ class Session:
     pending: list = field(default_factory=list)     # scenario obs batches
     last_report: dict | None = None
     last_reply: str = ""
+    reports: dict = field(default_factory=dict)      # round -> report JSON
     lock: threading.Lock = field(default_factory=threading.Lock)
 
 
@@ -144,6 +145,7 @@ def _run_round(sess: Session, observations: list[dict], events=None) -> dict:
     rep = report.build_report(sess.ctx, sess.scenario or "chat", rnd)
     errs = report.validate(rep, config.SCHEMA_PATH)
     sess.last_report = rep
+    sess.reports[rnd] = rep
     sess.last_reply = reply or _summary(rep)
     return {"session_id": sess.id, "round": rnd, "mode": sess.mode,
             "report": rep, "reply": sess.last_reply,
@@ -233,6 +235,7 @@ def create_app() -> FastAPI:
             rep = report.build_report(sess.ctx, "chat", 1)
             errs = report.validate(rep, config.SCHEMA_PATH)
             sess.last_report = rep
+            sess.reports[1] = rep
             reply = _reply_from_agent(sess.ctx) if mode == "agent" else ""
             sess.last_reply = reply or _summary(rep)
             return {"session_id": sess.id, "round": 1, "mode": mode,
@@ -265,6 +268,7 @@ def create_app() -> FastAPI:
                     rep = report.build_report(sess.ctx, "chat", 1)
                     errs = report.validate(rep, config.SCHEMA_PATH)
                     sess.last_report = rep
+                    sess.reports[1] = rep
                     out = {"session_id": sess.id, "round": 1,
                            "mode": sess.mode, "report": rep,
                            "reply": _reply_from_agent(sess.ctx)
@@ -326,6 +330,7 @@ def create_app() -> FastAPI:
                     rep = report.build_report(sess.ctx, sid, 1)
                     errs = report.validate(rep, config.SCHEMA_PATH)
                     sess.last_report = rep
+                    sess.reports[1] = rep
                     sess.last_reply = (_reply_from_agent(sess.ctx)
                                        if mode == "agent" else "") \
                         or _summary(rep)
@@ -361,6 +366,7 @@ def create_app() -> FastAPI:
         rep = report.build_report(sess.ctx, sid, 1)
         errs = report.validate(rep, config.SCHEMA_PATH)
         sess.last_report = rep
+        sess.reports[1] = rep
         sess.last_reply = (_reply_from_agent(sess.ctx) if mode == "agent"
                            else "") or _summary(rep)
         return {"session_id": sess.id, "round": 1, "mode": mode,
@@ -452,6 +458,50 @@ def create_app() -> FastAPI:
         if not pt:
             raise HTTPException(404, f"no point for {cid}")
         return pt
+
+    @app.get("/api/kb/documents")
+    def kb_documents(q: str | None = None, product: str | None = None,
+                     limit: int = 30):
+        from . import kbmatch
+        return {"documents": kbmatch.list_documents(
+            client(), q=q, product_key=product, limit=min(limit, 60))}
+
+    @app.get("/api/kb/document")
+    def kb_document(key: str):
+        from . import kbmatch
+        doc = kbmatch.read_document(client(), key)
+        if not doc:
+            raise HTTPException(404, "document not found")
+        return doc
+
+    @app.get("/api/kb/document_of/{cid:path}")
+    def kb_document_of(cid: str):
+        from . import kbmatch
+        doc = kbmatch.document_of_chunk(client(), cid)
+        if not doc:
+            raise HTTPException(404, f"no document for {cid}")
+        return doc
+
+    @app.get("/api/session/{sid}/report/{round_no}")
+    def download_report(sid: str, round_no: int):
+        """The schema-valid round JSON, downloadable from the chat UI
+        (challenge section 9)."""
+        import tempfile
+        with _LOCK:
+            sess = _SESSIONS.get(sid)
+        if sess is None:
+            raise HTTPException(404, "unknown session")
+        rep = sess.reports.get(round_no) or (
+            sess.last_report if round_no == sess.round_no else None)
+        if rep is None:
+            raise HTTPException(404, "that round is not stored in this session")
+        fd, tmp = tempfile.mkstemp(suffix=".json",
+                                   prefix=f"round_{round_no}_")
+        with open(fd, "w", encoding="utf-8") as fh:
+            json.dump(rep, fh, ensure_ascii=False, indent=1)
+        name = f"{rep.get('scenario', 'chat')}_round_{round_no}.json"
+        return FileResponse(tmp, media_type="application/json",
+                            filename=name)
 
     return app
 
