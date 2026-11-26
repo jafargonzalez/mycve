@@ -1,0 +1,8 @@
+storage:
+  storage_path: "F:\\qdrant-vdb"
+  snapshots_path: "F:\\qdrant-vdb\\snapshots"
+
+telemetry_disabled: true
+
+service:
+  enable_cors: true
