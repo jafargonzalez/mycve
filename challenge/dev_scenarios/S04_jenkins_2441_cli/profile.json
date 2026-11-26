@@ -1,0 +1,11 @@
+{
+  "scenario": "S04_jenkins_2441_cli",
+  "input_text": "پورت ۸۰۸۰، Jenkins. هدرهای پاسخ:\nX-Jenkins: 2.441\nX-Hudson: 1.395",
+  "artifacts": [
+    {
+      "type": "http_header",
+      "port": 8080,
+      "value": "X-Jenkins: 2.441"
+    }
+  ]
+}

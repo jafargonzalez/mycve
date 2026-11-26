@@ -1,0 +1,10 @@
+{
+  "scenario": "S05_gitlab_1670_2fa",
+  "batch": 1,
+  "observations": [
+    {
+      "id": "o1",
+      "text": "در تنظیمات ادمین، Two-factor authentication برای همه‌ی کاربران اجباری است و همه فعالش کرده‌اند."
+    }
+  ]
+}

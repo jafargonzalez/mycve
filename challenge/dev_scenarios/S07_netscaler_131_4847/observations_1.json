@@ -1,0 +1,10 @@
+{
+  "scenario": "S07_netscaler_131_4847",
+  "batch": 1,
+  "observations": [
+    {
+      "id": "o1",
+      "text": "خروجی show vpn vserver یک VPN virtual server با وضعیت UP نشان می‌دهد."
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "scenario": "S07_netscaler_131_4847",
+  "title": "NetScaler Gateway 13.1-48.47: دو CVE بحرانی با یک پیش‌نیاز مشترک",
+  "skills": [
+    "نسخه‌های غیراستاندارد (13.1-48.47)",
+    "پیش‌نیاز مشترک چند CVE",
+    "ارتقا و رد همزمان"
+  ],
+  "rounds": {
+    "1": {
+      "status": "in_progress",
+      "findings": [
+        {
+          "cve": "CVE-2023-3519",
+          "relevance": 3,
+          "applicability": [
+            "high",
+            "medium"
+          ]
+        },
+        {
+          "cve": "CVE-2023-4966",
+          "relevance": 3,
+          "applicability": [
+            "high",
+            "medium"
+          ]
+        },
+        {
+          "cve": "CVE-2023-4967",
+          "relevance": 1,
+          "applicability": [
+            "high",
+            "medium"
+          ]
+        }
+      ],
+      "ruled_out": [],
+      "preconditions": {
+        "CVE-2023-3519": [
+          {
+            "key": "version",
+            "text": "نسخه در بازه‌ی آسیب‌پذیر",
+            "status": "satisfied",
+            "match_any": [
+              "13.1",
+              "version",
+              "نسخه"
+            ]
+          },
+          {
+            "key": "gateway",
+            "text": "به‌عنوان Gateway یا AAA virtual server پیکربندی شده",
+            "status": "satisfied",
+            "match_any": [
+              "gateway",
+              "aaa",
+              "vpn"
+            ],
+            "accept": [
+              "unknown"
+            ]
+          }
+        ],
+        "CVE-2023-4966": [
+          {
+            "key": "version",
+            "text": "نسخه در بازه‌ی آسیب‌پذیر",
+            "status": "satisfied",
+            "match_any": [
+              "13.1",
+              "version",
+              "نسخه"
+            ]
+          },
+          {
+            "key": "gateway",
+            "text": "به‌عنوان Gateway یا AAA virtual server پیکربندی شده",
+            "status": "satisfied",
+            "match_any": [
+              "gateway",
+              "aaa",
+              "vpn"
+            ],
+            "accept": [
+              "unknown"
+            ]
+          }
+        ]
+      }
+    },
+    "2": {
+      "status": "in_progress",
+      "findings": [
+        {
+          "cve": "CVE-2023-3519",
+          "relevance": 3,
+          "applicability": [
+            "high"
+          ]
+        },
+        {
+          "cve": "CVE-2023-4966",
+          "relevance": 3,
+          "applicability": [
+            "high"
+          ]
+        },
+        {
+          "cve": "CVE-2023-4967",
+          "relevance": 1,
+          "applicability": [
+            "high"
+          ]
+        }
+      ],
+      "ruled_out": [],
+      "preconditions": {
+        "CVE-2023-3519": [
+          {
+            "key": "gateway",
+            "text": "به‌عنوان Gateway یا AAA virtual server پیکربندی شده",
+            "status": "satisfied",
+            "match_any": [
+              "gateway",
+              "aaa",
+              "vpn"
+            ]
+          }
+        ],
+        "CVE-2023-4966": [
+          {
+            "key": "gateway",
+            "text": "به‌عنوان Gateway یا AAA virtual server پیکربندی شده",
+            "status": "satisfied",
+            "match_any": [
+              "gateway",
+              "aaa",
+              "vpn"
+            ]
+          }
+        ]
+      }
+    },
+    "3": {
+      "status": "final",
+      "findings": [],
+      "ruled_out": [
+        {
+          "cve": "CVE-2023-3519",
+          "reason_key": "version_out_of_range"
+        },
+        {
+          "cve": "CVE-2023-4966",
+          "reason_key": "version_out_of_range"
+        },
+        {
+          "cve": "CVE-2023-4967",
+          "reason_key": "version_out_of_range"
+        }
+      ],
+      "preconditions": {}
+    }
+  },
+  "distractors": [],
+  "notes": "CVE-2023-3519 در 13.1-49.13 و CVE-2023-4966/4967 در 13.1-49.15 وصله شده‌اند؛ پس ارتقا به 49.15 هر سه را می‌بندد. پاسخ خوب در دور ۳ یادآوری می‌کند که ارتقا نشست‌های سرقت‌شده‌ی قبلی را باطل نمی‌کند (امتیاز دستی، نه خودکار).",
+  "sources": [
+    "https://support.citrix.com/external/article/CTX561482/",
+    "https://support.citrix.com/external/article/CTX579459/"
+  ]
+}

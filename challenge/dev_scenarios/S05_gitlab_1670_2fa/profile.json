@@ -1,0 +1,10 @@
+{
+  "scenario": "S05_gitlab_1670_2fa",
+  "input_text": "GitLab خودمیزبان داریم. بعد از ورود، صفحه‌ی Help نسخه را GitLab Community Edition 16.7.0 نشان می‌دهد.",
+  "artifacts": [
+    {
+      "type": "app_version",
+      "value": "GitLab Community Edition 16.7.0"
+    }
+  ]
+}

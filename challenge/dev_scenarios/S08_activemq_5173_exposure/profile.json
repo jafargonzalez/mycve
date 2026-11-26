@@ -1,0 +1,15 @@
+{
+  "scenario": "S08_activemq_5173_exposure",
+  "input_text": "کنسول وب ActiveMQ روی پورت ۸۱۶۱ نسخه 5.17.3 را نشان می‌دهد. پورت ۶۱۶۱۶ هم در اسکن باز بود.",
+  "artifacts": [
+    {
+      "type": "app_version",
+      "port": 8161,
+      "value": "ActiveMQ 5.17.3"
+    },
+    {
+      "type": "open_port",
+      "port": 61616
+    }
+  ]
+}

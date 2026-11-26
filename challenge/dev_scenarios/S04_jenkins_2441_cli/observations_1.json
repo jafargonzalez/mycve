@@ -1,0 +1,10 @@
+{
+  "scenario": "S04_jenkins_2441_cli",
+  "batch": 1,
+  "observations": [
+    {
+      "id": "o1",
+      "text": "در Configure Global Security گزینه‌ی Allow anonymous read access فعال است."
+    }
+  ]
+}

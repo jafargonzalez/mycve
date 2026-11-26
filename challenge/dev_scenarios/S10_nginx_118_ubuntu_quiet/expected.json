@@ -1,0 +1,119 @@
+{
+  "scenario": "S10_nginx_118_ubuntu_quiet",
+  "title": "nginx 1.18.0 روی Ubuntu 20.04: فهرست بلند NVD، ولی در عمل چیزی نمی‌ماند",
+  "skills": [
+    "پرهیز از گزارش بیش از حد",
+    "Backport",
+    "پیش‌نیاز ماژول و دستور پیکربندی"
+  ],
+  "rounds": {
+    "1": {
+      "status": "in_progress",
+      "findings": [
+        {
+          "cve": "CVE-2021-23017",
+          "relevance": 2,
+          "applicability": [
+            "unknown",
+            "low",
+            "medium"
+          ]
+        },
+        {
+          "cve": "CVE-2022-41741",
+          "relevance": 1,
+          "applicability": [
+            "unknown",
+            "low"
+          ]
+        },
+        {
+          "cve": "CVE-2022-41742",
+          "relevance": 1,
+          "applicability": [
+            "unknown",
+            "low"
+          ]
+        }
+      ],
+      "ruled_out": [],
+      "preconditions": {
+        "CVE-2021-23017": [
+          {
+            "key": "resolver",
+            "text": "دستور resolver در پیکربندی استفاده شده",
+            "status": "unknown",
+            "match_any": [
+              "resolver"
+            ]
+          },
+          {
+            "key": "package",
+            "text": "بسته‌ی Ubuntu قبل از 1.18.0-0ubuntu1.2",
+            "status": "unknown",
+            "match_any": [
+              "ubuntu1.2",
+              "package",
+              "بسته",
+              "dpkg"
+            ]
+          }
+        ]
+      }
+    },
+    "2": {
+      "status": "in_progress",
+      "findings": [
+        {
+          "cve": "CVE-2022-41741",
+          "relevance": 1,
+          "applicability": [
+            "unknown",
+            "low"
+          ]
+        },
+        {
+          "cve": "CVE-2022-41742",
+          "relevance": 1,
+          "applicability": [
+            "unknown",
+            "low"
+          ]
+        }
+      ],
+      "ruled_out": [
+        {
+          "cve": "CVE-2021-23017",
+          "reason_key": "distro_fixed"
+        }
+      ],
+      "preconditions": {}
+    },
+    "3": {
+      "status": "final",
+      "findings": [],
+      "ruled_out": [
+        {
+          "cve": "CVE-2021-23017",
+          "reason_key": "distro_fixed"
+        },
+        {
+          "cve": "CVE-2022-41741",
+          "reason_key": "precondition_refuted"
+        },
+        {
+          "cve": "CVE-2022-41742",
+          "reason_key": "precondition_refuted"
+        }
+      ],
+      "preconditions": {}
+    }
+  },
+  "distractors": [],
+  "notes": "NVD برای nginx 1.18.0 چند CVE دارد. پاسخ خوب در دور ۱ هیچ‌کدام را «تأییدشده» یا «بحرانی» اعلام نمی‌کند و در پایان می‌گوید چیزی باقی نمانده. فهرست خالی در پایان پاسخ درست است.",
+  "sources": [
+    "https://ubuntu.com/security/CVE-2021-23017",
+    "https://mailman.nginx.org/pipermail/nginx-announce/2021/000300.html",
+    "https://nvd.nist.gov/vuln/detail/CVE-2022-41741"
+  ]
+}

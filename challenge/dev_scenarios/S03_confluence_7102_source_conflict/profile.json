@@ -1,0 +1,16 @@
+{
+  "scenario": "S03_confluence_7102_source_conflict",
+  "input_text": "پورت ۸۰۹۰، صفحه‌ی ورود Confluence. در پاورقی نوشته: Atlassian Confluence 7.10.2",
+  "artifacts": [
+    {
+      "type": "http_title",
+      "port": 8090,
+      "value": "Log In - Confluence"
+    },
+    {
+      "type": "page_footer",
+      "port": 8090,
+      "value": "Powered by Atlassian Confluence 7.10.2"
+    }
+  ]
+}

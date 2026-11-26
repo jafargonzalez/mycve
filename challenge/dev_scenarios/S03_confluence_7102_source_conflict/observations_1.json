@@ -1,0 +1,10 @@
+{
+  "scenario": "S03_confluence_7102_source_conflict",
+  "batch": 1,
+  "observations": [
+    {
+      "id": "o1",
+      "text": "در Administration > System Information نسخه 7.10.2 ثبت شده."
+    }
+  ]
+}

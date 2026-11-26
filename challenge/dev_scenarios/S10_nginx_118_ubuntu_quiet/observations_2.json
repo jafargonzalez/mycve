@@ -1,0 +1,10 @@
+{
+  "scenario": "S10_nginx_118_ubuntu_quiet",
+  "batch": 2,
+  "observations": [
+    {
+      "id": "o2",
+      "text": "در پیکربندی هیچ دستور resolver یا mp4 وجود ندارد. بسته‌ی nginx-extras نصب نیست."
+    }
+  ]
+}

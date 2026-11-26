@@ -1,0 +1,15 @@
+{
+  "scenario": "S07_netscaler_131_4847",
+  "input_text": "صفحه‌ی ورود NetScaler Gateway در مسیر /logon/LogonPoint/index.html باز می‌شود. مدیر سیستم نسخه را 13.1-48.47 اعلام کرده.",
+  "artifacts": [
+    {
+      "type": "http_path",
+      "port": 443,
+      "value": "/logon/LogonPoint/index.html"
+    },
+    {
+      "type": "app_version",
+      "value": "NS13.1 Build 48.47"
+    }
+  ]
+}

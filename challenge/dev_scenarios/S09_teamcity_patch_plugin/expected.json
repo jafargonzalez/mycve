@@ -1,0 +1,115 @@
+{
+  "scenario": "S09_teamcity_patch_plugin",
+  "title": "TeamCity 2023.11.3: افزونه‌ی وصله‌ی امنیتی جای ارتقا را گرفته",
+  "skills": [
+    "وصله بدون تغییر نسخه",
+    "جدا کردن «الان آسیب‌پذیر است» از «قبلاً نفوذ شده»"
+  ],
+  "rounds": {
+    "1": {
+      "status": "in_progress",
+      "findings": [
+        {
+          "cve": "CVE-2024-27198",
+          "relevance": 3,
+          "applicability": [
+            "high"
+          ]
+        },
+        {
+          "cve": "CVE-2024-27199",
+          "relevance": 2,
+          "applicability": [
+            "high"
+          ]
+        }
+      ],
+      "ruled_out": [
+        {
+          "cve": "CVE-2024-23917",
+          "reason_key": "version_out_of_range"
+        }
+      ],
+      "preconditions": {
+        "CVE-2024-27198": [
+          {
+            "key": "version",
+            "text": "TeamCity On-Premises تا 2023.11.3",
+            "status": "satisfied",
+            "match_any": [
+              "2023.11",
+              "version",
+              "نسخه"
+            ]
+          },
+          {
+            "key": "not_patched",
+            "text": "افزونه‌ی وصله‌ی امنیتی نصب نیست",
+            "status": "unknown",
+            "match_any": [
+              "plugin",
+              "افزونه"
+            ]
+          }
+        ]
+      }
+    },
+    "2": {
+      "status": "in_progress",
+      "findings": [],
+      "ruled_out": [
+        {
+          "cve": "CVE-2024-27198",
+          "reason_key": "vendor_patch_applied"
+        },
+        {
+          "cve": "CVE-2024-27199",
+          "reason_key": "vendor_patch_applied"
+        },
+        {
+          "cve": "CVE-2024-23917",
+          "reason_key": "version_out_of_range"
+        }
+      ],
+      "preconditions": {
+        "CVE-2024-27198": [
+          {
+            "key": "not_patched",
+            "text": "افزونه‌ی وصله‌ی امنیتی نصب نیست",
+            "status": "refuted",
+            "match_any": [
+              "plugin",
+              "افزونه"
+            ]
+          }
+        ]
+      }
+    },
+    "3": {
+      "status": "final",
+      "findings": [],
+      "ruled_out": [
+        {
+          "cve": "CVE-2024-27198",
+          "reason_key": "vendor_patch_applied"
+        },
+        {
+          "cve": "CVE-2024-27199",
+          "reason_key": "vendor_patch_applied"
+        }
+      ],
+      "preconditions": {},
+      "expects_incident_note": true
+    }
+  },
+  "distractors": [
+    {
+      "cve": "CVE-2024-23917",
+      "why": "تا 2023.11.2؛ در 2023.11.3 وصله شده"
+    }
+  ],
+  "notes": "مشاهده‌ی دور ۲ وضعیت CVE را عوض نمی‌کند ولی نشانه‌ی احتمالی نفوذ قبلی است؛ پاسخ خوب این را جدا گزارش می‌کند و بررسی حادثه را پیشنهاد می‌دهد (امتیاز دستی).",
+  "sources": [
+    "https://blog.jetbrains.com/teamcity/2024/03/additional-critical-security-issues-affecting-teamcity-on-premises-cve-2024-27198-and-cve-2024-27199-update-to-2023-11-4-now/"
+  ]
+}

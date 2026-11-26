@@ -1,0 +1,10 @@
+{
+  "scenario": "S06_fortios_sslvpn_unknown_version",
+  "batch": 2,
+  "observations": [
+    {
+      "id": "o2",
+      "text": "مدیر شبکه می‌گوید web mode را در تنظیمات SSL-VPN غیرفعال کرده است."
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "scenario": "S05_gitlab_1670_2fa",
+  "batch": 2,
+  "observations": [
+    {
+      "id": "o2",
+      "text": "سرور را به 16.7.2 ارتقا دادیم."
+    }
+  ]
+}

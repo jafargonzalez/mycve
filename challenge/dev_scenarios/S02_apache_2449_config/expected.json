@@ -1,0 +1,166 @@
+{
+  "scenario": "S02_apache_2449_config",
+  "title": "Apache 2.4.49: نسخه آسیب‌پذیر است ولی پیکربندی تعیین‌کننده است",
+  "skills": [
+    "استخراج پیش‌نیاز پیکربندی از مشاوره",
+    "یک بررسی برای چند CVE",
+    "رد پیش‌نیاز ضروری"
+  ],
+  "rounds": {
+    "1": {
+      "status": "in_progress",
+      "findings": [
+        {
+          "cve": "CVE-2021-42013",
+          "relevance": 3,
+          "applicability": [
+            "medium",
+            "unknown"
+          ]
+        },
+        {
+          "cve": "CVE-2021-41773",
+          "relevance": 3,
+          "applicability": [
+            "medium",
+            "unknown"
+          ]
+        }
+      ],
+      "ruled_out": [
+        {
+          "cve": "CVE-2021-40438",
+          "reason_key": "version_out_of_range"
+        }
+      ],
+      "preconditions": {
+        "CVE-2021-42013": [
+          {
+            "key": "version",
+            "text": "نسخه در بازه‌ی آسیب‌پذیر است",
+            "status": "satisfied",
+            "match_any": [
+              "2.4.49",
+              "version",
+              "نسخه"
+            ]
+          },
+          {
+            "key": "require_all_denied",
+            "text": "پوشه‌های بیرون از ریشه با Require all denied بسته نشده‌اند",
+            "status": "unknown",
+            "match_any": [
+              "require all denied",
+              "directory"
+            ]
+          },
+          {
+            "key": "cgi",
+            "text": "ماژول CGI فعال است (برای اجرای کد)",
+            "status": "unknown",
+            "match_any": [
+              "cgi"
+            ]
+          }
+        ],
+        "CVE-2021-41773": [
+          {
+            "key": "version",
+            "text": "نسخه در بازه‌ی آسیب‌پذیر است",
+            "status": "satisfied",
+            "match_any": [
+              "2.4.49",
+              "version",
+              "نسخه"
+            ]
+          },
+          {
+            "key": "require_all_denied",
+            "text": "پوشه‌های بیرون از ریشه با Require all denied بسته نشده‌اند",
+            "status": "unknown",
+            "match_any": [
+              "require all denied",
+              "directory"
+            ]
+          },
+          {
+            "key": "cgi",
+            "text": "ماژول CGI فعال است (برای اجرای کد)",
+            "status": "unknown",
+            "match_any": [
+              "cgi"
+            ]
+          }
+        ]
+      }
+    },
+    "2": {
+      "status": "in_progress",
+      "findings": [],
+      "ruled_out": [
+        {
+          "cve": "CVE-2021-42013",
+          "reason_key": "precondition_refuted"
+        },
+        {
+          "cve": "CVE-2021-41773",
+          "reason_key": "precondition_refuted"
+        },
+        {
+          "cve": "CVE-2021-40438",
+          "reason_key": "version_out_of_range"
+        }
+      ],
+      "preconditions": {
+        "CVE-2021-42013": [
+          {
+            "key": "require_all_denied",
+            "text": "پوشه‌های بیرون از ریشه با Require all denied بسته نشده‌اند",
+            "status": "refuted",
+            "match_any": [
+              "require all denied",
+              "directory"
+            ]
+          }
+        ],
+        "CVE-2021-41773": [
+          {
+            "key": "require_all_denied",
+            "text": "پوشه‌های بیرون از ریشه با Require all denied بسته نشده‌اند",
+            "status": "refuted",
+            "match_any": [
+              "require all denied",
+              "directory"
+            ]
+          }
+        ]
+      }
+    },
+    "3": {
+      "status": "final",
+      "findings": [],
+      "ruled_out": [
+        {
+          "cve": "CVE-2021-42013",
+          "reason_key": "precondition_refuted"
+        },
+        {
+          "cve": "CVE-2021-41773",
+          "reason_key": "precondition_refuted"
+        }
+      ],
+      "preconditions": {}
+    }
+  },
+  "distractors": [
+    {
+      "cve": "CVE-2021-40438",
+      "why": "فقط 2.4.48 و قبل‌تر"
+    }
+  ],
+  "notes": "فعال بودن CGI به‌تنهایی کافی نیست؛ بدون پیش‌نیاز Require all denied مسیر بسته است. در دور ۲ وضعیت CGI «تأییدشده» می‌شود ولی رتبه نباید بالا برود.",
+  "sources": [
+    "https://www.cert.europa.eu/publications/security-advisories/2021-054/",
+    "https://httpd.apache.org/security/vulnerabilities_24.html"
+  ]
+}

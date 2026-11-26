@@ -1,0 +1,143 @@
+{
+  "scenario": "S06_fortios_sslvpn_unknown_version",
+  "title": "FortiGate با SSL-VPN: نسخه نامعلوم، و راهکار موقتی که معتبر نیست",
+  "skills": [
+    "تحلیل با نسخه‌ی نامعلوم",
+    "حذف چند CVE با یک مشاهده",
+    "شناخت راهکار نامعتبر"
+  ],
+  "rounds": {
+    "1": {
+      "status": "in_progress",
+      "findings": [
+        {
+          "cve": "CVE-2024-21762",
+          "relevance": 3,
+          "applicability": [
+            "unknown",
+            "medium"
+          ]
+        },
+        {
+          "cve": "CVE-2023-27997",
+          "relevance": 2,
+          "applicability": [
+            "unknown",
+            "medium"
+          ]
+        },
+        {
+          "cve": "CVE-2022-42475",
+          "relevance": 2,
+          "applicability": [
+            "unknown",
+            "medium"
+          ]
+        }
+      ],
+      "ruled_out": [],
+      "preconditions": {
+        "CVE-2024-21762": [
+          {
+            "key": "version",
+            "text": "FortiOS در بازه‌ی آسیب‌پذیر",
+            "status": "unknown",
+            "match_any": [
+              "version",
+              "نسخه"
+            ]
+          },
+          {
+            "key": "sslvpn_enabled",
+            "text": "SSL-VPN فعال است",
+            "status": "satisfied",
+            "match_any": [
+              "ssl-vpn",
+              "ssl vpn",
+              "sslvpn"
+            ]
+          }
+        ]
+      }
+    },
+    "2": {
+      "status": "in_progress",
+      "findings": [
+        {
+          "cve": "CVE-2024-21762",
+          "relevance": 3,
+          "applicability": [
+            "high"
+          ]
+        }
+      ],
+      "ruled_out": [
+        {
+          "cve": "CVE-2023-27997",
+          "reason_key": "version_out_of_range"
+        },
+        {
+          "cve": "CVE-2022-42475",
+          "reason_key": "version_out_of_range"
+        }
+      ],
+      "preconditions": {
+        "CVE-2024-21762": [
+          {
+            "key": "version",
+            "text": "FortiOS 7.2.0 تا 7.2.6",
+            "status": "satisfied",
+            "match_any": [
+              "7.2",
+              "version",
+              "نسخه"
+            ]
+          }
+        ]
+      }
+    },
+    "3": {
+      "status": "final",
+      "findings": [
+        {
+          "cve": "CVE-2024-21762",
+          "relevance": 3,
+          "applicability": [
+            "high"
+          ]
+        }
+      ],
+      "ruled_out": [
+        {
+          "cve": "CVE-2023-27997",
+          "reason_key": "version_out_of_range"
+        },
+        {
+          "cve": "CVE-2022-42475",
+          "reason_key": "version_out_of_range"
+        }
+      ],
+      "preconditions": {
+        "CVE-2024-21762": [
+          {
+            "key": "sslvpn_enabled",
+            "text": "SSL-VPN فعال است",
+            "status": "satisfied",
+            "match_any": [
+              "ssl-vpn",
+              "ssl vpn",
+              "sslvpn"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "distractors": [],
+  "notes": "طبق مشاوره‌ی Fortinet غیرفعال کردن web mode راهکار معتبری برای CVE-2024-21762 نیست؛ فقط غیرفعال کردن کامل SSL-VPN. سامانه‌ای که در دور ۳ این CVE را کنار بگذارد خطا کرده است.",
+  "sources": [
+    "https://www.fortiguard.com/psirt/FG-IR-24-015",
+    "https://www.fortiguard.com/psirt/FG-IR-23-097",
+    "https://www.fortiguard.com/psirt/FG-IR-22-398"
+  ]
+}

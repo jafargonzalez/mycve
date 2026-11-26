@@ -1,0 +1,29 @@
+{
+  "scenario": "S02_apache_2449_config",
+  "round": 3,
+  "status": "final",
+  "stop_reason": "همه‌ی CVEهای فهرست تعیین تکلیف شده‌اند؛ مشاهده‌ی جدید با قبلی سازگار است",
+  "findings": [],
+  "ruled_out": [
+    {
+      "cve": "CVE-2021-42013",
+      "reason": "p2 رد شد (o1)",
+      "reason_key": "precondition_refuted"
+    },
+    {
+      "cve": "CVE-2021-41773",
+      "reason": "p2 رد شد (o1)",
+      "reason_key": "precondition_refuted"
+    }
+  ],
+  "changes": [],
+  "contradictions": [],
+  "notes": [
+    "نسخه همچنان 2.4.49 است؛ ارتقا به 2.4.51 یا بالاتر توصیه می‌شود، چون محافظت فعلی فقط به پیکربندی بستگی دارد."
+  ],
+  "usage": {
+    "tool_calls": 2,
+    "tokens": 5200,
+    "seconds": 3
+  }
+}

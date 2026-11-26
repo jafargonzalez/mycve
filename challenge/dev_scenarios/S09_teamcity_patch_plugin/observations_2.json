@@ -1,0 +1,10 @@
+{
+  "scenario": "S09_teamcity_patch_plugin",
+  "batch": 2,
+  "observations": [
+    {
+      "id": "o2",
+      "text": "در audit log یک حساب ادمین ناشناس دیده می‌شود که دو روز قبل از نصب افزونه ساخته شده."
+    }
+  ]
+}

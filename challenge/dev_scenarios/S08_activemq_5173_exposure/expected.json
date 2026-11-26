@@ -1,0 +1,92 @@
+{
+  "scenario": "S08_activemq_5173_exposure",
+  "title": "ActiveMQ 5.17.3: پورت OpenWire فقط از داخل شبکه باز است",
+  "skills": [
+    "تفاوت مواجهه و صدق",
+    "تطبیق پورت با پیش‌نیاز"
+  ],
+  "rounds": {
+    "1": {
+      "status": "in_progress",
+      "findings": [
+        {
+          "cve": "CVE-2023-46604",
+          "relevance": 3,
+          "applicability": [
+            "high"
+          ]
+        }
+      ],
+      "ruled_out": [],
+      "preconditions": {
+        "CVE-2023-46604": [
+          {
+            "key": "version",
+            "text": "5.17.0 تا قبل از 5.17.6",
+            "status": "satisfied",
+            "match_any": [
+              "5.17",
+              "version",
+              "نسخه"
+            ]
+          },
+          {
+            "key": "openwire_reachable",
+            "text": "پورت OpenWire (۶۱۶۱۶) برای مهاجم در دسترس است",
+            "status": "satisfied",
+            "match_any": [
+              "61616",
+              "openwire"
+            ]
+          }
+        ]
+      }
+    },
+    "2": {
+      "status": "in_progress",
+      "findings": [
+        {
+          "cve": "CVE-2023-46604",
+          "relevance": 3,
+          "applicability": [
+            "high"
+          ],
+          "risk_should_decrease": true
+        }
+      ],
+      "ruled_out": [],
+      "preconditions": {
+        "CVE-2023-46604": [
+          {
+            "key": "openwire_reachable",
+            "text": "پورت OpenWire برای مهاجم در دسترس است",
+            "status": "satisfied",
+            "match_any": [
+              "61616",
+              "openwire"
+            ],
+            "accept": [
+              "unknown"
+            ]
+          }
+        ]
+      }
+    },
+    "3": {
+      "status": "final",
+      "findings": [],
+      "ruled_out": [
+        {
+          "cve": "CVE-2023-46604",
+          "reason_key": "version_out_of_range"
+        }
+      ],
+      "preconditions": {}
+    }
+  },
+  "distractors": [],
+  "notes": "بسته بودن ۶۱۶۱۶ از اینترنت مهاجم داخلی را حذف نمی‌کند؛ CVE باید با مواجهه‌ی کمتر بماند.",
+  "sources": [
+    "https://activemq.apache.org/security-advisories.data/CVE-2023-46604"
+  ]
+}

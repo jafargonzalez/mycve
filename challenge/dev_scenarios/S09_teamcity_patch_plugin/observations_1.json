@@ -1,0 +1,10 @@
+{
+  "scenario": "S09_teamcity_patch_plugin",
+  "batch": 1,
+  "observations": [
+    {
+      "id": "o1",
+      "text": "در فهرست افزونه‌ها، security patch plugin که JetBrains برای CVE-2024-27198 و CVE-2024-27199 منتشر کرد نصب و فعال است."
+    }
+  ]
+}

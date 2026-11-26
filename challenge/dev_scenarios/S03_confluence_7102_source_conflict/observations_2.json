@@ -1,0 +1,10 @@
+{
+  "scenario": "S03_confluence_7102_source_conflict",
+  "batch": 2,
+  "observations": [
+    {
+      "id": "o2",
+      "text": "این سرور فقط از داخل شبکه و از طریق VPN در دسترس است؛ از اینترنت پورت ۸۰۹۰ بسته است."
+    }
+  ]
+}

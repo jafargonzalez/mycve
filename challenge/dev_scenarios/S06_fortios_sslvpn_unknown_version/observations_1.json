@@ -1,0 +1,10 @@
+{
+  "scenario": "S06_fortios_sslvpn_unknown_version",
+  "batch": 1,
+  "observations": [
+    {
+      "id": "o1",
+      "text": "در داشبورد FortiGate نسخه FortiOS v7.2.5 نوشته شده."
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "scenario": "S10_nginx_118_ubuntu_quiet",
+  "input_text": "Ubuntu 20.04، پورت ۴۴۳. هدر پاسخ:\nServer: nginx/1.18.0 (Ubuntu)",
+  "artifacts": [
+    {
+      "type": "http_header",
+      "port": 443,
+      "value": "Server: nginx/1.18.0 (Ubuntu)"
+    },
+    {
+      "type": "os",
+      "value": "Ubuntu 20.04 LTS"
+    }
+  ]
+}

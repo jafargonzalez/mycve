@@ -1,0 +1,10 @@
+{
+  "scenario": "S10_nginx_118_ubuntu_quiet",
+  "batch": 1,
+  "observations": [
+    {
+      "id": "o1",
+      "text": "dpkg روی سرور: nginx-core 1.18.0-0ubuntu1.2"
+    }
+  ]
+}

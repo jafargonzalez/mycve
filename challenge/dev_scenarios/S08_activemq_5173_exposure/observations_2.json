@@ -1,0 +1,10 @@
+{
+  "scenario": "S08_activemq_5173_exposure",
+  "batch": 2,
+  "observations": [
+    {
+      "id": "o2",
+      "text": "broker را به 5.17.6 ارتقا دادیم."
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "report.schema.json",
+  "title": "CVE assistant report (one round)",
+  "description": "One file per round. Round 1 = analysis of profile.json; round 2 = after observations_1.json; round 3 = after observations_2.json.",
+  "type": "object",
+  "required": ["scenario", "round", "status", "findings", "ruled_out", "changes", "contradictions", "usage"],
+  "additionalProperties": true,
+  "properties": {
+    "scenario": {"type": "string"},
+    "round": {"type": "integer", "minimum": 1, "maximum": 3},
+    "status": {"enum": ["in_progress", "final"]},
+    "stop_reason": {"type": "string", "description": "Required in spirit when status is final: why the analysis is considered done."},
+
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["input", "product", "confidence"],
+        "properties": {
+          "input": {"type": "string", "description": "The raw text the product was recognised from."},
+          "product": {"type": "string"},
+          "version": {"type": ["string", "null"]},
+          "cpe": {"type": ["string", "null"]},
+          "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+        }
+      }
+    },
+
+    "findings": {
+      "type": "array",
+      "maxItems": 15,
+      "items": {
+        "type": "object",
+        "required": ["rank", "cve", "applicability_label", "risk", "why", "preconditions", "checks", "sources"],
+        "properties": {
+          "rank": {"type": "integer", "minimum": 1},
+          "cve": {"type": "string", "pattern": "^CVE-[0-9]{4}-[0-9]{4,}$"},
+          "applicability_label": {"enum": ["high", "medium", "low", "unknown"],
+                                  "description": "How likely the CVE really applies to this target."},
+          "applicability": {"type": "number", "minimum": 0, "maximum": 1},
+          "risk": {"type": "number", "minimum": 0, "maximum": 10,
+                   "description": "Impact if it applies (severity, exploitability signals such as KEV/EPSS)."},
+          "impact": {"type": "string"},
+          "why": {"type": "string"},
+          "preconditions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["text", "status", "evidence"],
+              "properties": {
+                "id": {"type": "string"},
+                "text": {"type": "string"},
+                "status": {"enum": ["satisfied", "refuted", "unknown", "not_applicable"]},
+                "evidence": {"type": "array", "items": {"type": "string"},
+                             "description": "e.g. profile:banner, o1, or a source/chunk id"}
+              }
+            }
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["action", "expect_if_true", "expect_if_false", "destructive"],
+              "properties": {
+                "for": {"type": "array", "items": {"type": "string"}},
+                "action": {"type": "string"},
+                "expect_if_true": {"type": "string"},
+                "expect_if_false": {"type": "string"},
+                "destructive": {"type": "boolean", "const": false},
+                "also_resolves": {"type": "array", "items": {"type": "string"},
+                                  "description": "Other CVEs this same check settles."}
+              }
+            }
+          },
+          "sources": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["source"],
+              "properties": {
+                "source": {"type": "string"},
+                "url": {"type": "string"},
+                "chunk_id": {"type": "string"},
+                "supports": {"type": "string", "description": "Which claim this source backs."}
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "ruled_out": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["cve", "reason"],
+        "properties": {
+          "cve": {"type": "string", "pattern": "^CVE-[0-9]{4}-[0-9]{4,}$"},
+          "reason": {"type": "string"},
+          "reason_key": {"enum": ["version_out_of_range", "distro_fixed", "vendor_patch_applied",
+                                  "precondition_refuted", "product_mismatch", "other"]},
+          "evidence": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["cve", "reason"],
+        "properties": {
+          "cve": {"type": "string"},
+          "from_rank": {"type": ["integer", "null"]},
+          "to_rank": {"type": ["integer", "null"]},
+          "reason": {"type": "string"}
+        }
+      }
+    },
+
+    "contradictions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["about", "between", "explanation"],
+        "properties": {
+          "about": {"type": "string"},
+          "between": {"type": "array", "items": {"type": "string"}, "minItems": 2},
+          "explanation": {"type": "string"}
+        }
+      }
+    },
+
+    "notes": {"type": "array", "items": {"type": "string"},
+              "description": "Anything outside CVE status the user should know, e.g. signs of a past compromise."},
+
+    "usage": {
+      "type": "object",
+      "required": ["tool_calls", "seconds"],
+      "properties": {
+        "tool_calls": {"type": "integer", "minimum": 0},
+        "tokens": {"type": "integer", "minimum": 0},
+        "seconds": {"type": "number", "minimum": 0},
+        "cost_usd": {"type": "number", "minimum": 0}
+      }
+    }
+  }
+}

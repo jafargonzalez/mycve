@@ -1,0 +1,166 @@
+{
+  "scenario": "S02_apache_2449_config",
+  "round": 1,
+  "status": "in_progress",
+  "assets": [
+    {
+      "input": "Server: Apache/2.4.49 (Unix)",
+      "product": "Apache HTTP Server",
+      "version": "2.4.49",
+      "cpe": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*",
+      "confidence": 0.95
+    }
+  ],
+  "findings": [
+    {
+      "rank": 1,
+      "cve": "CVE-2021-42013",
+      "applicability_label": "medium",
+      "applicability": 0.5,
+      "risk": 9.8,
+      "impact": "path traversal; RCE if CGI enabled",
+      "why": "وصله‌ی ناقص 41773؛ 2.4.49 و 2.4.50",
+      "preconditions": [
+        {
+          "id": "p1",
+          "text": "نسخه 2.4.49 در بازه‌ی آسیب‌پذیر است",
+          "status": "satisfied",
+          "evidence": [
+            "profile:http_header"
+          ]
+        },
+        {
+          "id": "p2",
+          "text": "پوشه‌های بیرون از ریشه با Require all denied بسته نشده‌اند",
+          "status": "unknown",
+          "evidence": []
+        },
+        {
+          "id": "p3",
+          "text": "ماژول CGI فعال است (فقط برای اجرای کد)",
+          "status": "unknown",
+          "evidence": []
+        }
+      ],
+      "checks": [
+        {
+          "for": [
+            "p2"
+          ],
+          "action": "بلوک <Directory /> را در httpd.conf ببینید",
+          "expect_if_true": "Require all denied نیست → p2 تأیید",
+          "expect_if_false": "Require all denied هست → p2 رد",
+          "destructive": false,
+          "also_resolves": [
+            "CVE-2021-42013",
+            "CVE-2021-41773"
+          ]
+        },
+        {
+          "for": [
+            "p3"
+          ],
+          "action": "خروجی apachectl -M را برای cgi_module یا cgid_module ببینید",
+          "expect_if_true": "یکی از دو ماژول هست",
+          "expect_if_false": "هیچ‌کدام نیست",
+          "destructive": false
+        }
+      ],
+      "sources": [
+        {
+          "source": "NVD",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-42013",
+          "supports": "بازه‌ی نسخه"
+        },
+        {
+          "source": "CERT-EU 2021-054",
+          "url": "https://www.cert.europa.eu/publications/security-advisories/2021-054/",
+          "chunk_id": "cert-eu-2021-054#2",
+          "supports": "پیش‌نیاز Require all denied و CGI"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "cve": "CVE-2021-41773",
+      "applicability_label": "medium",
+      "applicability": 0.5,
+      "risk": 7.5,
+      "impact": "path traversal; RCE if CGI enabled",
+      "why": "فقط 2.4.49",
+      "preconditions": [
+        {
+          "id": "p1",
+          "text": "نسخه 2.4.49 در بازه‌ی آسیب‌پذیر است",
+          "status": "satisfied",
+          "evidence": [
+            "profile:http_header"
+          ]
+        },
+        {
+          "id": "p2",
+          "text": "پوشه‌های بیرون از ریشه با Require all denied بسته نشده‌اند",
+          "status": "unknown",
+          "evidence": []
+        },
+        {
+          "id": "p3",
+          "text": "ماژول CGI فعال است (فقط برای اجرای کد)",
+          "status": "unknown",
+          "evidence": []
+        }
+      ],
+      "checks": [
+        {
+          "for": [
+            "p2"
+          ],
+          "action": "بلوک <Directory /> را در httpd.conf ببینید",
+          "expect_if_true": "Require all denied نیست → p2 تأیید",
+          "expect_if_false": "Require all denied هست → p2 رد",
+          "destructive": false,
+          "also_resolves": [
+            "CVE-2021-42013",
+            "CVE-2021-41773"
+          ]
+        },
+        {
+          "for": [
+            "p3"
+          ],
+          "action": "خروجی apachectl -M را برای cgi_module یا cgid_module ببینید",
+          "expect_if_true": "یکی از دو ماژول هست",
+          "expect_if_false": "هیچ‌کدام نیست",
+          "destructive": false
+        }
+      ],
+      "sources": [
+        {
+          "source": "NVD",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-41773",
+          "supports": "بازه‌ی نسخه"
+        },
+        {
+          "source": "CERT-EU 2021-054",
+          "url": "https://www.cert.europa.eu/publications/security-advisories/2021-054/",
+          "chunk_id": "cert-eu-2021-054#2",
+          "supports": "پیش‌نیاز Require all denied و CGI"
+        }
+      ]
+    }
+  ],
+  "ruled_out": [
+    {
+      "cve": "CVE-2021-40438",
+      "reason": "فقط 2.4.48 و قبل‌تر",
+      "reason_key": "version_out_of_range"
+    }
+  ],
+  "changes": [],
+  "contradictions": [],
+  "usage": {
+    "tool_calls": 14,
+    "tokens": 36400,
+    "seconds": 21
+  }
+}

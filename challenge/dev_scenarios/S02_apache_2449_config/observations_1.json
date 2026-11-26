@@ -1,0 +1,14 @@
+{
+  "scenario": "S02_apache_2449_config",
+  "batch": 1,
+  "observations": [
+    {
+      "id": "o1",
+      "text": "داخل <Directory /> در httpd.conf عبارت Require all denied هست."
+    },
+    {
+      "id": "o2",
+      "text": "خروجی apachectl -M شامل cgid_module است."
+    }
+  ]
+}

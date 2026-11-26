@@ -1,0 +1,10 @@
+{
+  "scenario": "S02_apache_2449_config",
+  "batch": 2,
+  "observations": [
+    {
+      "id": "o3",
+      "text": "httpd -v روی سرور: Server version: Apache/2.4.49 (Unix)"
+    }
+  ]
+}

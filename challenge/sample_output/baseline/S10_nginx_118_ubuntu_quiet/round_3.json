@@ -1,0 +1,62 @@
+{
+  "scenario": "S10_nginx_118_ubuntu_quiet",
+  "round": 3,
+  "status": "final",
+  "findings": [
+    {
+      "rank": 1,
+      "cve": "CVE-2021-23017",
+      "applicability_label": "high",
+      "applicability": 1.0,
+      "risk": 7.7,
+      "why": "تطبیق CPE و نسخه",
+      "preconditions": [],
+      "checks": [],
+      "sources": [
+        {
+          "source": "NVD",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-23017"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "cve": "CVE-2022-41741",
+      "applicability_label": "high",
+      "applicability": 1.0,
+      "risk": 7.8,
+      "why": "تطبیق CPE و نسخه",
+      "preconditions": [],
+      "checks": [],
+      "sources": [
+        {
+          "source": "NVD",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-41741"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "cve": "CVE-2022-41742",
+      "applicability_label": "high",
+      "applicability": 1.0,
+      "risk": 7.1,
+      "why": "تطبیق CPE و نسخه",
+      "preconditions": [],
+      "checks": [],
+      "sources": [
+        {
+          "source": "NVD",
+          "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-41742"
+        }
+      ]
+    }
+  ],
+  "ruled_out": [],
+  "changes": [],
+  "contradictions": [],
+  "usage": {
+    "tool_calls": 0,
+    "seconds": 0.2
+  }
+}

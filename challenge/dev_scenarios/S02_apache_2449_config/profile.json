@@ -1,0 +1,11 @@
+{
+  "scenario": "S02_apache_2449_config",
+  "input_text": "پورت ۸۰ باز است. هدر پاسخ:\nServer: Apache/2.4.49 (Unix)",
+  "artifacts": [
+    {
+      "type": "http_header",
+      "port": 80,
+      "value": "Server: Apache/2.4.49 (Unix)"
+    }
+  ]
+}

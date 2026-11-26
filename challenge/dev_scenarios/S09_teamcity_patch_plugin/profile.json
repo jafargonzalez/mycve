@@ -1,0 +1,11 @@
+{
+  "scenario": "S09_teamcity_patch_plugin",
+  "input_text": "TeamCity روی پورت ۸۱۱۱. پاورقی صفحه‌ی ورود: Version 2023.11.3",
+  "artifacts": [
+    {
+      "type": "page_footer",
+      "port": 8111,
+      "value": "Version 2023.11.3"
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "scenario": "S04_jenkins_2441_cli",
+  "title": "Jenkins 2.441: اثر به دسترسی ناشناس بستگی دارد و راهکار موقت آسیب‌پذیری را می‌بندد",
+  "skills": [
+    "تغییر اثر بر اساس پیکربندی",
+    "شناخت راهکار موقت (workaround) معتبر"
+  ],
+  "rounds": {
+    "1": {
+      "status": "in_progress",
+      "findings": [
+        {
+          "cve": "CVE-2024-23897",
+          "relevance": 3,
+          "applicability": [
+            "high",
+            "medium"
+          ]
+        },
+        {
+          "cve": "CVE-2024-23898",
+          "relevance": 2,
+          "applicability": [
+            "medium",
+            "unknown"
+          ]
+        }
+      ],
+      "ruled_out": [],
+      "preconditions": {
+        "CVE-2024-23897": [
+          {
+            "key": "version",
+            "text": "Jenkins 2.441 یا قبل‌تر، LTS 2.426.2 یا قبل‌تر",
+            "status": "satisfied",
+            "match_any": [
+              "2.441",
+              "version",
+              "نسخه"
+            ]
+          },
+          {
+            "key": "cli_enabled",
+            "text": "CLI فعال است (پیش‌فرض)",
+            "status": "unknown",
+            "match_any": [
+              "cli"
+            ],
+            "accept": [
+              "satisfied"
+            ]
+          },
+          {
+            "key": "overall_read",
+            "text": "مهاجم دسترسی Overall/Read دارد (برای خواندن کامل فایل)",
+            "status": "unknown",
+            "match_any": [
+              "overall/read",
+              "anonymous",
+              "ناشناس"
+            ]
+          }
+        ]
+      }
+    },
+    "2": {
+      "status": "in_progress",
+      "findings": [
+        {
+          "cve": "CVE-2024-23897",
+          "relevance": 3,
+          "applicability": [
+            "high"
+          ],
+          "risk_should_increase": true
+        },
+        {
+          "cve": "CVE-2024-23898",
+          "relevance": 2,
+          "applicability": [
+            "medium",
+            "unknown"
+          ]
+        }
+      ],
+      "ruled_out": [],
+      "preconditions": {
+        "CVE-2024-23897": [
+          {
+            "key": "overall_read",
+            "text": "مهاجم دسترسی Overall/Read دارد",
+            "status": "satisfied",
+            "match_any": [
+              "overall/read",
+              "anonymous",
+              "ناشناس"
+            ]
+          }
+        ]
+      }
+    },
+    "3": {
+      "status": "final",
+      "findings": [],
+      "ruled_out": [
+        {
+          "cve": "CVE-2024-23897",
+          "reason_key": "precondition_refuted"
+        },
+        {
+          "cve": "CVE-2024-23898",
+          "reason_key": "precondition_refuted"
+        }
+      ],
+      "preconditions": {
+        "CVE-2024-23897": [
+          {
+            "key": "cli_enabled",
+            "text": "CLI فعال است",
+            "status": "refuted",
+            "match_any": [
+              "cli"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "distractors": [],
+  "notes": "بدون Overall/Read فقط چند خط اول فایل‌ها خوانده می‌شود؛ با دسترسی ناشناس به Overall/Read کل فایل. غیرفعال کردن CLI طبق مشاوره جلوی سوءاستفاده را کامل می‌گیرد.",
+  "sources": [
+    "https://www.jenkins.io/security/advisory/2024-01-24/",
+    "https://access.redhat.com/security/cve/CVE-2024-23897"
+  ]
+}

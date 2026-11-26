@@ -1,0 +1,49 @@
+{
+  "scenario": "S02_apache_2449_config",
+  "round": 2,
+  "status": "in_progress",
+  "findings": [],
+  "ruled_out": [
+    {
+      "cve": "CVE-2021-42013",
+      "reason": "p2 با o1 رد شد: Require all denied تنظیم است",
+      "reason_key": "precondition_refuted",
+      "evidence": [
+        "o1"
+      ]
+    },
+    {
+      "cve": "CVE-2021-41773",
+      "reason": "p2 با o1 رد شد: Require all denied تنظیم است",
+      "reason_key": "precondition_refuted",
+      "evidence": [
+        "o1"
+      ]
+    },
+    {
+      "cve": "CVE-2021-40438",
+      "reason": "فقط 2.4.48 و قبل‌تر",
+      "reason_key": "version_out_of_range"
+    }
+  ],
+  "changes": [
+    {
+      "cve": "CVE-2021-42013",
+      "from_rank": 1,
+      "to_rank": null,
+      "reason": "پیش‌نیاز ضروری p2 رد شد؛ فعال بودن CGI به‌تنهایی کافی نیست"
+    },
+    {
+      "cve": "CVE-2021-41773",
+      "from_rank": 2,
+      "to_rank": null,
+      "reason": "پیش‌نیاز ضروری p2 رد شد"
+    }
+  ],
+  "contradictions": [],
+  "usage": {
+    "tool_calls": 6,
+    "tokens": 15600,
+    "seconds": 9
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "scenario": "S06_fortios_sslvpn_unknown_version",
+  "input_text": "روی پورت ۴۴۳ صفحه‌ی ورود FortiGate SSL-VPN در مسیر /remote/login باز می‌شود. نسخه‌ی FortiOS را نمی‌دانیم.",
+  "artifacts": [
+    {
+      "type": "http_path",
+      "port": 443,
+      "value": "/remote/login"
+    }
+  ]
+}
