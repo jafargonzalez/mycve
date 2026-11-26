@@ -1,0 +1,46 @@
+# ---- secrets / local env ----------------------------------------------------
+.env
+.env.*
+*.log
+
+# ---- python -----------------------------------------------------------------
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# ---- collected data & derived artifacts (rebuild via kb/ + docs) ------------
+data/raw/
+data/models/
+data/embed_cache/
+data/qdrant/
+data/vulnerability_dataset/
+data/kb.sqlite3
+data/*.txt
+data/*.err
+data/*.jsonl
+data/*.sqlite3
+data/ingest_status.json
+
+# ---- qdrant server binary (downloaded by scripts/get_qdrant.ps1) ------------
+qdrant_server/*
+!qdrant_server/config/
+
+# ---- scratch dev probes -----------------------------------------------------
+tools/_*.py
+
+# ---- agent output -----------------------------------------------------------
+out/
+reports/
+
+# ---- binaries / media / office temp ----------------------------------------
+*.onnx
+*.zip
+*.png
+*.docx
+*.7z
+*.gz
+~$*
