@@ -514,7 +514,7 @@ def search_kb(client, query: str, product_key: str | None = None,
             "cve": pl.get("cve_id"), "source": pl.get("source_name"),
             "url": pl.get("source_url"),
             "title": pl.get("document_title") or pl.get("title"),
-            "text": (pl.get("description") or "")[:900]})
+            "text": (pl.get("description") or "")[:450]})
     return out
 
 

@@ -242,6 +242,9 @@ async function streamRun(url, body, showUser){
   const lastChip=(nm)=>{const cs=[...prog.querySelectorAll('.tchip')];
     return cs.reverse().find(x=>x.textContent.slice(2).startsWith(nm));};
   const step=h=>{steps.appendChild(el(`<div class="step">${h}</div>`));$('#chat').scrollTop=1e9;};
+  let beat=null;
+  const liveBeat=(p)=>{ if(!beat){ beat=el(`<span class="tchip" style="opacity:.75">💭 مدل در حال فکر کردن…</span>`); p.appendChild(beat);} else { beat.textContent = `💭 مدل در حال فکر کردن… ${new Date().toLocaleTimeString('fa-IR')}`; } $('#chat').scrollTop=1e9;};
+  const stopBeat=()=>{ if(beat){beat.remove(); beat=null;} };
   let done=null, lastPlan=null;
   try{
     const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},
@@ -254,8 +257,9 @@ async function streamRun(url, body, showUser){
       let i;
       while((i=buf.indexOf('\n\n'))>=0){
         const chunk=buf.slice(0,i); buf=buf.slice(i+2);
-        if(!chunk.startsWith('data: ')) continue;
-        let ev; try{ev=JSON.parse(chunk.slice(6));}catch(e){continue;}
+        const dataLines=chunk.split('\n').filter(l=>l.startsWith('data: '));
+        if(!dataLines.length) continue;
+        let ev; try{ev=JSON.parse(dataLines.map(l=>l.slice(6)).join(''));}catch(e){continue;}
         const t=ev.type;
         if(t==='status'&&ev.key==='seeded'){
           chip('seed');
@@ -263,11 +267,22 @@ async function streamRun(url, body, showUser){
             `<b>${esc(ev.asset.product||'?')} ${esc(ev.asset.version||'')}</b> · `+
             `${ev.active.length} یافته‌ی اولیه از تطبیق نسخه · ${ev.ruled_out} مورد همان دور اول کنار رفت</div>`);
         }
-        else if(t==='plan'||t==='thinking'){
+        else if(t==='status'&&ev.key==='summarizing'){
+          step(`<div class="s" style="color:var(--tx2)">⏳ حلقه‌ی تحلیل کامل نشد — `+
+            `دارم از خود LLM یک پاسخ نهایی جمع‌وجار می‌گیرم…</div>`);
+        }
+        else if(t==='heartbeat'){ liveBeat(prog); }
+        else if(t==='plan'){
+          if(ev.text!==lastPlan){lastPlan=ev.text;
+            step(`<div class="h" style="color:var(--ok)">🗺️ پلن — چه‌کار می‌خواهم بکنم</div>`+
+              `<div class="s" style="white-space:pre-wrap">${esc(ev.text)}</div>`);}
+        }
+        else if(t==='thinking'){
           if(ev.text!==lastPlan){lastPlan=ev.text;
             step(`<div class="h">🧠 تحلیل مدل</div><div class="s" style="white-space:pre-wrap">${esc(ev.text)}</div>`);}
         }
         else if(t==='tool_start'){
+          stopBeat();
           chip(ev.tool);
           step(`<div class="h">${ev.label||esc(ev.tool)}</div>`+
             (ev.detail?`<div class="s">کوئری/ورودی: <span class="q">${esc(ev.detail)}</span></div>`:''));
@@ -289,7 +304,7 @@ async function streamRun(url, body, showUser){
         $('#chat').scrollTop=1e9;
       }
     }
-    box.remove();
+    box.remove(); stopBeat();
     if(done){
       // final big answer first, then the evidence trail panel
       if(done.reply){

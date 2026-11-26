@@ -77,6 +77,9 @@ def _qdrant_ok() -> bool:
 
 # ------------------------------------------------------------------ helpers
 def _reply_from_agent(ctx: Ctx) -> str:
+    guarded = str(getattr(ctx, "last_ai", "") or "").strip()
+    if guarded:                       # language-guarded final text from run_round
+        return guarded
     for m in reversed(getattr(ctx, "messages", []) or []):
         c = getattr(m, "content", "")
         if getattr(m, "type", "") == "ai" and isinstance(c, str) and c.strip():
@@ -239,7 +242,14 @@ def create_app() -> FastAPI:
     # ------------------------------------------------------------ streaming
     def _sse(q: "queue.Queue"):
         while True:
-            item = q.get()
+            try:
+                item = q.get(timeout=10)
+            except queue.Empty:
+                # model still thinking: keep the pipe warm + tell the UI
+                yield ("event: ping\ndata: "
+                       + json.dumps({"type": "heartbeat",
+                                     "t": int(time.time())}) + "\n\n")
+                continue
             if item is None:
                 break
             yield "data: " + json.dumps(item, ensure_ascii=False) + "\n\n"

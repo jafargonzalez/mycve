@@ -49,6 +49,8 @@ class Ctx:
         self.profile_text = profile_text
         self.state = State()
         self.tool_calls = 0
+        self.deep_reads = 0
+        self.searches = 0
         self.tokens = 0
         self.seconds = 0.0
         self.final = False
@@ -165,8 +167,9 @@ class Ctx:
         return (f"running version {a.version or 'unknown'} falls inside the "
                 f"affected range {rng}")
 
-    # ------------------------------------------------------- round bookkeeping
     def start_round(self, observations: list[dict]) -> None:
+        self.deep_reads = 0                     # fresh budgets / round
+        self.searches = 0
         new = [o for o in observations if o.get("id") not in self.seen_obs]
         for o in new:
             self.seen_obs.add(o.get("id", ""))
@@ -463,8 +466,18 @@ def build_tools(ctx: Ctx):
         """Hybrid semantic+keyword search over the local vulnerability KB
         (NVD, Ubuntu trackers, vendor advisories, CVE.org, GHSA, KEV).
         Returns chunks with chunk_id, cve, source, url and text. Scoped to
-        the detected product when one is known, otherwise the whole KB."""
+        the detected product when one is known, otherwise the whole KB.
+        AT MOST 3 searches per round - spend them on the planned queries."""
         ctx.tool_calls += 1
+        ctx.searches += 1
+        if ctx.searches > 3:
+            return json.dumps({
+                "budget": "search budget (3/round) exhausted",
+                "hint": "Do NOT search again. Finalize now: apply what you "
+                        "found, then recompute_ranking and finish_analysis. "
+                        "If a finding lacks a grounded source, say the KB "
+                        "has insufficient evidence for it."},
+                ensure_ascii=False)
         pk = ctx.asset.product_key if (ctx.asset
                                        and ctx.asset.product_key != "unknown") \
             else None
@@ -531,8 +544,17 @@ def build_tools(ctx: Ctx):
     def get_cve(cve_id: str) -> str:
         """Full KB view of one CVE for the detected asset: verdict + why,
         version ranges per source, CVSS/KEV, Ubuntu backport status, fixed
-        versions, source list with urls/chunk_ids, description."""
+        versions, source list with urls/chunk_ids, description. AT MOST 6
+        deep reads per round - for the rest trust list_product_cves."""
         ctx.tool_calls += 1
+        ctx.deep_reads += 1
+        if ctx.deep_reads > 6:
+            return json.dumps({
+                "budget": "deep-read budget (6/round) exhausted",
+                "hint": "Do NOT call get_cve again. Use the summaries from "
+                        "list_product_cves, add/adjust findings, then call "
+                        "recompute_ranking and finish_analysis."},
+                ensure_ascii=False)
         cand = ctx.candidate(cve_id.strip().upper())
         if not cand:
             return json.dumps({"error": f"{cve_id} not in KB for "
@@ -545,8 +567,8 @@ def build_tools(ctx: Ctx):
             "distro_fixed_version": cand.distro_fixed_version,
             "fixed_versions": cand.fixed_versions, "ranges": cand.ranges_seen,
             "conflicts": cand.conflict_notes, "vuln_types": cand.vuln_types,
-            "cwe": cand.cwe, "description": cand.description[:1200],
-            "sources": cand.sources}, ensure_ascii=False)
+            "cwe": cand.cwe, "description": cand.description[:700],
+            "sources": cand.sources[:6]}, ensure_ascii=False)
 
     @tool
     def read_chunks(chunk_ids: str) -> str:

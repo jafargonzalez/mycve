@@ -42,22 +42,22 @@ The system ALREADY did, before you woke up, deterministically:
 - applied the new observations (dpkg package versions, upgrades, keyword
   claims, exposure risk effects, contradictions).
 
-Your job:
-1. Review with list_product_cves / get_cve. If a real precondition is MISSING
-   from a finding, add it with add_finding (reuse the finding; give the same
-   token if a derived precondition fits).
-2. If an observation settles a precondition the engine could not map, call
-   apply_updates with the precondition token. "resolve": true ONLY when the
-   analyst VERIFIED a fix/workaround (checked it themselves). An unverified
-   hearsay claim ("the admin says...") must NOT resolve anything - keep the
-   CVE active and add a note.
-3. Signs outside CVE status (audit-log anomalies, past-compromise hints) must
-   be in notes (they may already be - do not duplicate).
-4. Improve `why` texts where they need product context (never argue with the
-   computed applicability/risk).
-5. Finish: recompute_ranking, then finish_analysis with a one-line stop_reason
-   ONLY when this round truly settled everything decidable. Do not call
-   finish_analysis in round 1 or 2 unless nothing is left to check.
+Your job (in THIS order):
+1. PLAN: before any tool call, say in one short paragraph what you will
+   check for this asset and why (which CVE families, which queries you will
+   run against the KB).
+2. EXECUTE the plan with AT MOST 3 kb_search calls and 6 get_cve calls. Prefer
+   the plan's queries verbatim. For every other candidate trust the
+   list_product_cves summary - do not deep-read everything.
+3. VERIFY: after each search say what it proved / disproved and whether your
+   sources are now SUFFICIENT for each active finding. If a finding lacks a
+   grounded source after the budget is spent, either drop the claim or state
+   explicitly that the KB has no enough evidence for it.
+4. Fix the state: add_finding / apply_updates for anything the engine could
+   not map; signs outside CVE status (audit anomalies, past-compromise hints)
+   go in notes (do not duplicate).
+5. Finish: recompute_ranking, then finish_analysis with a one-line stop_reason.
+   If your budget is exhausted you MUST finalize - never keep searching.
 
 Never invent CVE ids. Never rule out a CVE the deterministic layer kept.
 applicability/risk are computed by the system - leave them alone.
@@ -67,6 +67,16 @@ SAME LANGUAGE as the analyst's input text (Persian input -> Persian output).
 Keep CVE ids, version strings, source names and evidence ids verbatim in Latin.
 If the detected product is 'unknown', do NOT give up: call set_asset with the
 right catalog key (openssh, httpd, nginx, ...) and re-run list_product_cves.
+
+NARRATION (the user watches you live): before EVERY batch of tool calls write
+ONE short line in the analyst's language saying what you are about to check
+and why; after tool results write one line on what you concluded and what you
+will check next. Keep each line under 25 words.
+
+HARD BUDGETS (the gateway times out on long chats): 3 kb_search + 6 get_cve
+per round, then FINALIZE. If after the budget a finding has no grounded
+source, tell the user the KB lacks sufficient evidence for it instead of
+searching again.
 """
 
 USER_R1 = """Round 1. Asset recognised: {asset}
@@ -90,10 +100,47 @@ notes, recompute_ranking. Then finish_analysis with a one-line stop_reason
 ONLY if everything decidable is settled now."""
 
 
+USER_PLAN = """Round {round}. Analyst's case:
+{text}
+
+State: active={active} ruled_out={ruled_out} contradictions={ncontra}
+new_observations={nobs}
+
+Write the plan for this round."""
+
+SYSTEM_PLAN = """You are planning one CVE-validation round for a security
+analyst. The KB is a Qdrant hybrid (semantic+keyword) index over NVD,
+Ubuntu trackers, vendor advisories, CVE.org, GHSA and KEV chunks.
+Reply with the plan ONLY, max 5 short lines, in the SAME LANGUAGE as the
+analyst's case text (Persian case -> Persian plan, every line in فارسی
+script; CVE ids and the search queries stay Latin).
+1) asset + the 2-3 riskiest candidate CVE families to confirm;
+2) the AT MOST 3 KB search queries (write the queries themselves, in
+English) you will run against Qdrant;
+3) which CVE ids (at most 6) you will deep-read, or 'none needed';
+4) what evidence would make your sources SUFFICIENT for every finding;
+5) what you will tell the analyst if a finding stays under-evidenced
+(state it as unconfirmed/نامشخص - never keep searching).
+No tools, no preamble."""
+
+
+def _is_fa(text: str) -> bool:
+    """True if the text contains Persian/Arabic script characters."""
+    return sum(1 for ch in text if "\u0600" <= ch <= "\u06FF") >= 3
+
+
+def _has_fa(text: str) -> bool:
+    return _is_fa(text or "")
+
+
 def make_llm(model: str | None = None, temperature: float = 0.1) -> ChatOpenAI:
+    # enable_thinking=False: this gateway's reasoning mode produces 1k+ extra
+    # tokens per call and the gateway 504s when that happens on big prompts.
     return ChatOpenAI(base_url=config.LLM_URL, api_key=config.LLM_KEY,
                       model=model or config.LLM_MODEL, temperature=temperature,
-                      timeout=180, max_retries=2)
+                      timeout=90, max_retries=2, max_tokens=2048,
+                      extra_body={"chat_template_kwargs":
+                                  {"enable_thinking": False}})
 
 
 # ---------------------------------------------------------------- live events
@@ -204,6 +251,32 @@ def _collect(ctx: Ctx, msgs: list) -> None:
             ctx.tokens += u.get("total_tokens", 0)
 
 
+def _trim_hook(max_chars: int = 26_000, keep_recent: int = 4):
+    """pre_model_hook: stub out OLD tool results once the chat grows past
+    ~26k chars (~7k tokens). The gateway 504s on big prompts (the reasoning
+    model cannot finish inside the gateway timeout), and the model already
+    read those results, so a one-line stub is enough memory."""
+    def before_model(state):
+        msgs = state.get("messages") or []
+        total = sum(len(str(m.content)) for m in msgs)
+        try:                    # diagnosis trail (UTF-8 file, never console)
+            with open("data/trim_log.txt", "a", encoding="utf-8") as fh:
+                fh.write(f"call total_chars={total}\n")
+        except OSError:
+            pass
+        if total <= max_chars:
+            return None
+        idx = [i for i, m in enumerate(msgs)
+               if getattr(m, "type", "") == "tool"]
+        for i in (idx[:-keep_recent] if len(idx) > keep_recent else []):
+            c = str(msgs[i].content)
+            if len(c) > 200:
+                msgs[i].content = ("[trimmed] " + c[:120].replace("\n", " ")
+                                   + " ...")
+        return None
+    return before_model
+
+
 class AgentRunner:
     def __init__(self, client, model: str | None = None, llm=None):
         self.client = client
@@ -226,6 +299,7 @@ class AgentRunner:
         ctx.round_no = round_no
         ctx.prev_ranks = {f.cve: f.rank for f in ctx.state.active.values()}
         ctx.final, ctx.stop_reason = False, ""
+        ctx.last_ai = ""                        # fresh reply per round
         ctx.start_round(observations)
 
         def finish_analysis(stop_reason: str) -> str:
@@ -236,7 +310,8 @@ class AgentRunner:
 
         from langchain_core.tools import tool as _t
         tools = build_tools(ctx) + [_t(finish_analysis)]
-        agent = create_react_agent(self.llm, tools)
+        agent = create_react_agent(self.llm, tools,
+                                   pre_model_hook=_trim_hook())
 
         asset_brief = json.dumps(
             {"product": ctx.asset.product, "version": ctx.asset.version,
@@ -266,7 +341,38 @@ class AgentRunner:
         res = {"messages": []}
         pending: dict[str, dict] = {}        # tool_call_id -> {name,args}
         last_ai = ""
-        limit = 60 if events else 30
+        limit = 40 if events else 30
+
+        # explicit PLAN phase: one cheap no-tool call so the analyst always
+        # sees WHAT will be searched before anything runs
+        plan_txt = ""
+        try:
+            pm = self.llm.invoke([
+                {"role": "system", "content": SYSTEM_PLAN},
+                {"role": "user", "content": USER_PLAN.format(
+                    round=round_no, text=(profile_text or "")[:2500],
+                    active=len(ctx.state.active),
+                    ruled_out=len(ctx.state.ruled_out),
+                    ncontra=len(ctx.state.contradictions),
+                    nobs=len(observations))}])
+            plan_txt = str(getattr(pm, "content", "") or "").strip()
+        except Exception:
+            plan_txt = ""
+        if plan_txt:
+            ctx.messages.append(pm)
+            u = getattr(pm, "usage_metadata", None)
+            if u:
+                ctx.tokens += u.get("total_tokens", 0)
+            if events:
+                events({"type": "plan", "text": plan_txt[:1200]})
+            user = user + ("\n\nYOUR PLAN (follow it strictly: at most "
+                           "3 kb_search + 6 get_cve, then finalize):\n"
+                           + plan_txt)
+        if _is_fa(profile_text):
+            user += ("\n\nALWAYS answer in Persian (Farsi / فارسی script) "
+                     "for every user-visible line, including the final "
+                     "summary. CVE ids stay Latin.")
+
         try:
             if events:
                 for ev in agent.stream(
@@ -307,6 +413,10 @@ class AgentRunner:
                             v["ok"] = not content.startswith('{"error')
                             events(v)
                     _collect(ctx, msgs)
+                    if time.time() - t0 > 300:       # never leave the UI waiting
+                        raise TimeoutError(
+                            "round exceeded 300s; finalizing with evidence "
+                            "collected so far")
             else:
                 res = agent.invoke({"messages": [HumanMessage(user)]},
                                    config={"recursion_limit": limit})
@@ -325,6 +435,16 @@ class AgentRunner:
             if events:
                 events({"type": "error", "text": str(e)[:300]})
         ctx.seconds += time.time() - t0
+        if ctx.state.active and (not last_ai.strip()
+                                 or (_is_fa(profile_text)
+                                     and not _has_fa(last_ai))):
+            # loop died, stayed silent, or answered in the wrong language:
+            # one compact call so the BIG final message is real LLM prose in
+            # the analyst's own language
+            fb = self._fallback_summary(ctx, profile_text, observations,
+                                        round_no, events)
+            if fb:
+                last_ai = fb
         ctx.last_ai = last_ai
 
         # final safety: every active finding grounded + fresh ranks
@@ -336,6 +456,60 @@ class AgentRunner:
                                  for s in cand.sources[:4]]
         ctx.recompute()
         return ctx
+
+    def _fallback_summary(self, ctx: Ctx, profile_text: str,
+                          observations: list[dict], round_no: int,
+                          events) -> str:
+        """One small LLM call that turns the deterministic state into the
+        round's final answer. Used when the ReAct loop died mid-way (gateway
+        504) so the analyst still gets a real prose answer, not a digest."""
+        if events:
+            events({"type": "status", "key": "summarizing"})
+        fa = _is_fa(profile_text) or _is_fa(" ".join(
+            str(o.get("text", "")) for o in (observations or [])))
+        st = ctx.state
+        lines = [(f"Round {round_no}. Asset: "
+                  f"{ctx.asset.product} {ctx.asset.version or ''}").strip()]
+        for f in sorted(st.active.values(), key=lambda x: x.rank)[:8]:
+            lines.append(f"- {f.cve} (rank {f.rank}, {f.applicability_label}, "
+                         f"risk {f.risk}): {f.why[:170]}")
+        if st.ruled_out:
+            lines.append("Ruled out: " + ", ".join(
+                f"{k} [{v.get('reason_key')}]"
+                for k, v in list(st.ruled_out.items())[:15]))
+        for c in st.contradictions[:3]:
+            lines.append(f"Contradiction about {c.get('about')}")
+        for n in st.notes[-3:]:
+            lines.append(f"Note: {str(n)[:160]}")
+        obs = "; ".join(str(o.get("text", ""))[:150]
+                        for o in (observations or [])[:6])
+        messages = [
+            {"role": "system", "content":
+             "You are a CVE validation assistant. Write this round's "
+             "final answer for the analyst from the digest ONLY (invent "
+             "nothing, add no CVE ids). 2-4 short paragraphs: top active "
+             "CVEs and why, what was ruled out and why, contradictions/"
+             "notes, and the next checks to run. Keep CVE ids verbatim. "
+             + ("MUST WRITE ONLY IN PERSIAN (فارسی script). Do NOT write "
+                "English sentences." if fa else
+                "Use the SAME LANGUAGE as the analyst's case text.")},
+            {"role": "user", "content":
+             f"Analyst's case:\n{(profile_text or '')[:900]}\n\n"
+             + (f"New observations: {obs}\n\n" if obs else "")
+             + "Digest:\n" + "\n".join(lines)}]
+        best = ""
+        for attempt in range(3):                # gateway 504s are bursty
+            try:
+                msg = self.llm.invoke(messages, max_tokens=700)
+                txt = str(getattr(msg, "content", "") or "").strip()
+                if txt and (not fa or _has_fa(txt)):
+                    return txt
+                if txt:                         # wrong language: keep as last resort
+                    best = txt
+            except Exception:
+                pass
+            time.sleep(6 * (attempt + 1))
+        return best
 
     @staticmethod
     def trace(ctx: Ctx) -> list[dict]:
