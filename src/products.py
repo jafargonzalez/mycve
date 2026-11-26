@@ -28,7 +28,7 @@ PRODUCTS: list[Product] = [
     Product(
         key="openssh", name="OpenSSH",
         cpe_criteria=("cpe:2.3:a:openbsd:openssh",),
-        banner_patterns=("ssh-2.0-openssh", "openssh_", "sshd"),
+        banner_patterns=("ssh-2.0-openssh", "openssh_", "sshd", "openssh"),
         ports=(22,),
         apt_source_packages=("openssh",),
         advisory_urls=("https://www.openssh.com/releasenotes.html",),
@@ -47,7 +47,7 @@ PRODUCTS: list[Product] = [
     Product(
         key="nginx", name="nginx",
         cpe_criteria=("cpe:2.3:a:f5:nginx", "cpe:2.3:a:nginx:nginx"),
-        banner_patterns=("server: nginx/", "nginx/1."),
+        banner_patterns=("server: nginx/", "nginx/1.", "nginx"),
         ports=(80, 443, 8080),
         apt_source_packages=("nginx",),
         advisory_urls=("https://nginx.org/en/security_advisories.html",),

@@ -1,217 +1,726 @@
-"""Agent tools. Every tool mutates/reads shared context; the LLM plans the order.
+"""Agent tools + deterministic round engine over the Qdrant KB.
 
-Design rules enforced here (security/grounding constraints of the challenge):
-- add_finding refuses CVEs that are not in our KB for the detected product.
-- every finding must cite chunks that really exist (chunk_id validated).
-- no tool ever touches the network target; observations come only from the user.
+The LLM plans; the FACTS and STATE RULES live here:
+
+  facts   : kbmatch (version verdicts, Ubuntu backports, CVSS/KEV, sources)
+  rules   : Ctx.start_round -> observation engine (package upgrades, version
+            confirmations, keyword->precondition claims, exposure risk effects,
+            contradiction/resolve handling, note extraction)
+  guards  : findings only for KB CVEs of this product; sources always have a
+            url/chunk_id; checks destructive=false; out_of_range/distro_fixed
+            never stay active.
+
+`recompute` implements the documented ranking formula (see src.ranking):
+base from the version verdict (Ubuntu-without-package lowers it), capped by
+every required gate that is still an unknown WITH a cap, +0.30 when no
+blocking gate is unknown.
 """
 from __future__ import annotations
 
 import json
+import re
 
 from langchain_core.tools import tool
 
-from . import matching, ranking
+from . import kbmatch, preconditions as pre
+from .assets import Asset
 from .evidence import Finding, Precondition, State
-from .retrieval import Retriever
+from .versions import dpkg_ge, dpkg_vercmp, vercmp
+
+_PKG_OBS = re.compile(r"\b((?:\d+:)?\d[\w.+~]*-(?:\d+:)?[\w.+~]*"
+                      r"(?:ubuntu|deb\d|el\d|ds\d|\+esm|~)[\w.+~]*)")
+_VER_OBS = re.compile(r"\b(\d+\.\d+(?:\.\d+){1,3}(?:[a-z]\d*)?)\b")
+_VER_ANY = re.compile(r"\bv?(\d+(?:\.\d+)+(?:-[.\d.]+)?[a-z]?\d*)")
+_VER_WORD = re.compile(r"نسخه|version|build", re.I)
+_UPGRADE_RX = re.compile(r"upgrade|ارتقا|به.?روزرسان|updated? to", re.I)
+_RESTART = re.compile(r"restart|ری.?استارت|re-?read|بنر جدید|new banner", re.I)
+
+
+def _is_version_pre(p: Precondition) -> bool:
+    low = p.text.lower()
+    return p.key == "version" or "version" in low or "package" in low
 
 
 class Ctx:
-    def __init__(self, con, retriever: Retriever, asset: matching.Asset | None = None):
-        self.con = con
-        self.rt = retriever
+    def __init__(self, client, asset: Asset | None = None,
+                 profile_text: str = ""):
+        self.client = client
         self.asset = asset
+        self.profile_text = profile_text
         self.state = State()
         self.tool_calls = 0
+        self.tokens = 0
+        self.seconds = 0.0
+        self.final = False
+        self.stop_reason = ""
+        self.round_no = 1
+        self.prev_ranks: dict[str, int] = {}
+        self.messages: list = []
+        self.seen_obs: set[str] = set()
+
+    # ---------------------------------------------------------------- facts
+    def candidate(self, cve: str):
+        if self.asset and self.asset.product_key != "unknown":
+            return kbmatch.get_candidate(self.client, self.asset, cve)
+        return None
+
+    def ubuntu_suspect(self) -> bool:
+        return bool(self.asset and self.asset.is_distro
+                    and not self.asset.package_version)
+
+    def base_for(self, cve: str) -> float:
+        cand = self.candidate(cve)
+        base = {"in_range": 0.55, "uncertain": 0.45,
+                "unknown_version": 0.35}.get(
+                    cand.verdict if cand else "uncertain", 0.05)
+        if self.ubuntu_suspect() and cand and cand.verdict in (
+                "in_range", "uncertain", "unknown_version"):
+            base = min(base, 0.30)
+        return base
+
+    def risk_base(self, cve: str) -> float:
+        cand = self.candidate(cve)
+        if not cand:
+            return 5.0
+        base = cand.cvss if cand.cvss is not None else 5.0
+        if cand.kev:
+            base += 0.5
+        return max(0.0, min(9.5, base))
+
+    def risk(self, cve: str) -> float:
+        f = self.state.active.get(cve)
+        return max(0.0, min(10.0, self.risk_base(cve)
+                            + (f.risk_adj if f else 0.0)))
+
+    # ------------------------------------------------- deterministic seeding
+    def seed_candidates(self) -> None:
+        """Round 1: version-match every KB CVE of the product. out_of_range /
+        distro-fixed move straight to ruled_out; the rest become findings with
+        derived preconditions."""
+        cands = kbmatch.build_candidates(self.client, self.asset)
+        for c in cands:
+            if c.verdict == "out_of_range":
+                self.state.rule_out(c.cve, c.why, "version_out_of_range",
+                                    [self.asset.version_from or "profile"])
+                continue
+            if c.verdict == "distro_fixed":
+                self.state.rule_out(
+                    c.cve, c.why,
+                    "distro_fixed" if c.distro_status == "fixed"
+                    else "vendor_patch_applied",
+                    [self.asset.version_from or "profile"])
+                continue
+            if len(self.state.active) >= 12:
+                continue
+            self.state.active[c.cve] = self.build_finding(c)
+
+    def build_finding(self, cand) -> Finding:
+        vp = Precondition(
+            id="p0", text=self._version_text(cand),
+            status="satisfied" if cand.verdict in ("in_range", "uncertain")
+            and self.asset.version else "unknown",
+            required=True, key="version", cap=0.45,
+            claims=({self.asset.version_from: "satisfied"}
+                    if cand.verdict in ("in_range", "uncertain")
+                    and self.asset.version and self.asset.version_from else {}),
+            evidence=[e for e in [self.asset.version_from]
+                      if e and cand.verdict in ("in_range", "uncertain")
+                      and self.asset.version])
+        derived = pre.derive(cand, self.asset, self.profile_text)
+        checks = []
+        for p in derived:
+            if p.status == "unknown":
+                checks.append({
+                    "action": f"verify on the target: {p.text}",
+                    "expect_if_true": "the precondition holds -> CVE applies",
+                    "expect_if_false": "the precondition fails -> CVE does "
+                                       "not apply / lower exposure",
+                    "destructive": False})
+        if vp.status == "unknown":
+            checks.insert(0, {
+                "action": f"confirm the exact running/package version of "
+                          f"{self.asset.product} from its own version page, "
+                          "status command or package manager",
+                "expect_if_true": "inside the affected range listed in the KB",
+                "expect_if_false": "outside the range / already patched",
+                "destructive": False})
+        return Finding(
+            cve=cand.cve, why=f"KB version match: {cand.why}",
+            impact=(cand.title or cand.description[:150])
+                   + (" [CISA KEV]" if cand.kev else ""),
+            preconditions=[vp] + derived, checks=checks[:6],
+            sources=[dict(s, supports="KB version match")
+                     for s in cand.sources[:4]])
+
+    def _version_text(self, cand) -> str:
+        a = self.asset
+        if a.is_distro and cand.distro_fixed_version:
+            return (f"installed package version is older than the Ubuntu fix "
+                    f"{cand.distro_fixed_version} (package version below fix)")
+        fixed = ", ".join(cand.fixed_versions[:3])
+        if fixed:
+            return (f"running version {a.version or '?'} is older than the "
+                    f"fixed version {fixed}")
+        rng = "; ".join(cand.ranges_seen[:3])
+        return (f"running version {a.version or 'unknown'} falls inside the "
+                f"affected range {rng}")
+
+    # ------------------------------------------------------- round bookkeeping
+    def start_round(self, observations: list[dict]) -> None:
+        new = [o for o in observations if o.get("id") not in self.seen_obs]
+        for o in new:
+            self.seen_obs.add(o.get("id", ""))
+            self.state.add_evidence_text(o.get("id", ""), o.get("text", ""))
+        if not new:
+            return
+        for o in new:
+            self._package_obs(o)
+        for o in new:
+            self._upgrade_obs(o)
+        for o in new:
+            self._distro_overlay(resolve=self._has_resolve(new))
+            self._keyword_claims(o)
+            self._exposure_effect(o)
+            self._version_confirm(o)
+            self._note_rules(o)
+        for cve in list(self.state.active):      # version verdict refresh
+            self._re_verdict(cve)
+
+    @staticmethod
+    def _has_resolve(obs: list[dict]) -> bool:
+        return any(_RESTART.search(o.get("text", "")) for o in obs)
+
+    # individual observation passes -------------------------------------------
+    def _package_obs(self, o: dict) -> None:
+        m = _PKG_OBS.search(o.get("text", ""))
+        if not (m and self.asset):
+            return
+        new, cur = m.group(1), self.asset.package_version
+        if not cur or dpkg_vercmp(new, cur) > 0:
+            self.asset.package_version = new
+            self.asset.extra["package_from"] = o.get("id", "")
+
+    def _upgrade_obs(self, o: dict) -> None:
+        """An observation reveals the real running version (upgrade notice or
+        the product's own page/dashboard). Adopt it when newer (upgrade) or
+        when we had no version at all (S06: 'FortiOS v7.2.5' on the dashboard).
+        """
+        txt = o.get("text", "")
+        if not self.asset:
+            return
+        upgrades = bool(_UPGRADE_RX.search(txt))
+        discloses = bool(_VER_WORD.search(txt))
+        if not (upgrades or discloses):
+            return
+        if _PKG_OBS.search(txt) and not upgrades:
+            return                    # dpkg lines belong to _package_obs
+        if discloses and not upgrades and self.asset.version:
+            return                    # only adopt a FIRST version this way
+        found = _VER_ANY.findall(txt)
+        if not found:
+            return
+        cur = self.asset.version
+        best = None
+        for v in found:
+            try:
+                if cur is None or (vercmp(v, cur) > 0
+                                   and (best is None or vercmp(v, best) > 0)):
+                    best = v
+            except Exception:
+                pass
+        if best and (cur is None or best != cur):
+            self.asset.version = best
+            self.asset.extra["version_from_obs"] = o.get("id", "")
+
+    def _re_verdict(self, cve: str) -> None:
+        """Re-run the version verdict after an upgrade; out_of_range -> out."""
+        cand = self.candidate(cve)
+        f = self.state.active.get(cve)
+        if not cand or not f or cand.verdict != "out_of_range":
+            return
+        eid = self.asset.extra.get("version_from_obs", "profile")
+        vp = next((p for p in f.preconditions if _is_version_pre(p)), None)
+        if vp:
+            vp.claims[eid] = "refuted"
+            vp.status = "refuted"
+            if eid not in vp.evidence:
+                vp.evidence.append(eid)
+        self.state.rule_out(cve,
+                            f"version {self.asset.version} is outside the "
+                            f"affected ranges ({cand.why})",
+                            "version_out_of_range",
+                            evidence=[eid] + (vp.evidence if vp else []))
+
+    def _distro_overlay(self, resolve: bool) -> None:
+        a = self.asset
+        if not (a and a.is_distro and a.package_version):
+            return
+        claim = a.extra.get("package_from") or "dpkg"
+        for cve in list(self.state.active):
+            cand = self.candidate(cve)
+            if not cand or cand.distro_status != "fixed" \
+                    or not cand.distro_fixed_version:
+                continue
+            try:
+                if not dpkg_ge(a.package_version, cand.distro_fixed_version):
+                    continue
+            except Exception:
+                continue
+            f = self.state.active[cve]
+            vp = next((p for p in f.preconditions if _is_version_pre(p)), None)
+            banner_ev = _banner_conflict(self, cand)
+            if vp:
+                vp.claims[claim] = "refuted"
+                if f"[{cand.distro_fixed_version}]" not in vp.text:
+                    vp.text += f" [{cand.distro_fixed_version}]"
+                if claim not in vp.evidence:
+                    vp.evidence.append(claim)
+            if banner_ev and not resolve:
+                # banner (running binary) vs dpkg (installed) disagree and
+                # nothing decisive happened yet: unknown + contradiction
+                if vp:
+                    vp.claims.setdefault(banner_ev, "satisfied")
+                    vp.status = "unknown"
+                    if banner_ev not in vp.evidence:
+                        vp.evidence.append(banner_ev)
+                    self.state._settle(f, vp, [{
+                        "cve": cve, "evidence": [banner_ev, claim]}])
+                continue
+            if vp:
+                vp.status = "refuted"
+            self.state.rule_out(
+                cve,
+                f"Ubuntu backport: installed package {a.package_version} is at"
+                f" or above the distro fix {cand.distro_fixed_version}; the "
+                "banner reports the running binary, not the package on disk",
+                "distro_fixed",
+                evidence=[claim] + (vp.evidence if vp else []))
+
+    def _keyword_claims(self, o: dict) -> None:
+        """OBS_MAP -> claims on matching preconditions of active findings."""
+        txt, eid = o.get("text", ""), o.get("id", "")
+        decisive = bool(_RESTART.search(txt))
+        for f in list(self.state.active.values()):
+            for rx, token, claim, _dec in pre.OBS_MAP:
+                if not rx.search(txt):
+                    continue
+                hit = False
+                for p in f.preconditions:
+                    if p.token != token:
+                        continue
+                    hit = True
+                    if claim == "refuted":
+                        p.claims[eid] = "refuted"
+                    else:
+                        p.claims.setdefault(eid, "satisfied")
+                    if eid not in p.evidence:
+                        p.evidence.append(eid)
+                    term = _term_for(token)
+                    if term and term.lower() not in p.text.lower():
+                        p.text = f"{p.text} | {term}"
+                if hit:
+                    for p in f.preconditions:
+                        if p.token == token:
+                            self.state._settle(f, p, [{
+                                "cve": f.cve, "resolve": decisive}])
+                    break
+
+    def _exposure_effect(self, o: dict) -> None:
+        txt = (o.get("text") or "").lower()
+        delta = 0.0
+        if re.search(r"two.?factor|2fa|دومرحله", txt):
+            delta = -0.5
+        if re.search(r"only|فقط|internal|داخل|زیرشبکه|sub ?net|only port"
+                     r"|بسته است", txt):
+            delta = min(delta, -1.0) if delta else -1.0
+        if re.search(r"anonymous|ناشناس", txt) and re.search(
+                r"فعال|enabled|allow|باز|دارد", txt):
+            delta = 0.5
+        if not delta:
+            return
+        eid = o.get("id", "")
+        for f in self.state.active.values():
+            if any(eid in p.evidence for p in f.preconditions):
+                continue
+            f.risk_adj = max(-4.0, min(4.0, f.risk_adj + delta))
+
+    def _version_confirm(self, o: dict) -> None:
+        """Product's own page confirms the running version -> satisfies an
+        unknown version precondition (S03 System Information 7.10.2)."""
+        txt = o.get("text", "")
+        if _PKG_OBS.search(txt) or not self.asset or not self.asset.version:
+            return
+        if not re.search(r"version|نسخه|build|information", txt, re.I):
+            return
+        if self.asset.version not in txt:
+            return
+        eid = o.get("id", "")
+        for f in self.state.active.values():
+            vp = next((p for p in f.preconditions if _is_version_pre(p)), None)
+            if vp and vp.status == "unknown":
+                vp.claims.setdefault(eid, "satisfied")
+                vp.status = "satisfied"
+                if eid not in vp.evidence:
+                    vp.evidence.append(eid)
+
+    def _note_rules(self, o: dict) -> None:
+        txt = o.get("text", "")
+        for rx, note in pre.NOTE_RX:
+            if rx.search(txt) and note not in self.state.notes:
+                self.state.notes.append(note)
+
+    # ---------------------------------------------------------------- ranking
+    def recompute(self) -> None:
+        from . import ranking
+        # required-refuted findings move to ruled_out (deterministic)
+        for cve in list(self.state.active):
+            f = self.state.active[cve]
+            ref = next((p for p in f.preconditions
+                        if p.required and p.status == "refuted"), None)
+            if ref:
+                key = ("vendor_patch_applied" if ref.plugin
+                       else "precondition_refuted")
+                self.state.rule_out(
+                    cve, f"precondition refuted: {ref.text}"
+                    + (f" ({'; '.join(ref.evidence)})" if ref.evidence else ""),
+                    key, evidence=ref.evidence)
+        for f in self.state.active.values():
+            f.risk = self.risk(f.cve)
+            base = self.base_for(f.cve)
+            if any(p.status == "unknown" and p.required
+                   and len(p.claims) >= 2
+                   and {"satisfied", "refuted"}
+                   <= set(p.claims.values())
+                   for p in f.preconditions):
+                base = max(base, 0.45)   # unresolved contradiction: undecided
+            req = [p for p in f.preconditions if p.required]
+            blocking = [p for p in req if p.status == "unknown"
+                        and (p.cap is not None or _is_version_pre(p))]
+            app = base
+            why_bits = []
+            if any(_is_version_pre(p) for p in blocking):
+                app = min(app, 0.45)
+                why_bits.append("version evidence not yet confirmed")
+            caps = [p.cap for p in blocking if p.cap is not None]
+            if caps:
+                app = min(app, min(caps))
+                why_bits.append(f"{len(caps)} required gate(s) unproven")
+            if not blocking:
+                app += 0.30
+                why_bits.append("all required gates hold")
+            f.applicability = max(0.02, min(0.98, app))
+            cand = self.candidate(f.cve)
+            if cand and cand.verdict == "unknown_version" \
+                    and f.applicability < 0.45:
+                f.applicability_label = "unknown"
+            else:
+                f.applicability_label = ranking.label_for(f.applicability)
+            f.why = re.sub(r" \| applicability: .*$", "", f.why)
+            f.why = (f.why.rstrip(". |")
+                     + " | applicability: " + "; ".join(why_bits)).strip()
+        ranking.order(self.state)
 
 
+def _banner_conflict(ctx: Ctx, cand) -> str | None:
+    a = ctx.asset
+    rev = a.extra.get("banner_revision") if a else None
+    if not rev or not cand.distro_fixed_version:
+        return None
+    if rev == cand.distro_fixed_version.split("-", 1)[-1]:
+        return None
+    vf = a.version_from or ""
+    return vf if "banner" in vf else None
+
+
+_TERM_BY_TOKEN = {
+    "require_all_denied": "Require all denied",
+    "mod_cgi": "mod_cgi (cgid_module)",
+    "resolver": "resolver directive",
+    "mp4": "mp4 module (nginx-extras)",
+    "cli": "CLI",
+    "anonymous": "anonymous Overall/Read access",
+    "two_factor": "two-factor authentication (2FA)",
+    "ssl_vpn": "SSL-VPN",
+    "gateway": "Gateway (AAA/VPN vserver)",
+    "openwire": "OpenWire port 61616",
+    "patch_plugin": "security patch plugin",
+    "glibc": "glibc",
+    "self_hosted": "self-hosted Server/Data Center",
+    "authenticated": "authenticated access",
+}
+
+
+def _term_for(token: str) -> str:
+    return _TERM_BY_TOKEN.get(token, "")
+
+
+# ----------------------------------------------------------------- agent tools
 def build_tools(ctx: Ctx):
-    con, rt, st = ctx.con, ctx.rt, ctx.state
+    client, st = ctx.client, ctx.state
 
     @tool
     def kb_search(query: str) -> str:
-        """Hybrid semantic+keyword search over the local knowledge base
-        (NVD records, Ubuntu/Debian trackers, vendor advisories).
-        Returns top chunks with chunk_id, source, url and text."""
+        """Hybrid semantic+keyword search over the local vulnerability KB
+        (NVD, Ubuntu trackers, vendor advisories, CVE.org, GHSA, KEV).
+        Returns chunks with chunk_id, cve, source, url and text. Scoped to
+        the detected product when one is known, otherwise the whole KB."""
         ctx.tool_calls += 1
-        hits = rt.search(query, k=8, backend="local")
-        return json.dumps([{
-            "chunk_id": h.chunk_id, "source": h.source, "url": h.url,
-            "text": h.text[:700]} for h in hits], ensure_ascii=False)
+        pk = ctx.asset.product_key if (ctx.asset
+                                       and ctx.asset.product_key != "unknown") \
+            else None
+        return json.dumps(kbmatch.search_kb(client, query, product_key=pk,
+                                            limit=8), ensure_ascii=False)
 
     @tool
-    def list_product_cves(product_key: str) -> str:
-        """Deterministically match the detected asset's version against every
-        KB CVE of this product. Returns which are in-range, Ubuntu backport
-        status, conflicts between sources, and the fixed version if known."""
+    def set_asset(product_key: str, version: str = "",
+                  package_version: str = "") -> str:
+        """Override the auto-detected asset when recognition missed or picked
+        the wrong product (e.g. free text the parser did not understand).
+        product_key MUST be one of the catalog keys; then re-run
+        list_product_cves. This is the escape hatch - use it instead of
+        giving up when the detected product is 'unknown'."""
         ctx.tool_calls += 1
-        if not ctx.asset:
-            return json.dumps({"error": "call set_asset first"})
-        ms = matching.match_asset(con, ctx.asset)
-        out = []
-        for m in ms:
-            if not m.in_range:
+        from .products import BY_KEY
+        pk = product_key.strip().lower()
+        if pk not in BY_KEY:
+            return json.dumps({"error": f"unknown product_key '{pk}'",
+                               "catalog": sorted(BY_KEY)}, ensure_ascii=False)
+        a = ctx.asset or Asset(product_key="unknown", product="unknown")
+        a.product_key, a.product = pk, BY_KEY[pk].name
+        if version:
+            a.version = version.strip()
+            a.version_from = a.version_from or "profile:agent"
+        if package_version:
+            a.package_version = package_version.strip()
+        a.confidence = max(a.confidence, 0.6)
+        ctx.asset = a
+        fresh = not ctx.state.active and not ctx.state.ruled_out
+        if fresh:
+            ctx.seed_candidates()
+        else:
+            ctx.recompute()
+        return json.dumps({"asset": {"product": a.product, "version": a.version,
+                                     "package_version": a.package_version},
+                           "seeded": fresh,
+                           "active": list(ctx.state.active)[:20],
+                           "ruled_out": len(ctx.state.ruled_out)},
+                          ensure_ascii=False)
+
+    @tool
+    def list_product_cves() -> str:
+        """Deterministically match the detected asset against EVERY KB CVE of
+        its product: verdict (in_range|uncertain|unknown_version|no_range),
+        cvss, kev, Ubuntu distro status, why, ranges, source conflicts.
+        out_of_range / distro-fixed rows are already ruled out."""
+        ctx.tool_calls += 1
+        if not ctx.asset or ctx.asset.product_key == "unknown":
+            return json.dumps({"error": "no asset"})
+        cands = kbmatch.build_candidates(client, ctx.asset)
+        done, briefs = 0, []
+        for c in cands:
+            if c.verdict in ("out_of_range", "distro_fixed"):
+                done += 1
                 continue
-            row = con.execute(
-                "SELECT cvss, kev, description FROM cves WHERE id=?",
-                (m.cve,)).fetchone()
-            out.append({"cve": m.cve, "cvss": row[0], "kev": bool(row[1]),
-                        "backport_fixed": m.backport_fixed,
-                        "distro_fixed": m.distro_fixed,
-                        "conflicts": m.conflicts,
-                        "why": m.why,
-                        "description": (row[2] or "")[:300]})
-        return json.dumps(out[:40], ensure_ascii=False)
+            if len(briefs) < 40:
+                briefs.append({**c.brief(),
+                               "conflicts": c.conflict_notes[:2]})
+        return json.dumps({"ruled_out_already": done, "candidates": briefs},
+                          ensure_ascii=False)
 
     @tool
     def get_cve(cve_id: str) -> str:
-        """Full KB record for one CVE: version ranges, CVSS, KEV flag,
-        sources, references, distro backport statuses."""
+        """Full KB view of one CVE for the detected asset: verdict + why,
+        version ranges per source, CVSS/KEV, Ubuntu backport status, fixed
+        versions, source list with urls/chunk_ids, description."""
         ctx.tool_calls += 1
-        row = con.execute(
-            "SELECT description, cvss, kev, sources, cpe_matches, references_json"
-            " FROM cves WHERE id=?", (cve_id,)).fetchone()
-        if not row:
-            return json.dumps({"error": f"{cve_id} not in knowledge base"})
-        ds = con.execute(
-            "SELECT release, src_package, status, fixed_version FROM distro_status"
-            " WHERE cve_id=? AND distro='ubuntu'", (cve_id,)).fetchall()
+        cand = ctx.candidate(cve_id.strip().upper())
+        if not cand:
+            return json.dumps({"error": f"{cve_id} not in KB for "
+                                        f"{ctx.asset.product_key}; never cite "
+                                        "CVEs the KB did not return"})
         return json.dumps({
-            "id": cve_id, "description": row[0][:1200], "cvss": row[1],
-            "kev": bool(row[2]), "sources": json.loads(row[3] or "[]"),
-            "ranges": json.loads(row[4] or "[]"),
-            "references": json.loads(row[5] or "[]")[:10],
-            "ubuntu_status": [dict(zip(
-                ("release", "package", "status", "fixed"), d)) for d in ds],
-        }, ensure_ascii=False)
+            "cve": cand.cve, "verdict": cand.verdict, "why": cand.why,
+            "cvss": cand.cvss, "kev": cand.kev, "severity": cand.severity,
+            "title": cand.title, "distro": cand.distro_status,
+            "distro_fixed_version": cand.distro_fixed_version,
+            "fixed_versions": cand.fixed_versions, "ranges": cand.ranges_seen,
+            "conflicts": cand.conflict_notes, "vuln_types": cand.vuln_types,
+            "cwe": cand.cwe, "description": cand.description[:1200],
+            "sources": cand.sources}, ensure_ascii=False)
 
     @tool
     def read_chunks(chunk_ids: str) -> str:
-        """Read the exact KB chunks (comma separated chunk_ids) that back a
-        claim. Use before citing a source."""
+        """Read the exact KB chunks (comma separated chunk_ids) behind a claim
+        before citing them."""
         ctx.tool_calls += 1
         out = []
         for cid in [c.strip() for c in chunk_ids.split(",") if c.strip()][:8]:
-            row = con.execute(
-                "SELECT c.text, d.source, d.url FROM chunks c "
-                "JOIN docs d ON d.id=c.doc_id WHERE c.id=?", (cid,)).fetchone()
-            if row:
-                out.append({"chunk_id": cid, "source": row[1], "url": row[2],
-                            "text": row[0][:900]})
-            else:
-                out.append({"chunk_id": cid, "error": "unknown chunk"})
+            pt = kbmatch.point_by_chunk(client, cid)
+            out.append(pt or {"chunk_id": cid, "error": "unknown chunk"})
         return json.dumps(out, ensure_ascii=False)
 
     @tool
-    def add_finding(cve_id: str, why: str, applicability_label: str,
-                    preconditions_json: str, checks_json: str,
-                    sources_json: str) -> str:
-        """Record a candidate CVE with preconditions, non-destructive checks and
-        sources. Rules:
-        - applicability_label: high|medium|low|unknown (how likely it applies)
-        - preconditions_json: [{"text": "...", "status": "satisfied|refuted|
-          unknown|not_applicable", "required": true/false,
-          "evidence": ["profile:banner"]}]
-        - checks_json: [{"for": ["p1"], "action": "concrete non-destructive
-          check", "expect_if_true": "...", "expect_if_false": "..."}]
-        - sources_json: [{"chunk_id": "...", "supports": "which claim"}] —
-          chunk_ids must exist (verify with kb_search/read_chunks first).
-        Preconditions texts must reuse the key terms from the advisory
-        (module names, config directives, endpoints) so later observations
-        match them."""
+    def add_finding(cve_id: str, why: str, preconditions_json: str,
+                    checks_json: str, sources_json: str) -> str:
+        """Record a candidate CVE for the detected asset (preconditions are
+        merged with the deterministically derived ones).
+        preconditions_json: [{"token": "cli|mod_cgi|resolver|mp4|... (reuse a
+          derived token if it fits)", "text": "...", "status":
+          "satisfied|refuted|unknown", "required": true/false, "key":
+          "version|module|config|endpoint|access|network", "evidence":
+          ["profile:banner", "o1"]}]
+        checks_json: [{"action": "...", "expect_if_true": "...",
+          "expect_if_false": "...", "also_resolves": ["CVE-..."]}]
+        sources_json: [{"source": "nvd", "url": "...", "chunk_id": "...",
+          "supports": "which claim"}] (from get_cve/read_chunks)."""
         ctx.tool_calls += 1
         cve_id = cve_id.strip().upper()
-        row = con.execute("SELECT product_key, cvss, kev FROM cves WHERE id=?",
-                          (cve_id,)).fetchone()
-        if not row:
-            return json.dumps({"error": f"{cve_id} not in knowledge base; "
-                                        "never cite CVEs that are not in the KB"})
-        if ctx.asset and row[0] and row[0] != ctx.asset.product_key:
-            return json.dumps({"error": f"{cve_id} belongs to {row[0]}, "
-                                        f"not {ctx.asset.product_key} (product mismatch)"})
+        if not ctx.asset:
+            return json.dumps({"error": "no asset"})
+        cand = ctx.candidate(cve_id)
+        if not cand:
+            return json.dumps({"error": f"{cve_id} not in KB for "
+                                        f"{ctx.asset.product_key}; never invent "
+                                        "CVE ids"})
+        if cve_id in st.ruled_out and cve_id not in st.active:
+            return json.dumps({"error": f"{cve_id} was ruled out "
+                                        f"({st.ruled_out[cve_id]['reason_key']})"
+                                        " by deterministic matching"})
         try:
             pcs = json.loads(preconditions_json)
             checks = json.loads(checks_json)
             srcs = json.loads(sources_json)
         except json.JSONDecodeError as e:
             return json.dumps({"error": f"bad JSON: {e}"})
+        known = {s["chunk_id"]: s for s in cand.sources}
+        clean_srcs = []
         for s in srcs:
-            if not s.get("chunk_id"):
-                return json.dumps({"error": "every source needs a chunk_id "
-                                            "(from kb_search/read_chunks)"})
-            if not con.execute("SELECT 1 FROM chunks WHERE id=?",
-                               (s["chunk_id"],)).fetchone():
-                return json.dumps({"error": f"unknown chunk_id {s['chunk_id']}; "
-                                            "look it up with kb_search/read_chunks"})
-        f = Finding(cve=cve_id, why=why,
-                    applicability_label=applicability_label,
-                    preconditions=[Precondition(
-                        id=f"p{i+1}", text=p.get("text", ""),
-                        status=p.get("status", "unknown"),
-                        required=bool(p.get("required", True)),
-                        evidence=list(p.get("evidence", [])))
-                        for i, p in enumerate(pcs)],
+            ref = known.get(s.get("chunk_id") or "")
+            url = s.get("url") or (ref or {}).get("url") or ""
+            name = s.get("source") or (ref or {}).get("source") or "?"
+            if not url and not s.get("chunk_id"):
+                return json.dumps({"error": "every source needs url or "
+                                            "chunk_id from get_cve/read_chunks"})
+            clean_srcs.append({"source": name, "url": url,
+                               "chunk_id": s.get("chunk_id") or "",
+                               "supports": s.get("supports", "")})
+        if not clean_srcs:
+            clean_srcs = [dict(s, supports="KB match")
+                          for s in cand.sources[:4]]
+        existing = ctx.state.active.get(cve_id)
+        pre_list = list(existing.preconditions) if existing else \
+            ctx.build_finding(cand).preconditions
+        by_token = {p.token: p for p in pre_list if p.token}
+        for p in pcs:
+            tok = p.get("token") or ""
+            target = by_token.get(tok)
+            if target is None:
+                target = Precondition(id=f"x{len(pre_list)}",
+                                      text=p.get("text", ""), token=tok,
+                                      key=p.get("key", ""))
+                pre_list.append(target)
+                by_token[tok] = target
+            stt = p.get("status", target.status)
+            if stt in ("satisfied", "refuted"):
+                target.status = stt
+                for e in p.get("evidence", []):
+                    target.claims[e] = stt
+            for e in p.get("evidence", []):
+                if e not in target.evidence:
+                    target.evidence.append(e)
+        f = Finding(cve=cve_id,
+                    why=why or (f"KB version match: {cand.why}"),
+                    preconditions=pre_list,
                     checks=[{**c, "destructive": False} for c in checks],
-                    sources=srcs)
-        row2 = con.execute("SELECT description FROM cves WHERE id=?", (cve_id,)).fetchone()
-        f.impact = (row2[0] or "")[:160] if row2 else ""
+                    sources=clean_srcs,
+                    impact=(cand.title or cand.description[:150])
+                           + (" [CISA KEV]" if cand.kev else ""))
         st.active[cve_id] = f
-        return json.dumps({"ok": cve_id, "preconditions": len(f.preconditions),
-                           "active": len(st.active)})
+        return json.dumps({"ok": cve_id, "verdict": cand.verdict,
+                           "preconditions": len(pre_list),
+                           "active": len(st.active)}, ensure_ascii=False)
 
     @tool
     def apply_updates(updates_json: str, notes_json: str = "[]") -> str:
-        """Apply the user's observation results.
-        updates_json: [{"cve": "CVE-...", "precondition_text": "substring",
-        "status": "satisfied|refuted|unknown|not_applicable",
-        "evidence": ["o1"], "raw": "the user sentence"}]
-        Notes for anything outside CVE status (e.g. signs of past compromise)."""
+        """Refine what the deterministic observation engine already did.
+        updates_json: [{"cve": "CVE-...", "token": "require_all_denied|cli|
+          resolver|mp4|openwire|...", "status": "satisfied|refuted|unknown",
+          "evidence": ["o1"], "resolve": true ONLY after a decisive fix /
+          restart / verified workaround}]
+        notes_json: non-CVE facts the analyst must know.
+        The engine already handled: package version -> Ubuntu backport,
+        upgrades -> re-verdict, keyword claims, exposure risk effects, notes.
+        Use 'resolve': true when the analyst VERIFIED a workaround (checked
+        the portal/config themselves) - a hearsay claim is NOT decisive.
+        A confirmed vendor patch plugin gives reason_key
+        vendor_patch_applied automatically."""
         ctx.tool_calls += 1
         try:
             updates = json.loads(updates_json)
             notes = json.loads(notes_json) if notes_json else []
         except json.JSONDecodeError as e:
             return json.dumps({"error": f"bad JSON: {e}"})
-        newly = st.apply_updates(updates)
+        for u in updates:
+            f = st.active.get(str(u.get("cve", "")).upper())
+            if not f:
+                continue
+            tok = u.get("token") or ""
+            pid = u.get("precondition_id")
+            ptext = (u.get("precondition_text") or "").lower()
+            claim = u.get("status", "unknown")
+            ev = [str(e) for e in (u.get("evidence") or [])]
+            decisive = bool(u.get("resolve"))
+            if pre.PATCH_OBS.search(
+                    " ".join(st.evidence_texts.get(e, "") for e in ev)):
+                u.setdefault("reason_key", "vendor_patch_applied")
+            for p in f.preconditions:
+                if (tok and p.token == tok) or (pid and p.id == pid) or (
+                        ptext and ptext in p.text.lower()):
+                    if claim in ("satisfied", "refuted"):
+                        for e in ev or [f"claim{len(p.claims) + 1}"]:
+                            p.claims[e] = claim
+                    for e in ev:
+                        if e not in p.evidence:
+                            p.evidence.append(e)
+                    st._settle(f, p, [dict(u, resolve=decisive)])
+        if ctx.asset and ctx.asset.is_distro and ctx.asset.package_version:
+            ctx._distro_overlay(any(u.get("resolve") for u in updates))
         for n in notes:
-            st.notes.append(str(n))
-        return json.dumps({"ruled_out_now": newly, "active": list(st.active),
-                           "contradictions": len(st.contradictions)})
+            if str(n) not in st.notes:
+                st.notes.append(str(n))
+        ctx.recompute()
+        return json.dumps({"active": list(st.active),
+                           "ruled_out": {k: v["reason_key"]
+                                         for k, v in st.ruled_out.items()},
+                           "contradictions": len(st.contradictions)},
+                          ensure_ascii=False)
 
     @tool
-    def rule_out(cve_id: str, reason: str, reason_key: str = "other") -> str:
-        """Move a CVE to the ruled-out list. reason_key:
-        version_out_of_range | distro_fixed | vendor_patch_applied |
-        precondition_refuted | product_mismatch | other."""
+    def rule_out(cve_id: str, reason: str,
+                 reason_key: str = "precondition_refuted",
+                 evidence_json: str = "[]") -> str:
+        """Move a CVE to ruled_out. reason_key: version_out_of_range |
+        distro_fixed | vendor_patch_applied | precondition_refuted |
+        product_mismatch | other. NEVER rule out on an unverified workaround
+        claim - keep the finding and note the claim instead."""
         ctx.tool_calls += 1
-        st.rule_out(cve_id.strip().upper(), reason, reason_key)
+        cve_id = cve_id.strip().upper()
+        try:
+            ev = json.loads(evidence_json) if evidence_json else []
+        except json.JSONDecodeError:
+            ev = []
+        st.rule_out(cve_id, reason, reason_key, evidence=ev)
+        ctx.recompute()
         return json.dumps({"ruled_out": cve_id, "active": len(st.active)})
 
     @tool
     def recompute_ranking() -> str:
-        """Recompute applicability + ranks from current precondition state.
-        Call after any add_finding/apply_updates."""
+        """Recompute applicability + risk + ranks from the current state. Call
+        after add_finding / apply_updates / rule_out."""
         ctx.tool_calls += 1
-        for f in st.active.values():
-            base = ranking.base_applicability(True, False)
-            row = con.execute("SELECT kev, cvss FROM cves WHERE id=?",
-                              (f.cve,)).fetchone()
-            if row:
-                f.risk = ranking.risk_score(row[1], bool(row[0]))
-                if row[0]:
-                    f.impact = (f.impact + " [CISA KEV]").strip()
-            # distro suspicion lowers the base (banner version alone lies)
-            if ctx.asset and ctx.asset.is_distro:
-                ds = con.execute("SELECT 1 FROM distro_status WHERE cve_id=? "
-                                 "AND distro='ubuntu' LIMIT 1", (f.cve,)).fetchone()
-                if ds:
-                    base = ranking.base_applicability(True, True)
-            app, why = ranking.applicability_from_preconditions(base, f)
-            f.applicability = app
-            f.applicability_label = ranking.label_for(app)
-            f.why = (f.why.rstrip(".") + f" | applicability: {why}").strip()
-        ranks = ranking.order(st)
-        return json.dumps(ranks, ensure_ascii=False)
+        ctx.recompute()
+        from . import ranking
+        return json.dumps(ranking.order(ctx.state), ensure_ascii=False)
 
-    return [kb_search, list_product_cves, get_cve, read_chunks,
+    return [kb_search, set_asset, list_product_cves, get_cve, read_chunks,
             add_finding, apply_updates, rule_out, recompute_ranking]
