@@ -25,7 +25,7 @@ from langchain_core.tools import tool
 from . import kbmatch, preconditions as pre
 from .assets import Asset
 from .evidence import Finding, Precondition, State
-from .versions import dpkg_ge, dpkg_vercmp, vercmp
+from .versions import dpkg_ge, dpkg_lt, dpkg_vercmp, vercmp
 
 _PKG_OBS = re.compile(r"\b((?:\d+:)?\d[\w.+~]*-(?:\d+:)?[\w.+~]*"
                       r"(?:ubuntu|deb\d|el\d|ds\d|\+esm|~)[\w.+~]*)")
@@ -77,8 +77,25 @@ class Ctx:
                     cand.verdict if cand else "uncertain", 0.05)
         if self.ubuntu_suspect() and cand and cand.verdict in (
                 "in_range", "uncertain", "unknown_version"):
-            base = min(base, 0.30)
+            from . import ranking as _rk
+            if self._banner_older_than_fix(cand):
+                # banner revision predates the Ubuntu fix: the running binary
+                # really is older than the backport -> solid in-range signal
+                base = min(base, _rk.UBUNTU_REV_BASE)
+            else:
+                base = min(base, _rk.UBUNTU_SUSPECT_BASE)
         return base
+
+    def _banner_older_than_fix(self, cand) -> bool:
+        a = self.asset
+        rev = (a.extra or {}).get("banner_revision") if a else None
+        fix = getattr(cand, "distro_fixed_version", None)
+        if not (rev and fix):
+            return False
+        try:
+            return dpkg_lt(rev.split("-", 1)[-1], fix.split("-", 1)[-1])
+        except Exception:
+            return False
 
     def risk_base(self, cve: str) -> float:
         cand = self.candidate(cve)
@@ -391,13 +408,20 @@ class Ctx:
         for f in self.state.active.values():
             f.risk = self.risk(f.cve)
             base = self.base_for(f.cve)
-            if any(p.status == "unknown" and p.required
-                   and len(p.claims) >= 2
-                   and {"satisfied", "refuted"}
-                   <= set(p.claims.values())
-                   for p in f.preconditions):
+            undecided = any(p.status == "unknown" and p.required
+                            and len(p.claims) >= 2
+                            and {"satisfied", "refuted"}
+                            <= set(p.claims.values())
+                            for p in f.preconditions)
+            if undecided:
                 base = max(base, 0.45)   # unresolved contradiction: undecided
             req = [p for p in f.preconditions if p.required]
+            stale_sat = [p for p in req if p.status == "satisfied"
+                         and len(p.claims) >= 2
+                         and {"satisfied", "refuted"}
+                         <= set(p.claims.values())]
+            for p in stale_sat:          # contradictory claims -> not settled
+                p.status = "unknown"
             blocking = [p for p in req if p.status == "unknown"
                         and (p.cap is not None or _is_version_pre(p))]
             app = base
@@ -431,9 +455,10 @@ def _banner_conflict(ctx: Ctx, cand) -> str | None:
     if not rev or not cand.distro_fixed_version:
         return None
     if rev == cand.distro_fixed_version.split("-", 1)[-1]:
-        return None
-    vf = a.version_from or ""
-    return vf if "banner" in vf else None
+        return None                       # banner agrees with the distro fix
+    # banner_revision only exists when the version was read from a banner-like
+    # string, so it contradicts an installed dpkg package at another revision
+    return a.version_from or (a.extra or {}).get("os_from") or "profile"
 
 
 _TERM_BY_TOKEN = {

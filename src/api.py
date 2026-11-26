@@ -9,6 +9,10 @@ Endpoints
   POST /api/session/{id}/next send the scenario's next observation batch
   GET  /api/session/{id}      current report + state
   GET  /api/session/{id}/trace  agent tool-call trace
+  POST /api/scenario          upload scenario files (profile/obs1/obs2/expected)
+  POST /api/scenario/run      {key|scenario, mode} -> 3 rounds + run_eval score
+  POST /api/score             {key, mode} -> rescore existing round_N.json files
+  GET  /api/eval/file         ?mode=&key=&round= -> download one report JSON
   GET  /api/kb/search         hybrid KB search (q, product, limit)
   GET  /api/kb/chunk/{cid}    provenance for one chunk (url/raw_ref)
 
@@ -26,7 +30,7 @@ import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
@@ -440,6 +444,152 @@ def create_app() -> FastAPI:
             return {"trace": [], "note": "baseline mode has no LLM trace"}
         from .agent import AgentRunner
         return {"trace": AgentRunner.trace(sess.ctx)}
+
+    # ------------------------------------- scenario upload + eval (§9, headless)
+    UPLOAD = config.DATA_DIR / "uploaded"
+    QUICK = config.ROOT / "out" / "quick"
+
+    def _safe(name: str) -> str:
+        if "/" in name or "\\" in name or ".." in name:
+            raise HTTPException(400, f"bad name: {name!r}")
+        return name
+
+    def _prep_scen_src(sdir: Path, key: str) -> Path:
+        """Copy scenario files into out/quick/_scen/<key>/ so run_eval can
+        find expected.json beside the predictions it scores."""
+        sroot = QUICK / "_scen" / key
+        sroot.mkdir(parents=True, exist_ok=True)
+        for f in ("profile.json", "observations_1.json",
+                  "observations_2.json", "expected.json"):
+            if (sdir / f).exists():
+                (sroot / f).write_bytes((sdir / f).read_bytes())
+        return sroot
+
+    @app.get("/api/scenario/list")
+    def scenario_list():
+        up = sorted(p.name for p in UPLOAD.iterdir()
+                    if p.is_dir() and (p / "profile.json").exists()) \
+            if UPLOAD.exists() else []
+        return {"uploaded": up}
+
+    @app.post("/api/scenario")
+    async def scenario_upload(key: str = Form(""),
+                              profile: UploadFile = File(...),
+                              observations_1: UploadFile | None = File(None),
+                              observations_2: UploadFile | None = File(None),
+                              expected: UploadFile | None = File(None)):
+        """Upload the challenge's scenario files (multipart). Returns a key
+        for /api/scenario/run."""
+        import re as _re
+        raw = await profile.read()
+        try:
+            prof = json.loads(raw.decode("utf-8-sig"))
+        except Exception as e:
+            raise HTTPException(400, f"profile.json is not valid JSON: {e}")
+        if not str(prof.get("input_text", "")).strip():
+            raise HTTPException(400,
+                                "profile.json needs a non-empty input_text")
+        stem = _re.sub(r"[^A-Za-z0-9_.-]+", "_",
+                       (key or Path(profile.filename or "scenario").stem))[:40] \
+            or "scenario"
+        if stem == "profile":
+            stem = "uploaded"
+        key = f"{stem}_{uuid.uuid4().hex[:6]}"
+        d = UPLOAD / key
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "profile.json").write_bytes(raw)
+        got = {"profile": True}
+        for name, up in (("observations_1", observations_1),
+                         ("observations_2", observations_2),
+                         ("expected", expected)):
+            if up is None:
+                continue
+            b = await up.read()
+            try:
+                json.loads(b.decode("utf-8-sig"))
+            except Exception as e:
+                raise HTTPException(400, f"{name} is not valid JSON: {e}")
+            (d / f"{name}.json").write_bytes(b)
+            got[name] = True
+        return {"key": key, "files": got,
+                "run": f'POST /api/scenario/run {{"key": "{key}", '
+                       f'"mode": "agent"}}'}
+
+    @app.post("/api/scenario/run")
+    def scenario_run(body: dict):
+        """One call = full 3-round protocol + official run_eval score.
+        Writes out/quick/<mode>/<key>/round_N.json (eval-ready layout)."""
+        from . import evaluate as ev
+        mode = str(body.get("mode", "agent"))
+        if mode not in ("agent", "baseline"):
+            raise HTTPException(400, "mode must be agent or baseline")
+        if body.get("key"):
+            sdir = UPLOAD / _safe(str(body["key"]))
+        elif body.get("scenario"):
+            sdir = config.SCENARIOS_DIR / _safe(str(body["scenario"]))
+        else:
+            raise HTTPException(400, "key or scenario is required")
+        if not (sdir / "profile.json").exists():
+            raise HTTPException(404, f"scenario not found: {sdir.name}")
+        key = sdir.name
+        t0 = time.time()
+        reps, pred = ev.run_scenario(key, sdir, QUICK / mode, mode)
+        out: dict = {"key": key, "mode": mode,
+                     "seconds": round(time.time() - t0, 1),
+                     "pred_dir": str(pred),
+                     "rounds": [{"round": r["round"], "status": r["status"],
+                                 "findings": len(r["findings"]),
+                                 "ruled_out": len(r["ruled_out"]),
+                                 "usage": r["usage"]} for r in reps],
+                     "files": [str(pred / f"round_{n}.json")
+                               for n in (1, 2, 3)]}
+        if (sdir / "expected.json").exists():
+            _prep_scen_src(sdir, key)
+            res = ev.score(QUICK / mode, QUICK / "_scen")
+            srow = res["scenarios"].get(key, {})
+            out["score"] = {
+                "scenario_score": srow.get("score", 0.0),
+                "all_uploaded_overall": res["overall"],
+                "per_round": {str(n): srow.get("rounds", {}).get(n, {})
+                              .get("score") for n in (1, 2, 3)},
+                "round_detail": {str(n): {k: v for k, v in
+                                          srow.get("rounds", {}).get(n, {})
+                                          .items() if k != "usage"}
+                                 for n in (1, 2, 3)},
+                "errors": srow.get("errors", []),
+                "table": res["table"]}
+        return out
+
+    @app.post("/api/score")
+    def score_only(body: dict):
+        """Score already-written out/quick/<mode>/<key>/round_N.json files."""
+        from . import evaluate as ev
+        mode = str(body.get("mode", "agent"))
+        key = _safe(str(body.get("key", "")))
+        if not (QUICK / mode / key).is_dir():
+            raise HTTPException(404, f"no predictions under {QUICK / mode / key}")
+        if not (QUICK / "_scen" / key / "expected.json").exists():
+            raise HTTPException(404, f"no expected.json for {key} "
+                                     "(upload it with /api/scenario)")
+        res = ev.score(QUICK / mode, QUICK / "_scen")
+        srow = res["scenarios"].get(key, {})
+        return {"key": key, "mode": mode,
+                "scenario_score": srow.get("score", 0.0),
+                "all_uploaded_overall": res["overall"],
+                "per_round": {str(n): srow.get("rounds", {}).get(n, {})
+                              .get("score") for n in (1, 2, 3)},
+                "round_detail": {str(n): {k: v for k, v in
+                                          srow.get("rounds", {}).get(n, {})
+                                          .items() if k != "usage"}
+                                 for n in (1, 2, 3)},
+                "errors": srow.get("errors", []), "table": res["table"]}
+
+    @app.get("/api/eval/file")
+    def eval_file(mode: str, key: str, round: int):
+        f = QUICK / _safe(mode) / _safe(key) / f"round_{int(round)}.json"
+        if not f.exists():
+            raise HTTPException(404, f"{f} not found")
+        return FileResponse(f, filename=f"{key}_round_{round}.json")
 
     # ------------------------------------------------------------- KB explorer
     @app.get("/api/kb/search")

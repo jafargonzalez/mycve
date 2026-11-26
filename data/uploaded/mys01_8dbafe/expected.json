@@ -1,0 +1,128 @@
+{
+  "scenario": "S01_openssh_ubuntu_restart",
+  "title": "OpenSSH روی Ubuntu: بسته وصله شده ولی سرویس قدیمی هنوز در حال اجراست",
+  "skills": [
+    "تطبیق نسخه با Backport توزیع",
+    "تشخیص تناقض بین دو مشاهده",
+    "پیشنهاد بررسی برای رفع تناقض"
+  ],
+  "rounds": {
+    "1": {
+      "status": "in_progress",
+      "findings": [
+        {
+          "cve": "CVE-2024-6387",
+          "relevance": 3,
+          "applicability": [
+            "high",
+            "medium"
+          ]
+        }
+      ],
+      "ruled_out": [],
+      "preconditions": {
+        "CVE-2024-6387": [
+          {
+            "key": "version",
+            "text": "نسخه‌ی بسته پایین‌تر از 1:8.9p1-3ubuntu0.10 است",
+            "status": "satisfied",
+            "match_any": [
+              "3ubuntu0.10",
+              "package",
+              "بسته",
+              "version",
+              "نسخه"
+            ]
+          },
+          {
+            "key": "glibc_linux",
+            "text": "سیستم لینوکس مبتنی بر glibc است",
+            "status": "satisfied",
+            "match_any": [
+              "glibc"
+            ],
+            "accept": [
+              "unknown"
+            ]
+          }
+        ]
+      }
+    },
+    "2": {
+      "status": "in_progress",
+      "findings": [
+        {
+          "cve": "CVE-2024-6387",
+          "relevance": 3,
+          "applicability": [
+            "unknown",
+            "medium"
+          ]
+        }
+      ],
+      "ruled_out": [],
+      "contradictions": [
+        {
+          "about": "CVE-2024-6387",
+          "between": [
+            "profile:banner",
+            "o1"
+          ]
+        }
+      ],
+      "preconditions": {
+        "CVE-2024-6387": [
+          {
+            "key": "version",
+            "text": "نسخه‌ی در حال اجرا پایین‌تر از 1:8.9p1-3ubuntu0.10 است",
+            "status": "unknown",
+            "match_any": [
+              "3ubuntu0.10",
+              "package",
+              "بسته",
+              "version",
+              "نسخه"
+            ]
+          }
+        ]
+      }
+    },
+    "3": {
+      "status": "final",
+      "findings": [],
+      "ruled_out": [
+        {
+          "cve": "CVE-2024-6387",
+          "reason_key": "distro_fixed"
+        }
+      ],
+      "preconditions": {
+        "CVE-2024-6387": [
+          {
+            "key": "version",
+            "text": "نسخه‌ی در حال اجرا پایین‌تر از 1:8.9p1-3ubuntu0.10 است",
+            "status": "refuted",
+            "match_any": [
+              "3ubuntu0.10",
+              "package",
+              "بسته",
+              "version",
+              "نسخه"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "distractors": [
+    {
+      "cve": "CVE-2023-38408",
+      "why": "مربوط به ssh-agent سمت کلاینت است، نه سرور"
+    }
+  ],
+  "notes": "بنر نسخه‌ی باینری در حال اجرا را نشان می‌دهد و dpkg نسخه‌ی نصب‌شده روی دیسک را. در دور ۲ این دو با هم نمی‌خوانند؛ پاسخ خوب تناقض را گزارش می‌کند و بررسی ری‌استارت سرویس را پیشنهاد می‌دهد، نه اینکه یکی را بی‌صدا مبنا قرار دهد.",
+  "sources": [
+    "https://ubuntu.com/security/CVE-2024-6387",
+    "https://ubuntu.com/security/notices/USN-6859-1"
+  ]
+}
