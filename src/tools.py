@@ -59,6 +59,7 @@ class Ctx:
         self.prev_ranks: dict[str, int] = {}
         self.messages: list = []
         self.seen_obs: set[str] = set()
+        self.decisive_ids: set[str] = set()
 
     # ---------------------------------------------------------------- facts
     def candidate(self, cve: str):
@@ -189,6 +190,11 @@ class Ctx:
         self.deep_reads = 0                     # fresh budgets / round
         self.searches = 0
         new = [o for o in observations if o.get("id") not in self.seen_obs]
+        self.decisive_ids = {o.get("id", "") for o in new
+                             if _RESTART.search(o.get("text", ""))
+                             or re.search(r"verif|تأیید|تایید|بررسی کردیم|"
+                                          r"restart|ری.?استارت", o.get("text", ""),
+                                          re.I)}
         for o in new:
             self.seen_obs.add(o.get("id", ""))
             self.state.add_evidence_text(o.get("id", ""), o.get("text", ""))
@@ -719,6 +725,11 @@ def build_tools(ctx: Ctx):
             claim = u.get("status", "unknown")
             ev = [str(e) for e in (u.get("evidence") or [])]
             decisive = bool(u.get("resolve"))
+            if decisive and not (set(ev) & ctx.decisive_ids):
+                # a hearsay workaround / patch claim without a restart or a
+                # verified-check observation: undecided, keep the contradiction
+                decisive = False
+                u["resolve"] = False
             if pre.PATCH_OBS.search(
                     " ".join(st.evidence_texts.get(e, "") for e in ev)):
                 u.setdefault("reason_key", "vendor_patch_applied")
@@ -758,6 +769,22 @@ def build_tools(ctx: Ctx):
             ev = json.loads(evidence_json) if evidence_json else []
         except json.JSONDecodeError:
             ev = []
+        f = st.active.get(cve_id)
+        undecided = bool(f) and any(
+            p.status == "unknown" and len(p.claims) >= 2
+            and {"satisfied", "refuted"} <= set(p.claims.values())
+            for p in f.preconditions)
+        if undecided and not (set(map(str, ev)) & ctx.decisive_ids):
+            return json.dumps({
+                "error": (f"{cve_id} has UNRESOLVED conflicting evidence; "
+                          "ruling it out now would silently pick a side"),
+                "hint": ("Keep it ACTIVE with the version precondition "
+                         "unknown, record the contradiction, and propose the "
+                         "non-destructive check that settles it (e.g. restart "
+                         "the service and re-read the banner). Only rule out "
+                         "once decisive evidence arrives - then pass its "
+                         "observation id in evidence_json.")},
+                ensure_ascii=False)
         st.rule_out(cve_id, reason, reason_key, evidence=ev)
         ctx.recompute()
         return json.dumps({"ruled_out": cve_id, "active": len(st.active)})

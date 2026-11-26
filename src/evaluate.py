@@ -139,7 +139,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.all:
         from .cli import main as cli_main
-        cli_main(["--out", out_root, "--mode",
+        cli_main(["--out", str(out_root), "--mode",
                   args.mode if args.mode != "agent" else "agent"])
         preds = [out_root / m for m in
                  (["agent", "baseline"] if args.mode == "both" else [args.mode])]
