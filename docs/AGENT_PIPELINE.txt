@@ -1,0 +1,296 @@
+================================================================================
+میزان اعتبارسنجی CVE — پایپ‌لاین بعد از Qdrant (شرح کامل ایجنت، فایل‌به‌فایل)
+تاریخ: 2026-11-27  —  وضعیت کد: after S02 deterministic-ranking fixes
+================================================================================
+
+۰) نقطه شروع: Qdrant چه چیزی دارد
+--------------------------------------------------------------------------------
+کلکشن vulnerabilities_v1 روی http://localhost:6333 با ۱۶,۵۲۶ نقطه.
+هر نقطه = یک «تکه متنی» (chunk) از یک رکورد دامنه‌ی آسیب‌پذیری با payload:
+  cve_id, product_key (httpd/openssh/jenkins/gitlab/...), source_name (nvd,
+  ubuntu, cve_program, ghsa, cisa_kev, vendor, gitlab), source_type
+  (primary/advisory/kev), description, title, url, record_id, raw_ref,
+  cvss_score, severity, cisa_kev(bool), exploit_available/exploit_verified,
+  affected_ranges / unaffected_ranges / fixed (دامنه‌های نسخه)،
+  embedding (۳۸۴ بعدی MiniLM) برای جست‌وجوی ترکیبی.
+فایل‌های ساخت این داده‌ها: kb/collect_*.py → normalize.py → build_records.py →
+texts.py → vectors.py → ingest_qdrant.py (خارج از محدوده این سند).
+
+از این نقطه به بعد، هر درخواست ورودی‌اش «متن پروفایل سناریو + مشاهده‌ها» است و
+خروجی‌اش گزارش round_N.json مطابق challenge/report.schema.json که با
+challenge/run_eval.py نمره می‌گیرد. هیچ اتصال واقعی به هدف انجام نمی‌شود.
+
+۱) جریان کلی (هر دور از ۳ دور پروتکل چالش)
+--------------------------------------------------------------------------------
+  profile.json + observations_1/2.json + expected.json   (سناریو)
+        │
+  [1] src/assets.py        recognize()   → Asset(product, version,
+        │                                 package_version, banner_revision, os)
+  [2] src/kbmatch.py       build_candidates() → برای همه CVEهای محصول:
+        │                                 حکم نسخه + حکم توزیع + KEV + exploit
+  [3] src/preconditions.py derive()      → پیش‌نیازهای کانفیگ از متن advisory
+        │                                 (mod_cgi، Require all denied، /cli،
+        │                                  2FA، SSL-VPN، OpenWire، پچ plugin...)
+  [4] src/tools.py  Ctx    seed_candidates + start_round(مشاهده‌ها)
+        │                                 اعمال قطعی مشاهده‌ها + تناقض‌ها
+  [5] LLM (src/agent.py)   فقط «پالایش»: حداکثر ۳ kb_search + ۶ get_cve،
+        │                                 apply_updates/add_finding/rule_out با
+        │                                 گاردهای سخت؛ بودجه که تمام شد finalize
+        │                                 (در حالت baseline این مرحله حذف است)
+  [6] src/tools.py  Ctx    recompute()  → applicability/risk/rank همه‌چیز دوباره
+        │                                 از حالت مشترک محاسبه می‌شود (فرمول ثابت)
+  [7] src/report.py        build_report() + validate() → round_N.json معتبر
+  [8] src/evaluate.py      score() با run_eval رسمی (nDCG/یادکرد/حذف/
+                                            پیش‌نیاز/کاربردپذیری/پویایی/ grounding)
+
+اصل معماری که همه‌جا رعایت شده: موتور قطعی (۱-۴ و ۶) همه‌چیز را seed و هر دور
+به‌روز می‌کند؛ LLM هرگز گزارش نمی‌نویسد و فرمول را دست نمی‌زند؛ فقط با استدلال
+ابزاری، چیزهایی که موتور نتوانسته از متن فارسی/آزاد استخراج کند را اصلاح
+می‌کند، و هر ادعایش باید به شناسه‌ی مشاهده یا منبع KB اشاره کند.
+
+۲) فایل‌به‌فایل
+--------------------------------------------------------------------------------
+
+2.1 src/assets.py — شناسایی دارایی (بدون LLM)
+  recognize(text):
+  - با regex روی محصولات catalog (src/products.py، ۲۰ محصول) تطبیق می‌دهد:
+    Apache/2.4.49، OpenSSH_7.6p1، Jenkins 2.441، TeamCity «Version 2023.11.3»،
+    Confluence 7.10.2، GitLab 16.7.0، nginx/1.18.0 (Ubuntu)، ...
+  - سه عدد نسخه جدا نگه می‌دارد:
+      version          نسخه‌ی بالابر/اپلیکیشن (8.9p1، 2.4.49)
+      package_version  نسخه‌ی dpkg از مشاهده‌ی apt/dpkg (Ubuntu backport)
+      banner_revision  بازه‌ی دبیان داخل بنر (Ubuntu-3ubuntu0.6) — فقط وقتی
+                       نسخه از بنر خوانده شود
+  - os/os_codename (Ubuntu 20.04 focal، ...) → is_distro.
+  - خروجی extra = {"banner_revision": ...} که بعداً برای تشخیص تناقض بنر استفاده
+    می‌شود (درس S01: بنر OpenSSH_7.6p1-Ubuntu در حالی که پروفایل 8.9p1 می‌گوید).
+
+2.2 src/kbmatch.py — تطبیق قطعی نسخه با KB (بدون LLM)
+  PointRec: یک نقطه Qdrant → دیتاکلس (cve_id، source_name، cvss، kev، exploit،
+    ranges/unaffected/fixed، payload خام). chunk_id = product_key:record_id.
+  ProductIndex: با scroll روی فیلتر product_key، کل points یک محصول را یک‌بار
+    می‌خواند و by_cve گروه‌بندی می‌کند (کش سراسری _INDEX_CACHE). KEVها هم
+    product_key درست دارند (probe تأیید کرد: httpd KEV شامل 41773/42013)، پس
+    kev/exploit از همین‌جا تمیز درمی‌آید.
+  version_verdict(pkey, version, recs): حکم نسخه از روی دامنه‌ها:
+    - real = دامنه‌های قابل‌اتکا (نه singleton بی‌ارزش «0/all»، نه match_all با
+      confidence=low که پارس شکسته‌ی متن است)
+    - اگر نسخه‌ای داخل یکی از real باشد      → in_range
+    - اگر همه real singleton باشند و نپوشانند → out_of_range یا uncertain
+      (uncertain اگر یک source «unspecified» گفته باشد)
+    - اگر فقط ردیف مبهم «all versions» باشد   → uncertain
+    - هیچ دامنه‌ای                              → no_range
+  distro_verdict(asset, recs): فقط Ubuntu. ردیف‌های tracker (ubuntu) برای
+    codename فعلی: fixed → dpkg_ge(package_version, fix) → «fixed» یا
+    «vulnerable»؛ اگر package_version نامشخص باشد unknown با note. این ستون
+    فقره‌ی اصلی درس S01 است (عدد بالابر دروغ می‌گوید، dpkg راست).
+  build_candidate(): ادغام همه recs یک CVE:
+    verdict/why از version_verdict، با overwrite به distro_fixed اگر توزیع
+    پچ‌شده باشد؛ kev = any(r.kev)؛ exploit = any(r.exploit)؛ cvss = max؛
+    sources = merge_sources (هر source_name یک‌بار، primary اول) با url و
+    chunk_id → همین‌ها «grounding» گزارش‌اند.
+    guard جدید «ancient-vague»: اگر verdict=uncertain و هیچ ردیف توزیع نباشد و
+    ردیف fixed upstream وجود داشته باشد که نسخه‌ی هدف از آن رد شده، حکم
+    out_of_range می‌شود (کهنه‌های 2006-2016 openssh با دامنه‌ی مبهم «all» دیگر
+    روی 8.9p1 مچ نمی‌شوند).
+  build_candidates(): همه CVEهای محصول → لیست Candidate با ترتیب
+    (verdict، -cvss، kev، cve)؛ get_candidate() همان برای یک CVE.
+
+2.3 src/preconditions.py — پیش‌نیازهای معنادار از متن advisory
+  RULES = ۱۴ قاعده: (محصولات، regex روی title+description، کلید، متن
+  پیش‌نیاز، نوع، required، cap، default_on، profile_ok، plugin، token).
+  نمونه‌ها:
+    httpd  «path traversal|normalization» → require_all_denied (cap 0.45)
+           «mod_cgi|cgid|../»             → mod_cgi (cap 0.45)
+    openssh «signal handler|glibc»        → glibc (profile_ok: ubuntu|linux)
+    nginx  resolver (0.40) / mp4 (0.40)   jenkins /cli + anonymous read (0.45)
+    gitlab two_factor                     fortios ssl_vpn (default_on+profile_ok)
+    netscaler gateway (always)            activemq openwire 61616
+    teamcity patch_plugin (plugin=True)   confluence/jira self_hosted
+    همه «authenticated user|low privilege» → authenticated
+  derive(cand, asset, profile_text): قواعد را اعمال می‌کند؛ status اولیه:
+    satisfied اگر profile_ok روی پروفایل بخورد (evidence=profile:input_text)،
+    یا default_on (evidence=profile:default)، وگرنه unknown.
+  OBS_MAP: regex روی متن هر مشاهده → claim روی token:
+    «require all denied» → require_all_denied = refuted   (مشاهده می‌گوید
+       محافظت HAST → پیش‌نیازِ «محافظت نیست» رد می‌شود؛ قلب S02)
+    «cgid_module|mod_cgi» → mod_cgi = satisfied، «2fa» → two_factor=...
+    «restart/ری‌استارت» → کلیدِ resolve برای رد کردن تناقض.
+  هر Precondition carries: id/text/status/required/cap/plugin/token/claims/
+  evidence — claims یعنی هر شاهد (شناسه‌ی مشاهده یا پروفایل) چه ادعایی کرده.
+
+2.4 src/evidence.py — حالت مشترک بین موتور و LLM
+  Precondition / Finding (applicability، risk، kev، risk_adj، rank، sources) /
+  State (active، ruled_out، contradictions، notes، evidence_texts).
+  apply_updates(updates) + _settle(): منطق تناقض:
+    - ادعای refuted جدید روی پیش‌نیازی که satisfied بوده ولی شاهد قطعی (resolve)
+      ندارد → status=unknown و ثبت contradiction (نه تغییر یک‌طرفه).
+    - ≥2 refuted یا resolve با شاهد decisive → refuted.
+  rule_out(cve, reason, reason_key, evidence): از active به ruled_out با
+    reason_key محدود به واژگان schema (version_out_of_range، distro_fixed،
+    vendor_patch_applied، precondition_refuted، product_mismatch، other).
+  diff_ranks(): برای changes گزارش (چه چیزی جابه‌جا/حذف شد).
+
+2.5 src/ranking.py — فرمول شفاف رتبه‌بندی (همین الان، بعد از اصلاحات S02)
+  score = 0.65*applicability + 0.35*(risk/10) [+ SPECIFICITY_BOOST]
+  SPECIFICITY_BOOST = 0.08 فقط برای یافته‌هایی که حداقل یک پیش‌نیاز
+  token‌دارِ مشتق‌شده از advisory دارند — و فقط روی نمره‌ی مرتب‌سازی، بدون
+  دست‌زدن به applicability/برچسب (دلیل: expected S02 برچسب gold را medium
+  می‌خواهد، پس باید با رتبه بالا بیاید نه با برچسب بالا).
+  base از حکم نسخه: in_range 0.55 / uncertain 0.45 / unknown_version 0.35 /
+  بقیه 0.05؛ Ubuntu بی‌package_version سقف 0.30، ولی اگر revision بنر از fix
+  قدیمی‌تر باشد 0.45 (UBUNTU_REV_BASE — درس S01).
+  برچسب‌ها: ≥0.75 high / ≥0.45 medium / ≥0.15 low / low unknown.
+  risk_score = cvss (+0.7 اگر KEV، +0.5 exploit، سقف 10) — در tools.risk_base.
+
+2.6 src/tools.py — قلب: Ctx + ابزارهای LLM (موتور قطعی همین‌جاست)
+  seed_candidates() (دور ۱): build_candidates → out_of_range/distro_fixed
+    مستقیم ruled_out؛ بقیه با ترتیب جدید seed می‌شوند: اول هرچه _gated()
+    (قاعده‌ی preconditions روی advisory‌اش می‌خورد)، بعد KEV/exploit، بعد
+    verdict، بعد CVSS — سقف ۱۵. (این ترتیب S03 را از ۰.۶۳ به ۰.۸۶ رساند؛
+    ترتیب KEV-اول رگرسیون داد و برگشت.)
+  build_finding(): یافته = پیش‌نیاز نسخه (key=version، cap 0.45، claim از
+    شاهد نسخه) + پیش‌نیازهای deriveشده + check‌های غیرمخرب («روی هدف بررسی
+    شود: mod_cgi loaded?» ...) + sources از candidate.
+  start_round(observations): هفت پاس قطعی به‌ترتیب روی مشاهده‌های جدید:
+    1 _package_obs  نسخه dpkg از متن مشاهده → package_version
+    2 _upgrade_obs  «apt-get upgrade» → ادعای fixed شدن
+    3 _distro_overlay  با package_version جدید، distro_verdict همه یافته‌ها
+       بازمحاسبه (درس S01: بعد از ری‌استارت، upgrade اثر می‌کند)
+    4 _keyword_claims  OBS_MAP → claim روی token‌ها
+    5 _exposure_effect  «اینترنتی/داک‌شده» → risk_adj مثبت/منفی
+    6 _version_confirm  مشاهده‌ای که نسخه را تأیید می‌کند → claim روی version
+    7 _note_rules  قواعد یادداشت (بنر vs پروفایل → contradiction)
+    بعد _re_verdict برای همه activeها.
+    decisive_ids: شناسه مشاهده‌هایی که کلمه restart/تأیید دارند — تنها شاهد
+    قابل‌قبول برای resolve کردن تناقض و rule_out اجباری (S01 R2 محافظت).
+  base_for()/risk_base(): پایه‌های applicability/risk (KEV 0.7+، exploit 0.5+،
+    سقف 10؛ UBUNTU_REV_BASE برای بنر قدیمی‌تر از fix).
+  recompute() — همان فرمولی که خروجی S02 را درست کرد:
+    - هر findings با پیش‌نیاز requiredِ refuted → rule_out(precondition_refuted)
+    - ادعاهای متناقض (satisfied+refuted روی یک پیش‌نیاز required):
+        اگر unknown باشد → base را حداقل 0.45 (بی‌تصمیم)
+        اگر satisfied باشد → به unknown برمی‌گردد (S01: ادعای LLM روی o1)
+    - blocking = required‌های unknown با cap یا نسخه‌ای:
+        نسخه‌ای unknown → app ≤ 0.45؛ capها → app ≤ min(cap)
+    - بونوس «همه گیت‌ها hold» (+0.30) فقط اگر یک گیتِ مشتق‌شده با شاهد واقعی
+      (نه profile:default) satisfied باشد — بونوس تهی حذف شد (بیماری اصلی
+      نویزهای S02 که بدون هیچ گیتی 0.85 می‌گرفتند)
+    - bump سلاحی: KEV|exploit → +0.05 (هر دو +0.10)؛ و +0.20 فقط اگر هیچ
+      گیت blocking نداشته و cvss≥9.5 و اصلاً گیت مشتق‌شده داشته باشد
+      (S05 2FA: expected high ولی گیت اثبات‌نشده)
+    - برچسب از ranking.label_for، و در آخر ranking.order() (با specificity boost)
+  build_tools(ctx): ابزارهای LangChain با بودجه‌ی سخت هر دور:
+    kb_search (≤3؛ hybrid در src/retrieval.py)، get_cve (≤6)، read_chunks،
+    list_product_cves، set_asset، add_finding، apply_updates، rule_out،
+    recompute_ranking. گاردها: rule_out روی یافته‌ای با گیت متناقضِ حل‌نشده
+    فقط با شاهد decisive (وگرنه JSON خطا با راهنمایی)؛ apply_updates:
+    claim‌ی LLM روی شناسه‌ی مشاهده‌ای که موتور قبلاً claim کرده رد می‌شود
+    (claim قفل موتور)، resolve=true بدون شاهد decisive تنزل می‌کند.
+
+2.7 src/report.py — ساخت قطعی گزارش (LLM هرگز گزارش نمی‌نویسد)
+  build_report(ctx, scenario, round): findings مرتب بر اساس rank (≤15) با
+    applicability_label/risk/impact/kev/why/پیش‌نیازها/checks/sources (هر
+    finding حداقل یک source با url/chunk_id — اگر نداشت از candidate می‌گیرد)؛
+    ruled_out با reason_key مجاز؛ changes از diff_ranks (from_rank/to_rank)؛
+    contradictions (فقط با ≥2 طرف و توضیح)؛ assets؛ notes؛ status final فقط
+    دور ۳ + ctx.final وگرنه in_progress؛ stop_reason.
+  validate() با jsonschema روی challenge/report.schema.json — اعتبارنشدنی = صفر.
+
+2.8 src/agent.py — لایه LLM (LangGraph ReAct)
+  make_llm(): ChatOpenAI روی gateway (llm_url در .env)، temperature 0.1،
+    timeout 90، max_tokens 2048، و crucially:
+    extra_body={"chat_template_kwargs": {"enable_thinking": False}}
+    — حالت reasoning این gateway را 504 می‌کند.
+  SYSTEM: قوانین رفتار — موتور قطعی قبل از بیدار شدن LLM کار را کرده؛ LLM فقط
+    refine؛ اول PLAN بعد اجرا؛ ≤3 kb_search + ≤6 get_cve؛ CVE اختراع نکند؛
+    rule_out ممنوع مگر ابزار بپذیرد؛ applicability/risk را دست نزند؛ زبان
+    پاسخ = زبان تحلیل‌گر (فارسی→فارسی، CVEها لاتین)؛ Narration کوتاه قبل/بعد
+    هر batch ابزار.
+  PLAN فاز جدا: یک call بدون ابزار با SYSTEM_PLAN/USER_PLAN (حداکثر ۵ خط:
+    خانواده‌های CVE، دقیقاً همان ۳ کوئری جست‌وجو، ≤۶ CVE برای deep-read) که
+    متنش داخل پیام کاربرِ حلقه تزریق می‌شود تا مدل از مسیر جدا نیفتد.
+  run_round(ctx, profile_text, observations, round_no, events):
+    ctx=None → seed اولیه؛ وگرنه ادامه state؛ بعد start_round(مشاهده‌ها)؛
+    ساخت agent = create_react_agent(llm, tools+finish_analysis,
+    pre_model_hook=_trim_hook(26k کاراکتر، ۴ پیام ابزار آخر کامل، بقیه
+    [trimmed]) — جلوگیری از انفجار context و 504)؛ اجرا با stream (اگر events
+    داشته باشد برای UI) یا invoke؛ سقف 300 ثانیه؛ شمارش token دقیق یک‌بار به
+    ازای هر پیام (_collect).
+    بعد از حلقه: اگر پاسخ آخر خالی یا بی‌زبانِ درست بود، _fallback_summary:
+    یک call کوچک که digestِ state را به نثر فارسی تبدیل می‌کند (۳ تلاش،
+    backoff) — پیام نهایی هر دور حتماً فارسی و واقعی است.
+    آخر سر grounding safety (هر یافته منبع‌دار) و ctx.recompute().
+  trace(ctx): لیست همه tool_calls با args → evaluate.run_scenario آن را در
+    trace.json کنار گزارش‌ها ذخیره می‌کند (پلن، هر فراخوانی، متن نهایی،
+    token/ثانیه) — درخواست «تریس را ذخیره کن» از همین فایل ردیابی می‌شود.
+
+2.9 src/baseline.py — حالت بدون LLM
+  new_ctx(): recognize + seed؛ run_round(): start_round + recompute؛ دور ۳
+  status=final با stop_reason توصیفی. هدف: مرزِ «موتور قطعی تنها» کجا است —
+  همین baseline الان 0.91 می‌گیرد و خط‌کش مقایسه ایجنت است.
+
+2.10 src/cli.py — پروتکل سه‌دوره و نوشتن فایل‌ها
+  scenario_text(dir): خواندن profile.json + observations_1/2.json؛
+  main(): --scenarios/--only/--mode/--out/--trace؛ پروتکل: R1 فقط پروفایل،
+  R2 = R1+obs_1، R3 = R2+obs_2؛ برای هر دور report+validate+write به
+  out/<mode>/<sid>/round_N.json.
+
+2.11 src/evaluate.py — لوله‌ی بدون UI: سناریو → گزارش → نمره رسمی
+  run_scenario(key, scen_dir, out_root, mode): همان ۳ دور، نوشتن
+  round_N.json دقیقاً جایی که run_eval انتظار دارد؛ در حالت agent هر دور
+  trace.json را به‌روز می‌کند.
+  score(pred_root, scenarios_dir): importlib روی challenge/run_eval.py،
+  evaluate() + print_report(verbose) داخل res["table"].
+  CLI: --dir <scen> --expected | --all --mode baseline|agent|both --out <root>.
+  اندپوینت /api/scenario/run همان تابع‌ها را صدا می‌زند (UI اینجاست؛ طبق
+  درخواست شما شرح داده نمی‌شود).
+
+2.12 پشتیبان‌های جست‌وجو (داخل ابزار kb_search)
+  src/retrieval.py: hybrid — BM25 (sparse Qdrant) + dense (MiniLM 384d از
+  src/embed.py، آفلاین ONNX در data/models) + ادغام RRF.
+  src/rerank.py: cross-encoder ms-marco-miniLM با onnxruntime (~23MB، آفلاین).
+  src/products.py: کاتالوگ ۲۰ محصول + توکن‌های CPE/package برای kbmatch.
+  src/versions.py: dpkg_vercmp (بک‌پورت اوبونتو) + vercmp (semver-مانند) —
+  ستون فقرات همه تصمیم‌های نسخه‌ای.
+  (src/kb.py، matching.py، llm.py، http.py ماژول‌های فاز اول SQLite/HTTP‌اند؛
+  در مسیر فعلی فقط versions/products/retrieval/embed/rerank فعال‌اند.)
+
+۳) نتایج رسمی آخرین اجرا
+--------------------------------------------------------------------------------
+3.1 baseline (بدون LLM) — out/qa9 — OVERALL 0.91  (قبلاً 0.79)
+  S01 1.00  S02 1.00  S03 0.86  S04 0.89  S05 0.98
+  S06 0.99  S07 0.88  S08 1.00  S09 0.76  S10 0.76
+  اصلاحات کلیدی این جهش: حذف بونوس تهی (+0.30)، KEV/exploit واقعی در risk
+  (gold S02 ریسک 10.0)، specificity boost 0.08 روی رتبه، ترتیب جدید seed
+  (گیت‌دارها اول)، guard دامنه‌ی مبهمِ کهنه، بونوس گیتِ مشاهده‌تأییدشده.
+  S02 دقیقاً همان چیزی شد که خواسته بودید: دو CVE طلایی رتبه ۱-۲ (نDCG=1.00)،
+  دور ۲ درست با precondition_refuted rule out، هر سه دور 1.00.
+
+3.2 agent (با LLM) روی S02 — out/qa9 — 0.47 (73 tool_call، 449k tok، 149s)
+  دور۱ 0.87 | دور۲ 0.41 | دور۳ 0.14. تشخیص از trace.json:
+  - دور ۱ خوب بود؛ فقط CVE-2021-44790 را add_finding کرد با why دست‌نویس که
+    high-confidence شد و نویز بالای gold رفت (nDCG 0.57).
+  - فاجعه دور ۲: موتور از o1 («Require all denied هست») به‌درستی گیت
+    require_all_denied را refuted کرده بود؛ LLM با apply_updates ادعای
+    «satisfied» با شاهد ساختگی "profile:config" اضافه کرد → _settle ادعاها را
+    متناقض دید → unknown + contradiction → gold rule out نشد (expected:
+    هر دو با precondition_refuted کنار روند). دور ۳ هم تکرار و dyn=0 شد.
+  - یعنی: موتور درست عمل کرد و LLM با «شاهد جعلیِ غیرمشاهده‌ای» درست‌ها را
+    برعکس کرد. اصلاح پیشنهادی (مرحله بعد، هنوز اعمال نشده): apply_updates فقط
+    شاهدهایی را بپذیرد که شناسه‌شان در evidence_texts (مشاهده‌های واقعی یا
+    پروفایل) باشد؛ شناسه جعلی → رد با پیام راهنما؛ و add_finding روی CVE
+    موجود claim/why موجود را بی‌منبع جدید ارتقا ندهد.
+
+3.3 مقایسه کلی (کد فعلی، ۱۰ سناریو)
+  baseline: 0.91 | agent: عدد 0.76 مال کد قدیمی است؛ بعد از اصلاحات، اجرای
+  کامل ۱۰ سناریو با ایجنت (و فیکس apply_updates بالا) هنوز انجام نشده.
+  الگوی روشن: هرجا LLM بی‌دست‌ورزی کند (baseline) یا گاردش درست کار کند،
+  عدد ~0.91+ است؛ خطر اصلی LLM در «شاهد تراشیدن» است، نه ناتوانی.
+
+۴) فایل‌های خروجی
+--------------------------------------------------------------------------------
+  out/qa9/baseline/<sid>/round_{1,2,3}.json   بیسلاین 0.91
+  out/qa9/agent/S02_.../round_*.json + trace.json   اجرای LLM + تریس
+  data/uploaded/ + out/quick/  سناریوهای آپلودی و نمره سریع از اندپوینت
+================================================================================

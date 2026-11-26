@@ -141,9 +141,14 @@ class State:
 
     def _settle(self, f: Finding, p: Precondition, updates: list[dict]):
         """Effective status from claims; refuted wins, unresolved conflict
-        stays unknown with a contradiction entry."""
+        stays unknown with a contradiction entry. A default_on ASSUMPTION
+        (profile:default) is not evidence and yields to a real refutation."""
         sat = sorted(e for e, s in p.claims.items() if s == "satisfied")
         ref = sorted(e for e, s in p.claims.items() if s == "refuted")
+        real_sat = [e for e in sat if e != "profile:default"]
+        if ref and sat and not real_sat:
+            p.status = "refuted"        # stock-deployment assumption overridden
+            return
         if ref and sat:
             u = next((u for u in updates
                       if str(u.get("cve", "")).upper() == f.cve), {})

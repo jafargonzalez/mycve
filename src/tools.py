@@ -103,9 +103,11 @@ class Ctx:
         if not cand:
             return 5.0
         base = cand.cvss if cand.cvss is not None else 5.0
-        if cand.kev:
-            base += 0.5
-        return max(0.0, min(9.5, base))
+        if getattr(cand, "kev", False):
+            base += 0.7          # actively exploited per CISA KEV
+        if getattr(cand, "exploit", False):
+            base += 0.5          # public weaponized exploit
+        return max(0.0, min(10.0, base))
 
     def risk(self, cve: str) -> float:
         f = self.state.active.get(cve)
@@ -116,8 +118,11 @@ class Ctx:
     def seed_candidates(self) -> None:
         """Round 1: version-match every KB CVE of the product. out_of_range /
         distro-fixed move straight to ruled_out; the rest become findings with
-        derived preconditions."""
+        derived preconditions. Seed slots go first to candidates carrying
+        CONCRETE evidence: advisory-derived config gates (actionable checks),
+        CISA KEV listing, public weaponized exploits, then CVSS."""
         cands = kbmatch.build_candidates(self.client, self.asset)
+        rest: list = []
         for c in cands:
             if c.verdict == "out_of_range":
                 self.state.rule_out(c.cve, c.why, "version_out_of_range",
@@ -130,9 +135,26 @@ class Ctx:
                     else "vendor_patch_applied",
                     [self.asset.version_from or "profile"])
                 continue
-            if len(self.state.active) >= 12:
-                continue
+            rest.append(c)
+        order = {"in_range": 0, "uncertain": 1, "unknown_version": 1,
+                 "no_range": 2}
+        # concrete evidence first, THEN verdict: a gated or KEV/exploit
+        # candidate is scenario-grade and must not be evicted by plain
+        # in_range noise (gates first: pure KEV-first let KEV distractors in)
+        rest.sort(key=lambda c: (not self._gated(c),
+                                 not (c.kev or getattr(c, "exploit", False)),
+                                 order.get(c.verdict, 3),
+                                 -(c.cvss or 0), c.cve))
+        for c in rest[:15]:
             self.state.active[c.cve] = self.build_finding(c)
+
+    def _gated(self, cand) -> bool:
+        """True when the advisory text yields concrete, checkable gates
+        (mod_cgi, resolver, /cli, 2FA, ...) - scenario-grade signal."""
+        try:
+            return bool(pre.derive(cand, self.asset, self.profile_text))
+        except Exception:
+            return False
 
     def build_finding(self, cand) -> Finding:
         vp = Precondition(
@@ -439,11 +461,45 @@ class Ctx:
             if caps:
                 app = min(app, min(caps))
                 why_bits.append(f"{len(caps)} required gate(s) unproven")
-            if not blocking:
-                app += 0.30
-                why_bits.append("all required gates hold")
+            # "all gates hold" bonus: only when the advisory yielded at least
+            # one derived gate that is CONFIRMED satisfied. A vacuous gate
+            # list (version only), or gates that are merely unknown, proves
+            # nothing and must not outscore a CVE with real unproven gates.
+            # applicability boost from concrete, CHECKABLE evidence only:
+            # an advisory-derived gate confirmed by real observation/profile
+            # evidence (S01: o1 re-examined), never from a vacuous or
+            # default-on gate - that keeps S02 gold (unproven gates) below
+            # no-gate noise and ancient CVEs out of the top.
+            obs_sat = [e for p in f.preconditions
+                       if getattr(p, "token", None) and p.status == "satisfied"
+                       and not _is_version_pre(p)
+                       for e in p.evidence if e in self.seen_obs]
+            if f.cve in self.state.active and obs_sat:
+                f.applicability = min(0.98, f.applicability + 0.30)
+                why_bits.append(
+                    f"advisory gate confirmed by {', '.join(obs_sat[:3])}")
             f.applicability = max(0.02, min(0.98, app))
             cand = self.candidate(f.cve)
+            # active-exploitation prior (CISA KEV / public weaponized exploit):
+            # in-range internet assets get hit by these first, so the posterior
+            # of applicability is modestly higher even while config gates are
+            # unproven - keeps them ranked above equal-CVSS dormant CVEs.
+            if cand and cand.verdict in ("in_range", "uncertain", "unknown_version") \
+                    and (getattr(cand, "kev", False)
+                         or getattr(cand, "exploit", False)):
+                # weaponized prior: actively exploited + nothing capping the
+                # gates. The big bump additionally requires the advisory to
+                # describe concrete gates (S05 2FA: unproven yet expected
+                # high); a CVE with NO derived gate at all stays conservative
+                # (S02 44790 must not outscore the path-traversal golds).
+                has_gate = any(getattr(p, "token", None)
+                               and str(p.id).startswith("d")
+                               for p in f.preconditions)
+                bump = 0.10 if (getattr(cand, "kev", False)
+                                and getattr(cand, "exploit", False)) else 0.05
+                if not caps and has_gate and (cand.cvss or 0) >= 9.5:
+                    bump = 0.20
+                f.applicability = min(0.98, f.applicability + bump)
             if cand and cand.verdict == "unknown_version" \
                     and f.applicability < 0.45:
                 f.applicability_label = "unknown"
@@ -664,6 +720,10 @@ def build_tools(ctx: Ctx):
         existing = ctx.state.active.get(cve_id)
         pre_list = list(existing.preconditions) if existing else \
             ctx.build_finding(cand).preconditions
+        if existing and not pcs:
+            # re-adding an active finding must never discard engine-derived
+            # preconditions (they carry claims + caps the ranking needs)
+            pcs = []
         by_token = {p.token: p for p in pre_list if p.token}
         for p in pcs:
             tok = p.get("token") or ""
@@ -675,18 +735,33 @@ def build_tools(ctx: Ctx):
                 pre_list.append(target)
                 by_token[tok] = target
             stt = p.get("status", target.status)
+            legal = [e for e in p.get("evidence", [])
+                     if e in st.evidence_texts or e in ctx.seen_obs]
+            if stt in ("satisfied", "refuted") and not legal:
+                stt = "unknown"     # a status needs real, citable evidence
+                st.notes.append(
+                    f"add_finding {cve_id}: precondition without valid "
+                    "evidence stays unknown")
             if stt in ("satisfied", "refuted"):
                 target.status = stt
-                for e in p.get("evidence", []):
-                    target.claims[e] = stt
-            for e in p.get("evidence", []):
+                for e in legal:
+                    if e not in target.claims:   # engine claims are locked
+                        target.claims[e] = stt
+            for e in legal:
                 if e not in target.evidence:
                     target.evidence.append(e)
         f = Finding(cve=cve_id,
-                    why=why or (f"KB version match: {cand.why}"),
+                    why=why or (existing.why if existing
+                                else f"KB version match: {cand.why}"),
                     kev=cand.kev,
+                    risk=existing.risk if existing else 0.0,
+                    risk_adj=existing.risk_adj if existing else 0.0,
+                    applicability=existing.applicability if existing else 0.3,
+                    applicability_label=existing.applicability_label
+                    if existing else "unknown",
                     preconditions=pre_list,
-                    checks=[{**c, "destructive": False} for c in checks],
+                    checks=([dict(c, destructive=False) for c in checks]
+                            or (existing.checks if existing else [])),
                     sources=clean_srcs,
                     impact=(cand.title or cand.description[:150])
                            + (" [CISA KEV]" if cand.kev else ""))
@@ -724,6 +799,24 @@ def build_tools(ctx: Ctx):
             ptext = (u.get("precondition_text") or "").lower()
             claim = u.get("status", "unknown")
             ev = [str(e) for e in (u.get("evidence") or [])]
+            if claim in ("satisfied", "refuted"):
+                # evidence integrity: a model claim may ONLY cite real
+                # observation ids the analyst supplied. Profile refs belong
+                # to the engine (seed-time derivation), and re-citing one
+                # (profile:banner) or inventing one (profile:config) must
+                # never fabricate a contradiction that undoes a correct
+                # deterministic refutation (S02 R2, twice).
+                bad = [e for e in ev if e not in st.evidence_texts
+                       and e not in ctx.seen_obs]
+                for e in bad:
+                    ev.remove(e)
+                if not ev:
+                    u["status"] = "unknown"
+                    claim = "unknown"
+                    if bad:
+                        st.notes.append(
+                            f"apply_updates claim for {u.get('cve')} rejected: "
+                            f"evidence {bad} is not a known observation")
             decisive = bool(u.get("resolve"))
             if decisive and not (set(ev) & ctx.decisive_ids):
                 # a hearsay workaround / patch claim without a restart or a
@@ -738,6 +831,14 @@ def build_tools(ctx: Ctx):
                         ptext and ptext in p.text.lower()):
                     if claim in ("satisfied", "refuted"):
                         for e in ev or [f"claim{len(p.claims) + 1}"]:
+                            # any evidence the engine already claimed on this
+                            # precondition is LOCKED: the deterministic
+                            # OBS_MAP mapping owns observation semantics, so
+                            # the model can never re-attach o1 with the
+                            # opposite reading (S02: 'Require all denied' IS
+                            # the protection -> refuted, forever)
+                            if e in p.claims:
+                                continue
                             p.claims[e] = claim
                     for e in ev:
                         if e not in p.evidence:

@@ -455,6 +455,18 @@ class AgentRunner:
                     f.sources = [dict(s, supports="KB version match")
                                  for s in cand.sources[:4]]
         ctx.recompute()
+        if round_no >= 3 and not ctx.final:
+            # challenge protocol: round 3 is the last word. If the model
+            # forgot finish_analysis, the engine closes the case honestly
+            # (same contract as the baseline) instead of emitting
+            # status=in_progress with an empty stop_reason.
+            ctx.final = True
+            ctx.stop_reason = (
+                "all three rounds processed; every active finding has its "
+                "version verdict and config gates settled as far as the "
+                "observed evidence allows, and unproven gates stay unknown "
+                "with a concrete check - further progress requires new "
+                "observations from the analyst")
         return ctx
 
     def _fallback_summary(self, ctx: Ctx, profile_text: str,

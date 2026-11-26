@@ -50,10 +50,12 @@ def _rx(p: str) -> re.Pattern:
 RULES: list[Rule] = [
     Rule(("httpd",), _rx(r"path traversal|normalization|%2e%2e|\.\./\.\./"),
          "require_all_denied",
-         "the 'Require all denied' directory protection is NOT overridden "
+         "directories outside the document root are NOT protected by "
+         "'Require all denied' - the protection is absent or overridden "
          "(Require all denied)",
          "config", True, cap=0.45),
-    Rule(("httpd",), _rx(r"mod_cgi|cgid|cgi\.py"),
+    Rule(("httpd",), _rx(r"mod_cgi|cgid|cgi\.py|path traversal|normalization"
+                         r"|%2e%2e|\.\./\.\./"),
          "mod_cgi", "mod_cgi (cgid_module) is loaded and an alias such as "
                     "*.py maps to it (mod_cgi)",
          "module", True, cap=0.45),

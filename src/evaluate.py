@@ -75,6 +75,27 @@ def run_scenario(key: str, scen_dir: Path, out_root: Path,
                   file=sys.stderr)
         write(out_root, key, rnd, rep)
         reports.append(rep)
+        if mode == "agent":
+            # persist the LLM trail every round (tool calls + prose) so any
+            # run - CLI, API or script - leaves a full trace next to the report
+            from .agent import AgentRunner
+            tr = {"round": rnd, "plan": (ctx.messages and str(
+                      getattr(ctx.messages[0], "content", ""))[:1500] or ""),
+                  "calls": AgentRunner.trace(ctx),
+                  "final_text": ctx.last_ai[:2000],
+                  "tool_calls": ctx.tool_calls, "tokens": ctx.tokens,
+                  "seconds": round(ctx.seconds, 1)}
+            tp = out_dir / "trace.json"
+            hist = []
+            if tp.exists():
+                try:
+                    hist = json.loads(tp.read_text(encoding="utf-8"))
+                except Exception:
+                    hist = []
+            hist = [h for h in hist if h.get("round") != rnd] + [tr]
+            tp.write_text(json.dumps(sorted(hist, key=lambda h: h["round"]),
+                                     ensure_ascii=False, indent=1),
+                          encoding="utf-8")
     return reports, out_dir
 
 

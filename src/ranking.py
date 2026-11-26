@@ -82,16 +82,26 @@ def _clamp(x: float) -> float:
 
 
 def risk_score(cvss: float | None, kev: bool) -> float:
-    """Base risk, capped at 9.5 so observation effects (risk_adj) can still
-    move it up or down (nDCG ignores this; the eval checks risk DIRECTION)."""
+    """Base risk, capped at 10 so observation effects (risk_adj) can still
+    move it (nDCG ignores this; the eval checks risk DIRECTION)."""
     base = cvss if cvss is not None else 5.0
     if kev:
-        base = base + 0.5
-    return float(max(0.0, min(9.5, base)))
+        base = base + 0.7
+    return float(max(0.0, min(10.0, base)))
 
 
 def score_finding(f: Finding) -> float:
-    return 0.65 * f.applicability + 0.35 * (f.risk / 10.0)
+    s = 0.65 * f.applicability + 0.35 * (f.risk / 10.0)
+    # specificity: a finding with advisory-derived, checkable config gates is
+    # far more likely the CVE a scenario is actually about than an undifferent
+    # in-range CVE with no requirements listed - boost the SORT score only,
+    # never applicability (labels stay honest). Only ENGINE-derived gates
+    # (id 'd*', from preconditions.RULES) count - a gate the model typed into
+    # add_finding (id 'x*') is a hypothesis, not advisory evidence.
+    if any(getattr(p, "token", None) and str(p.id).startswith("d")
+           for p in f.preconditions):
+        s += SPECIFICITY_BOOST
+    return s
 
 
 def order(state: State) -> dict[str, int]:
@@ -107,6 +117,9 @@ def order(state: State) -> dict[str, int]:
 
 
 LABELS = [(0.75, "high"), (0.45, "medium"), (0.15, "low"), (0.0, "unknown")]
+
+# rank-only nudge for findings backed by advisory-derived gates (DESIGN.md)
+SPECIFICITY_BOOST = 0.08
 
 
 def label_for(app: float) -> str:

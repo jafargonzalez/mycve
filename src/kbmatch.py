@@ -103,9 +103,10 @@ class PointRec:
     cvss: float | None
     severity: str | None
     kev: bool
-    ranges: list[dict]
-    unaffected: list[dict]
-    fixed: list[dict]
+    exploit: bool = False
+    ranges: list[dict] = field(default_factory=list)
+    unaffected: list[dict] = field(default_factory=list)
+    fixed: list[dict] = field(default_factory=list)
     payload: dict = field(repr=False, default_factory=dict)
 
     @property
@@ -127,6 +128,7 @@ class Candidate:
     cwe: list[str]
     sources: list[dict]               # {source,url,chunk_id,type}
     ranges_seen: list[str]            # human readable per-source range summary
+    exploit: bool = False
     distro_fixed_version: str | None = None
     distro_status: str | None = None  # fixed|vulnerable|unknown|not_affected
     conflict_notes: list[str] = field(default_factory=list)
@@ -172,6 +174,8 @@ class ProductIndex:
                     published_at=pl.get("published_at"),
                     cvss=pl.get("cvss_score"), severity=pl.get("severity"),
                     kev=bool(pl.get("cisa_kev")),
+                    exploit=bool(pl.get("exploit_available")
+                                  or pl.get("exploit_verified")),
                     ranges=pl.get("affected_ranges") or [],
                     unaffected=pl.get("unaffected_ranges") or [],
                     fixed=pl.get("fixed") or [],
@@ -440,6 +444,31 @@ def build_candidate(pkey: str, cve: str, recs: list[PointRec],
 
     verdict, why = vv.verdict, vv.why
     notes: list[str] = []
+    # ancient-vague guard: the ONLY in-support is a vague "all versions" row
+    # while the advisory explicitly fixed the CVE in a version the target
+    # already passes (S01: CVE-2006..2016 openssh rows say "all", fixed in
+    # 6.x/7.x, target runs 8.9p1). Never fires when a distro tracker row
+    # exists (Ubuntu backport branches keep old CVEs genuinely vulnerable).
+    if verdict == "uncertain" and asset.version \
+            and dv.status in (None, "unknown") and not dv.fixed_version:
+        if not any(("ubuntu" in (r.source_name or "").lower()
+                    or "debian" in (r.source_name or "").lower())
+                   for r in recs):
+            fx = [str(f.get("version")) for r in recs for f in r.fixed
+                  if str(f.get("platform") or "").lower()
+                  in ("", "upstream", "maven", "pypi", "npm")
+                  and f.get("version")
+                  and str(f.get("version")).lower() not in JUNK_VERSIONS]
+            fx = [x for x in fx if x[:1].isdigit() and "." in x]
+            try:
+                if fx and versions.vercmp(
+                        asset.version, max(fx, key=versions.vercmp)) >= 0:
+                    verdict = "out_of_range"
+                    why = (f"{asset.version} already past the explicit fix "
+                           f"{max(fx, key=versions.vercmp)}; only a vague "
+                           "'all versions' row remains")
+            except Exception:
+                pass
     # cross-source disagreement: one trusted source says in-range, another
     # trusted source's owned ranges exclude the target
     if asset.version and vv.verdict == "in_range":
@@ -468,7 +497,9 @@ def build_candidate(pkey: str, cve: str, recs: list[PointRec],
             notes.append(dv.note)
 
     return Candidate(
-        cve=cve, verdict=verdict, why=why, cvss=cvss, kev=kev, severity=sev,
+        cve=cve, verdict=verdict, why=why, cvss=cvss, kev=kev,
+        exploit=any(r.exploit for r in recs),
+        severity=sev,
         title=title, description=desc[:1500], vuln_types=vtypes[:6],
         cwe=cwes[:6], sources=merge_sources(recs), ranges_seen=vv.ranges_seen,
         distro_fixed_version=dv.fixed_version, distro_status=dv.status,
