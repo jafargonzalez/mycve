@@ -24,6 +24,7 @@ data/*.err
 data/*.jsonl
 data/*.sqlite3
 data/ingest_status.json
+data/uploaded/
 
 # ---- qdrant server binary (downloaded by scripts/get_qdrant.ps1) ------------
 qdrant_server/*
