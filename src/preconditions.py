@@ -101,7 +101,10 @@ RULES: list[Rule] = [
                             r"control|path traversal"),
          "patch_plugin", "no vendor security patch plugin is installed "
                          "against this CVE (security patch plugin)",
-         "patch", True, plugin=True),
+         "patch", True, plugin=True,
+         always=True),   # product-level mechanism: JetBrains ships ONE patch
+                         # plugin covering its published CVEs - gating on the
+                         # per-CVE title wording missed auth-bypass advisories,
     Rule(("confluence", "jira"),
          _rx(r"oql|template|server|data center|expression injection"),
          "self_hosted", "product is self-hosted Server/Data Center, not Cloud"

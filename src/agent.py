@@ -363,6 +363,9 @@ class AgentRunner:
         def finish_analysis(stop_reason: str) -> str:
             """Call when this round's analysis is settled; one-line reason."""
             ctx.tool_calls += 1
+            chk = ctx.finish_gate_check()
+            if chk:
+                return json.dumps(chk, ensure_ascii=False)
             ctx.final, ctx.stop_reason = True, stop_reason
             return json.dumps({"final": True})
 

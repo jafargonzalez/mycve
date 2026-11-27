@@ -62,12 +62,82 @@ class Ctx:
         self.decisive_ids: set[str] = set()
         self.derives = 0        # fixer-tool budgets (reset each round)
         self.relabels = 0
+        self.gate_block_seen: set[str] = set()   # guard A: block once / CVE
+        self.finish_nudged = False               # guard B: reject finish once
 
     # ---------------------------------------------------------------- facts
     def candidate(self, cve: str):
         if self.asset and self.asset.product_key != "unknown":
             return kbmatch.get_candidate(self.client, self.asset, cve)
         return None
+
+    def missing_required_gates(self, cve: str, f=None) -> list[str]:
+        """Required advisory gates the engine's RULES know about for this
+        CVE that no precondition on the finding tracks yet."""
+        f = f or self.state.active.get(cve)
+        if not f:
+            return []
+        cand = self.candidate(cve)
+        if not cand:
+            return []
+        have = {p.token for p in f.preconditions}
+        try:
+            return [p.token for p in
+                    pre.derive(cand, self.asset, self.profile_text)
+                    if p.token and p.token not in have and p.required]
+        except Exception:
+            return []
+
+    def settleable_gates(self, limit: int = 6) -> list[dict]:
+        """Deterministic pre-finish audit (guard B): required gates that are
+        still unknown - or not even on the finding yet - while an
+        observation already in evidence settles them via OBS_MAP."""
+        obs = list(self.state.evidence_texts.items())
+        if not obs:
+            return []
+        hit_tokens = {etok for rx, etok, _c, _d in pre.OBS_MAP
+                      for _oid, t in obs if rx.search(t)}
+        if not hit_tokens:
+            return []
+        out: list[dict] = []
+        for f in sorted(self.state.active.values(), key=lambda x: x.rank)[:10]:
+            for p in f.preconditions:
+                if (p.status == "unknown" and p.required and p.token
+                        and p.token in hit_tokens):
+                    oid = next((o for rx, etok, _c, _d in pre.OBS_MAP
+                                if etok == p.token
+                                for o, t in obs if rx.search(t)), "")
+                    out.append({"cve": f.cve, "token": p.token,
+                                "obs_id": oid,
+                                "action": "apply_updates citing obs "
+                                          f"{oid} (engine fixes polarity)"})
+            miss = [m for m in self.missing_required_gates(f.cve, f)
+                    if m in hit_tokens]
+            if miss:
+                out.append({"cve": f.cve, "missing_gates": miss,
+                            "action": "derive_advisory_gates - the engine "
+                                      "settles them from the observations"})
+            if len(out) >= limit:
+                break
+        return out
+
+    def finish_gate_check(self) -> dict | None:
+        """Guard B backing for finish_analysis: reject ONCE per round while
+        settleable gate work remains; second call always passes."""
+        if self.finish_nudged:
+            return None
+        pending = self.settleable_gates()
+        if not pending:
+            return None
+        self.finish_nudged = True
+        self.state.notes.append(
+            "finish_analysis rejected once: settleable gates remained "
+            f"({', '.join(sorted({p['cve'] for p in pending}))})")
+        return {"error": ("open gates are settleable from observations "
+                          "already in evidence - finish rejected; handle "
+                          "these NOW, then call finish_analysis again "
+                          "(it will pass next time)"),
+                "settle_first": pending}
 
     def ubuntu_suspect(self) -> bool:
         return bool(self.asset and self.asset.is_distro
@@ -250,6 +320,8 @@ class Ctx:
         self.searches = 0
         self.derives = 0
         self.relabels = 0
+        self.gate_block_seen = set()
+        self.finish_nudged = False
         new = [o for o in observations if o.get("id") not in self.seen_obs]
         self.decisive_ids = {o.get("id", "") for o in new
                              if _RESTART.search(o.get("text", ""))
@@ -786,6 +858,13 @@ def build_tools(ctx: Ctx):
             pcs = []
         by_token = {p.token: p for p in pre_list if p.token}
         for p in pcs:
+            ptxt_l = (p.get("text") or "").lower()
+            if p.get("key") == "version" or "version" in ptxt_l \
+                    or "package" in ptxt_l:
+                st.notes.append(
+                    f"add_finding {cve_id}: version/package precondition "
+                    "stays engine-owned (your status ignored)")
+                continue
             tok = p.get("token") or ""
             target = by_token.get(tok)
             if target is None:
@@ -883,6 +962,30 @@ def build_tools(ctx: Ctx):
                         st.notes.append(
                             f"apply_updates claim for {u.get('cve')} rejected: "
                             f"evidence {bad} is not a known observation")
+            if claim in ("satisfied", "refuted") and ctx.derives < 2:
+                # guard A: the engine's RULES know required advisory gates
+                # for this CVE that the finding does not track yet - pulling
+                # them in with derive_advisory_gates settles them with the
+                # CORRECT polarity, so no claim may jump that queue
+                def _m(p: Precondition) -> bool:
+                    return bool((tok and (p.token == tok or p.id == tok))
+                                or (pid and p.id == pid)
+                                or (ptext and ptext in p.text.lower()))
+                hits = any(_m(p) and not _is_version_pre(p)
+                           for p in f.preconditions)
+                if not hits and not any(_m(p) for p in f.preconditions):
+                    hits = True    # unknown token: same queue-jumping risk
+                miss = ctx.missing_required_gates(f.cve, f) if hits else []
+                if miss and f.cve not in ctx.gate_block_seen:
+                    ctx.gate_block_seen.add(f.cve)
+                    hints.append(
+                        f"{f.cve}: its advisory names required config gates "
+                        f"{miss} that no precondition tracks yet - call "
+                        f'derive_advisory_gates(["{f.cve}"]) FIRST (the '
+                        "engine settles them from your observations with the "
+                        "right polarity); your update for this CVE was "
+                        "skipped")
+                    continue
             decisive = bool(u.get("resolve"))
             if decisive and not (set(ev) & ctx.decisive_ids):
                 # a hearsay workaround / patch claim without a restart or a
@@ -894,9 +997,17 @@ def build_tools(ctx: Ctx):
                 u.setdefault("reason_key", "vendor_patch_applied")
             matched = False
             for p in f.preconditions:
-                if (tok and p.token == tok) or (pid and p.id == pid) or (
+                if (tok and (p.token == tok or p.id == tok)) \
+                        or (pid and p.id == pid) or (
                         ptext and ptext in p.text.lower()):
                     matched = True
+                    if claim in ("satisfied", "refuted") and _is_version_pre(p):
+                        hints.append(
+                            f"{f.cve}: the version precondition is settled by "
+                            "the engine alone (KB range + package numbers + "
+                            "upgrade observations) - your claim was ignored; "
+                            "propose a version-confirmation check instead")
+                        continue
                     pclaim = claim
                     if pclaim in ("satisfied", "refuted") and p.token:
                         # engine polarity authority: for tokens the keyword
@@ -957,18 +1068,46 @@ def build_tools(ctx: Ctx):
     @tool
     def rule_out(cve_id: str, reason: str,
                  reason_key: str = "precondition_refuted",
-                 evidence_json: str = "[]") -> str:
+                 evidence_json: str = "[]", why_obs_id: str = "",
+                 why_chunk_id: str = "") -> str:
         """Move a CVE to ruled_out. reason_key: version_out_of_range |
         distro_fixed | vendor_patch_applied | precondition_refuted |
-        product_mismatch | other. NEVER rule out on an unverified workaround
-        claim - keep the finding and note the claim instead."""
+        product_mismatch | other. Ground the ruling: pass why_obs_id (a real
+        observation id) or why_chunk_id (a KB chunk id) for the report.
+        NEVER rule out on an unverified workaround claim - keep the finding
+        and note the claim instead."""
         ctx.tool_calls += 1
         cve_id = cve_id.strip().upper()
         try:
             ev = json.loads(evidence_json) if evidence_json else []
         except json.JSONDecodeError:
             ev = []
+        for g in (why_obs_id, why_chunk_id):
+            if g and str(g) not in [str(e) for e in ev]:
+                ev.append(str(g))
         f = st.active.get(cve_id)
+        if reason_key in ("version_out_of_range", "distro_fixed"):
+            return json.dumps({
+                "error": ("version/backport verdicts belong to the "
+                          "deterministic engine (KB ranges + distro "
+                          "trackers, already applied at seed) - you cannot "
+                          "rule out on range reasoning; conflicting KB "
+                          "ranges stay active as uncertain"),
+                "hint": ("If the advisory demands a config state, call "
+                         "derive_advisory_gates and settle the gate with "
+                         "apply_updates (reason_key precondition_refuted).")},
+                ensure_ascii=False)
+        if reason_key == "vendor_patch_applied":
+            txt = " ".join(st.evidence_texts.get(str(e), "") for e in ev)
+            if not pre.PATCH_OBS.search(txt):
+                return json.dumps({
+                    "error": ("vendor_patch_applied requires citing the real "
+                              "observation proving the vendor patch plugin "
+                              "is installed (valid ids: "
+                              f"{sorted(list(st.evidence_texts))[-8:]})"),
+                    "hint": ("derive_advisory_gates settles the plugin gate "
+                             "itself and the engine rules out "
+                             "automatically.")}, ensure_ascii=False)
         undecided = bool(f) and any(
             p.status == "unknown" and len(p.claims) >= 2
             and {"satisfied", "refuted"} <= set(p.claims.values())

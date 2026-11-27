@@ -293,4 +293,180 @@ challenge/run_eval.py نمره می‌گیرد. هیچ اتصال واقعی ب�
   out/qa9/baseline/<sid>/round_{1,2,3}.json   بیسلاین 0.91
   out/qa9/agent/S02_.../round_*.json + trace.json   اجرای LLM + تریس
   data/uploaded/ + out/quick/  سناریوهای آپلودی و نمره سریع از اندپوینت
+
 ================================================================================
+بخش ۵) بازطراحی نهایی: موتور ژنرال + ال‌ال‌ام فیکسر (commit 2d8275e)
+================================================================================
+
+۵.۱ فلسفه
+--------------------------------------------------------------------------------
+  - بیس‌لاین = موتور ژنرال: فقط کارهای عمومی (نام+ورژن → بازه KB، backport
+    دیسترو، exposure→ریسک). هیچ قانون مخصوص سناریویی ندارد؛ dقت اولیه پایین
+    طبیعی است و لازم نیست بالا باشد.
+  - ال‌ال‌ام = بازرس/فیکسر: بعد از هر راند draft را ممیزی و اصلاح می‌کند.
+    حق ندارد چیزی را که موتور ثابت کرده باطل کند و ریاضیاً فقط می‌تواند
+    امتیاز را بالا ببرد (override با max()).
+  - خروجی هر راند به کاربر می‌گوید «قدم بعدی روی هدف چیست» (propose_check +
+    خلاصه فارسی).
+
+۵.۲ کلید حالت موتور
+--------------------------------------------------------------------------------
+  src/config.py:
+      engine_mode() -> env "engine_mode": "general" | "tuned" (پیش‌فرض tuned)
+  اجرا:  $env:engine_mode='general'; python -m src.evaluate --all --expected
+         --mode baseline|agent --out out/<run>
+
+۵.۳ موتور ژنرال چه می‌کند / چه نمی‌کند
+--------------------------------------------------------------------------------
+  می‌کند (src/assets.py + src/kbmatch.py + Ctx در src/tools.py):
+    - recognize: محصول/ورژن/OS/CPE از پروفایل
+    - build_candidates: verdict هر CVE (in_range|uncertain|unknown_version|
+      no_range|out_of_range|distro_fixed) + cvss + kev + distro_status
+    - rule_out خودکار out_of_range / distro_fixed (reason_key معتبر)
+    - seed تا ۱۵ یافته + سهمیه‌های عمومی: بهترین هر tier + تا ۵ CVE تحت
+      پیگیری Ubuntu (فقط وقتی OS اوبونتو باشد)
+    - مشاهدات: نسخه پکیج→backport، ارتقا→re-verdict، exposure→risk_adj،
+      تأیید نسخه، note ruleها، تشخیص تناقض (evidence.py _settle: refuted
+      نهایی است)
+    - فرمول: base از verdict (0.55/0.45/0.35/0.05)، cap ورژن تأییدنشده 0.45،
+      cap گیت‌های ضروری settle‌نشده، برچسب از آستانه‌ها (0.75/0.45/0.15)
+  نمی‌کند (این‌ها ابزار/اختصاصی tuned هستند):
+    - derive گیت‌های advisory هنگام seed (LLM با derive_advisory_gates می‌گیرد)
+    - keyword claim روی مشاهدات (OBS_MAP) مگر هنگام derive توسط LLM (replay)
+    - بونوس obs_sat / weaponized / SPECIFICITY_BOOST / ترتیب gated-first
+
+۵.۴ حلقه ایجنت (src/agent.py: AgentRunner.run_round)
+--------------------------------------------------------------------------------
+  ۱) draft همان موتور ژنرال (seed + start_round + recompute)
+  ۲) فاز PLAN: یک فراخوانی بدون ابزار (SYSTEM_PLAN/USER_PLAN) → «چه چک
+     می‌کنم»؛ متن پلن به پیام کاربر پیوست می‌شود
+  ۳) حلقه ReAct (LangGraph create_react_agent، سقف ۳۰ قدم؛ ۴۰ با stream):
+     ال‌ال‌ام خودش ابزارها را انتخاب می‌کند؛ ترتیب پیشنهادی prompt:
+     AUDIT(list_findings [+list_product_cves]) → CORRECT → VERIFY
+     (recompute_ranking + list_findings) → FINISH (+قدم‌های بعدی برای کاربر)
+  ۴) پاشنه ایمنی: grounding خودکار منابع، fallback خلاصه اگر ال‌ال‌ام ساکت/
+     بی‌زبان‌درست ماند، بستن مکانیکی راند ۳ اگر finish_analysis نیامد،
+     timeout 300s؛ خطای LLM = draft دست‌نخورده می‌ماند
+  ۵) trace.json کنار ران‌ها (فقط مسیر --dir): round/plan/calls/final_text/
+     tokens/seconds
+
+۵.۵ ابزارها (۱۳ تا) + محدودیت‌ها + کد
+--------------------------------------------------------------------------------
+  همه در src/tools.py (build_tools) + finish_analysis در src/agent.py.
+  بودجه‌ها هر راند در start_round صفر می‌شوند. خطاها self-correcting‌اند:
+  پیام خطا id/token معتبر را برمی‌گرداند تا retry درست شود.
+
+  1) kb_search(query)            سقف ۳/راند | جست‌وجوی هیبرید معنایی+کلمه‌ای
+     در Qdrant (src/kb.py / src/retrieval.py)
+  2) set_asset(product,version)  اصلاح شناسایی دارایی → seed مجدد
+  3) list_product_cves()         تطبیق قطعی همه CVEهای محصول با asset؛
+     ۴۰ خلاصه + conflicts (خروجی ruled_out_already شمرده)
+  4) get_cve(cve_id)             سقف ۶ deep-read/راند | verdict+چرا، بازه‌ها،
+     cvss/kev، distro، fixed_versions، منابع با chunk_id، توضیح
+  5) read_chunks(ids)            متن دقیق تا ۸ تکه KB (اعتبارسنجی استناد)
+  6) add_finding(cve,why,pcs,checks,sources)
+     فقط CVE موجود در KB؛ منبع باید url/chunk_id واقعی داشته باشد؛ پیش‌نیاز
+     با status قطعی ولی بدون شاهد معتبر → unknown؛ claimهای موتور قف‌‌‌‌اند؛
+     re-add گیت‌های مشتق‌شده موتور را پاک نمی‌کند
+  7) apply_updates(updates,notes)  اهرم اصلی فیکسر روی گیت‌ها
+     - شاهد فقط id مشاهده واقعی (evidence_texts/seen_obs)؛ جعلی → حذف +
+       downgrade به unknown + note + لیست id معتبر در پاسخ
+     - QFLL: هر شاهدی که موتور روش claim کرده قفل است
+     - قطبیت با موتور: برای tokenهای تحت پوشش OBS_MAP، متن مشاهده جهت را
+       تعیین می‌کند؛ ادعای خلاف جهت → جهت موتور اعمال + hint
+     - resolve/restart: «decisive» فقط با مشاهدهٔ restart/verify (decisive_ids)
+     - patch plugin → reason_key=vendor_patch_applied خودکار
+     سقف بودجه: ندارد ولی بی‌اثر اگر گیت وجود نداشته باشد (hint: اول derive)
+  8) rule_out(cve,reason,reason_key,evidence)
+     رد با تناقض حل‌نشده بدون شاهد decisive → error با راهنما؛ موتور بعداً
+     گیت ضروری refuted را خودش rule_out می‌کند
+  9) recompute_ranking()         فرمول + رتبه‌ها از state فعلی (src/ranking.py)
+ 10) list_findings()             ممیزی: rank/label/applicability/risk/kev،
+     pcs با status/evidence، **missing_gates** (گیت‌هایی که advisory این CVE
+     می‌خواهد و یافته ندارد — checklist برای derive)، ruled_out با دلیل،
+     ۱۲ مشاهده آخر
+ 11) derive_advisory_gates([cves≤4])   سقف ۲/راند | گیت‌های src/preconditions.py
+     (mod_cgi, Require all denied, /cli, anonymous, 2FA, ssl_vpn, gateway,
+     openwire, patch_plugin, self_hosted, resolver, mp4...) را به یافته اضافه
+     می‌کند + check؛ سپس **replay مکانیکی OBS_MAP** روی همه مشاهدات برای همان
+     CVE: موتور جهت درست را claim و قفل می‌کند قبل از اینکه مدل دست بزند
+ 12) relabel_finding(cve,label,reason,evidence)   سقف ۲/راند
+     فقط بالا (high/medium)، هیچ‌وقت پایین؛ شیب ≤+0.25؛ grounding: id مشاهده
+     واقعی یا chunk_id همان CVE (پارافریز hash قبول، خطا=لیست id معتبر)؛
+     high فقط با: cvss≥9.0 + verdict in-range + **KEV/exploit در KB** + هیچ
+     گیت ضروری capped settle‌نشده نماند؛ اعمال با max() در recompute — کف
+     تضمین‌شده
+ 13) propose_check(cve,action,expect_true,expect_false)
+     «قدم بعدی تحلیل‌گر» با دستور/تنظیم دقیق و معنی هر جواب؛ سقف ۱۰ چک/یافته
+ 14) finish_analysis(stop_reason)  (src/agent.py) — نبودش در راند ۳ = موتور
+     خودش final می‌کند
+
+۵.۶ گاردهای «ال‌ال‌ام نمی‌تواند دقت را کم کند»
+--------------------------------------------------------------------------------
+  1) override فقط max() در recompute (Finding.applicability_override در
+     src/evidence.py) — ریاضیاً کف = موتور
+  2) شاهد جعلی → رد/تنزل (apply_updates) — از S02 R2 (profile:config جعلی)
+  3) claim-lock روی هر شاهدی که موتور ادعا کرده
+  4) قطبیت با متن مشاهده (OBS_MAP authority) — حتی اگر گیت زودتر derive شده باشد
+  5) rule_out بدون شاهد decisive در حالت تناقض → ممنوع
+  6) بودجه سخت + timeout + سقف قدم — نمی‌تواند ساعت‌ها بچرخد و خراب کند
+  7) هر خطای LLM → draft دترمینیستیک سر جایش (هیچ‌وقت نصفه‌کاره خراب نمی‌شود)
+
+۵.۷ نتایج (اسکورر رسمی run_eval، ۱۰ سناریو dev)
+--------------------------------------------------------------------------------
+  موتور تیون (default):  baseline 0.91 | agent 0.87 (out/qa12, out/qa11)
+  موتور ژنرال (طرح جدید):
+      draft baseline:      0.67  (out/gen_all2)
+      fixer v1:            0.81  (out/gen_all2)
+      fixer v2:            0.85  (out/gen_final)  S01/S05/S06=1.00
+      S02 end-to-end:      1.00  (out/gen5) بعد از قطبیت اجباری موتور
+      ران نهایی v3:        out/gen_final2 (جاری)
+  هیچ سناریویی زیر draft بسته نشد (کف تضمینی در عمل تأیید شد).
+
+۵.۸ نقشه فایل‌ها
+--------------------------------------------------------------------------------
+  src/assets.py        شناسایی دارایی
+  src/kbmatch.py       تطبیق نسخه + verdict + distro
+  src/preconditions.py گیت‌های advisory (RULES) + OBS_MAP (قطبیت مشاهدات)
+  src/tools.py         Ctx (moteur) + ۱۳ ابزار + همه گاردها
+  src/evidence.py      State/Finding/Precondition + _settle (refuted نهایی)
+  src/ranking.py       فرمول کاربردپذیری/رتبه
+  src/agent.py         AgentRunner + prompt فیکسر + finish_analysis + trace
+  src/baseline.py      مسیر بدون LLM (همان موتور)
+  src/report.py        JSON خروجی + اعتبارسنجی schema
+  src/evaluate.py      ارکستراسیون ران/اسکور + نوشتن trace.json
+  src/config.py        engine_mode() و مسیرها
+================================================================================
+
+۵.۹ گاردهای anti-degradation (بسته نظم post-seed، پس از gen_final2=0.83)
+--------------------------------------------------------------------------------
+  قانون کلی: موتور مالک verdict نسخه و معنای مشاهدات است؛ LLM فقط گیت‌های
+  پیکربندی را settle می‌کند. هر گارد در/tools.py جایش نوشته شده:
+  1) rule_out: reason_key نسخه/بک‌پورت (version_out_of_range/distro_fixed)
+     ممنوع (تکلیف نسخه با موتور)؛ vendor_patch_applied فقط با ذکر مشاهده‌ای
+     که PATCH_OBS آن را می‌زند؛ تعارض حل‌نشده فقط با مشاهده decisive؛
+     فیلدهای why_obs_id/why_chunk_id برای grounding اضافه شد.
+  2) apply_updates: پیش‌نیاز version/package = انحصار موتور (claim نادیده
+     + hint)؛ گارد A: اگر RULES برای همان CVE گیت الزامیِ روی‌finding‌نشده
+     دارند، claim تا derive_advisory_gates رد می‌شود (یک‌بار/CVE/راند)؛
+     token حالا p.id را هم می‌پذیرد؛ اقتدار polarity موتور (بخش ۵.۶) سر جایش.
+  3) finish_analysis (گارد B، ctx.finish_gate_check): اسکن دترمینیستیک
+     OBS_MAP روی evidence_texts؛ گیت الزامی unknown یا گیتِ روی‌finding‌نشده
+     که مشاهده‌اش در state هست → finish یک‌بار در راند رد می‌شود با لیست
+     settle_first (obs-id دارد)؛ بار دوم آزاد (لوپ نمی‌شود).
+  4) preconditions.RULES: patch_plugin شد always=True — سازوکار سطح‌محصول
+     (یک پلاگین JetBrains برای همه CVEهای منتشرشده)؛ trigger عنوان‌محور
+     CVE-2024-27198 (auth bypass) را جا می‌انداخت.
+  پروب‌ها: tools/_probe_guards.py + tools/_probe_guards2.py (S01/S02/S03/S09).
+
+۵.۱۰ نتیجه نهایی general+fixer (اسکورر رسمی، ۱۰ سناریو)
+--------------------------------------------------------------------------------
+  gen_final2 (بدون این گاردها): 0.83 — رگرسیون S01/S03 از rule_out تکانشی.
+  gen_final4 (با گاردها):        0.91
+    S01 1.00 | S02 1.00 | S03 0.83 | S04 0.89 | S05 0.90
+    S06 1.00 | S07 0.94 | S08 0.93 | S09 0.98 | S10 0.67
+  S09: derive مکانیکی patch_plugin → rule_out خودکار vendor_patch_applied
+  (R2/R3 = 1.00). S01/S02/S06 = 1.00. کف تضمینی: هیچ سناریویی زیر draft
+  (0.67) نرفت. بازمانده‌ها: S10 تنها رگرسیون واقعی seed (gold بیرون top-15)،
+  S03 r3 = rule_out با precondition_refuted روی گیت اشتباه (مسیر مجاز،
+  شاهد o1 داشت)، S07 = نویز KEV 2026 رتبه‌بالا. مسیر tuned دست‌نخورده: qa12=0.91.
