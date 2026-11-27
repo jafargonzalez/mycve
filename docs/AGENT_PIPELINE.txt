@@ -470,3 +470,31 @@ challenge/run_eval.py نمره می‌گیرد. هیچ اتصال واقعی ب�
   (0.67) نرفت. بازمانده‌ها: S10 تنها رگرسیون واقعی seed (gold بیرون top-15)،
   S03 r3 = rule_out با precondition_refuted روی گیت اشتباه (مسیر مجاز،
   شاهد o1 داشت)، S07 = نویز KEV 2026 رتبه‌بالا. مسیر tuned دست‌نخورده: qa12=0.91.
+
+5.11 gen_final6 (A+B+C on top of gen_final4) = 0.95 agent / 0.81 baseline
+- Reverted to 4ab6ecc (gen_final4, 0.91) after gen_final5 = 0.90, then applied
+  three narrow changes:
+  A) add_finding REJECTS engine-owned precondition tokens (any token present in
+     preconditions.RULES). A model entry carrying one is dropped with a note
+     pointing at derive_advisory_gates. S09 regression root cause: the model
+     typed 'patch_plugin' onto its own required=False hypothesis, auto-derive
+     deduped by token, so the RULE-owned gate never existed and the refutation
+     ruled nothing out.
+  B) start_round ends with self.recompute(): the observation passes mutate
+     claims directly, so the required-refuted -> rule_out sweep must run at the
+     end of the round too, not only inside mutating tools. (Earlier the LLM's
+     apply_updates call accidentally did this; with tighter tools the engine
+     must own it.)
+  C) auto-derive (start_round) + keyword claims now run in BOTH engines, and
+     the jenkins 'anonymous' rule is always=True (a deployment gate that arms
+     any unauth endpoint) - needed for the S04 R2 gold precondition
+     (key overall_read).
+- Point checks on this code: S09 = 0.98, S04 = 0.96 (R3 = 1.00).
+- Full run out/gen_final6: agent 0.95 (S01 1.00 S02 1.00 S03 0.97 S04 0.96
+  S05 0.98 S06 0.97 S07 0.98 S08 1.00 S09 0.97 S10 0.67), baseline 0.81.
+  Dimension means (agent): ranking .92 exclusion 1.00 preconditions .93
+  applicability .92 dynamics .97 grounding 1.00.
+- LLM value-add is now +0.14 over the same-code baseline (was +0.24 at 0.91):
+  auto-derive + the sweep lifted the draft itself (S02 .44->.92, S09 .58->.88).
+- Only S10 stays at 0.67 (report top-15 cut hides the two rel-1 Ubuntu golds);
+  it also swings +-0.13 between runs, so it is left alone.

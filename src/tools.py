@@ -41,6 +41,14 @@ def _is_version_pre(p: Precondition) -> bool:
     return p.key == "version" or "version" in low or "package" in low
 
 
+# tokens the engine's RULES own: only derivation/derive_advisory_gates may
+# create them, and apply_updates (with polarity authority) settles them -
+# add_finding must never let the model plant one on its own hypothesis
+# (S09: a required=False 'patch_plugin' hypothesis hid the real gate, the
+# refutation then ruled nothing out and the golds leaked past R2/R3).
+_ENGINE_TOKENS = frozenset(r.token for r in pre.RULES)
+
+
 class Ctx:
     def __init__(self, client, asset: Asset | None = None,
                  profile_text: str = ""):
@@ -339,14 +347,20 @@ class Ctx:
             self._upgrade_obs(o)
         for o in new:
             self._distro_overlay(resolve=self._has_resolve(new))
-            if __import__("src.config", fromlist=["engine_mode"]).engine_mode() \
-                    != "general":
-                self._keyword_claims(o)   # tuned OBS_MAP regexes
+            self._auto_derive(o)     # analyst named a config state the
+            #                        advisory cares about: the engine adds
+            #                        the gate (RULES-filtered per CVE)...
+            self._keyword_claims(o)  # ...then claims it with ENGINE polarity
             self._exposure_effect(o)
             self._version_confirm(o)
             self._note_rules(o)
         for cve in list(self.state.active):      # version verdict refresh
             self._re_verdict(cve)
+        # the observation passes above mutate precondition claims directly,
+        # so sweep them the same way every mutating tool ends with: a
+        # required gate refuted at start_round must move the CVE out even
+        # when the LLM never calls a mutating tool afterwards (S09).
+        self.recompute()
 
     @staticmethod
     def _has_resolve(obs: list[dict]) -> bool:
@@ -457,6 +471,37 @@ class Ctx:
                 "banner reports the running binary, not the package on disk",
                 "distro_fixed",
                 evidence=[claim] + (vp.evidence if vp else []))
+
+    def _auto_derive(self, o: dict) -> None:
+        """Observation-triggered gate derivation (both engines): the analyst
+        just described a config state an OBS_MAP token names, and an active
+        advisory of this product requires that state per RULES but the
+        finding does not track it yet -> the engine pulls the gate in (id d*,
+        deduped by token) so the keyword pass claiming the same observation
+        lands on a real, required precondition. A tuned engine already has
+        every triggered gate, so this is a dedup no-op there."""
+        txt = o.get("text", "")
+        hit = {tok for rx, tok, _c, _d in pre.OBS_MAP if rx.search(txt)}
+        if not hit:
+            return
+        for f in list(self.state.active.values()):
+            cand = self.candidate(f.cve)
+            if not cand:
+                continue
+            have = {p.token for p in f.preconditions}
+            for g in pre.derive(cand, self.asset, self.profile_text):
+                if g.token not in hit or g.token in have:
+                    continue
+                g.id = f"d{len(f.preconditions)}"
+                f.preconditions.append(g)
+                have.add(g.token)
+                if g.status == "unknown":
+                    f.checks.append({
+                        "action": f"verify on the target: {g.text}",
+                        "expect_if_true": "precondition holds -> CVE applies",
+                        "expect_if_false": "precondition fails -> CVE does "
+                                           "not apply",
+                        "destructive": False})
 
     def _keyword_claims(self, o: dict, only_cve: str = "") -> None:
         """OBS_MAP -> claims on matching preconditions of active findings.
@@ -806,11 +851,17 @@ def build_tools(ctx: Ctx):
                     checks_json: str, sources_json: str) -> str:
         """Record a candidate CVE for the detected asset (preconditions are
         merged with the deterministically derived ones).
-        preconditions_json: [{"token": "cli|mod_cgi|resolver|mp4|... (reuse a
-          derived token if it fits)", "text": "...", "status":
-          "satisfied|refuted|unknown", "required": true/false, "key":
+        preconditions_json: [{"token": "", "text": "...", "status":
+          "satisfied|refuted|unknown", "key":
           "version|module|config|endpoint|access|network", "evidence":
           ["profile:banner", "o1"]}]
+        NEVER set a token owned by the engine's advisory rules
+        (cli, mod_cgi, resolver, mp4, require_all_denied, anonymous,
+        two_factor, ssl_vpn, gateway, openwire, patch_plugin, glibc,
+        self_hosted, authenticated): such an entry is REJECTED - call
+        derive_advisory_gates([cve]) instead, then settle the gate it
+        returns with apply_updates. Use no token (or a free one) for your
+        own hypotheses.
         checks_json: [{"action": "...", "expect_if_true": "...",
           "expect_if_false": "...", "also_resolves": ["CVE-..."]}]
         sources_json: [{"source": "nvd", "url": "...", "chunk_id": "...",
@@ -866,6 +917,16 @@ def build_tools(ctx: Ctx):
                     "stays engine-owned (your status ignored)")
                 continue
             tok = p.get("token") or ""
+            if tok in _ENGINE_TOKENS:
+                # engine tokens belong to RULES-derived gates only; a model
+                # entry carrying one (usually required=False) shadows the
+                # real gate and silently disarms the required-refuted sweep
+                st.notes.append(
+                    f"add_finding {cve_id}: precondition token '{tok}' is "
+                    "engine-owned - rejected; call "
+                    f'derive_advisory_gates(["{cve_id}"]) and settle the '
+                    "returned gate with apply_updates")
+                continue
             target = by_token.get(tok)
             if target is None:
                 target = Precondition(id=f"x{len(pre_list)}",

@@ -77,7 +77,10 @@ RULES: list[Rule] = [
     Rule(("jenkins",), _rx(r"overall ?/? ?read|anonymous read"),
          "anonymous", "anonymous Overall/Read access is granted "
                       "(anonymous Overall/Read access)",
-         "access", True, cap=0.45),
+         "access", True, cap=0.45,
+         always=True),   # deployment gate: anonymous read arms ANY unauth
+                         # Jenkins endpoint, even advisories whose text
+                         # never names it (CVE-2024-23897 @argfile)
     Rule(("gitlab",), _rx(r"password reset|two[- ]?factor|2fa"),
          "two_factor", "two-factor authentication (2FA) is not enforced for "
                        "all users (two-factor authentication (2FA))",
