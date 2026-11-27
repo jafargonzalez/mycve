@@ -14,463 +14,531 @@
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--tx);
   font:14px/1.7 Tahoma,"Segoe UI",sans-serif;display:flex;flex-direction:column}
-header{display:flex;gap:10px;align-items:center;padding:10px 16px;
-  background:var(--bg2);border-bottom:1px solid var(--line);flex-wrap:wrap}
-header h1{font-size:15px;margin:0 8px 0 0;font-weight:700}
+header{display:flex;gap:8px;align-items:center;padding:9px 14px;background:var(--bg2);
+  border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:15px;margin:0 6px 0 0;font-weight:800}
 .dot{width:9px;height:9px;border-radius:50%;background:#666;display:inline-block}
 .dot.ok{background:var(--ok);box-shadow:0 0 6px var(--ok)}
 .dot.bad{background:var(--hi)}
 select,input,textarea,button{background:var(--bg3);color:var(--tx);
-  border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit}
+  border:1px solid var(--line);border-radius:8px;padding:6px 9px;font:inherit}
 button{cursor:pointer}
 button:hover{border-color:var(--ac2)}
 button.primary{background:var(--ac2);border-color:var(--ac2);color:#fff;font-weight:700}
 button:disabled{opacity:.45;cursor:not-allowed}
-main{flex:1;display:flex;min-height:0}
-#chat{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:14px}
-#side{width:340px;border-left:1px solid var(--line);background:var(--bg2);
-  overflow-y:auto;padding:12px}
-.msg{max-width:860px}
-.msg.user{align-self:flex-start;background:var(--bg3);border:1px solid var(--line);
-  border-radius:12px;padding:10px 14px;white-space:pre-wrap}
-.msg.bot{align-self:flex-end}
+main{flex:1;display:grid;grid-template-columns:minmax(300px,1.05fr) minmax(300px,1fr)
+  minmax(340px,1.25fr);gap:0;min-height:0}
+.col{display:flex;flex-direction:column;min-width:0;min-height:0;
+  border-inline-start:1px solid var(--line)}
+.col:first-child{border-inline-start:0}
+.col>h2{margin:0;padding:9px 13px;font-size:12.5px;color:var(--tx2);background:var(--bg2);
+  border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;
+  position:sticky;top:0;z-index:3}
+.col>.body{flex:1;overflow-y:auto;padding:12px}
+#colChat{background:var(--bg)}
+#colPlan{background:var(--bg2)}
+#colRes{background:var(--bg)}
+.msg{margin-bottom:12px}
+.msg.user{background:var(--bg3);border:1px solid var(--line);border-radius:12px;
+  padding:8px 12px;white-space:pre-wrap}
 .msg.bot .txt{background:#12202c;border:1px solid #1d3547;border-radius:12px;
-  padding:10px 14px;white-space:pre-wrap}
-.card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;
-  margin-top:10px;overflow:hidden}
-.card>h3{margin:0;padding:9px 14px;font-size:13px;background:var(--bg3);
-  border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
-.finding{padding:10px 14px;border-bottom:1px solid var(--line)}
-.finding:last-child{border-bottom:0}
-.fhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.fhead b{font-family:Consolas,monospace;direction:ltr}
-.rk{background:var(--bg3);border:1px solid var(--line);border-radius:6px;
-  padding:0 7px;font-size:12px;color:var(--tx2)}
-.chip{border-radius:20px;padding:1px 10px;font-size:12px;font-weight:700}
-.chip.high{background:#3b1416;color:var(--hi)}
-.chip.medium{background:#3a2b12;color:var(--md)}
-.chip.low{background:#20272c;color:var(--lo)}
-.chip.unknown{background:#241a33;color:var(--pu)}
-.risk{flex:1;min-width:90px;height:7px;background:var(--bg3);border-radius:4px;
-  overflow:hidden;direction:ltr}
-.risk i{display:block;height:100%;background:linear-gradient(90deg,#2a9df4,#ef5350)}
-pre.why{margin:6px 0 0;white-space:pre-wrap;font:12px/1.6 Consolas,monospace;
-  direction:ltr;text-align:left;color:var(--tx2)}
-details{margin-top:6px}
-summary{cursor:pointer;color:var(--ac);font-size:12.5px}
-ul{margin:6px 0;padding-right:18px}
-li{margin:3px 0}
-.st{font-size:12px;font-weight:700;border-radius:5px;padding:0 6px;margin-left:6px}
-.st.satisfied{color:var(--ok);background:#12291a}
-.st.refuted{color:var(--hi);background:#31161a}
-.st.unknown{color:var(--md);background:#33260f}
-.ev{color:var(--tx2);font-size:11.5px;font-family:monospace;direction:ltr}
-.ruled{padding:8px 14px;font-size:13px}
-.ruled span{display:inline-block;background:#1c242e;border:1px solid var(--line);
-  border-radius:7px;margin:3px;padding:2px 8px;direction:ltr}
-.ruled em{color:var(--tx2);font-style:normal;font-size:11.5px}
-.contra{padding:8px 14px;color:var(--md);font-size:13px}
-.note{padding:8px 14px;color:var(--tx2);font-size:13px;border-top:1px dashed var(--line)}
-.src{padding:7px 14px;border-bottom:1px solid var(--line);font-size:12.5px}
-.src a{color:var(--ac);text-decoration:none;direction:ltr;display:inline-block}
-.src .cves{color:var(--tx2);font-size:11px}
-#side h2{font-size:13px;color:var(--tx2);margin:4px 2px 8px}
-#obs{display:flex;gap:10px;padding:12px 18px;background:var(--bg2);
-  border-top:1px solid var(--line);align-items:flex-end}
-#obs textarea{flex:1;min-height:56px;resize:vertical;direction:rtl}
-.prog{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 8px}
-.tchip{background:var(--bg3);border:1px solid var(--line);border-radius:16px;
-  padding:1px 10px;font-size:12px;color:var(--tx2);direction:ltr}
-.tchip.ok{border-color:#2e7d32;color:var(--ok)}
-.tchip.err{border-color:var(--hi);color:var(--hi)}
-.think{color:var(--tx2);font-size:12px;font-style:italic;margin:2px 0}
-.steps{margin:4px 0;border-inline-start:2px solid var(--line);padding-inline-start:12px}
-.step{margin:7px 0;font-size:12.8px}
-.step .h{color:var(--tx);font-weight:700}
+  padding:8px 12px;white-space:pre-wrap}
+.final{font-size:15.5px;font-weight:700;line-height:1.95;white-space:pre-wrap;
+  background:linear-gradient(180deg,#13232f,#101a23);border:1px solid var(--ac2);
+  border-radius:12px;padding:12px 14px;color:#fff}
+.nextbox{margin-top:8px;border:1px dashed #3b4c60;border-radius:10px;padding:8px 10px;
+  background:#0e151d;font-size:13px}
+.nextbox b{color:var(--ac)}
+.spin{display:inline-block;width:11px;height:11px;border:2px solid var(--ac);
+  border-top-color:transparent;border-radius:50%;animation:r 1s linear infinite;
+  vertical-align:-1px;margin-left:5px}
+@keyframes r{to{transform:rotate(360deg)}}
+#obs{display:flex;gap:8px;padding:10px 12px;background:var(--bg2);
+  border-top:1px solid var(--line);align-items:flex-end;grid-column:1/-1}
+#obs textarea{flex:1;min-height:52px;resize:vertical}
+/* ---- plan / work log ---- */
+.rplan{border:1px solid var(--line);border-radius:11px;margin-bottom:10px;overflow:hidden;
+  background:var(--bg3)}
+.rplan>summary{cursor:pointer;padding:9px 12px;list-style:none;display:flex;gap:8px;
+  align-items:center;flex-wrap:wrap}
+.rplan>summary::-webkit-details-marker{display:none}
+.rplan>summary .h{font-weight:800}
+.rplan>summary .sub{color:var(--tx2);font-size:12px;flex:1;min-width:120px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rplan[open]>summary{border-bottom:1px solid var(--line);background:#1b232d}
+.rplan .in{padding:10px 12px}
+.tag{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:0 7px;
+  font-size:11.5px;color:var(--tx2);direction:ltr;display:inline-block}
+.step{margin:8px 0;padding-inline-start:10px;border-inline-start:2px solid var(--line)}
+.step .h{font-weight:700;font-size:12.8px}
 .step .q{direction:ltr;text-align:left;display:inline-block;background:#0d1117;
   border:1px solid var(--line);border-radius:6px;padding:0 6px;color:var(--ac);
   font-family:Consolas,monospace;font-size:12px;max-width:100%;overflow-wrap:anywhere}
-.step .s{color:var(--tx2);margin-top:2px}
-.step .srcs{margin-top:3px}
+.step .s{color:var(--tx2);font-size:12.4px;margin-top:2px;white-space:pre-wrap}
 .step .srcs a{color:var(--ac);text-decoration:none;font-size:11.5px;display:inline-block;
-  margin-inline-end:10px;direction:ltr}
-.final{font-size:16.5px;font-weight:700;line-height:1.9;white-space:pre-wrap;
-  background:linear-gradient(180deg,#13232f,#101a23);border:1px solid var(--ac2);
-  border-radius:12px;padding:14px 16px;margin-top:8px;color:#fff}
-.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--ac);
-  border-top-color:transparent;border-radius:50%;animation:r 1s linear infinite;
-  vertical-align:-2px;margin-left:6px}
-@keyframes r{to{transform:rotate(360deg)}}
-.mono{font-family:Consolas,monospace;direction:ltr;unicode-bidi:embed}
-.kbres{border-bottom:1px solid var(--line);padding:8px 4px;font-size:12.5px}
-.kbres b{direction:ltr;display:inline-block}
+  margin-inline-end:9px;direction:ltr}
+.plan{background:#0f1a12;border:1px solid #234026;border-radius:9px;padding:8px 10px;
+  white-space:pre-wrap;font-size:12.8px;color:#cfe9d2}
+.think{color:var(--tx2);font-style:italic;white-space:pre-wrap;font-size:12.6px}
+.chip{border-radius:20px;padding:1px 9px;font-size:11.5px;font-weight:700}
+.chip.high{background:#3b1416;color:var(--hi)}
+.chip.medium{background:#3a2b12;color:var(--md)}
+.chip.low{background:#20272c;color:var(--lo)}
+.chip.unknown,.chip.in_progress{background:#241a33;color:var(--pu)}
+.chip.final{background:#12291a;color:var(--ok)}
 .kev{background:#4a0f14;color:#ff8a80;border:1px solid #a3333a;border-radius:5px;
-  padding:0 7px;font-size:11px;font-weight:800;letter-spacing:.4px}
-.finding .fhead{cursor:pointer}
-.finding .fhead:hover b{color:var(--ac)}
-.dl{background:var(--bg3);border:1px solid var(--line);border-radius:7px;
-  color:var(--ac);font-size:11.5px;padding:2px 9px;text-decoration:none}
-#modal{position:fixed;inset:0;background:rgba(4,8,12,.72);display:none;z-index:50;
-  align-items:flex-start;justify-content:center;padding:36px 12px;overflow-y:auto}
+  padding:0 6px;font-size:11px;font-weight:800}
+/* ---- results ---- */
+.tabs{display:flex;gap:6px;padding:8px 10px;background:var(--bg2);
+  border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--bg3);border-radius:20px;
+  padding:1px 12px;font-size:12.5px;cursor:pointer}
+.tab.on{background:var(--ac2);border-color:var(--ac2);color:#fff;font-weight:700}
+.finding{border:1px solid var(--line);border-radius:11px;margin-bottom:9px;
+  background:var(--bg2);overflow:hidden}
+.finding .fh{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:8px 11px;
+  cursor:pointer}
+.finding .fh:hover{background:#161f29}
+.finding .fh b{font-family:Consolas,monospace;direction:ltr}
+.rk{background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:0 6px;
+  font-size:11.5px;color:var(--tx2)}
+.risk{flex:1;min-width:70px;height:6px;background:var(--bg3);border-radius:4px;
+  overflow:hidden;direction:ltr}
+.risk i{display:block;height:100%;background:linear-gradient(90deg,#2a9df4,#ef5350)}
+.finding .sub{padding:0 11px 8px;color:var(--tx2);font-size:12.3px}
+.pcs{padding:6px 11px;border-top:1px dashed var(--line);font-size:12.4px}
+.st{font-size:11px;font-weight:700;border-radius:5px;padding:0 5px;margin-inline-end:5px}
+.st.satisfied{color:var(--ok);background:#12291a}
+.st.refuted{color:var(--hi);background:#31161a}
+.st.unknown{color:var(--md);background:#33260f}
+.st.not_applicable{color:var(--lo);background:#20272c}
+.ev{color:var(--tx2);font-size:11px;font-family:monospace;direction:ltr}
+.blk{border:1px solid var(--line);border-radius:10px;padding:8px 11px;margin-bottom:10px;
+  background:var(--bg2)}
+.blk h4{margin:0 0 6px;font-size:12.5px;color:var(--tx2)}
+.ruled span{display:inline-block;background:#1c2430;border:1px solid var(--line);
+  border-radius:7px;margin:3px;padding:2px 7px;direction:ltr;font-size:12.3px;cursor:pointer}
+.ruled span:hover{border-color:var(--ac2)}
+.ruled em{color:var(--tx2);font-style:normal;font-size:11px}
+.contra{color:var(--md);font-size:12.5px;margin:5px 0}
+.note{color:var(--tx2);font-size:12.4px;margin:4px 0}
+.srcrow{border-bottom:1px solid var(--line);padding:6px 2px;font-size:12.4px}
+.srcrow:last-child{border-bottom:0}
+.srcrow a{color:var(--ac);text-decoration:none;direction:ltr;display:inline-block}
+.mono{font-family:Consolas,monospace;direction:ltr;unicode-bidi:embed}
+.kbd{display:inline-block;background:var(--bg3);border:1px solid var(--line);border-radius:5px;
+  padding:0 6px;font:11px Consolas,monospace;direction:ltr;color:var(--ac);cursor:pointer}
+/* ---- modal (CVE detail / document) ---- */
+#modal{position:fixed;inset:0;background:rgba(4,8,12,.75);display:none;z-index:50;
+  align-items:flex-start;justify-content:center;padding:26px 10px;overflow-y:auto}
 #modal.on{display:flex}
 #modal .sheet{background:var(--bg2);border:1px solid var(--ac2);border-radius:14px;
-  max-width:900px;width:100%;padding:0 0 14px}
-#modal .mhead{display:flex;gap:10px;align-items:center;padding:12px 16px;
-  background:var(--bg3);border-bottom:1px solid var(--line);
-  border-radius:14px 14px 0 0;flex-wrap:wrap;position:sticky;top:0}
-#modal .mbody{padding:12px 16px;max-height:70vh;overflow-y:auto}
-.doc{border:1px dashed #3b4c60;border-radius:10px;padding:10px 12px;margin:10px 0;
-  background:#0e151d}
-.doc .chead{display:flex;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--tx2);
-  border-bottom:1px dotted var(--line);padding-bottom:5px;margin-bottom:6px}
-.doc .chead .tag{background:var(--bg3);border:1px solid var(--line);border-radius:5px;
-  padding:0 6px;direction:ltr}
-.doc pre{margin:6px 0 0;white-space:pre-wrap;font:12px/1.65 Consolas,monospace;
+  max-width:960px;width:100%;padding-bottom:14px}
+#modal .mhead{display:flex;gap:9px;align-items:center;padding:11px 15px;background:var(--bg3);
+  border-bottom:1px solid var(--line);border-radius:14px 14px 0 0;position:sticky;top:0;
+  z-index:2;flex-wrap:wrap}
+#modal .mbody{padding:12px 15px}
+#modal .mbody h4{margin:12px 0 5px;font-size:13px;color:var(--ac)}
+.doc{border:1px dashed #3b4c60;border-radius:10px;padding:9px 11px;margin:9px 0;background:#0e151d}
+.doc .chead{display:flex;gap:7px;flex-wrap:wrap;font-size:11.5px;color:var(--tx2);
+  border-bottom:1px dotted var(--line);padding-bottom:5px;margin-bottom:5px}
+.doc pre{margin:5px 0 0;white-space:pre-wrap;font:12px/1.6 Consolas,monospace;
   direction:ltr;text-align:left;color:#c7d4e2}
-.doc .bnd{color:var(--pu);font-size:11px;letter-spacing:2px;direction:ltr;
-  text-align:center;margin:8px 0 0}
-.kbd{display:inline-block;background:var(--bg3);border:1px solid var(--line);
-  border-radius:5px;padding:0 6px;font:11px Consolas,monospace;direction:ltr;color:var(--ac);cursor:pointer}
+.tl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tl th,.tl td{border:1px solid var(--line);padding:5px 8px;text-align:right}
+.tl th{background:var(--bg3);color:var(--tx2);font-weight:700}
+.path{border-inline-start:2px solid var(--pu);padding-inline-start:10px;margin:6px 0}
+.path .p{font-size:12.4px;color:var(--tx);margin:4px 0}
+.path .pd{color:var(--tx2);font-size:11.5px;font-family:Consolas,monospace;direction:ltr;
+  text-align:left;word-break:break-all}
+.empty{color:var(--tx2);font-size:12.6px;padding:14px 6px;text-align:center}
+@media (max-width:1150px){main{grid-template-columns:1fr;grid-auto-rows:minmax(240px,auto)}}
 </style>
 </head>
 <body>
 <header>
   <h1>🛡️ دستیار اعتبارسنجی CVE</h1>
-  <span class="dot" id="hDot"></span><span id="hTxt" style="font-size:12px;color:var(--tx2)"></span>
+  <span class="dot" id="hDot"></span>
+  <span id="hTxt" style="font-size:12px;color:var(--tx2)"></span>
   <select id="mode">
-    <option value="agent">ایجنت (LangGraph + LLM)</option>
+    <option value="agent">ایجنت (LLM + موتور)</option>
     <option value="baseline">Baseline (بدون LLM)</option>
   </select>
-  <select id="scen"><option value="">— سناریوی تست —</option></select>
-  <button id="btnLoad">بارگذاری سناریو</button>
+  <select id="scen"><option value="">— سناریوی آماده —</option></select>
+  <button id="btnLoad">بارگذاری</button>
   <button id="btnNext" style="display:none">▶ مشاهده‌های دور بعد</button>
-  <button id="btnKb">جست‌وجوی KB</button>
-  <button id="btnNew">گفت‌وگوی تازه</button>
+  <button id="btnKb">🔎 جست‌وجوی KB</button>
+  <button id="btnNew">🗑 گفت‌وگوی تازه</button>
 </header>
 
 <main>
-  <div id="chat"></div>
-  <div id="side"><h2>منابع رتبه‌بندی‌شده (پنل شواهد)</h2>
-    <div id="srcs"><div style="color:var(--tx2);font-size:12.5px">خروجی‌ای هنوز تولید نشده.</div></div>
-    <div id="kbpanel" style="display:none">
-      <h2>جست‌وجوی دانش‌محور</h2>
-      <input id="kbq" placeholder="متن جست‌وجو…" style="width:100%;margin-bottom:6px">
-      <input id="kbp" placeholder="کلید محصول (اختیاری)" style="width:100%;margin-bottom:6px">
-      <button id="kbgo" class="primary">جست‌وجوی تکه‌ها</button>
-      <button id="kbdocs" title="فهرست اسناد منبع">📚 مرور اسناد</button>
-      <div id="kbout"></div>
-    </div>
-  </div>
+  <!-- ۱) گفت‌وگو -->
+  <section class="col" id="colChat">
+    <h2>💬 گفت‌وگو <span style="margin-inline-start:auto;font-weight:400"
+      id="chatMeta"></span></h2>
+    <div class="body" id="chat"></div>
+  </section>
+
+  <!-- ۲) پلن و کارنامه + پاسخ نهایی -->
+  <section class="col" id="colPlan">
+    <h2>🗺️ پلن و کارنامه <span style="margin-inline-start:auto;font-weight:400"
+      id="planMeta"></span></h2>
+    <div class="body" id="plan"><div class="empty">هنوز تحلیلی شروع نشده. یک سناریو
+      بارگذاری کن یا مشاهده‌ای بنویس.</div></div>
+  </section>
+
+  <!-- ۳) نتایج دورها: یافته‌ها، منابع، کنار‌گذاشته‌شده‌ها، تغییرات -->
+  <section class="col" id="colRes">
+    <h2>📊 نتایج دورها <span style="margin-inline-start:auto;font-weight:400"
+      id="resMeta"></span></h2>
+    <div class="tabs" id="tabs"></div>
+    <div class="body" id="res"><div class="empty">نتیجه‌ای هنوز تولید نشده.</div></div>
+  </section>
 </main>
 
 <div id="obs">
-  <textarea id="txt" placeholder="مشاهده‌ی خود را بنویسید… (مثلاً: dpkg -l نشان می‌دهد openssh-server نسخه 1:8.9p1-3ubuntu0.10 نصب است)"></textarea>
+  <textarea id="txt" placeholder="مشاهده‌ی خود را بنویسید… (مثلاً: dpkg -l نشان می‌دهد openssh-server نسخه 1:8.9p1-3ubuntu0.10 نصب است / CLI غیرفعال شده است)"></textarea>
   <button id="btnSend" class="primary">ارسال</button>
 </div>
 
 <div id="modal" onclick="if(event.target===this)closeModal()">
-  <div class="sheet">
-    <div class="mhead" id="mhead"></div>
-    <div class="mbody" id="mbody"></div>
-  </div>
+  <div class="sheet"><div class="mhead" id="mhead"></div>
+    <div class="mbody" id="mbody"></div></div>
 </div>
 
 <script>
 const $=s=>document.querySelector(s);
-let SID=null, PENDING=0, BUSY=false;
 const LAB={high:'پرخطر',medium:'متوسط',low:'کم',unknown:'نامعلوم'};
+const KEY='cveui.v3';
+let S={sid:null,mode:'agent',round:0,pending:0,rounds:[],chat:[],kb:null};
+let BUSY=false, TAB=null;
 
-async function J(u,o){const r=await fetch(u,o);
-  if(!r.ok) throw new Error((await r.json()).detail||r.status); return r.json();}
+function J(u,o){return fetch(u,o).then(r=>{if(!r.ok)return r.json()
+  .then(j=>{throw new Error(j.detail||('HTTP '+r.status))}).catch(()=>{throw new Error(r.status)});
+  return r.json()})}
+const esc=s=>(s??'').toString().replace(/[&<>"]/g,c=>(
+  {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const el=h=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstElementChild};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function loadState(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');
+  if(d&&d.rounds)S=Object.assign(S,d)}catch(e){}}
 
-function el(h){const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild;}
-function esc(s){return (s??'').toString().replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-
+/* ============================ CHAT ============================ */
 function bubble(cls,html){const d=el(`<div class="msg ${cls}">${html}</div>`);
-  $('#chat').appendChild(d); $('#chat').scrollTop=1e9; return d;}
-
-function statusChip(st){return `<span class="st ${esc(st)}">${esc(st)}</span>`;}
-
-let LASTREP=null;                       // last report shown (for the detail modal)
-
-function renderReport(rep){
-  LASTREP=rep;
-  const fnd=rep.findings.map(f=>{
-    const pcs=f.preconditions.map(p=>
-      `<li>${statusChip(p.status)}${esc(p.text)} <span class="ev">[${(p.evidence||[]).map(esc).join(', ')||'—'}]</span></li>`).join('');
-    const chk=(f.checks||[]).map(c=>
-      `<li>✅ <b>${esc(c.action)}</b><br><span style="color:var(--tx2)">اگر درست: ${esc(c.expect_if_true)} | اگر نادرست: ${esc(c.expect_if_false)}</span></li>`).join('');
-    return `<div class="finding" id="fnd-${esc(f.cve)}">
-      <div class="fhead" onclick="openFinding('${esc(f.cve)}')" title="کلیک = جزئیات کامل">
-        <span class="rk">#${f.rank}</span><b>${esc(f.cve)}</b>
-        ${f.kev?'<span class="kev">KEV ⚑</span>':''}
-        <span class="chip ${f.applicability_label}">احتمال صدق: ${LAB[f.applicability_label]||f.applicability_label}</span>
-        <span style="font-size:12px;color:var(--tx2)">اثر/ریسک ${f.risk}</span>
-        <span class="risk"><i style="width:${f.risk*10}%"></i></span>
-        <span style="color:var(--ac);font-size:11px">جزئیات ⌄</span></div>
-      ${f.impact?`<div style="font-size:12.5px;color:var(--tx2)">${esc(f.impact)}</div>`:''}
-      <details open><summary>پیش‌نیازها (${f.preconditions.length}) و بررسی‌ها</summary>
-        <ul>${pcs}${chk?`<div style="margin-top:6px;color:var(--tx2);font-size:12px">بررسی‌های پیشنهادی (غیرمخرب):</div><ul>${chk}</ul>`:''}</ul></details>
-    </div>`}).join('');
-  const ruled=rep.ruled_out.map(r=>
-    `<span title="${esc(r.reason)}">${esc(r.cve)} <em>${esc(r.reason_key||'')}</em></span>`).join('');
-  const con=rep.contradictions.map(c=>
-    `<div class="contra">⚡ تناقض درباره‌ی <b class="mono">${esc(c.about)}</b> بین ${(c.between||[]).map(e=>`<span class="ev">${esc(e)}</span>`).join(' و ')}: ${esc(c.explanation)}</div>`).join('');
-  const notes=(rep.notes||[]).map(n=>`<div class="note">📝 ${esc(n)}</div>`).join('');
-  const ch=rep.changes&&rep.changes.length?`<div class="note">🔀 تغییرات: ${rep.changes.map(c=>`<b class="mono">${esc(c.cve)}</b> ${esc(c.reason)}`).join('؛ ')}</div>`:'';
-  const as=rep.assets&&rep.assets.length?rep.assets.map(a=>
-    `${esc(a.product)} ${a.version?('v'+esc(a.version)):''} (اطمینان ${a.confidence})`).join('، '):'';
-  const dl=SID?`<a class="dl" href="/api/session/${SID}/report/${rep.round}" download>⬇ JSON دور ${rep.round}</a>`:'';
-  return `<div class="card">
-    <h3>📋 گزارش دور ${rep.round}
-      <span class="chip ${rep.status==='final'?'medium':'unknown'}">${rep.status==='final'?'نهایی':'در حال بررسی'}</span>
-      <span style="color:var(--tx2);font-weight:400">${esc(as)}</span>
-      ${dl}
-      <span style="margin-inline-start:auto;font-weight:400;font-size:11.5px;color:var(--tx2)">${rep.usage.tool_calls} فراخوانی ابزار · ${rep.usage.tokens} توکن · ${rep.usage.seconds} ثانیه</span></h3>
-    ${fnd||'<div class="ruled" style="color:var(--tx2)">یافته‌ی فعالی نیست.</div>'}
-    ${ruled?`<div class="ruled"><b style="color:var(--tx2)">کنار گذاشته‌شده:</b><br>${ruled}</div>`:''}
-    ${con}${ch}${notes}
-    ${rep.stop_reason?`<div class="note">🛑 دلیل توقف: ${esc(rep.stop_reason)}</div>`:''}
-  </div>`;
-}
-
-/* ---------- finding detail modal (challenge §6: click a CVE -> details) --- */
-function openModal(head, body){$('#mhead').innerHTML=head;$('#mbody').innerHTML=body;
-  $('#modal').classList.add('on');}
-function closeModal(){$('#modal').classList.remove('on');}
-function openFinding(cve){
-  const rep=LASTREP; if(!rep) return;
-  const f=rep.findings.find(x=>x.cve===cve);
-  if(!f){bubble('bot',`<div class="txt">این یافته در گزارش آخرین دور نیست.</div>`);return;}
-  const pcs=f.preconditions.map((p,i)=>
-    `<li><b>p${i+1}</b> ${statusChip(p.status)} ${esc(p.text)}
-     <div class="ev">شاهد: ${(p.evidence||[]).map(esc).join(', ')||'—'}</div></li>`).join('');
-  const chk=(f.checks||[]).map(c=>`<li>✅ <b>${esc(c.action)}</b>
-     <div style="color:var(--tx2)">اگر درست: ${esc(c.expect_if_true)}</div>
-     <div style="color:var(--tx2)">اگر نادرست: ${esc(c.expect_if_false)}</div>
-     ${c.also_resolves&&c.also_resolves.length?`<div class="ev">هم‌زمان روشن می‌کند: ${c.also_resolves.map(esc).join('، ')}</div>`:''}</li>`).join('');
-  const src=(f.sources||[]).map(s=>`<li>${s.url?`<a href="${esc(s.url)}" target="_blank">${esc(s.source)}</a>`:esc(s.source||'kb')}
-     ${s.supports?`<div style="color:var(--tx2);font-size:11.5px">${esc(s.supports)}</div>`:''}
-     ${s.chunk_id?`<span class="kbd" onclick="showChunk('${esc(s.chunk_id)}')">${esc(s.chunk_id)} ⤷ متن تکه + سند</span>`:''}</li>`).join('');
-  openModal(`<b class="mono">${esc(f.cve)}</b>${f.kev?'<span class="kev">KEV ⚑</span>':''}
-      <span class="chip ${f.applicability_label}">احتمال صدق: ${LAB[f.applicability_label]}</span>
-      <span style="font-size:12px;color:var(--tx2)">عدد احتمال: ${f.applicability} · اثر/ریسک: ${f.risk}</span>
-      <button class="dl" style="cursor:pointer;margin-inline-start:auto" onclick="closeModal()">بستن ✕</button>`,
-    `<div class="note" style="border:0;padding:4px 0">${esc(f.why)}</div>
-     ${f.impact?`<div style="font-size:12.5px;color:var(--tx2);margin-bottom:8px">اثر در صورت صدق: ${esc(f.impact)}</div>`:''}
-     <h4 style="margin:10px 0 4px">پیش‌نیازها (${f.preconditions.length})</h4><ul>${pcs||'—'}</ul>
-     <h4 style="margin:10px 0 4px">بررسی‌های پیشنهادی (${(f.checks||[]).length})</h4><ul>${chk||'—'}</ul>
-     <h4 style="margin:10px 0 4px">منابع این یافته (${(f.sources||[]).length}) — کلیک = سند با مرز تکه‌ها</h4><ul>${src||'—'}</ul>`);
-}
-
-/* ---------- document explorer (challenge §7: open doc, see chunk borders) - */
-async function showChunk(cid){
-  try{const d=await J('/api/kb/document_of/'+encodeURIComponent(cid));
-    renderDoc(d, cid);}catch(e){bubble('bot',`<div class="txt">خطا: ${esc(e.message)}</div>`);}
-}
-function renderDoc(d, hl){
-  const chunks=d.chunks.map((c,i)=>`<div class="doc" ${c.chunk_id===hl?'style="border-color:var(--ac)"':''}>
-    <div class="chead"><span class="tag">تکه ${i+1} از ${d.chunks.length}</span>
-      <span class="tag">${esc(c.cve)}</span><span class="tag">${esc(c.source)}</span>
-      ${c.cvss?`<span class="tag">CVSS ${esc(c.cvss)}</span>`:''}
-      ${c.kev?'<span class="kev">KEV</span>':''}
-      <span class="tag">ranges: ${c.ranges}</span>
-      ${c.fixed&&c.fixed.length?`<span class="tag">fixed: ${c.fixed.map(esc).join(', ')}</span>`:''}
-      <span class="tag">${esc(c.raw_ref||'')}</span>
-      ${c.url?`<a class="tag" href="${esc(c.url)}" target="_blank">لینک منبع ↗</a>`:''}</div>
-    <div class="ev mono">${esc(c.chunk_id)}</div>
-    <pre>${esc(c.text)}</pre>
-    <div class="bnd">◆ ─── مرز تکه ─── ◆</div></div>`).join('');
-  openModal(`<b>📄 سند منبع: ${esc(d.title||d.document)}</b>
-    <span style="font-size:11.5px;color:var(--tx2)" class="mono">${esc(d.document)}</span>
-    ${d.url?`<a class="tag" style="color:var(--ac)" href="${esc(d.url)}" target="_blank">متن اصلی ↗</a>`:''}
-    <button class="dl" style="cursor:pointer;margin-inline-start:auto" onclick="closeModal()">بستن ✕</button>`,
-    `<div style="color:var(--tx2);font-size:12.5px">واحد بخش‌بندی: هر رکورد نرمال‌شده‌ی جمع‌آوری‌شده از این سند = یک تکه قابل بازیابی.
-     این سند ${d.chunks.length} تکه دارد (تکهٔ مورد ارجاع مشخص شده):</div>${chunks}`);
-}
-
-
-function renderSources(list){
-  const box=$('#srcs');
-  if(!list||!list.length){box.innerHTML='<div style="color:var(--tx2);font-size:12.5px">منبعی ثبت نشده.</div>';return;}
-  box.innerHTML=list.map(s=>`<div class="src"><b>#${s.rank}</b> ${s.url?`<a href="${esc(s.url)}" target="_blank">${esc(s.source)}</a>`:esc(s.source||'?')}
-    ${s.chunk_id?`<div class="cves mono" style="cursor:pointer" onclick="showChunk('${esc(s.chunk_id)}')">${esc(s.chunk_id)} ⤷ ریشه‌یابی</div>`:''}
-    <div class="cves">${(s.cves||[]).map(esc).join(' ، ')}</div>
-    ${s.supports&&s.supports.length?`<div class="cves">${s.supports.map(esc).join(' · ')}</div>`:''}</div>`).join('');
-}
-
-function after(d){
-  SID=d.session_id; PENDING=d.pending_rounds||0;
-  if(d.observations&&d.observations.length)
-    bubble('user','📥 مشاهده‌های گزارش‌شده:\n'+d.observations.map(o=>`• ${esc(o.text)}`).join('\n'));
-  if(d.reply) bubble('bot',`<div class="txt">${esc(d.reply)}</div>`);
-  if(d.report) $('#chat').appendChild(el(renderReport(d.report)));
-  if(d.schema_errors&&d.schema_errors.length)
-    bubble('bot',`<div class="txt" style="border-color:var(--hi)">⚠ خطای schema: ${esc(d.schema_errors.join('; '))}</div>`);
-  renderSources(d.sources);
-  $('#btnNext').style.display=PENDING?'':'none';
+  $('#chat').appendChild(d); $('#chat').scrollTop=1e9; return d}
+function renderChat(){
+  $('#chat').innerHTML='';
+  S.chat.forEach(m=>bubble(m.who==='user'?'user':'bot',
+    m.who==='user'?esc(m.text):`<div class="txt">${esc(m.text)}</div>`));
+  const last=[...S.chat].reverse().find(m=>m.who==='bot'&&m.final);
+  if(last)$('#chat').appendChild(el(`<div class="msg bot"><div class="final">${esc(last.text)}</div></div>`));
+  const nxt=nextActions();
+  if(nxt.length)$('#chat').appendChild(el(
+    `<div class="msg bot"><div class="nextbox"><b>قدم بعدی تو:</b><ul style="margin:4px 0 0;padding-inline-start:18px">${
+      nxt.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`));
   $('#chat').scrollTop=1e9;
 }
+/* next actions the agent suggests, derived from open checks + contradictions */
+function nextActions(){
+  const r=cur(); if(!r)return [];
+  const out=[];
+  const un=(r.report?.findings||[]).flatMap(f=>(f.checks||[]).map(c=>
+    `${f.cve}: ${c.action}`));
+  if(un.length)out.push('این بررسی‌ها روی هدف باقی مانده: '+un.slice(0,3).join(' | ')
+    +(un.length>3?`  (+${un.length-3} مورد دیگر)`:''));
+  (r.report?.contradictions||[]).forEach(c=>
+    out.push(`درباره‌ی ${c.about} شواهد متناقض است؛ یک مشاهده‌ی قاطع (ری‌استارت یا بررسی مستقیم) بفرست.`));
+  if((r.report?.findings||[]).length&&r.report?.status!=='final')
+    out.push('اگر مشاهده‌ی تازه‌ای داری بنویس تا دور بعد اجرا شود؛ اگر همه‌چیز روشن شد، بگو «تمام شد».');
+  return out;
+}
 
-function busy(b,txt){BUSY=b;$('#btnSend').disabled=b;$('#btnNext').disabled=b;
-  $('#btnLoad').disabled=b;
-  $('#btnSend').innerHTML=b?`<span class="spin"></span> ${txt||'در حال تحلیل…'}`:'ارسال';}
+/* ============================ PLAN / WORKLOG ============================ */
+function renderPlan(){
+  const p=$('#plan');
+  if(!S.rounds.length){p.innerHTML='<div class="empty">هنوز تحلیلی شروع نشده.</div>';return}
+  p.innerHTML=S.rounds.map(r=>{
+    const steps=(r.steps||[]);
+    const ntool=steps.filter(s=>s.kind==='tool').length;
+    return `<details class="rplan" ${r.round===TAB?'open':''}>
+      <summary><span class="h">دور ${r.round}</span>
+        <span class="chip ${r.report?.status||'unknown'}">${r.report?.status==='final'?'نهایی':'در حال بررسی'}</span>
+        <span class="sub">${esc((r.reply||'').split('\n')[0]||'…')}</span>
+        <span class="tag">${ntool} ابزار</span>${SIDD(r.round)}</summary>
+      <div class="in">
+        ${r.reply?`<div class="final" style="font-size:14px">${esc(r.reply)}</div>`:''}
+        ${r.plan?`<h4 style="margin:10px 0 4px;color:var(--ok)">🗺️ پلن</h4><div class="plan">${esc(r.plan)}</div>`:''}
+        ${(r.think||[]).length?`<h4 style="margin:10px 0 4px">🧠 تحلیل مدل</h4>${
+          r.think.map(t=>`<div class="think">${esc(t)}</div>`).join('')}`:''}
+        <h4 style="margin:10px 0 4px">🔧 کارهایی که انجام شد</h4>
+        ${steps.length?steps.map(stepHtml).join(''):'<div class="empty">موتور قطعی بدون فراخوانی ابزار کار را تمام کرد.</div>'}
+      </div></details>`}).join('');
+  $('#planMeta').textContent=S.rounds.length?`(${S.rounds.length} دور)`:'';
+}
+function stepHtml(s){
+  if(s.kind==='seed')return `<div class="step"><div class="h">🧭 مرحله‌ی قطعی موتور</div>
+    <div class="s">دارایی: <b>${esc(s.product)} ${esc(s.version||'')}</b> ·
+      ${s.active} یافته‌ی اولیه از تطبیق نسخه · ${s.ruled} مورد همان دور کنار رفت</div></div>`;
+  if(s.kind==='err')return `<div class="step"><div class="h" style="color:var(--hi)">⚠ خطا</div>
+    <div class="s">${esc(s.text)}</div></div>`;
+  const src=(s.sources||[]).map(x=>{
+    const lab=esc((x.source||'?')+(x.cve?(' · '+x.cve):''));
+    return x.url?`<a href="${esc(x.url)}" target="_blank">${lab}</a>`
+      :x.chunk_id?`<a href="javascript:showChunk('${esc(x.chunk_id)}')">${lab}</a>`
+      :`<span style="font-size:11.5px;color:var(--tx2)">${lab}</span>`}).join('');
+  return `<div class="step"><div class="h">${esc(s.label||s.tool||'')}</div>
+    ${s.detail?`<div class="s">ورودی: <span class="q">${esc(s.detail)}</span></div>`:''}
+    ${s.summary?`<div class="s">${esc(s.summary)}</div>`:''}
+    ${src?`<div class="srcs">📚 ${src}</div>`:''}</div>`;
+}
 
-/* live progress bubble + SSE reader: shows plan -> queries -> evidence -> conclusion */
-async function streamRun(url, body, showUser){
-  if(BUSY) return; busy(true);
-  if(showUser) bubble('user',showUser);
-  const box=bubble('bot',`<div class="txt"><span class="spin"></span> تحلیل در جریان است…
-    <div class="prog" id="prog"></div><div class="steps" id="steps"></div></div>`);
-  const prog=box.querySelector('#prog'), steps=box.querySelector('#steps');
-  const chip=t=>{const c=el(`<span class="tchip">⏳ ${esc(t)}</span>`);prog.appendChild(c);
-    $('#chat').scrollTop=1e9;return c;};
-  const lastChip=(nm)=>{const cs=[...prog.querySelectorAll('.tchip')];
-    return cs.reverse().find(x=>x.textContent.slice(2).startsWith(nm));};
-  const step=h=>{steps.appendChild(el(`<div class="step">${h}</div>`));$('#chat').scrollTop=1e9;};
+/* ============================ RESULTS ============================ */
+function cur(){return S.rounds.find(r=>r.round===TAB)||S.rounds[S.rounds.length-1]}
+function renderTabs(){
+  const t=$('#tabs');
+  if(!S.rounds.length){t.innerHTML='';return}
+  t.innerHTML=S.rounds.map(r=>`<div class="tab ${r.round===TAB?'on':''}"
+    onclick="setTab(${r.round})">دور ${r.round}</div>`).join('');
+}
+function setTab(n){TAB=n;renderTabs();renderResults();renderPlan();save()}
+function renderResults(){
+  const r=cur(), box=$('#res');
+  if(!r){box.innerHTML='<div class="empty">نتیجه‌ای هنوز تولید نشده.</div>';
+    $('#resMeta').textContent='';return}
+  const rep=r.report||{};
+  const fnd=(rep.findings||[]).map(f=>{
+    const pcs=(f.preconditions||[]).slice(0,3).map(p=>
+      `<div>${chip(p.status)}${esc(p.text)} <span class="ev">[${(p.evidence||[]).map(esc).join(', ')||'—'}]</span></div>`).join('');
+    return `<div class="finding">
+      <div class="fh" onclick="openCve('${esc(f.cve)}',${r.round})" title="کلیک = جزئیات کامل">
+        <span class="rk">#${f.rank}</span><b>${esc(f.cve)}</b>
+        ${f.kev?'<span class="kev">KEV ⚑</span>':''}
+        <span class="chip ${f.applicability_label}">صدق: ${LAB[f.applicability_label]||esc(f.applicability_label)}</span>
+        <span style="font-size:11.5px;color:var(--tx2)">${f.applicability}</span>
+        <span class="risk" title="ریسک/اثر ${f.risk}"><i style="width:${(f.risk||0)*10}%"></i></span>
+        <span style="color:var(--ac);font-size:11px">جزئیات ⌄</span></div>
+      <div class="sub">${esc(f.impact||f.why||'')}</div>
+      ${(f.preconditions||[]).length?`<div class="pcs">${pcs}${
+        (f.preconditions||[]).length>3?`<div style="color:var(--tx2)">+${f.preconditions.length-3} پیش‌نیاز دیگر — کلیک برای دیدن همه</div>`:''}</div>`:''}
+    </div>`}).join('');
+  const ruled=(rep.ruled_out||[]).map(x=>
+    `<span title="${esc(x.reason||'')}" onclick="openCve('${esc(x.cve)}',${r.round})">${esc(x.cve)}
+      <em>${esc(x.reason_key||'other')}</em></span>`).join('');
+  const ch=(rep.changes||[]).map(c=>`<div class="note">🔀 <b class="mono">${esc(c.cve)}</b> ${esc(c.reason||'')}</div>`).join('');
+  const con=(rep.contradictions||[]).map(c=>
+    `<div class="contra">⚡ تناقض درباره‌ی <b class="mono">${esc(c.about)}</b> بین ${(c.between||[]).map(esc).join(' و ')}: ${esc(c.explanation)}</div>`).join('');
+  const notes=(rep.notes||[]).map(n=>`<div class="note">📝 ${esc(n)}</div>`).join('');
+  const srcs=(r.sources||[]).slice(0,14).map(s=>`<div class="srcrow"><b>#${s.rank}</b> ${
+    s.url?`<a href="${esc(s.url)}" target="_blank">${esc(s.source)}</a>`:esc(s.source||'?')}
+    ${(s.cves||[]).length?`<div class="ev">${s.cves.map(esc).join(' ، ')}</div>`:''}
+    ${s.chunk_id?`<span class="kbd" onclick="showChunk('${esc(s.chunk_id)}')">${esc(s.chunk_id)} ⤷ سند</span>`:''}
+    ${(s.supports||[]).length?`<div class="ev">${s.supports.map(esc).join(' · ')}</div>`:''}</div>`).join('');
+  box.innerHTML=`
+    <div class="blk"><h4>دارایی شناسایی‌شده و وضعیت دور</h4>
+      ${(rep.assets||[]).map(a=>`<span class="tag">${esc(a.product)} ${esc(a.version||'')} · اطمینان ${a.confidence}</span>`).join(' ')||'—'}
+      <span class="chip ${rep.status||'unknown'}" style="margin-inline-start:6px">${rep.status==='final'?'نهایی':'در حال بررسی'}</span>
+      ${rep.usage?`<div class="note">${rep.usage.tool_calls} فراخوانی ابزار · ${rep.usage.tokens} توکن · ${rep.usage.seconds}s</div>`:''}
+      ${SIDD(r.round)}
+      ${rep.stop_reason?`<div class="note">🛑 ${esc(rep.stop_reason)}</div>`:''}</div>
+    <div class="blk"><h4>یافته‌های فعال (${(rep.findings||[]).length}) — کلیک روی هر CVE = همهٔ جزئیات</h4>
+      ${fnd||'<div class="empty">یافته‌ی فعالی نیست.</div>'}</div>
+    <div class="blk ruled"><h4>کنار گذاشته‌شده‌ها (${(rep.ruled_out||[]).length})</h4>${ruled||'—'}</div>
+    ${(rep.changes||[]).length?`<div class="blk"><h4>تغییرات نسبت به دور قبل</h4>${ch}</div>`:''}
+    ${(rep.contradictions||[]).length?`<div class="blk"><h4>تناقض‌ها</h4>${con}</div>`:''}
+    ${notes?`<div class="blk"><h4>یادداشت‌ها</h4>${notes}</div>`:''}
+    <div class="blk"><h4>منابع رتبه‌بندی‌شده (${(r.sources||[]).length})</h4>${srcs||'—'}</div>`;
+  $('#resMeta').textContent=`${(rep.findings||[]).length} فعال · ${(rep.ruled_out||[]).length} کنار‌رفته`;
+}
+function chip(st){return `<span class="st ${esc(st)}">${esc(st)}</span>`}
+function SIDD(n){return S.sid?`<a class="kbd" style="margin-inline-start:6px"
+  href="/api/session/${S.sid}/report/${n}" download
+  onclick="event.stopPropagation()" title="JSON سازگار با schema دور ${n}">⬇ JSON دور ${n}</a>`:''}
+
+/* ===================== CVE DETAIL (پیش‌نیازها/بررسی‌ها/منابع/مسیر تحلیل) ===== */
+function findF(cve,round){
+  const r=S.rounds.find(x=>x.round===round)||cur();
+  const f=(r?.report?.findings||[]).find(x=>x.cve===cve);
+  return {r,f,ruled:(r?.report?.ruled_out||[]).find(x=>x.cve===cve)}
+}
+function openCve(cve,round){
+  const {r,f,ruled}=findF(cve,round);
+  if(!f&&!ruled){bubble('bot','<div class="txt">این CVE در گزارش این دور نیست.</div>');return}
+  const pcs=(f?.preconditions||[]).map((p,i)=>
+    `<li><b>p${i+1}</b> ${chip(p.status)} ${esc(p.text)}
+      <div class="ev">شاهد: ${(p.evidence||[]).map(esc).join(', ')||'—'}</div></li>`).join('');
+  const chk=(f?.checks||[]).map(c=>`<li>✅ <b>${esc(c.action)}</b>
+      <div style="color:var(--tx2);font-size:12.4px">درست: ${esc(c.expect_if_true)}</div>
+      <div style="color:var(--tx2);font-size:12.4px">نادرست: ${esc(c.expect_if_false)}</div></li>`).join('');
+  const src=(f?.sources||[]).map(s=>`<li>${s.url?`<a href="${esc(s.url)}" target="_blank">${esc(s.source)}</a>`
+      :esc(s.source||'kb')} ${s.supports?`<span class="ev">— ${esc(s.supports)}</span>`:''}
+      ${s.chunk_id?`<div><span class="kbd" onclick="showChunk('${esc(s.chunk_id)}')">${esc(s.chunk_id)} ⤷ متن تکه + سند</span></div>`:''}</li>`).join('');
+  const tl=S.rounds.map(x=>{
+    const a=(x.report?.findings||[]).find(y=>y.cve===cve);
+    const o=(x.report?.ruled_out||[]).find(y=>y.cve===cve);
+    return `<tr><td>${x.round}</td><td>${a?`فعال #${a.rank}`:o?`کنار‌گذاشته (${esc(o.reason_key)})`:'غایب'}</td>
+      <td>${a?`<span class="chip ${a.applicability_label}">${LAB[a.applicability_label]}</span> ${a.applicability}`:'—'}</td>
+      <td>${a?a.risk:(o?`<span class="ev">${(o.evidence||[]).map(esc).join(', ')}</span>`:'—')}</td></tr>`}).join('');
+  const path=(r.steps||[]).filter(s=>JSON.stringify(s).includes(cve));
+  openModal(`<b class="mono">${esc(cve)}</b>${f?.kev?'<span class="kev">KEV ⚑</span>':''}
+      ${f?`<span class="chip ${f.applicability_label}">صدق: ${LAB[f.applicability_label]}</span>
+           <span class="tag" style="direction:ltr">applicability ${f.applicability}</span>
+           <span class="tag" style="direction:ltr">risk ${f.risk}</span>`
+        :`<span class="chip high">کنار گذاشته شد: ${esc(ruled?.reason_key||'')}</span>`}
+      <button class="kbd" style="margin-inline-start:auto" onclick="closeModal()">بستن ✕</button>`,
+    `<div class="note">${esc(f?.why||ruled?.reason||'')}</div>
+     ${f?.impact?`<div class="note" style="color:var(--tx2)">اثر در صورت صدق: ${esc(f.impact)}</div>`:''}
+     <h4>تاریخچه در دورها</h4>
+     <table class="tl"><tr><th>دور</th><th>وضعیت</th><th>برچسب/احتمال صدق</th><th>ریسک / شاهد</th></tr>${tl}</table>
+     ${f?`<h4>پیش‌نیازها (${(f.preconditions||[]).length})</h4><ul>${pcs||'—'}</ul>
+     <h4>بررسی‌های پیشنهادی (${(f.checks||[]).length})</h4><ul>${chk||'—'}</ul>`
+        :`<h4>دلیل کنار گذاشته شدن</h4><div class="note">${esc(ruled?.reason||'')}</div>
+          <div class="ev">شاهد: ${(ruled?.evidence||[]).map(esc).join(', ')||'—'}</div>`}
+     <h4>منابع این یافته (${(f?.sources||[]).length})</h4><ul>${src||'—'}</ul>
+     <h4>مسیر تحلیل — چه‌طور به اینجا رسیدیم (دور ${r.round})</h4>
+     ${path.length?`<div class="path">${path.map(s=>`<div class="p">• ${esc(s.label||s.tool||'')}
+        ${s.detail?`<div class="pd">${esc(s.detail)}</div>`:''}
+        ${s.summary?`<div class="pd" style="color:var(--tx2);direction:rtl;text-align:right">${esc(s.summary)}</div>`:''}</div>`).join('')}</div>`
+        :'<div class="empty">در این دور ابزارِ مستقیمی درباره‌ی این CVE صدا زده نشد (تطبیق قطعی نسخه + قوانین موتور).</div>'}`);
+}
+
+/* ===================== document / chunk viewer ===================== */
+async function showChunk(cid){
+  try{const d=await J('/api/kb/document_of/'+encodeURIComponent(cid));
+    openModal(`<b>📄 سند منبع</b><span class="mono" style="font-size:11.5px;color:var(--tx2)">${esc(d.document||'')}</span>
+      ${d.url?`<a class="tag" style="color:var(--ac)" href="${esc(d.url)}" target="_blank">متن اصلی ↗</a>`:''}
+      <button class="kbd" style="margin-inline-start:auto" onclick="closeModal()">بستن ✕</button>`,
+      (d.chunks||[]).map((c,i)=>`<div class="doc" ${c.chunk_id===cid?'style="border-color:var(--ac)"':''}>
+        <div class="chead"><span class="tag">تکه ${i+1}/${(d.chunks||[]).length}</span>
+          <span class="tag">${esc(c.cve||'')}</span><span class="tag">${esc(c.source||'')}</span>
+          ${c.cvss?`<span class="tag">CVSS ${esc(c.cvss)}</span>`:''}${c.kev?'<span class="kev">KEV</span>':''}
+          ${c.url?`<a class="tag" style="color:var(--ac)" href="${esc(c.url)}" target="_blank">لینک ↗</a>`:''}</div>
+        <div class="ev mono">${esc(c.chunk_id)}</div><pre>${esc(c.text)}</pre></div>`).join(''))
+  }catch(e){bubble('bot',`<div class="txt">خطا: ${esc(e.message)}</div>`)}
+}
+function openModal(h,b){$('#mhead').innerHTML=h;$('#mbody').innerHTML=b;
+  $('#modal').classList.add('on')}
+function closeModal(){$('#modal').classList.remove('on')}
+
+/* ============================ STREAM RUN ============================ */
+function busy(b){BUSY=b;['btnSend','btnNext','btnLoad'].forEach(k=>$('#'+k).disabled=b);
+  $('#btnSend').innerHTML=b?`<span class="spin"></span> در حال تحلیل…`:'ارسال'}
+function liveBox(){
+  const b=bubble('bot',`<div class="txt"><span class="spin"></span> تحلیل در جریان است…
+    <div class="steps" id="live"></div></div>`);
+  return b.querySelector('#live');
+}
+async function streamRun(url,body,showUser){
+  if(BUSY)return; busy(true);
+  if(showUser){S.chat.push({who:'user',text:showUser});renderChat()}
+  const live=liveBox();
+  const R={round:(S.round||0)+1,steps:[],plan:'',think:[],reply:'',report:null,sources:[]};
   let beat=null;
-  const liveBeat=(p)=>{ if(!beat){ beat=el(`<span class="tchip" style="opacity:.75">💭 مدل در حال فکر کردن…</span>`); p.appendChild(beat);} else { beat.textContent = `💭 مدل در حال فکر کردن… ${new Date().toLocaleTimeString('fa-IR')}`; } $('#chat').scrollTop=1e9;};
-  const stopBeat=()=>{ if(beat){beat.remove(); beat=null;} };
-  let done=null, lastPlan=null;
+  const beatOn=()=>{if(!beat){beat=el(`<div class="s" style="color:var(--tx2)">💭 مدل فکر می‌کند… ${new Date().toLocaleTimeString('fa-IR')}</div>`);
+      live.appendChild(beat)}else beat.textContent=`💭 مدل فکر می‌کند… ${new Date().toLocaleTimeString('fa-IR')}`;
+    $('#chat').scrollTop=1e9};
+  const beatOff=()=>{if(beat){beat.remove();beat=null}};
   try{
     const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify(body||{})});
-    if(!r.ok) throw new Error((await r.json().catch(()=>({}))).detail||('HTTP '+r.status));
-    const rd=r.body.getReader(), dec=new TextDecoder(); let buf='';
-    while(true){
-      const {done:fin,value}=await rd.read(); if(fin) break;
-      buf+=dec.decode(value,{stream:true});
-      let i;
+    if(!r.ok)throw new Error((await r.json().catch(()=>({}))).detail||('HTTP '+r.status));
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+    for(;;){const {done:fin,value}=await rd.read();if(fin)break;
+      buf+=dec.decode(value,{stream:true});let i;
       while((i=buf.indexOf('\n\n'))>=0){
-        const chunk=buf.slice(0,i); buf=buf.slice(i+2);
-        const dataLines=chunk.split('\n').filter(l=>l.startsWith('data: '));
-        if(!dataLines.length) continue;
-        let ev; try{ev=JSON.parse(dataLines.map(l=>l.slice(6)).join(''));}catch(e){continue;}
+        const blk=buf.slice(0,i);buf=buf.slice(i+2);
+        const dl=blk.split('\n').filter(l=>l.startsWith('data: '));
+        if(!dl.length)continue;
+        let ev;try{ev=JSON.parse(dl.map(l=>l.slice(6)).join(''))}catch(e){continue}
         const t=ev.type;
         if(t==='status'&&ev.key==='seeded'){
-          chip('seed');
-          step(`<div class="h">🧭 مرحله‌ی قطعی</div><div class="s">دارایی: `+
-            `<b>${esc(ev.asset.product||'?')} ${esc(ev.asset.version||'')}</b> · `+
-            `${ev.active.length} یافته‌ی اولیه از تطبیق نسخه · ${ev.ruled_out} مورد همان دور اول کنار رفت</div>`);
-        }
-        else if(t==='status'&&ev.key==='summarizing'){
-          step(`<div class="s" style="color:var(--tx2)">⏳ حلقه‌ی تحلیل کامل نشد — `+
-            `دارم از خود LLM یک پاسخ نهایی جمع‌وجار می‌گیرم…</div>`);
-        }
-        else if(t==='heartbeat'){ liveBeat(prog); }
-        else if(t==='plan'){
-          if(ev.text!==lastPlan){lastPlan=ev.text;
-            step(`<div class="h" style="color:var(--ok)">🗺️ پلن — چه‌کار می‌خواهم بکنم</div>`+
-              `<div class="s" style="white-space:pre-wrap">${esc(ev.text)}</div>`);}
-        }
-        else if(t==='thinking'){
-          if(ev.text!==lastPlan){lastPlan=ev.text;
-            step(`<div class="h">🧠 تحلیل مدل</div><div class="s" style="white-space:pre-wrap">${esc(ev.text)}</div>`);}
-        }
-        else if(t==='tool_start'){
-          stopBeat();
-          chip(ev.tool);
-          step(`<div class="h">${ev.label||esc(ev.tool)}</div>`+
-            (ev.detail?`<div class="s">کوئری/ورودی: <span class="q">${esc(ev.detail)}</span></div>`:''));
-        }
+          R.steps.push({kind:'seed',product:ev.asset?.product||'?',version:ev.asset?.version||'',
+            active:(ev.active||[]).length,ruled:ev.ruled_out||0});
+          live.appendChild(el(stepHtml(R.steps[R.steps.length-1])))}
+        else if(t==='plan'){if(ev.text!==R.plan){R.plan=ev.text;
+            live.appendChild(el(`<div class="step"><div class="h" style="color:var(--ok)">🗺️ پلن</div>
+              <div class="plan">${esc(ev.text)}</div></div>`))}}
+        else if(t==='thinking'){if(!R.think.includes(ev.text)){R.think.push(ev.text);
+            live.appendChild(el(`<div class="step"><div class="h">🧠 تحلیل</div>
+              <div class="think">${esc(ev.text)}</div></div>`))}}
+        else if(t==='tool_start'){beatOff();
+          const st={kind:'tool',tool:ev.tool,label:ev.label||ev.tool,detail:ev.detail||'',
+            sources:[],summary:''};R.steps.push(st);
+          live.appendChild(el(stepHtml(st)))}
         else if(t==='tool_result'){
-          const c=lastChip(ev.tool);
-          if(c){c.classList.add(ev.ok?'ok':'err');c.textContent=(ev.ok?'✔ ':'✖ ')+ev.tool;}
-          const src=(ev.sources||[]).map(s=>{
-            const lab=esc((s.source||'?')+(s.cve?(' · '+s.cve):''));
-            return s.url?`<a href="${esc(s.url)}" target="_blank">${lab}</a>`
-              :s.chunk_id?`<a href="javascript:showChunk('${esc(s.chunk_id)}')">${lab}</a>`
-              :`<span style="color:var(--tx2);font-size:11.5px">${lab}</span>`;}).join('');
-          step(`<div class="s" style="padding-inline-start:14px">${esc(ev.summary||'')}
-            ${src?`<div class="srcs">📚 منابع دریافتی: ${src}</div>`:''}</div>`);
-        }
-        else if(t==='error')
-          step(`<div class="s" style="color:var(--hi)">⚠ خطای LLM: ${esc(ev.text)}</div>`);
-        else if(t==='result') done=ev.data;
+          const st=[...R.steps].reverse().find(x=>x.kind==='tool'&&x.tool===ev.tool&&!x.done);
+          if(st){st.done=1;st.summary=ev.summary||'';st.sources=(ev.sources||[]).slice(0,4)}
+          live.innerHTML='';R.steps.forEach(x=>live.appendChild(el(stepHtml(x))))}
+        else if(t==='status'&&ev.key==='summarizing')
+          live.appendChild(el('<div class="s" style="color:var(--tx2)">⏳ حلقه کامل نشد — پاسخ نهایی خلاصه می‌شود…</div>'));
+        else if(t==='heartbeat')beatOn();
+        else if(t==='error')R.steps.push({kind:'err',text:ev.text});
+        else if(t==='result'){R.round=ev.data.round;R.report=ev.data.report;
+          R.reply=ev.data.reply||'';R.sources=ev.data.sources||[];
+          S.sid=ev.data.session_id;S.pending=ev.data.pending_rounds||0;S.round=ev.data.round}
         $('#chat').scrollTop=1e9;
-      }
-    }
-    box.remove(); stopBeat();
-    if(done){
-      // final big answer first, then the evidence trail panel
-      if(done.reply){
-        const isLLM=done.mode==='agent';
-        bubble('bot',isLLM?`<div class="final">${esc(done.reply)}</div>`
-                          :`<div class="txt" style="white-space:pre-wrap">${esc(done.reply)}</div>`);
-      }
-      after({...done, reply:null});
-    }
-    else bubble('bot','<div class="txt" style="border-color:var(--hi)">پاسخی دریافت نشد (جریان زودهنگام بسته شد).</div>');
-  }catch(e){
-    box.remove();
-    bubble('bot',`<div class="txt" style="border-color:var(--hi)">خطا: ${esc(e.message)}</div>`);
-  }
+      }}
+    live.parentElement.parentElement.remove();beatOff();
+    if(R.report){
+      const at=S.rounds.findIndex(x=>x.round===R.round);
+      if(at>=0)S.rounds[at]=R;else S.rounds.push(R);
+      S.rounds.sort((a,b)=>a.round-b.round);
+      if(R.reply)S.chat.push({who:'bot',text:R.reply,final:true});
+      TAB=R.round;renderAll();
+    }else bubble('bot','<div class="txt">پاسخی دریافت نشد (جریان زودهنگام بسته شد).</div>');
+  }catch(e){live.parentElement.parentElement.remove();beatOff();
+    bubble('bot',`<div class="txt" style="border-color:var(--hi)">خطا: ${esc(e.message)}</div>`)}
   busy(false);
 }
+function renderAll(){renderChat();renderPlan();renderTabs();renderResults();
+  $('#btnNext').style.display=S.pending?'':'none';
+  $('#chatMeta').textContent=S.sid?`نشست ${S.sid.slice(0,8)} · دور ${S.round}`:'';
+  $('#planMeta').textContent=S.rounds.length?`(${S.rounds.length} دور)`:'';
+  save()}
 
+/* ============================ ACTIONS ============================ */
 async function send(){
-  if(BUSY) return;
-  const text=$('#txt').value.trim(); if(!text) return;
-  $('#txt').value='';
-  await streamRun('/api/chat/stream',{session_id:SID,text,mode:$('#mode').value},esc(text));
-}
-
-async function next(){
-  if(BUSY||!SID) return;
-  await streamRun(`/api/session/${SID}/next/stream`,{},null);
-}
-
-async function load(){
-  if(BUSY) return;
-  const s=$('#scen').value; if(!s) return;
-  await streamRun('/api/load/stream',{scenario:s,mode:$('#mode').value},`🎬 سناریو: ${esc(s)}`);
-}
-
-async function health(){
-  try{const h=await J('/api/health');
+  if(BUSY)return;const t=$('#txt').value.trim();if(!t)return;$('#txt').value='';
+  await streamRun('/api/chat/stream',{session_id:S.sid,text:t,mode:$('#mode').value},t)}
+async function next(){if(BUSY||!S.sid)return;
+  await streamRun(`/api/session/${S.sid}/next/stream`,{},null)}
+async function load(){if(BUSY)return;const s=$('#scen').value;if(!s)return;
+  S={sid:null,mode:$('#mode').value,round:0,pending:0,rounds:[],chat:[],kb:null};
+  await streamRun('/api/load/stream',{scenario:s,mode:$('#mode').value},`🎬 سناریو: ${s}`)}
+async function health(){try{const h=await J('/api/health');
     $('#hDot').className='dot '+(h.qdrant?'ok':'bad');
-    $('#hTxt').textContent=h.qdrant?`Qdrant متصل · ${h.points.toLocaleString()} نقطه · ${h.model}`:'Qdrant در دسترس نیست';
-  }catch(e){$('#hDot').className='dot bad';$('#hTxt').textContent='API در دسترس نیست';}
-}
+    $('#hTxt').textContent=h.qdrant?`Qdrant متصل · ${(h.points||0).toLocaleString()} نقطه · ${h.model}`
+      :'Qdrant در دسترس نیست'}
+  catch(e){$('#hDot').className='dot bad';$('#hTxt').textContent='API در دسترس نیست'}}
 
-$('#btnSend').onclick=send;
-$('#btnNext').onclick=next;
-$('#btnLoad').onclick=load;
-$('#btnNew').onclick=()=>{SID=null;PENDING=0;$('#btnNext').style.display='none';
-  $('#chat').innerHTML='';renderSources([]);};
-$('#txt').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))send();});
-$('#btnKb').onclick=()=>{const p=$('#kbpanel');p.style.display=p.style.display==='none'?'':'none';};
-$('#kbgo').onclick=async()=>{
-  const q=$('#kbq').value.trim(); if(!q) return;
-  const pr=$('#kbp').value.trim();
-  const d=await J('/api/kb/search?q='+encodeURIComponent(q)+(pr?'&product='+encodeURIComponent(pr):''));
-  $('#kbout').innerHTML=d.results.map(r=>`<div class="kbres"><b>${esc(r.cve)}</b> · ${esc(r.source)}<br>
-    <a href="${esc(r.url)}" target="_blank" style="color:var(--ac)">${esc((r.title||'').slice(0,90))}</a>
-    <div style="color:var(--tx2)">${esc((r.text||'').slice(0,160))}…</div>
-    <span class="kbd" onclick="showChunk('${esc(r.chunk_id)}')">${esc(r.chunk_id)} ⤷ سند + مرز تکه‌ها</span></div>`).join('')
-    ||'<div style="color:var(--tx2)">نتیجه‌ای نبود.</div>';
-};
-$('#kbdocs').onclick=async()=>{
-  const pr=$('#kbp').value.trim();
-  const d=await J('/api/kb/documents?limit=40'+(pr?'&product='+encodeURIComponent(pr):''));
-  $('#kbout').innerHTML=d.documents.map(x=>`<div class="kbres">
-    <b>${esc((x.cves||[]).slice(0,2).join(', '))||'—'}</b>${(x.cves||[]).length>2?` <span class="cves">+${x.cves.length-2} CVE دیگر</span>`:''}
-    · ${esc(x.source)} · <span class="cves">${x.chunks} تکه</span><br>
-    <span class="kbd" onclick="openDoc('${esc(x.document)}')">📄 ${esc((x.title||x.document||'').slice(0,80))} ⤷ باز کردن سند</span></div>`).join('')
-    ||'<div style="color:var(--tx2)">سندی نبود.</div>';
-};
-async function openDoc(key){
-  try{const d=await J('/api/kb/document?key='+encodeURIComponent(key));renderDoc(d);}
-  catch(e){bubble('bot',`<div class="txt">خطا: ${esc(e.message)}</div>`);}
-}
+$('#btnSend').onclick=send;$('#btnNext').onclick=next;$('#btnLoad').onclick=load;
+$('#btnNew').onclick=()=>{if(BUSY)return;
+  S={sid:null,mode:$('#mode').value,round:0,pending:0,rounds:[],chat:[],kb:null};
+  TAB=null;renderAll()};
+$('#mode').onchange=e=>{S.mode=e.target.value;save()};
+$('#txt').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))send()});
+$('#btnKb').onclick=()=>{
+  openModal('<b>🔎 جست‌وجوی دانش‌محور (KB)</b><button class="kbd" style="margin-inline-start:auto" onclick="closeModal()">بستن ✕</button>',
+   `<div style="display:flex;gap:8px;flex-wrap:wrap">
+      <input id="kbq" placeholder="متن جست‌وجو…" style="flex:2;min-width:200px">
+      <input id="kbp" placeholder="کلید محصول (اختیاری)" style="flex:1;min-width:150px">
+      <button class="primary" id="kbgo">جست‌وجو</button></div><div id="kbout"></div>`);
+  $('#kbgo').onclick=async()=>{const q=$('#kbq').value.trim();if(!q)return;
+    const pr=$('#kbp').value.trim();
+    const d=await J('/api/kb/search?q='+encodeURIComponent(q)+(pr?'&product='+encodeURIComponent(pr):''));
+    $('#kbout').innerHTML=(d.results||[]).map(x=>`<div class="srcrow"><b>${esc(x.cve)}</b> · ${esc(x.source)}
+      <div>${esc((x.title||'').slice(0,90))}</div>
+      <div class="ev">${esc((x.text||'').slice(0,150))}…</div>
+      ${x.url?`<a href="${esc(x.url)}" target="_blank">لینک ↗</a>`:''}
+      <span class="kbd" onclick="showChunk('${esc(x.chunk_id)}')">${esc(x.chunk_id)} ⤷ سند</span></div>`).join('')
+      ||'<div class="empty">نتیجه‌ای نبود.</div>'}};
 
-(async()=>{
-  await health();
-  try{const s=await J('/api/scenarios');
-    for(const x of s){const o=document.createElement('option');o.value=x.id;o.textContent=x.id;$('#scen').appendChild(o);}}catch(e){}
-  bubble('bot',`<div class="txt">سلام! متن دارایی (بنر، هدر، نسخه …) را بنویسید یا یک سناریوی تست را از نوار بالا بارگذاری کنید.
-هر پیام شما یک «دور» جدید است؛ بعد از هر دور، یافته‌ها، پیش‌نیازها، کنارگذاشته‌ها و منابع رتبه‌بندی‌شده را می‌بینید.</div>`);
-})();
+(async()=>{loadState();$('#mode').value=S.mode||'agent';
+  try{$('#scen').innerHTML='<option value="">— سناریوی آماده —</option>'+
+    (await J('/api/scenarios')).map(s=>`<option value="${esc(s.id)}">${esc(s.id)}</option>`).join('')}catch(e){}
+  if(!S.rounds.length)
+    $('#chat').innerHTML='<div class="empty">سلام! یک سناریو انتخاب کن یا وضعیت دارایی‌ات را بنویس (نسخه، محصول، تنظیمات). سه پنل: گفت‌وگو · پلن و کارنامه · نتایج دورها. روی هر CVE کلیک کنی همهٔ جزئیاتش باز می‌شود.</div>';
+  else{TAB=S.round;renderAll()}
+  health()})();
 </script>
 </body>
 </html>
