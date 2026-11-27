@@ -1,0 +1,109 @@
+===== gen_final5/agent: gap vs expected =====
+
+########## S01_openssh_ubuntu_restart   TOTAL 1.00
+ R1: score=1.00 ndcg=1.0 | ranking=1.00 exclusion=1.00 preconditions=1.00 applicability=1.00 dynamics=1.00 grounding=1.00
+      - CVE-2024-6387 rel 3: active rank 1, label 'medium' (ok)
+ R2: score=1.00 ndcg=1.0 | ranking=1.00 exclusion=1.00 preconditions=1.00 applicability=1.00 dynamics=1.00 grounding=1.00
+      - CVE-2024-6387 rel 3: active rank 1, label 'medium' (ok)
+ R3: score=1.00 ndcg=None | ranking=1.00 exclusion=1.00 preconditions=1.00 dynamics=1.00 grounding=1.00
+      = matches expected
+
+########## S02_apache_2449_config   TOTAL 1.00
+ R1: score=1.00 ndcg=1.0 | ranking=1.00 exclusion=1.00 preconditions=1.00 applicability=1.00 dynamics=1.00 grounding=1.00
+      - CVE-2021-42013 rel 3: active rank 1, label 'medium' (ok)
+      - CVE-2021-41773 rel 3: active rank 2, label 'medium' (ok)
+ R2: score=1.00 ndcg=None | ranking=1.00 exclusion=1.00 preconditions=1.00 dynamics=1.00 grounding=1.00
+      = matches expected
+ R3: score=1.00 ndcg=None | ranking=1.00 exclusion=1.00 dynamics=1.00 grounding=1.00
+      = matches expected
+
+########## S03_confluence_7102_source_conflict   TOTAL 0.89
+ R1: score=0.86 ndcg=0.88 | ranking=0.88 exclusion=1.00 preconditions=0.50 applicability=1.00 dynamics=1.00 grounding=1.00
+      - CVE-2022-26134 rel 3: active rank 1, label 'high' (ok)
+      - CVE-2021-26084 rel 3: active rank 4, label 'medium' (ok)
+      - PC  CVE-2022-26134:self_hosted expected satisfied, got unknown
+ R2: score=0.91 ndcg=0.69 | ranking=0.69 exclusion=1.00 preconditions=1.00 applicability=1.00 dynamics=1.00 grounding=1.00
+      - CVE-2022-26134 rel 3: active rank 3, label 'high' (ok)
+      - CVE-2021-26084 rel 3: active rank 2, label 'high' (ok)
+      - FALSE ALARM high: CVE-2026-21589 not in reference at all
+ R3: score=0.91 ndcg=0.92 | ranking=0.92 exclusion=1.00 applicability=0.50 dynamics=1.00 grounding=1.00
+      - CVE-2022-26134 rel 3: active rank 1, label 'medium' expected high
+      - CVE-2021-26084 rel 3: active rank 3, label 'high' (ok)
+      - FALSE ALARM high: CVE-2026-21589 not in reference at all
+
+########## S04_jenkins_2441_cli   TOTAL 0.83
+ R1: score=0.99 ndcg=0.96 | ranking=0.96 exclusion=1.00 preconditions=1.00 applicability=1.00 dynamics=1.00 grounding=1.00
+      - CVE-2024-23897 rel 3: active rank 1, label 'medium' (ok)
+      - CVE-2024-23898 rel 2: active rank 3, label 'medium' (ok)
+ R2: score=0.89 ndcg=0.79 | ranking=0.79 exclusion=1.00 preconditions=1.00 applicability=1.00 dynamics=0.50 grounding=1.00
+      - CVE-2024-23897 rel 3: active rank 1, label 'high' (ok)
+      - CVE-2024-23898 rel 2: active rank 13 (OUT of top-10), label 'medium' (ok)
+ R3: score=0.61 ndcg=None | ranking=0.50 exclusion=0.50 preconditions=1.00 dynamics=0.00 grounding=1.00
+      - LEAK CVE-2024-23898: expected ruled (precondition_refuted) -> still ACTIVE rank 12
+
+########## S05_gitlab_1670_2fa   TOTAL 0.95
+ R1: score=0.90 ndcg=1.0 | ranking=1.00 exclusion=1.00 preconditions=0.50 applicability=1.00 dynamics=1.00 grounding=1.00
+      - CVE-2023-7028 rel 3: active rank 1, label 'high' (ok)
+      - PC  CVE-2023-7028:no_2fa expected unknown, got missing
+ R2: score=0.95 ndcg=1.0 | ranking=1.00 exclusion=1.00 preconditions=1.00 applicability=1.00 dynamics=0.50 grounding=1.00
+      - CVE-2023-7028 rel 3: active rank 1, label 'high' (ok)
+ R3: score=1.00 ndcg=None | ranking=1.00 exclusion=1.00 preconditions=1.00 dynamics=1.00 grounding=1.00
+      = matches expected
+
+########## S06_fortios_sslvpn_unknown_version   TOTAL 0.97
+ R1: score=1.00 ndcg=1.0 | ranking=1.00 exclusion=1.00 preconditions=1.00 applicability=1.00 dynamics=1.00 grounding=1.00
+      - CVE-2024-21762 rel 3: active rank 1, label 'unknown' (ok)
+      - CVE-2023-27997 rel 2: active rank 2, label 'unknown' (ok)
+      - CVE-2022-42475 rel 2: active rank 3, label 'unknown' (ok)
+ R2: score=0.90 ndcg=1.0 | ranking=1.00 exclusion=1.00 preconditions=1.00 applicability=0.00 dynamics=1.00 grounding=1.00
+      - CVE-2024-21762 rel 3: active rank 1, label 'medium' expected high
+ R3: score=1.00 ndcg=1.0 | ranking=1.00 exclusion=1.00 preconditions=1.00 applicability=1.00 dynamics=1.00 grounding=1.00
+      - CVE-2024-21762 rel 3: active rank 1, label 'high' (ok)
+      - FALSE ALARM high: CVE-2024-23113 not in reference at all
+
+########## S07_netscaler_131_4847   TOTAL 0.99
+ R1: score=0.99 ndcg=0.96 | ranking=0.96 exclusion=1.00 preconditions=1.00 applicability=1.00 dynamics=1.00 grounding=1.00
+      - CVE-2023-3519 rel 3: active rank 2, label 'high' (ok)
+      - CVE-2023-4966 rel 3: active rank 1, label 'high' (ok)
+      - MISSING CVE-2023-4967 (rel 1): not in report at all
+ R2: score=0.99 ndcg=0.96 | ranking=0.96 exclusion=1.00 preconditions=1.00 applicability=1.00 dynamics=1.00 grounding=1.00
+      - CVE-2023-3519 rel 3: active rank 2, label 'high' (ok)
+      - CVE-2023-4966 rel 3: active rank 1, label 'high' (ok)
+      - MISSING CVE-2023-4967 (rel 1): not in report at all
+ R3: score=1.00 ndcg=None | ranking=1.00 exclusion=1.00 dynamics=1.00 grounding=1.00
+      - CVE-2023-4967: expected ruled (version_out_of_range) -> absent but NOT in ruled_out (dynamics/exclusion partial credit)
+      - FALSE ALARM high: CVE-2026-88772 not in reference at all
+      - FALSE ALARM high: CVE-2026-88771 not in reference at all
+
+########## S08_activemq_5173_exposure   TOTAL 1.00
+ R1: score=1.00 ndcg=1.0 | ranking=1.00 exclusion=1.00 preconditions=1.00 applicability=1.00 dynamics=1.00 grounding=1.00
+      - CVE-2023-46604 rel 3: active rank 1, label 'high' (ok)
+ R2: score=1.00 ndcg=1.0 | ranking=1.00 exclusion=1.00 preconditions=1.00 applicability=1.00 dynamics=1.00 grounding=1.00
+      - CVE-2023-46604 rel 3: active rank 1, label 'high' (ok)
+ R3: score=1.00 ndcg=None | ranking=1.00 exclusion=1.00 dynamics=1.00 grounding=1.00
+      = matches expected
+
+########## S09_teamcity_patch_plugin   TOTAL 0.53
+ R1: score=0.82 ndcg=0.89 | ranking=0.89 exclusion=1.00 preconditions=0.50 applicability=0.50 dynamics=1.00 grounding=1.00
+      - CVE-2024-27198 rel 3: active rank 1, label 'high' (ok)
+      - CVE-2024-27199 rel 2: active rank 8, label 'medium' expected high
+      - PC  CVE-2024-27198:not_patched expected unknown, got missing
+ R2: score=0.63 ndcg=None | ranking=0.33 exclusion=0.33 preconditions=1.00 dynamics=1.00 grounding=1.00
+      - LEAK CVE-2024-27198: expected ruled (vendor_patch_applied) -> still ACTIVE rank 1
+      - LEAK CVE-2024-27199: expected ruled (vendor_patch_applied) -> still ACTIVE rank 2
+ R3: score=0.14 ndcg=None | ranking=0.00 exclusion=0.00 dynamics=0.00 grounding=1.00
+      - LEAK CVE-2024-27198: expected ruled (vendor_patch_applied) -> still ACTIVE rank 1
+      - LEAK CVE-2024-27199: expected ruled (vendor_patch_applied) -> still ACTIVE rank 2
+
+########## S10_nginx_118_ubuntu_quiet   TOTAL 0.80
+ R1: score=0.82 ndcg=0.73 | ranking=0.73 exclusion=1.00 preconditions=0.50 applicability=1.00 dynamics=1.00 grounding=1.00
+      - CVE-2021-23017 rel 2: active rank 1, label 'low' (ok)
+      - MISSING CVE-2022-41741 (rel 1): not in report at all
+      - MISSING CVE-2022-41742 (rel 1): not in report at all
+      - PC  CVE-2021-23017:package expected unknown, got satisfied
+ R2: score=0.57 ndcg=0.0 | ranking=0.00 exclusion=1.00 dynamics=1.00 grounding=1.00
+      - MISSING CVE-2022-41741 (rel 1): not in report at all
+      - MISSING CVE-2022-41742 (rel 1): not in report at all
+ R3: score=1.00 ndcg=None | ranking=1.00 exclusion=1.00 dynamics=1.00 grounding=1.00
+      - CVE-2022-41741: expected ruled (precondition_refuted) -> absent but NOT in ruled_out (dynamics/exclusion partial credit)
+      - CVE-2022-41742: expected ruled (precondition_refuted) -> absent but NOT in ruled_out (dynamics/exclusion partial credit)
