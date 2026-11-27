@@ -35,7 +35,7 @@ CERT-EU) را با بازیابی هیبریدی (BGE dense + BM25 روی Qdrant
 
 | # | قلم | وضعیت | کجا |
 |---|---|---|---|
-| ۱ | مخزن Git با تاریخچه کامیت (نه یک کامیت) | ✅ ۲۷ کامیت تشکیلاتی | `git log`؛ فهرست کامل §۵ همین فایل |
+| ۱ | مخزن Git با تاریخچه کامیت (نه یک کامیت) | ✅ ۳۰ کامیت تشکیلاتی | `git log`؛ فهرست کامل §۵ همین فایل |
 | ۲ | چت‌بات قابل اجرا با یک دستور | ✅ | `README.md` §۴: `uvicorn src.api:app` (+ qdrant). کلید API: فایل `.env` (مستند در README §۳) |
 | ۳ | فیلم ۳-۵ دقیقه‌ای از یک سناریوی کامل | ⚠️ **باید خودت ضبط کنی** | آماده ضبط: S02 را در UI باز کن؛ سناریوی پیشنهادی و چک‌لیست صحنه‌ها در §۶ همین فایل |
 | ۴ | نمونه خروجی ۳ نمونه بند ۸ + ۲ سناریو توسعه، همه دورها (JSON + گفتگو) | ✅ | `deliverables/outputs/EX1..EX3` و `DEV_S02`/`DEV_S09` (round_N.json + dialogue.md + trace.json)؛ خروجی رسمی نمره‌دار: `deliverables/official/` |
@@ -80,7 +80,7 @@ CERT-EU) را با بازیابی هیبریدی (BGE dense + BM25 روی Qdrant
 6. **بند ۷ (شفافیت):** کلیک روی chunk در UI = متن تکه + سند با مرز
    تکه‌ها؛ هر فیلد مهم با منبعش؛ نقطه Qdrant به `raw_ref` فایل خام وصل است.
 
-## ۵. تاریخچه کامیت‌ها (۲۷ کامیت، به ترتیب)
+## ۵. تاریخچه کامیت‌ها (۳۰ کامیت، به ترتیب؛ سه کامیت آخر بسته تحویل است)
 
 ```text
 a9141d2 chore: project scaffolding (gitignore, deps, challenge statement)
@@ -110,6 +110,9 @@ a32d3e7 feat(ui): streaming trail with plan phase, 3-attempt budget, language gu
 1bd1ecd Engine-owned gate tokens + end-of-round refuted sweep: gen_final6 0.95/0.81
 a257bb7 feat(ui): 3-panel console (chat+next-actions, plan/worklog, results, CVE modal, downloads)
 192ffa9 web app
+81c4409 Delivery package: README/DESIGN/DATA/RESULTS, FINAL_REPORT, 34 unit tests,
+          generated outputs (EX1-3 + DEV_S02/S09), official runs, repro scripts
++  delivery: official run log / dedup-safe make_zip script (git log --oneline -2)
 ```
 
 ## ۶. کارهایی که فقط خودت می‌توانی بکنی (چک‌لیست قبل از تحویل)
@@ -129,9 +132,10 @@ a257bb7 feat(ui): 3-panel console (chat+next-actions, plan/worklog, results, CVE
 - [ ] قبل از ارسال: `python -m pytest tests -q` (67 passed) و
       `python challenge\run_eval.py --pred deliverables/official/agent` را
       خودت اجرا کن تا تکرارپذیری جلوی داور هم ثابت شود.
-- [ ] زیپ آماده: `deliverable.zip` (فقط فایل‌های مهم گیت + خروجی‌ها؛ `git
-      archive` + deliverables) — حجم ≈۲ مگابایت؛ KB ۵۰۰مگابایتی عمداً بیرون
-      است (اسکریپت بازسازی + برش نمونه داخل است).
+- [ ] زیپ آماده: با `powershell -File tools\make_zip.ps1` ساخته/بازسازی می‌شود
+      (همه فایل‌های گیت + deliverables + mockup؛ بدون `.env` و بدون KB).
+      فعلی: `deliverable.zip` ≈۱٫۲ مگابایت، ۲۷۶ فایل. KB ۵۰۰مگابایتی عمداً
+      بیرون است (اسکریپت بازسازی + برش نمونه `data/samples/` داخل است).
 
 ## ۷. تحویل‌دهنده
 
