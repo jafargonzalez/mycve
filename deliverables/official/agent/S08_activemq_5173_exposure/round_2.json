@@ -1,0 +1,1011 @@
+{
+ "scenario": "S08_activemq_5173_exposure",
+ "round": 2,
+ "status": "in_progress",
+ "stop_reason": "",
+ "assets": [
+  {
+   "input": "profile:input_text",
+   "product": "Apache ActiveMQ",
+   "version": "5.17.3",
+   "cpe": "cpe:2.3:a:apache:activemq:5.17.3:*:*:*:*:*:*:*",
+   "confidence": 0.7
+  }
+ ],
+ "findings": [
+  {
+   "rank": 1,
+   "cve": "CVE-2023-46604",
+   "applicability_label": "high",
+   "applicability": 0.98,
+   "risk": 9.0,
+   "impact": "CVE-2023-46604 [CISA KEV]",
+   "kev": true,
+   "why": "Critical OpenWire deserialization RCE (CWE-502, CVSS 10.0, CISA KEV). NVD range >=5.17.0,<5.17.6 covers the detected 5.17.3; fixed in 5.17.6. Port 61616 (OpenWire) observed open, so the network-access precondition is met | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 5.17.3 falls inside the affected range = 5.18.0 [cve_program]; = 5.17.0 [cve_program]; = 5.16.0 [cve_program]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "the OpenWire broker port 61616 is reachable by attackers (OpenWire port 61616)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text",
+      "o1"
+     ]
+    },
+    {
+     "text": "OpenWire broker port 61616 reachable from attacker network",
+     "status": "unknown",
+     "evidence": []
+    }
+   ],
+   "checks": [
+    {
+     "action": "Confirm broker version and that 61616 speaks OpenWire (non-destructive banner/version probe)",
+     "expect_if_true": "Version 5.17.3 (<5.17.6) and OpenWire handshake -> vulnerable",
+     "expect_if_false": "Version >=5.17.6 or port not OpenWire -> not exploitable",
+     "also_resolves": [
+      "CVE-2023-46604"
+     ],
+     "destructive": false
+    },
+    {
+     "action": "Verify broker version and OpenWire exposure: check $ACTIVEMQ_HOME/webapps or console version string, and confirm 61616 responds to an OpenWire WireFormatInfo handshake (non-destructive).",
+     "expect_if_true": "Version 5.17.3 (<5.17.6) with OpenWire on 61616 reachable -> CVE-2023-46604 exploitable (CRITICAL, KEV).",
+     "expect_if_false": "Version >=5.17.6 or 61616 firewalled/not OpenWire -> not exploitable; rule out.",
+     "destructive": false
+    }
+   ],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-46604",
+     "chunk_id": "activemq:CVE-2023-46604::nvd::b6cb5dd0",
+     "supports": "5.17.3 in >=5.17.0,<5.17.6; OpenWire marshaller RCE"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "activemq:CVE-2023-46604::cisa_kev::7947132c",
+     "supports": "known exploited"
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "cve": "CVE-2026-34197",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.5,
+   "impact": "CVE-2026-34197 [CISA KEV]",
+   "kev": true,
+   "why": "KB version match: 5.17.3 in <5.19.4 (nvd) | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 5.17.3 is older than the fixed version 5.19.5, 6.2.3",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "the OpenWire broker port 61616 is reachable by attackers (OpenWire port 61616)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "Check web console auth on 8161: attempt default credentials admin/admin and confirm /api/jolokia/ is reachable and exec-enabled (GET /api/jolokia/version).",
+     "expect_if_true": "Default creds work and /api/jolokia/ responds -> authenticated Jolokia RCE path (CVE-2026-34197, CVE-2022-41678) is live.",
+     "expect_if_false": "Strong unique creds and/or Jolokia disabled/restricted -> Jolokia RCE chain mitigated.",
+     "destructive": false
+    }
+   ],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-34197",
+     "chunk_id": "activemq:CVE-2026-34197::nvd::1b7d277e",
+     "supports": "KB version match"
+    },
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-rxpj-7qvf-xv32",
+     "chunk_id": "activemq:CVE-2026-34197::github_ghsa::86ddde61",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-34197",
+     "chunk_id": "activemq:CVE-2026-34197::cve_program::ab2c0bd0",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "activemq:CVE-2026-34197::cisa_kev::7947132c",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "cve": "CVE-2026-49157",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 7.8,
+   "impact": "CVE-2026-49157",
+   "kev": false,
+   "why": "KB version match: 5.17.3 in <5.19.7 (nvd) | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 5.17.3 falls inside the affected range = 0 [cve_program]; = 6.0.0 [cve_program]; <5.19.7 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "the OpenWire broker port 61616 is reachable by attackers (OpenWire port 61616)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-49157",
+     "chunk_id": "activemq:CVE-2026-49157::nvd::7935e50e",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-49157",
+     "chunk_id": "activemq:CVE-2026-49157::cve_program::e882471c",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 4,
+   "cve": "CVE-2026-45505",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 7.8,
+   "impact": "CVE-2026-45505",
+   "kev": false,
+   "why": "KB version match: 5.17.3 in <5.19.7 (nvd) | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 5.17.3 is older than the fixed version 5.19.7, 6.2.6",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "the OpenWire broker port 61616 is reachable by attackers (OpenWire port 61616)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-45505",
+     "chunk_id": "activemq:CVE-2026-45505::nvd::9219d491",
+     "supports": "KB version match"
+    },
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-v853-w46p-fv2h",
+     "chunk_id": "activemq:CVE-2026-45505::github_ghsa::5cd60644",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-45505",
+     "chunk_id": "activemq:CVE-2026-45505::cve_program::8253b249",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 5,
+   "cve": "CVE-2026-41044",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 7.8,
+   "impact": "Apache ActiveMQ Vulnerable to Code Injection",
+   "kev": false,
+   "why": "KB version match: 5.17.3 in <5.19.6 (github_ghsa) | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 5.17.3 is older than the fixed version 5.19.6, 6.2.5",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "the OpenWire broker port 61616 is reachable by attackers (OpenWire port 61616)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-mr6m-xj7v-3cv3",
+     "chunk_id": "activemq:CVE-2026-41044::github_ghsa::7731a6ff",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-41044",
+     "chunk_id": "activemq:CVE-2026-41044::nvd::faa2ae08",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-41044",
+     "chunk_id": "activemq:CVE-2026-41044::cve_program::e4222d2e",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 6,
+   "cve": "CVE-2026-40466",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 7.8,
+   "impact": "CVE-2026-40466",
+   "kev": false,
+   "why": "KB version match: 5.17.3 in <5.19.6 (github_ghsa) | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 5.17.3 is older than the fixed version 5.19.6, 6.2.5",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "the OpenWire broker port 61616 is reachable by attackers (OpenWire port 61616)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-w3w2-mpp5-92gm",
+     "chunk_id": "activemq:CVE-2026-40466::github_ghsa::d53ff346",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-40466",
+     "chunk_id": "activemq:CVE-2026-40466::nvd::5c6e59ed",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-40466",
+     "chunk_id": "activemq:CVE-2026-40466::cve_program::7e085c48",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 7,
+   "cve": "CVE-2022-41678",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 7.8,
+   "impact": "CVE-2022-41678",
+   "kev": false,
+   "why": "KB version match: 5.17.3 in >=5.17.0,<5.17.4 (nvd) | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 5.17.3 falls inside the affected range <5.16.6 [nvd]; >=5.17.0,<5.17.4 [nvd]; = 0 [cve_program]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "the OpenWire broker port 61616 is reachable by attackers (OpenWire port 61616)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-41678",
+     "chunk_id": "activemq:CVE-2022-41678::nvd::0a319af0",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2022-41678",
+     "chunk_id": "activemq:CVE-2022-41678::cve_program::894e5fd4",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 8,
+   "cve": "CVE-2026-42588",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 7.1,
+   "impact": "Apache ActiveMQ Broker, Apache ActiveMQ All, Apache ActiveMQ have a Code Injection issue",
+   "kev": false,
+   "why": "KB version match: 5.17.3 in <5.19.7 (github_ghsa) | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 5.17.3 is older than the fixed version 5.19.7, 6.2.6",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "the OpenWire broker port 61616 is reachable by attackers (OpenWire port 61616)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-hg6c-8mvr-jqc9",
+     "chunk_id": "activemq:CVE-2026-42588::github_ghsa::b5cf74a1",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-42588",
+     "chunk_id": "activemq:CVE-2026-42588::nvd::b86478e2",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-42588",
+     "chunk_id": "activemq:CVE-2026-42588::cve_program::62c97d8a",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 9,
+   "cve": "CVE-2026-50734",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 6.5,
+   "impact": "CVE-2026-50734",
+   "kev": false,
+   "why": "KB version match: 5.17.3 in <5.19.8 (nvd) | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 5.17.3 falls inside the affected range <5.19.8 [nvd]; >=6.0.0,<6.2.7 [nvd]; = 0 [cve_program]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "the OpenWire broker port 61616 is reachable by attackers (OpenWire port 61616)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-50734",
+     "chunk_id": "activemq:CVE-2026-50734::nvd::c55cbcce",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-50734",
+     "chunk_id": "activemq:CVE-2026-50734::cve_program::d22926b1",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 10,
+   "cve": "CVE-2026-49434",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 6.5,
+   "impact": "Apache ActiveMQ Broker, Apache ActiveMQ, Apache ActiveMQ All have an Improper Input Validation vulnerability",
+   "kev": false,
+   "why": "KB version match: 5.17.3 in <5.19.8 (github_ghsa) | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 5.17.3 is older than the fixed version 5.19.8, 6.2.7",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "the OpenWire broker port 61616 is reachable by attackers (OpenWire port 61616)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-h5gm-rvw6-2xpx",
+     "chunk_id": "activemq:CVE-2026-49434::github_ghsa::4875a91c",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-49434",
+     "chunk_id": "activemq:CVE-2026-49434::nvd::75dd9cd8",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-49434",
+     "chunk_id": "activemq:CVE-2026-49434::cve_program::edf36271",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 11,
+   "cve": "CVE-2013-7285",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "risk": 9.0,
+   "impact": "CVE-2013-7285",
+   "kev": false,
+   "why": "KB version match: explicit version list (nvd) does not include 5.17.3, but cve_program is vague/unspecified -> possible coverage gap | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 5.17.3 falls inside the affected range = 5.15.8 [nvd]; all [cve_program]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2013-7285",
+     "chunk_id": "activemq:CVE-2013-7285::nvd::3720653b",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2013-7285",
+     "chunk_id": "activemq:CVE-2013-7285::cve_program::8ad9e5e8",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 12,
+   "cve": "CVE-2026-49877",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 7.1,
+   "impact": "CVE-2026-49877",
+   "kev": false,
+   "why": "KB version match: 5.17.3 in <5.19.8 (nvd) | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 5.17.3 falls inside the affected range <5.19.8 [nvd]; >=6.0.0,<6.2.7 [nvd]; = 0 [cve_program]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-49877",
+     "chunk_id": "activemq:CVE-2026-49877::nvd::be19d929",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-49877",
+     "chunk_id": "activemq:CVE-2026-49877::cve_program::24777424",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 13,
+   "cve": "CVE-2026-53917",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 6.5,
+   "impact": "CVE-2026-53917",
+   "kev": false,
+   "why": "KB version match: 5.17.3 in <5.19.8 (nvd) | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 5.17.3 is older than the fixed version 5.19.8, 6.2.7",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-53917",
+     "chunk_id": "activemq:CVE-2026-53917::nvd::8d98f3f4",
+     "supports": "KB version match"
+    },
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-f77w-px59-cqf5",
+     "chunk_id": "activemq:CVE-2026-53917::github_ghsa::2d01ee3e",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-53917",
+     "chunk_id": "activemq:CVE-2026-53917::cve_program::45168b8c",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 14,
+   "cve": "CVE-2026-53916",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 6.5,
+   "impact": "CVE-2026-53916",
+   "kev": false,
+   "why": "KB version match: 5.17.3 in <5.19.8 (nvd) | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 5.17.3 falls inside the affected range <5.19.8 [nvd]; >=6.0.0,<6.2.7 [nvd]; = 0 [cve_program]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-53916",
+     "chunk_id": "activemq:CVE-2026-53916::nvd::8c09b6d9",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-53916",
+     "chunk_id": "activemq:CVE-2026-53916::cve_program::9cf5dc44",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 15,
+   "cve": "CVE-2026-49432",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 6.5,
+   "impact": "CVE-2026-49432",
+   "kev": false,
+   "why": "KB version match: 5.17.3 in <5.19.8 (nvd) | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 5.17.3 falls inside the affected range = 0 [cve_program]; = 6.0.0 [cve_program]; <5.19.8 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-49432",
+     "chunk_id": "activemq:CVE-2026-49432::nvd::91c39809",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-49432",
+     "chunk_id": "activemq:CVE-2026-49432::cve_program::514262b2",
+     "supports": "KB version match"
+    }
+   ]
+  }
+ ],
+ "ruled_out": [
+  {
+   "cve": "CVE-2014-3600",
+   "reason": "5.17.3 outside all trusted ranges (github_ghsa)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-32114",
+   "reason": "5.17.3 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-26217",
+   "reason": "5.17.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-0222",
+   "reason": "5.17.3 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-21341",
+   "reason": "5.17.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-26117",
+   "reason": "5.17.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-50750",
+   "reason": "5.17.3 outside all trusted ranges (cve_program, github_ghsa, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2018-11775",
+   "reason": "5.17.3 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2016-6810",
+   "reason": "5.17.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2018-8006",
+   "reason": "5.17.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13947",
+   "reason": "5.17.3 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-1941",
+   "reason": "5.17.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-21346",
+   "reason": "5.17.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-21347",
+   "reason": "5.17.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-21349",
+   "reason": "5.17.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-0201",
+   "reason": "5.17.3 not in the explicit version list (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13920",
+   "reason": "5.17.3 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-21345",
+   "reason": "5.17.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-21351",
+   "reason": "5.17.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-21342",
+   "reason": "5.17.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-21343",
+   "reason": "5.17.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-21344",
+   "reason": "5.17.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-21348",
+   "reason": "5.17.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-21350",
+   "reason": "5.17.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-15709",
+   "reason": "5.17.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2015-7559",
+   "reason": "5.17.3 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2014-3612",
+   "reason": "5.17.3 outside all trusted ranges (github_ghsa)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2015-6524",
+   "reason": "5.17.3 outside all trusted ranges (github_ghsa)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  }
+ ],
+ "changes": [
+  {
+   "cve": "CVE-2026-49157",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 4,
+   "to_rank": 3
+  },
+  {
+   "cve": "CVE-2026-45505",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 5,
+   "to_rank": 4
+  },
+  {
+   "cve": "CVE-2026-41044",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 6,
+   "to_rank": 5
+  },
+  {
+   "cve": "CVE-2026-40466",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 7,
+   "to_rank": 6
+  },
+  {
+   "cve": "CVE-2022-41678",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 3,
+   "to_rank": 7
+  },
+  {
+   "cve": "CVE-2026-42588",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 10,
+   "to_rank": 8
+  },
+  {
+   "cve": "CVE-2026-50734",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 13,
+   "to_rank": 9
+  },
+  {
+   "cve": "CVE-2026-49434",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 14,
+   "to_rank": 10
+  },
+  {
+   "cve": "CVE-2013-7285",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 8,
+   "to_rank": 11
+  },
+  {
+   "cve": "CVE-2026-49877",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 9,
+   "to_rank": 12
+  },
+  {
+   "cve": "CVE-2026-53917",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 11,
+   "to_rank": 13
+  },
+  {
+   "cve": "CVE-2026-53916",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 12,
+   "to_rank": 14
+  },
+  {
+   "cve": "CVE-2026-39304",
+   "reason": "moved to ruled_out (other)",
+   "from_rank": 16
+  },
+  {
+   "cve": "CVE-2019-10241",
+   "reason": "moved to ruled_out (other)",
+   "from_rank": 17
+  }
+ ],
+ "contradictions": [],
+ "notes": [
+  "add_finding CVE-2023-46604: precondition without valid evidence stays unknown",
+  "apply_updates claim for CVE-2023-46604 rejected: evidence ['profile:open_port port 61616'] is not a known observation",
+  "apply_updates claim for CVE-2022-41678 rejected: evidence ['profile:open_port port 61616'] is not a known observation",
+  "apply_updates claim for CVE-2026-34197 rejected: evidence ['profile:open_port port 61616'] is not a known observation",
+  "Web console on 8161 exposes /api/jolokia/ (Jolokia JMX-HTTP bridge) by default; Jolokia-based RCEs (CVE-2022-41678, CVE-2026-34197) require an authenticated Jolokia session - default creds admin/admin are common. CVE-2023-46604 is unauthenticated over OpenWire 61616 (observed open) and is the top priority.",
+  "Fixed versions: CVE-2023-46604 -> 5.17.6; CVE-2026-34197 -> 5.19.5; CVE-2022-41678 -> 5.17.4. Upgrading to >=5.19.5 addresses all three.",
+  "relabel CVE-2023-46604->high by analyst evidence activemq:CVE-2023-46604::nvd::b6cb5dd0, activemq:CVE-2023-46604::cisa_kev::7947132c",
+  "o1: اسکن از داخل شبکه انجام شده؛ از اینترنت فقط پورت 8161 (Web Console/HTTP) در دسترس است و پورت 61616 (OpenWire) فقط از زیرشبکه سرورهای برنامه در دسترس است. بنابراین درِ دسترسی OpenWire برای مهاجم داخلی/زیرشبکه برنامه باز است (شرط شبکه برای CVEهای مبتنی بر OpenWire ارضا می‌شود) اما در برابر اینترنت بسته است؛ حمله از اینترنت عملاً از مسیر وب‌کنسول 8161 ممکن است.",
+  "درباره o1 هیچ راه‌کار/پچی تأیید نشده است؛ صرفاً محدودسازی شبکه است و ریسک مهاجم داخلی یا سرور برنامه‌ی compromised را از بین نمی‌برد.",
+  "relabel CVE-2023-46604->high by analyst evidence o1, activemq:CVE-2023-46604::nvd::b6cb5dd0, activemq:CVE-2023-46604::cisa_kev::7947132c"
+ ],
+ "usage": {
+  "tool_calls": 27,
+  "tokens": 183345,
+  "seconds": 49.5
+ }
+}

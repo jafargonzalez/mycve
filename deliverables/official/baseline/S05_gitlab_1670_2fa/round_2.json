@@ -1,0 +1,7283 @@
+{
+ "scenario": "S05_gitlab_1670_2fa",
+ "round": 2,
+ "status": "in_progress",
+ "stop_reason": "",
+ "assets": [
+  {
+   "input": "profile:input_text",
+   "product": "GitLab",
+   "version": "16.7.0",
+   "cpe": "cpe:2.3:a:gitlab:gitlab:16.7.0:*:*:*:*:*:*:*",
+   "confidence": 0.7
+  }
+ ],
+ "findings": [
+  {
+   "rank": 1,
+   "cve": "CVE-2023-7028",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 10.0,
+   "impact": "CISA KEV Catalog [CISA KEV]",
+   "kev": true,
+   "why": "KB version match: 16.7.0 in >=16.7.0,<16.7.2 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 16.7.0 falls inside the affected range = 16.1 [cve_program]; = 16.2 [cve_program]; = 16.3 [cve_program]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "two-factor authentication (2FA) is not enforced for all users (two-factor authentication (2FA))",
+     "status": "refuted",
+     "evidence": [
+      "o1"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "verify on the target: two-factor authentication (2FA) is not enforced for all users (two-factor authentication (2FA))",
+     "expect_if_true": "precondition holds -> CVE applies",
+     "expect_if_false": "precondition fails -> CVE does not apply",
+     "destructive": false
+    }
+   ],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-7028",
+     "chunk_id": "gitlab:CVE-2023-7028::cve_program::08a7f5ba",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-7028",
+     "chunk_id": "gitlab:CVE-2023-7028::nvd::972e36f4",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "gitlab:CVE-2023-7028::cisa_kev::7947132c",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "cve": "CVE-2026-110264",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 9.5,
+   "impact": "CERT-EU - Critical Vulnerability in GitLab Community and Enterprise Editions",
+   "kev": false,
+   "why": "KB version match: 16.7.0 in >=7.0.0,<18.11.13 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 16.7.0 falls inside the affected range = 7.0 [cve_program]; = 19.0 [cve_program]; = 19.1 [cve_program]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-110264",
+     "chunk_id": "gitlab:CVE-2026-110264::cve_program::d2f5329d",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-110264",
+     "chunk_id": "gitlab:CVE-2026-110264::nvd::3eeb9c9a",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.linkedin.com/sharing/share-offsite/?url=https://cert.europa.eu/publications/security-advisories/2026-019/",
+     "chunk_id": "gitlab:CVE-2026-110264::cert_eu::cc3a5782",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "cve": "CVE-2024-45409",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 9.5,
+   "impact": "CVE-2024-45409",
+   "kev": false,
+   "why": "KB version match: 16.7.0 in <16.11.10 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 16.7.0 falls inside the affected range <16.11.10 [nvd]; >=17.0.0,<17.0.8 [nvd]; >=17.1.0,<17.1.8 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-45409",
+     "chunk_id": "gitlab:CVE-2024-45409::cve_program::1bb76bb8",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-45409",
+     "chunk_id": "gitlab:CVE-2024-45409::nvd::d880c2a1",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 4,
+   "cve": "CVE-2019-5464",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 9.5,
+   "impact": "CVE-2019-5464",
+   "kev": false,
+   "why": "KB version match: 16.7.0 in >=12.1.2 (cve_program) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 16.7.0 falls inside the affected range >=10.2.0,<11.11.7 [nvd]; all [cve_program]; >=12.1.2 [cve_program]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2019-5464",
+     "chunk_id": "gitlab:CVE-2019-5464::nvd::e3cc53e3",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2019-5464",
+     "chunk_id": "gitlab:CVE-2019-5464::cve_program::c55d7194",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 5,
+   "cve": "CVE-2024-6678",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 9.4,
+   "impact": "CVE-2024-6678",
+   "kev": false,
+   "why": "KB version match: 16.7.0 in >=8.14.0,<17.1.7 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 16.7.0 falls inside the affected range >=8.14.0,<17.1.7 [nvd]; >=17.2.0,<17.2.5 [nvd]; >=17.3.0,<17.3.2 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-6678",
+     "chunk_id": "gitlab:CVE-2024-6678::nvd::e2e1a78f",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-6678",
+     "chunk_id": "gitlab:CVE-2024-6678::cve_program::0f95a4fd",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 6,
+   "cve": "CVE-2024-0402",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 9.4,
+   "impact": "CVE-2024-0402",
+   "kev": false,
+   "why": "KB version match: 16.7.0 in >=16.7.0,<16.7.4 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 16.7.0 falls inside the affected range >=16.0.0,<16.5.8 [nvd]; >=16.6.0,<16.6.6 [nvd]; >=16.7.0,<16.7.4 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-0402",
+     "chunk_id": "gitlab:CVE-2024-0402::nvd::41351e01",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-0402",
+     "chunk_id": "gitlab:CVE-2024-0402::cve_program::ed970fa9",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 7,
+   "cve": "CVE-2024-9164",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 9.1,
+   "impact": "CVE-2024-9164",
+   "kev": false,
+   "why": "KB version match: 16.7.0 in >=12.5.0,<17.2.9 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 16.7.0 falls inside the affected range >=12.5.0,<17.2.9 [nvd]; >=17.3.0,<17.3.5 [nvd]; >=17.4.0,<17.4.2 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-9164",
+     "chunk_id": "gitlab:CVE-2024-9164::nvd::c5835069",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-9164",
+     "chunk_id": "gitlab:CVE-2024-9164::cve_program::8bc89291",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 8,
+   "cve": "CVE-2024-7102",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 9.1,
+   "impact": "CVE-2024-7102",
+   "kev": false,
+   "why": "KB version match: 16.7.0 in >=16.4.0,<17.5.0 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 16.7.0 falls inside the affected range = 16.4 [cve_program]; >=16.4.0,<17.5.0 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-7102",
+     "chunk_id": "gitlab:CVE-2024-7102::cve_program::524cc56c",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-7102",
+     "chunk_id": "gitlab:CVE-2024-7102::nvd::b28d25ef",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 9,
+   "cve": "CVE-2024-6385",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 9.1,
+   "impact": "CVE-2024-6385",
+   "kev": false,
+   "why": "KB version match: 16.7.0 in >=15.8.0,<16.11.6 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 16.7.0 falls inside the affected range >=15.8.0,<16.11.6 [nvd]; >=17.0.0,<17.0.4 [nvd]; >=17.1.0,<17.1.2 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-6385",
+     "chunk_id": "gitlab:CVE-2024-6385::nvd::361a6ce6",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-6385",
+     "chunk_id": "gitlab:CVE-2024-6385::cve_program::bd87fe8e",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 10,
+   "cve": "CVE-2024-5655",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 9.1,
+   "impact": "CVE-2024-5655",
+   "kev": false,
+   "why": "KB version match: 16.7.0 in >=15.8.0,<16.11.5 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 16.7.0 falls inside the affected range = 15.8 [cve_program]; = 17.0 [cve_program]; = 17.1 [cve_program]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-5655",
+     "chunk_id": "gitlab:CVE-2024-5655::cve_program::f7cce632",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-5655",
+     "chunk_id": "gitlab:CVE-2024-5655::nvd::f6861dbd",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 11,
+   "cve": "CVE-2019-5462",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "CVE-2019-5462",
+   "kev": false,
+   "why": "KB version match: 16.7.0 in >=12.1.2 (cve_program) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 16.7.0 falls inside the affected range all [cve_program]; >=12.1.2 [cve_program]; >=9.0.0,<11.11.7 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2019-5462",
+     "chunk_id": "gitlab:CVE-2019-5462::nvd::32e72624",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2019-5462",
+     "chunk_id": "gitlab:CVE-2019-5462::cve_program::14cca7d9",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 12,
+   "cve": "CVE-2024-2279",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.7,
+   "impact": "CVE-2024-2279",
+   "kev": false,
+   "why": "KB version match: 16.7.0 in >=16.7.0,<16.8.6 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 16.7.0 falls inside the affected range = 16.7 [cve_program]; = 16.9 [cve_program]; = 16.10 [cve_program]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-2279",
+     "chunk_id": "gitlab:CVE-2024-2279::cve_program::36768318",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-2279",
+     "chunk_id": "gitlab:CVE-2024-2279::nvd::747ac293",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 13,
+   "cve": "CVE-2024-11274",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.7,
+   "impact": "CVE-2024-11274",
+   "kev": false,
+   "why": "KB version match: 16.7.0 in >=16.1.0,<17.4.6 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 16.7.0 falls inside the affected range = 16.1 [cve_program]; = 17.5 [cve_program]; = 17.6 [cve_program]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-11274",
+     "chunk_id": "gitlab:CVE-2024-11274::cve_program::7262e3e4",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-11274",
+     "chunk_id": "gitlab:CVE-2024-11274::nvd::f827a3fd",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 14,
+   "cve": "CVE-2023-6371",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.7,
+   "impact": "CVE-2023-6371",
+   "kev": false,
+   "why": "KB version match: 16.7.0 in <16.8.5 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 16.7.0 falls inside the affected range = 0.0 [cve_program]; = 16.9 [cve_program]; = 16.10 [cve_program]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-6371",
+     "chunk_id": "gitlab:CVE-2023-6371::cve_program::6f00f07e",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-6371",
+     "chunk_id": "gitlab:CVE-2023-6371::nvd::1387e1e6",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 15,
+   "cve": "CVE-2024-10383",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.2,
+   "impact": "CVE-2024-10383",
+   "kev": false,
+   "why": "KB version match: 16.7.0 in >=15.11.0,<17.3.0 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 16.7.0 falls inside the affected range >=15.11.0,<17.3.0 [nvd]; = 17.4.0 [nvd]; = 17.5.0 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-10383",
+     "chunk_id": "gitlab:CVE-2024-10383::nvd::62273e58",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-10383",
+     "chunk_id": "gitlab:CVE-2024-10383::cve_program::5edd2662",
+     "supports": "KB version match"
+    }
+   ]
+  }
+ ],
+ "ruled_out": [
+  {
+   "cve": "CVE-2021-22205",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-85706",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-97229",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-0735",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-2825",
+   "reason": "16.7.0 not in the explicit version list (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22192",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1680",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2185",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2884",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2992",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-87719",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-89078",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-93577",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-0915",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-0916",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-15585",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13292",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22201",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22234",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-2478",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-19478",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3572",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13347",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1162",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2013-4583",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-0918",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-0926",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-15589",
+   "reason": "16.7.0 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-5468",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-5486",
+   "reason": "16.7.0 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22213",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13340",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22241",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22242",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39885",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39906",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39946",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1175",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1190",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1948",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2235",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-0050",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-2442",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-6033",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-1451",
+   "reason": "16.7.0 not in the explicit version list (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-3092",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-4901",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-0314",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-0811",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-12716",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-2254",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-4278",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-6186",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-6948",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-7739",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-9222",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-10087",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-15216",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-15217",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-6073",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-7377",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-92883",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-0244",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-12053",
+   "reason": "16.7.0 not in the explicit version list (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22190",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2497",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3399",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-2434",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-8640",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-11702",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-5121",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-6454",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-10053",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-15423",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-16301",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-19228",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-5173",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-79708",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-12436",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13321",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3932",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-5009",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-5106",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-5207",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-4868",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-75871",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13291",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13299",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2230",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-4379",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-3857",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-4922",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13275",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13300",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3484",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-13761",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-7659",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-10712",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-5816",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2018-3710",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13323",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22181",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22246",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22260",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39877",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-0427",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1940",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-8635",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-9183",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-11340",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-8405",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-16627",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-81839",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-92470",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-0914",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-0922",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-15575",
+   "reason": "16.7.0 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-15576",
+   "reason": "16.7.0 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-15583",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-15590",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-5470",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-5472",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13263",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13270",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13272",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13273",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13274",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13290",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13343",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22203",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22209",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22215",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-0154",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2229",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2931",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3283",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-2132",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-2198",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-2199",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3364",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3424",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3994",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-6323",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-0673",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-10497",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-12571",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-13928",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-14513",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-14869",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-14870",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-14871",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-2242",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-0958",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-1069",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-112212",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-1168",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-3988",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13276",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-6680",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-0723",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13285",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22171",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22261",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39887",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2527",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2865",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2904",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3060",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3265",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-6530",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-14560",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-18252",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-96893",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-0925",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13298",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13322",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13337",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13303",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13325",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22224",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39944",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1423",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-13772",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-16494",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-19650",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22175",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39935",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22206",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22214",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22238",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22264",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3018",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-1965",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-2182",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-5430",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-7404",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-0549",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-12664",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-1724",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-12303",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22237",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3441",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2013-4582",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-0927",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-15580",
+   "reason": "16.7.0 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-15584",
+   "reason": "16.7.0 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-15591",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-15593",
+   "reason": "16.7.0 not in the explicit version list (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-5469",
+   "reason": "16.7.0 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-5474",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13280",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13281",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13284",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13296",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13310",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13312",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13317",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13320",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13324",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13329",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13346",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22216",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22217",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22221",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22226",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22228",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22252",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39867",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39869",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39872",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39880",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39903",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39908",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39939",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-0090",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-0151",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-0152",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-0549",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-0751",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1185",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1406",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1510",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1935",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1936",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1983",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2455",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2512",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2533",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2592",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3067",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3291",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3411",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3740",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3820",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-0121",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-0485",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-0632",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-1621",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-2190",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-2232",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3205",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3210",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3413",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3915",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-5825",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-6564",
+   "reason": "16.7.0 not in the explicit version list (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-6682",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-6688",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-11669",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-1250",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-1299",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-8311",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-8973",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-0194",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-12653",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-13078",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-13335",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-13690",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-13781",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-8770",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-1101",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-13113",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-1402",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-1456",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-1500",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-4524",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13286",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13318",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2326",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2428",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2498",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-4037",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-4138",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-4143",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-4289",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-2069",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-11931",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-7110",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-8754",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13277",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13293",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22196",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-4205",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-2181",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3385",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-11129",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22170",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22184",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2417",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-0917",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-0923",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-0924",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-15586",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13262",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13267",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13269",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13271",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22220",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22223",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22227",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1460",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3513",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-0042",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39895",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13334",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22189",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22200",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22229",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39891",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39937",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-0123",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2501",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-2589",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-5332",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39878",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-0741",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3613",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-0319",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-1098",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-1733",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13344",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13348",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22194",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2907",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-4092",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-4331",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-1178",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-1708",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3444",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-6051",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-1516",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13288",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13301",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13339",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13345",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22236",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22263",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2882",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3483",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3902",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-4054",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-4342",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-4365",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-0483",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-0838",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-2620",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3950",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-4378",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-5471",
+   "reason": "16.7.0 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13289",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13309",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13316",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13331",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13338",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22179",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22185",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22250",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22256",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22262",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39866",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39894",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-0136",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-0425",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1413",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1944",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3066",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3573",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3758",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-4007",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-0155",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-0523",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-1265",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-2164",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3115",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3914",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-8179",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-8180",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-12575",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-12910",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-16553",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-2973",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-4332",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-4398",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-5309",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-6335",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-6515",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-92874",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-15578",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-15579",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-15581",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-15582",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-5487",
+   "reason": "16.7.0 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13261",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13264",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13268",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-26406",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-26408",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-26413",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-26417",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22166",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22167",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22188",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22210",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22248",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22257",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39875",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39882",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39893",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39907",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39909",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39912",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39915",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-4191",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-0172",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1121",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1148",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1352",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1963",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2228",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2531",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2539",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3285",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3286",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3482",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3818",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3870",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-4167",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-0223",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-1167",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-1710",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3102",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3362",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3949",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-4002",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-4008",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-4647",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-10240",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-2191",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-8116",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-1754",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-16275",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-1725",
+   "reason": "16.7.0 not in the explicit version list (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-2238",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-6713",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-7427",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-84284",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-85529",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-9204",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22178",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22239",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22243",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2243",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-4343",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-4462",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-1401",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-4630",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13341",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22186",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22230",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22253",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-0477",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2456",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-0805",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3907",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3993",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-5257",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13328",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1120",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3726",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-0756",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3401",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3500",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-5226",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-5512",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22225",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-0283",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2250",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3486",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-19619",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-0605",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-1094",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13330",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22219",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39913",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39919",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2500",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-1836",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-2015",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-2485",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-5995",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-5067",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-5258",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-8266",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-2867",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-86341",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-0920",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-15577",
+   "reason": "16.7.0 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-15592",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-15594",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13265",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13266",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13287",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13311",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13313",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13319",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13326",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13333",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13335",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13357",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-26411",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-26414",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-26415",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22168",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22169",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22172",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22176",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22177",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22180",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22187",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22198",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22208",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22233",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22247",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22249",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22251",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22258",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22259",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39868",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39870",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39871",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39873",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39874",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39876",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39883",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39884",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39888",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39889",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39892",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39902",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39904",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39905",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39916",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39917",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39930",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39932",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39933",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39934",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39940",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39942",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39943",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-0124",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-0125",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-0371",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-0373",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-0390",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1099",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1100",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1105",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1124",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1174",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1193",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1416",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1417",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1428",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1431",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1545",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1821",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1954",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2095",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2244",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2303",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2630",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2761",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2908",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3030",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3330",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3351",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3381",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3413",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3478",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3514",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3639",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3759",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3793",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-4131",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-4255",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-4335",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-0518",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-0921",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-0989",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-1072",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-1204",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-1417",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-1787",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-2001",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-2022",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-2576",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3246",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3900",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3904",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3909",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3917",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3920",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3964",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-4011",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-4018",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-4317",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-4522",
+   "reason": "16.7.0 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-4532",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-5061",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-5198",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-6489",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-12244",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-6389",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-0516",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-0652",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-0679",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-0765",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-11042",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-11865",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-12073",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-13978",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-14103",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-14595",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-2045",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-4976",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-5195",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-5315",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-7000",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-104661",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-10518",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-105458",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-105777",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-10733",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-112378",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-1338",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-14210",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-14552",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-15077",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-15387",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-15831",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-16794",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-1747",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-18244",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-18433",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-2104",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-2619",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-3073",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-3607",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-4672",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-5296",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-5377",
+   "reason": "16.7.0 not in the explicit version list (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-5952",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-8472",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-8667",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-8937",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-92529",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-92530",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-9807",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13294",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22240",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-0738",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-11668",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-1198",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-78335",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-92528",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22183",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-2200",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-7586",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13336",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-26416",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3363",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13297",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13302",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13304",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13307",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39896",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-5470",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-0934",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13306",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13314",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13315",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-32823",
+   "reason": "16.7.0 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39898",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39941",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1188",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3031",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-0450",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-5831",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-8402",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-11989",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-14592",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-2469",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-4363",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-5461",
+   "reason": "16.7.0 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13305",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22182",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22193",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22197",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22199",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22231",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22232",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39881",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39927",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39936",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-0093",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-0488",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-0489",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2270",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2307",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2499",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3280",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3288",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3293",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3331",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3819",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-4201",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-0120",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-1936",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3906",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-4700",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-6446",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-10867",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-10868",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-12704",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-12983",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-14594",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-5069",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-6945",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-1282",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-3254",
+   "reason": "16.7.0 not in the explicit version list (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-7471",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13282",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-26412",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22211",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22244",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22254",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39890",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39914",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39918",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39931",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39938",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-0167",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-0249",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-0344",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-0740",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1189",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1999",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2227",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3375",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3706",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-4376",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-0508",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-1071",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-1210",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-1825",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-2233",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3443",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3979",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-4658",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-5600",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-5963",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-5469",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-11990",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-1540",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-2938",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-7736",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-112326",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-14288",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-1751",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-3176",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-3855",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-82632",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-92628",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3922",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39899",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13308",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13342",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22245",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39901",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39945",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1783",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1981",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2459",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2826",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3279",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-3325",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-1084",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-1555",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-1110",
+   "reason": "16.7.0 not in the explicit version list (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-4972",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-5846",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-6168",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-6601",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-103515",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-103549",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-2900",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-4916",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-6352",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22218",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39886",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39897",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39910",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1157",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1433",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2281",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-1279",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-2013",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-4912",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22202",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1111",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39879",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2534",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39900",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-1426",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3511",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39911",
+   "reason": "16.7.0 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  }
+ ],
+ "changes": [
+  {
+   "cve": "CVE-2023-7028",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 3,
+   "to_rank": 1
+  },
+  {
+   "cve": "CVE-2026-110264",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 1,
+   "to_rank": 2
+  },
+  {
+   "cve": "CVE-2024-45409",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 2,
+   "to_rank": 3
+  },
+  {
+   "cve": "CVE-2018-18843",
+   "reason": "moved to ruled_out (other)",
+   "from_rank": 16
+  }
+ ],
+ "contradictions": [],
+ "notes": [],
+ "usage": {
+  "tool_calls": 0,
+  "tokens": 0,
+  "seconds": 0.0
+ }
+}

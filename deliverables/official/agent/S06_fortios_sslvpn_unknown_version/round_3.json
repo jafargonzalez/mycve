@@ -1,0 +1,439 @@
+{
+ "scenario": "S06_fortios_sslvpn_unknown_version",
+ "round": 3,
+ "status": "final",
+ "stop_reason": "all three rounds processed; every active finding has its version verdict and config gates settled as far as the observed evidence allows, and unproven gates stay unknown with a concrete check - further progress requires new observations from the analyst",
+ "assets": [
+  {
+   "input": "profile:input_text",
+   "product": "Fortinet FortiOS",
+   "version": "7.2.5",
+   "cpe": null,
+   "confidence": 0.5
+  }
+ ],
+ "findings": [
+  {
+   "rank": 1,
+   "cve": "CVE-2024-21762",
+   "applicability_label": "high",
+   "applicability": 0.8,
+   "risk": 10.0,
+   "impact": "CVE-2024-21762 [CISA KEV]",
+   "kev": true,
+   "why": "KB version match: target version unknown | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version unknown falls inside the affected range >=6.0.0,<6.0.18 [nvd]; >=6.2.0,<6.2.16 [nvd]; >=6.4.0,<6.4.15 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "o1"
+     ]
+    },
+    {
+     "text": "SSL-VPN web mode (the /remote login portal) is enabled (SSL-VPN)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text",
+      "o2"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
+     "expect_if_true": "inside the affected range listed in the KB",
+     "expect_if_false": "outside the range / already patched",
+     "destructive": false
+    },
+    {
+     "action": "Verify the TLS/HTTP fingerprint of port 443 against known FortiOS release fingerprints (JA3/JA4 + certificate issuer/serial pattern + /remote/login?lang=en response body hash) and compare with the fixed-version list for CVE-2024-21762 (fixed in 7.4.3, 7.2.7, 7.0.14, 6.4.15, 6.2.16, 6.0.18); if any a",
+     "expect_if_true": "Fingerprint/CLI matches a build in 6.0.0-6.0.17, 6.2.0-6.2.15, 6.4.0-6.4.14, 7.0.0-7.0.13 or 7.2.0-7.2.6 -> CVE-2024-21762 (out-of-bounds write, unauthenticated RCE, CISA KEV) is applicable and must b",
+     "expect_if_false": "Fingerprint/CLI shows 7.4.3+, 7.2.7+, 7.0.14+, 6.4.15+, 6.2.16+ or 7.6.x -> CVE-2024-21762 is patched and can be ruled out as version_out_of_range / vendor_patch_applied.",
+     "destructive": false
+    }
+   ],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-21762",
+     "chunk_id": "fortios:CVE-2024-21762::nvd::fcd08ee8",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-21762",
+     "chunk_id": "fortios:CVE-2024-21762::cve_program::bf8b162f",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "fortios:CVE-2024-21762::cisa_kev::7947132c",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "cve": "CVE-2025-59718",
+   "applicability_label": "high",
+   "applicability": 0.8,
+   "risk": 10.0,
+   "impact": "CISA KEV Catalog [CISA KEV]",
+   "kev": true,
+   "why": "KB version match: target version unknown | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version unknown falls inside the affected range >=7.0.0,<7.0.18 [nvd]; >=7.2.0,<7.2.12 [nvd]; >=7.4.0,<7.4.9 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "o1"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
+     "expect_if_true": "inside the affected range listed in the KB",
+     "expect_if_false": "outside the range / already patched",
+     "destructive": false
+    }
+   ],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-59718",
+     "chunk_id": "fortios:CVE-2025-59718::nvd::bcad3da0",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-59718",
+     "chunk_id": "fortios:CVE-2025-59718::cve_program::bb517353",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "fortios:CVE-2025-59718::cisa_kev::7947132c",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "cve": "CVE-2023-42789",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 9.8,
+   "impact": "CVE-2023-42789",
+   "kev": false,
+   "why": "KB version match: target version unknown | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version unknown falls inside the affected range >=6.2.0,<=6.2.15 [nvd]; >=6.4.0,<=6.4.14 [nvd]; >=7.0.0,<=7.0.12 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "o1"
+     ]
+    },
+    {
+     "text": "SSL-VPN web mode (the /remote login portal) is enabled (SSL-VPN)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text",
+      "o2"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
+     "expect_if_true": "inside the affected range listed in the KB",
+     "expect_if_false": "outside the range / already patched",
+     "destructive": false
+    }
+   ],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-42789",
+     "chunk_id": "fortios:CVE-2023-42789::nvd::0298e352",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-42789",
+     "chunk_id": "fortios:CVE-2023-42789::cve_program::c8b45022",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 4,
+   "cve": "CVE-2026-24858",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 10.0,
+   "impact": "CVE-2026-24858 [CISA KEV]",
+   "kev": true,
+   "why": "KB version match: target version unknown | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version unknown falls inside the affected range = 7.6.0 [cve_program]; = 7.4.0 [cve_program]; = 7.2.0 [cve_program]",
+     "status": "satisfied",
+     "evidence": [
+      "o1"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
+     "expect_if_true": "inside the affected range listed in the KB",
+     "expect_if_false": "outside the range / already patched",
+     "destructive": false
+    }
+   ],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-24858",
+     "chunk_id": "fortios:CVE-2026-24858::nvd::3ade6909",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-24858",
+     "chunk_id": "fortios:CVE-2026-24858::cve_program::17cbdc43",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "fortios:CVE-2026-24858::cisa_kev::7947132c",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 5,
+   "cve": "CVE-2024-23113",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 10.0,
+   "impact": "CVE-2024-23113 [CISA KEV]",
+   "kev": true,
+   "why": "KB version match: target version unknown | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version unknown falls inside the affected range >=7.0.0,<=7.0.13 [nvd]; >=7.2.0,<=7.2.6 [nvd]; >=7.4.0,<=7.4.2 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "o1"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
+     "expect_if_true": "inside the affected range listed in the KB",
+     "expect_if_false": "outside the range / already patched",
+     "destructive": false
+    }
+   ],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-23113",
+     "chunk_id": "fortios:CVE-2024-23113::nvd::c8863985",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-23113",
+     "chunk_id": "fortios:CVE-2024-23113::cve_program::5a1b49b4",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "fortios:CVE-2024-23113::cisa_kev::7947132c",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 6,
+   "cve": "CVE-2018-1352",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "risk": 9.8,
+   "impact": "CVE-2018-1352",
+   "kev": false,
+   "why": "KB version match: target version unknown | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version unknown falls inside the affected range all [cve_program]; = 5.6.0 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "o1"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
+     "expect_if_true": "inside the affected range listed in the KB",
+     "expect_if_false": "outside the range / already patched",
+     "destructive": false
+    }
+   ],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2018-1352",
+     "chunk_id": "fortios:CVE-2018-1352::nvd::52d96f8a",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2018-1352",
+     "chunk_id": "fortios:CVE-2018-1352::cve_program::7405116f",
+     "supports": "KB version match"
+    }
+   ]
+  }
+ ],
+ "ruled_out": [
+  {
+   "cve": "CVE-2020-12812",
+   "reason": "version 7.2.5 is outside the affected ranges (7.2.5 outside all trusted ranges (nvd))",
+   "evidence": [
+    "o1",
+    "o1"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-40684",
+   "reason": "version 7.2.5 is outside the affected ranges (7.2.5 outside all trusted ranges (nvd))",
+   "evidence": [
+    "o1",
+    "o1"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-42475",
+   "reason": "version 7.2.5 is outside the affected ranges (7.2.5 outside all trusted ranges (cve_program, nvd))",
+   "evidence": [
+    "o1",
+    "o1"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-25610",
+   "reason": "version 7.2.5 is outside the affected ranges (7.2.5 outside all trusted ranges (cve_program, nvd))",
+   "evidence": [
+    "o1",
+    "o1"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-27997",
+   "reason": "version 7.2.5 is outside the affected ranges (7.2.5 outside all trusted ranges (cve_program, nvd))",
+   "evidence": [
+    "o1",
+    "o1"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-33308",
+   "reason": "version 7.2.5 is outside the affected ranges (7.2.5 outside all trusted ranges (cve_program, nvd))",
+   "evidence": [
+    "o1",
+    "o1"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-55591",
+   "reason": "version 7.2.5 is outside the affected ranges (7.2.5 outside all trusted ranges (cve_program, nvd))",
+   "evidence": [
+    "o1",
+    "o1"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-22252",
+   "reason": "version 7.2.5 is outside the affected ranges (7.2.5 outside all trusted ranges (cve_program, nvd))",
+   "evidence": [
+    "o1",
+    "o1"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-126254",
+   "reason": "version 7.2.5 is outside the affected ranges (7.2.5 not in the explicit version list (cve_program))",
+   "evidence": [
+    "o1",
+    "o1"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-126253",
+   "reason": "version 7.2.5 is outside the affected ranges (7.2.5 not in the explicit version list (cve_program))",
+   "evidence": [
+    "o1",
+    "o1"
+   ],
+   "reason_key": "version_out_of_range"
+  }
+ ],
+ "changes": [
+  {
+   "cve": "CVE-2025-59718",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 4,
+   "to_rank": 2
+  },
+  {
+   "cve": "CVE-2023-42789",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 2,
+   "to_rank": 3
+  },
+  {
+   "cve": "CVE-2026-24858",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 3,
+   "to_rank": 4
+  }
+ ],
+ "contradictions": [],
+ "notes": [
+  "apply_updates claim for CVE-2022-42475 rejected: evidence ['profile:input_text'] is not a known observation",
+  "apply_updates claim for CVE-2023-27997 rejected: evidence ['profile:input_text'] is not a known observation",
+  "apply_updates claim for CVE-2024-21762 rejected: evidence ['profile:input_text'] is not a known observation",
+  "apply_updates claim for CVE-2020-12812 rejected: evidence ['profile:input_text'] is not a known observation",
+  "پورت ۴۴۳ دروازه‌ی ورود SSL-VPN (مسیر /remote/login) را نشان می‌دهد؛ پس SSL-VPN وب‌پورتال روی این FortiGate فعال است و گیت config/ssl_vpn برای CVEهای مبتنی بر SSL-VPN برآورده است.",
+  "نسخه‌ی FortiOS (build) در دسترس نیست: نه بنر HTTP نسخه می‌دهد و نه بسته‌ی نرم‌افزاری ثبت شده است. بنابراین تمام CVEها در وضعیت unknown_version می‌مانند و هیچ‌کدام را نمی‌توان تأیید یا رد کرد؛ تعیین نسخه (از طریق امضای انگشت/صفحه‌ی پورتال یا دسترسی مدیریتی) تنها گیت باز باقی‌مانده است.",
+  "رتبه‌بندی فعلی صرفاً بر پایه‌ی CVSS/KEV است، نه تأیید نسخه: CVE-2022-42475، CVE-2023-27997، CVE-2024-21762 و CVE-2020-12812 هر چهار مورد هم CRITICAL و هم در CISA KEV هستند و سطح حمله‌شان از همین پورت ۴۴۳ بدون احراز هویت است.",
+  "برای CVE-2020-12812 یک گیت دوم هم لازم است: فعال بودن احراز هویت دومرحله‌ای (FortiToken) بر روی realm مربوط به SSL-VPN؛ تا وقتی این بررسی نشود، حتی با دانستن نسخه، کاربردپذیری قطعی نیست.",
+  "هیچ ادعای «پچ شده» یا «کاربردپذیر» از سمت کاربر مطرح نشده است؛ بنابراین هیچ findingی resolve یا rule out نشد.",
+  "{'topic': 'asset', 'text': 'o1: داشبورد FortiGate با FortiOS v7.2.5 گزارش شده است؛ نسخه به\\u200cصورت صریح و دقیق (7.2.5) مشخص است و همه بندهای نسخه\\u200cمحور بر همین اساس قطعی شدند.'}"
+ ],
+ "usage": {
+  "tool_calls": 43,
+  "tokens": 270041,
+  "seconds": 73.3
+ }
+}

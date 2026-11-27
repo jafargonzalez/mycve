@@ -1,0 +1,807 @@
+{
+ "scenario": "S03_confluence_7102_source_conflict",
+ "round": 3,
+ "status": "final",
+ "stop_reason": "baseline: all three rounds processed; version, backport and precondition state are fully settled by the deterministic pipeline",
+ "assets": [
+  {
+   "input": "profile:input_text",
+   "product": "Atlassian Confluence",
+   "version": "7.10.2",
+   "cpe": "cpe:2.3:a:atlassian:confluence:7.10.2:*:*:*:*:*:*:*",
+   "confidence": 0.7
+  }
+ ],
+ "findings": [
+  {
+   "rank": 1,
+   "cve": "CVE-2026-21589",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 9.0,
+   "impact": "CVE-2026-21589 [CISA KEV]",
+   "kev": true,
+   "why": "KB version match: 7.10.2 in >=5.10.0,<9.2.26 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 7.10.2 falls inside the affected range all [cve_program]; >=5.10.0,<9.2.26 [nvd]; >=9.3.0,<10.2.19 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "product is self-hosted Server/Data Center, not Cloud (self-hosted Server/Data Center)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:default",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-21589",
+     "chunk_id": "confluence:CVE-2026-21589::cve_program::1854a886",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-21589",
+     "chunk_id": "confluence:CVE-2026-21589::nvd::032dae07",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2026-015/",
+     "chunk_id": "confluence:CVE-2026-21589::cert_eu::3f1279de",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "confluence:CVE-2026-21589::cisa_kev::7947132c",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "cve": "CVE-2023-22518",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 9.0,
+   "impact": "CVE-2023-22518 [CISA KEV]",
+   "kev": true,
+   "why": "KB version match: 7.10.2 in >=1.0,<7.19.16 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 7.10.2 falls inside the affected range >=1.0,<7.19.16 [nvd]; >=7.20.0,<8.3.4 [nvd]; >=8.4.0,<8.4.4 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "product is self-hosted Server/Data Center, not Cloud (self-hosted Server/Data Center)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:default",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-22518",
+     "chunk_id": "confluence:CVE-2023-22518::cve_program::2d5fbaf3",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-22518",
+     "chunk_id": "confluence:CVE-2023-22518::nvd::c9e7b172",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "confluence:CVE-2023-22518::cisa_kev::7947132c",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "cve": "CVE-2021-26084",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 9.0,
+   "impact": "CVE-2021-26084 [CISA KEV]",
+   "kev": true,
+   "why": "KB version match: 7.10.2 in >=7.5.0,<7.11.6 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 7.10.2 falls inside the affected range all [cve_program]; = 6.14.0 [cve_program]; = 7.5.0 [cve_program]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "product is self-hosted Server/Data Center, not Cloud (self-hosted Server/Data Center)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:default",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-26084",
+     "chunk_id": "confluence:CVE-2021-26084::nvd::7660295d",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2021-26084",
+     "chunk_id": "confluence:CVE-2021-26084::cve_program::6a06f215",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "confluence:CVE-2021-26084::cisa_kev::7947132c",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 4,
+   "cve": "CVE-2023-22522",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.0,
+   "impact": "CVE-2023-22522",
+   "kev": false,
+   "why": "KB version match: 7.10.2 in >=4.0,<7.19.17 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 7.10.2 falls inside the affected range >=4.0,<7.19.17 [nvd]; >=8.0.0,<8.4.5 [nvd]; >=8.5.0,<8.5.4 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "product is self-hosted Server/Data Center, not Cloud (self-hosted Server/Data Center)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:default",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-22522",
+     "chunk_id": "confluence:CVE-2023-22522::cve_program::898d83b0",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-22522",
+     "chunk_id": "confluence:CVE-2023-22522::nvd::cd12388a",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 5,
+   "cve": "CVE-2024-21677",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 7.8,
+   "impact": "CVE-2024-21677",
+   "kev": false,
+   "why": "KB version match: 7.10.2 in >=6.13.0 (cve_program) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 7.10.2 falls inside the affected range >=6.13.0 [cve_program]; >=7.19.0 [cve_program]; >=7.20.0 [cve_program]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "product is self-hosted Server/Data Center, not Cloud (self-hosted Server/Data Center)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:default",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-21677",
+     "chunk_id": "confluence:CVE-2024-21677::nvd::c14ae15b",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-21677",
+     "chunk_id": "confluence:CVE-2024-21677::cve_program::d1af12fe",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 6,
+   "cve": "CVE-2023-22508",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 7.8,
+   "impact": "CVE-2023-22508",
+   "kev": false,
+   "why": "KB version match: 7.10.2 in >=6.1.0,<7.13.20 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 7.10.2 falls inside the affected range >=6.1.0,<7.13.20 [nvd]; >=7.14.0,<7.19.8 [nvd]; >=7.20.0,<8.2.0 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "product is self-hosted Server/Data Center, not Cloud (self-hosted Server/Data Center)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:default",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-22508",
+     "chunk_id": "confluence:CVE-2023-22508::nvd::0e7383b0",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-22508",
+     "chunk_id": "confluence:CVE-2023-22508::cve_program::e2c1aaad",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 7,
+   "cve": "CVE-2021-39114",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 7.8,
+   "impact": "CVE-2021-39114",
+   "kev": false,
+   "why": "KB version match: 7.10.2 in >=7.5.0,<7.11.6 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 7.10.2 falls inside the affected range <6.13.23 [nvd]; >=6.14.0,<7.4.11 [nvd]; >=7.5.0,<7.11.6 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "product is self-hosted Server/Data Center, not Cloud (self-hosted Server/Data Center)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:default",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-39114",
+     "chunk_id": "confluence:CVE-2021-39114::nvd::37846867",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2021-39114",
+     "chunk_id": "confluence:CVE-2021-39114::cve_program::e65b5362",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 8,
+   "cve": "CVE-2024-21686",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 7.7,
+   "impact": "CVE-2024-21686",
+   "kev": false,
+   "why": "KB version match: 7.10.2 in <7.19.22 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 7.10.2 falls inside the affected range = 8.9.0 [cve_program]; all [cve_program]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "product is self-hosted Server/Data Center, not Cloud (self-hosted Server/Data Center)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:default",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-21686",
+     "chunk_id": "confluence:CVE-2024-21686::nvd::d51bbed1",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-21686",
+     "chunk_id": "confluence:CVE-2024-21686::cve_program::91a838bd",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 9,
+   "cve": "CVE-2024-21678",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 7.5,
+   "impact": "CVE-2024-21678",
+   "kev": false,
+   "why": "KB version match: 7.10.2 in <7.19.19 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 7.10.2 falls inside the affected range <7.19.19 [nvd]; >=7.20.0,<8.5.5 [nvd]; >=8.6.0,<8.7.2 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "product is self-hosted Server/Data Center, not Cloud (self-hosted Server/Data Center)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:default",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-21678",
+     "chunk_id": "confluence:CVE-2024-21678::nvd::2a17ed99",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-21678",
+     "chunk_id": "confluence:CVE-2024-21678::cve_program::444c6fc9",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 10,
+   "cve": "CVE-2019-3395",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "risk": 8.8,
+   "impact": "CVE-2019-3395",
+   "kev": false,
+   "why": "KB version match: precise ranges (cve_program, nvd) do not cover 7.10.2, but cve_program lists affected versions as unspecified -> vendor/collector ranges conflict | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 7.10.2 falls inside the affected range <6.6.12 [nvd]; >=6.7.0,<6.12.3 [nvd]; >=6.13.0,<6.13.3 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "product is self-hosted Server/Data Center, not Cloud (self-hosted Server/Data Center)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:default",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2019-3395",
+     "chunk_id": "confluence:CVE-2019-3395::nvd::6289582a",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2019-3395",
+     "chunk_id": "confluence:CVE-2019-3395::cve_program::1921f29d",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 11,
+   "cve": "CVE-2021-43940",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 6.8,
+   "impact": "CVE-2021-43940",
+   "kev": false,
+   "why": "KB version match: 7.10.2 in >=7.5.0,<7.12.3 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 7.10.2 falls inside the affected range all [cve_program]; = 7.5.0 [cve_program]; <7.4.10 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "product is self-hosted Server/Data Center, not Cloud (self-hosted Server/Data Center)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:default",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-43940",
+     "chunk_id": "confluence:CVE-2021-43940::nvd::7d21b544",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2021-43940",
+     "chunk_id": "confluence:CVE-2021-43940::cve_program::f61c7478",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 12,
+   "cve": "CVE-2022-26136",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "CVE-2022-26136",
+   "kev": false,
+   "why": "KB version match: 7.10.2 in >=7.5.0,<7.13.7 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 7.10.2 falls inside the affected range <7.4.17 [nvd]; >=7.5.0,<7.13.7 [nvd]; >=7.14.0,<7.14.3 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-26136",
+     "chunk_id": "confluence:CVE-2022-26136::nvd::7e42b27d",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2022-26136",
+     "chunk_id": "confluence:CVE-2022-26136::cve_program::f3a2d669",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 13,
+   "cve": "CVE-2023-22512",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 6.5,
+   "impact": "CVE-2023-22512",
+   "kev": false,
+   "why": "KB version match: 7.10.2 in >=5.6,<7.19.14 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 7.10.2 falls inside the affected range >=5.6,<7.19.14 [nvd]; >=8.0.0,<8.5.1 [nvd]; >=5.6.0 [cve_program]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "product is self-hosted Server/Data Center, not Cloud (self-hosted Server/Data Center)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:default",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-22512",
+     "chunk_id": "confluence:CVE-2023-22512::nvd::599b89e0",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-22512",
+     "chunk_id": "confluence:CVE-2023-22512::cve_program::11352070",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 14,
+   "cve": "CVE-2022-26137",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 7.8,
+   "impact": "CVE-2022-26137",
+   "kev": false,
+   "why": "KB version match: 7.10.2 in >=7.5.0,<7.13.7 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 7.10.2 falls inside the affected range <7.4.17 [nvd]; >=7.5.0,<7.13.7 [nvd]; >=7.14.0,<7.14.3 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-26137",
+     "chunk_id": "confluence:CVE-2022-26137::nvd::f72f91eb",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2022-26137",
+     "chunk_id": "confluence:CVE-2022-26137::cve_program::cde87d4a",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 15,
+   "cve": "CVE-2024-21703",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 5.4,
+   "impact": "CVE-2024-21703",
+   "kev": false,
+   "why": "KB version match: 7.10.2 in <7.19.18 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 7.10.2 falls inside the affected range = 8.7.1 [cve_program]; <7.19.18 [nvd]; >=8.5,<8.5.5 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "product is self-hosted Server/Data Center, not Cloud (self-hosted Server/Data Center)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:default",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-21703",
+     "chunk_id": "confluence:CVE-2024-21703::nvd::b8de0266",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-21703",
+     "chunk_id": "confluence:CVE-2024-21703::cve_program::22e291d2",
+     "supports": "KB version match"
+    }
+   ]
+  }
+ ],
+ "ruled_out": [
+  {
+   "cve": "CVE-2023-22515",
+   "reason": "7.10.2 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-22527",
+   "reason": "7.10.2 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-26138",
+   "reason": "7.10.2 not in the explicit version list (cve_program)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-22505",
+   "reason": "7.10.2 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-22526",
+   "reason": "7.10.2 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-21672",
+   "reason": "7.10.2 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-21673",
+   "reason": "7.10.2 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-21683",
+   "reason": "7.10.2 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-21674",
+   "reason": "7.10.2 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-22166",
+   "reason": "7.10.2 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-21690",
+   "reason": "7.10.2 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-21579",
+   "reason": "7.10.2 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-21577",
+   "reason": "7.10.2 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-18085",
+   "reason": "7.10.2 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-18083",
+   "reason": "7.10.2 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2018-20239",
+   "reason": "7.10.2 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-18084",
+   "reason": "7.10.2 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  }
+ ],
+ "changes": [
+  {
+   "cve": "CVE-2020-29444",
+   "reason": "moved to ruled_out (other)",
+   "from_rank": 16
+  }
+ ],
+ "contradictions": [],
+ "notes": [],
+ "usage": {
+  "tool_calls": 0,
+  "tokens": 0,
+  "seconds": 0.0
+ }
+}

@@ -1,0 +1,914 @@
+{
+ "scenario": "chat",
+ "round": 1,
+ "status": "in_progress",
+ "stop_reason": "",
+ "assets": [
+  {
+   "input": "profile:input_text",
+   "product": "OpenSSH",
+   "version": "8.9p1",
+   "cpe": "cpe:2.3:a:openbsd:openssh:8.9p1:*:*:*:*:*:*:*",
+   "confidence": 0.7
+  }
+ ],
+ "findings": [
+  {
+   "rank": 1,
+   "cve": "CVE-2023-38408",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 10.0,
+   "impact": "CVE-2023-38408",
+   "kev": false,
+   "why": "KB version match: 8.9p1 in <9.3 (nvd); Ubuntu jammy fixed in package 1:8.9p1-3ubuntu0.3; installed package version unknown -> check with the package manager | applicability:",
+   "preconditions": [
+    {
+     "text": "installed package version is older than the Ubuntu fix 1:8.9p1-3ubuntu0.3 (package version below fix)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-38408",
+     "chunk_id": "openssh:CVE-2023-38408::nvd::432fcbcf",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-38408",
+     "chunk_id": "openssh:CVE-2023-38408::cve_program::dd32d70f",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2023-38408",
+     "chunk_id": "openssh:CVE-2023-38408::ubuntu_tracker::6e48f98e",
+     "supports": "KB version match"
+    },
+    {
+     "source": "openssh_releasenotes",
+     "url": "https://www.openssh.com/releasenotes.html",
+     "chunk_id": "openssh:CVE-2023-38408::openssh_releasenotes::c21ce6a9",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "cve": "CVE-2023-48795",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 6.4,
+   "impact": "CVE-2023-48795 Ubuntu Security CVE Page",
+   "kev": false,
+   "why": "KB version match: 8.9p1 in <9.6 (nvd); Ubuntu jammy fixed in package 1:8.9p1-3ubuntu0.5; installed package version unknown -> check with the package manager | applicability:",
+   "preconditions": [
+    {
+     "text": "installed package version is older than the Ubuntu fix 1:8.9p1-3ubuntu0.5 (package version below fix)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-48795",
+     "chunk_id": "openssh:CVE-2023-48795::nvd::3f94db21",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2023-48795",
+     "chunk_id": "openssh:CVE-2023-48795::ubuntu_tracker::9ed7dbff",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-48795",
+     "chunk_id": "openssh:CVE-2023-48795::cve_program::f463cf91",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "cve": "CVE-2024-6387",
+   "applicability_label": "low",
+   "applicability": 0.3,
+   "risk": 8.6,
+   "impact": "CVE-2024-6387",
+   "kev": false,
+   "why": "KB version match: 8.9p1 in >=8.6,<=9.8 (nvd); Ubuntu jammy fixed in package 1:8.9p1-3ubuntu0.10; installed package version unknown -> check with the package manager | applicability:",
+   "preconditions": [
+    {
+     "text": "installed package version is older than the Ubuntu fix 1:8.9p1-3ubuntu0.10 (package version below fix)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "target is a glibc-based Linux system (glibc)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "روی سرور اجرا کنید: `dpkg -l openssh-server openssh-client | cat` و `sshd -V` (نسخه بسته، نه بنر). آستانه تایم‌اوت را هم ببینید: `grep -Ei '^\\s*(LoginGraceTime|MaxStartups)' /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf`",
+     "expect_if_true": "نسخه بسته قدیمی‌تر از 1:8.9p1-3ubuntu0.10 باشد و/یا LoginGraceTime != 0 → سرور در برابر regreSSHion (RCE بدون احراز هویت) آسیب‌پذیر است.",
+     "expect_if_false": "نسخه >= 1:8.9p1-3ubuntu0.10 باشد (پچ backport شده Ubuntu) → CVE-2024-6387 با reason_key=vendor_patch_applied کنار گذاشته می‌شود.",
+     "destructive": false
+    }
+   ],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-6387",
+     "chunk_id": "openssh:CVE-2024-6387::cve_program::0179b85c",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-6387",
+     "chunk_id": "openssh:CVE-2024-6387::nvd::ecf8bdb1",
+     "supports": "KB version match"
+    },
+    {
+     "source": "openssh_security",
+     "url": "https://www.qualys.com/2024/07/01/cve-2024-6387/regresshion.txt",
+     "chunk_id": "openssh:CVE-2024-6387::openssh_security::da4985a7",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2024-6387",
+     "chunk_id": "openssh:CVE-2024-6387::ubuntu_tracker::c2ad90f0",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 4,
+   "cve": "CVE-2023-28531",
+   "applicability_label": "low",
+   "applicability": 0.3,
+   "risk": 9.8,
+   "impact": "CVE-2023-28531",
+   "kev": false,
+   "why": "KB version match: 8.9p1 in >=8.9,<9.3 (nvd); Ubuntu jammy fixed in package 1:8.9p1-3ubuntu0.5; installed package version unknown -> check with the package manager | applicability:",
+   "preconditions": [
+    {
+     "text": "installed package version is older than the Ubuntu fix 1:8.9p1-3ubuntu0.5 (package version below fix)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-28531",
+     "chunk_id": "openssh:CVE-2023-28531::nvd::4d7abc51",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-28531",
+     "chunk_id": "openssh:CVE-2023-28531::cve_program::3b04165d",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2023-28531",
+     "chunk_id": "openssh:CVE-2023-28531::ubuntu_tracker::f0d0ba26",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 5,
+   "cve": "CVE-2019-16905",
+   "applicability_label": "low",
+   "applicability": 0.3,
+   "risk": 8.3,
+   "impact": "CVE-2019-16905",
+   "kev": false,
+   "why": "KB version match: precise ranges (nvd) do not cover 8.9p1, but cve_program lists affected versions as unspecified -> vendor/collector ranges conflict | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 8.9p1 falls inside the affected range all [cve_program]; >=7.7,<=7.9 [nvd]; >=8.0,<8.1 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2019-16905",
+     "chunk_id": "openssh:CVE-2019-16905::nvd::7527f8d6",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2019-16905",
+     "chunk_id": "openssh:CVE-2019-16905::cve_program::9fd475dc",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2019-16905",
+     "chunk_id": "openssh:CVE-2019-16905::ubuntu_tracker::0d7fc15a",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 6,
+   "cve": "CVE-2020-15778",
+   "applicability_label": "low",
+   "applicability": 0.3,
+   "risk": 7.9,
+   "impact": "CVE-2020-15778",
+   "kev": false,
+   "why": "KB version match: precise ranges (nvd) do not cover 8.9p1, but cve_program lists affected versions as unspecified -> vendor/collector ranges conflict | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 8.9p1 falls inside the affected range <8.3 [nvd]; = 8.3 [nvd]; all [cve_program]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2020-15778",
+     "chunk_id": "openssh:CVE-2020-15778::nvd::e642811e",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2020-15778",
+     "chunk_id": "openssh:CVE-2020-15778::cve_program::4e74518b",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2020-15778",
+     "chunk_id": "openssh:CVE-2020-15778::ubuntu_tracker::be21bad4",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 7,
+   "cve": "CVE-2026-60002",
+   "applicability_label": "low",
+   "applicability": 0.3,
+   "risk": 7.7,
+   "impact": "CVE-2026-60002",
+   "kev": false,
+   "why": "KB version match: 8.9p1 in <10.4 (nvd); Ubuntu jammy fixed in package 1:8.9p1-3ubuntu0.16; installed package version unknown -> check with the package manager | applicability:",
+   "preconditions": [
+    {
+     "text": "installed package version is older than the Ubuntu fix 1:8.9p1-3ubuntu0.16 (package version below fix)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-60002",
+     "chunk_id": "openssh:CVE-2026-60002::cve_program::3f3feaaa",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-60002",
+     "chunk_id": "openssh:CVE-2026-60002::nvd::aead11df",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-60002",
+     "chunk_id": "openssh:CVE-2026-60002::ubuntu_tracker::d8decba3",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 8,
+   "cve": "CVE-2026-35385",
+   "applicability_label": "low",
+   "applicability": 0.3,
+   "risk": 7.5,
+   "impact": "CVE-2026-35385",
+   "kev": false,
+   "why": "KB version match: 8.9p1 in <10.3 (nvd); Ubuntu jammy fixed in package 1:8.9p1-3ubuntu0.15; installed package version unknown -> check with the package manager | applicability:",
+   "preconditions": [
+    {
+     "text": "installed package version is older than the Ubuntu fix 1:8.9p1-3ubuntu0.15 (package version below fix)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-35385",
+     "chunk_id": "openssh:CVE-2026-35385::cve_program::da00b514",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-35385",
+     "chunk_id": "openssh:CVE-2026-35385::nvd::63ffa02a",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-35385",
+     "chunk_id": "openssh:CVE-2026-35385::ubuntu_tracker::6d96ab0a",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 9,
+   "cve": "CVE-2020-12062",
+   "applicability_label": "low",
+   "applicability": 0.3,
+   "risk": 7.5,
+   "impact": "CVE-2020-12062",
+   "kev": false,
+   "why": "KB version match: explicit version list (nvd) does not include 8.9p1, but cve_program is vague/unspecified -> possible coverage gap | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 8.9p1 falls inside the affected range all [cve_program]; = 8.2 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2020-12062",
+     "chunk_id": "openssh:CVE-2020-12062::nvd::3f4d31c2",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2020-12062",
+     "chunk_id": "openssh:CVE-2020-12062::cve_program::39240d79",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2020-12062",
+     "chunk_id": "openssh:CVE-2020-12062::ubuntu_tracker::1b028e8d",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 10,
+   "cve": "CVE-2016-10708",
+   "applicability_label": "low",
+   "applicability": 0.3,
+   "risk": 7.5,
+   "impact": "CVE-2016-10708",
+   "kev": false,
+   "why": "KB version match: precise ranges (nvd) do not cover 8.9p1, but cve_program lists affected versions as unspecified -> vendor/collector ranges conflict | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 8.9p1 is older than the fixed version 1:7.4p1-1",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2016-10708",
+     "chunk_id": "openssh:CVE-2016-10708::nvd::105c327f",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2016-10708",
+     "chunk_id": "openssh:CVE-2016-10708::ubuntu_tracker::46de1345",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2016-10708",
+     "chunk_id": "openssh:CVE-2016-10708::cve_program::61f5e7d8",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 11,
+   "cve": "CVE-2021-28041",
+   "applicability_label": "low",
+   "applicability": 0.3,
+   "risk": 7.1,
+   "impact": "CVE-2021-28041",
+   "kev": false,
+   "why": "KB version match: precise ranges (nvd) do not cover 8.9p1, but cve_program lists affected versions as unspecified -> vendor/collector ranges conflict | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 8.9p1 falls inside the affected range >=8.2,<8.5 [nvd]; all [cve_program]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-28041",
+     "chunk_id": "openssh:CVE-2021-28041::nvd::54c851d2",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2021-28041",
+     "chunk_id": "openssh:CVE-2021-28041::cve_program::d3af676a",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2021-28041",
+     "chunk_id": "openssh:CVE-2021-28041::ubuntu_tracker::e38997ad",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 12,
+   "cve": "CVE-2025-26465",
+   "applicability_label": "low",
+   "applicability": 0.3,
+   "risk": 6.8,
+   "impact": "CVE-2025-26465",
+   "kev": false,
+   "why": "KB version match: 8.9p1 in >=6.9,<=9.8 (nvd); Ubuntu jammy fixed in package 1:8.9p1-3ubuntu0.11; installed package version unknown -> check with the package manager | applicability:",
+   "preconditions": [
+    {
+     "text": "installed package version is older than the Ubuntu fix 1:8.9p1-3ubuntu0.11 (package version below fix)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-26465",
+     "chunk_id": "openssh:CVE-2025-26465::cve_program::36f3a306",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-26465",
+     "chunk_id": "openssh:CVE-2025-26465::nvd::98135a28",
+     "supports": "KB version match"
+    },
+    {
+     "source": "openssh_security",
+     "url": "https://www.qualys.com/2025/02/18/openssh-mitm-dos.txt",
+     "chunk_id": "openssh:CVE-2025-26465::openssh_security::7e19cc51",
+     "supports": "KB version match"
+    },
+    {
+     "source": "openssh_releasenotes",
+     "url": "https://www.openssh.com/releasenotes.html",
+     "chunk_id": "openssh:CVE-2025-26465::openssh_releasenotes::c21ce6a9",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 13,
+   "cve": "CVE-2026-60001",
+   "applicability_label": "low",
+   "applicability": 0.3,
+   "risk": 6.5,
+   "impact": "CVE-2026-60001",
+   "kev": false,
+   "why": "KB version match: 8.9p1 in <10.4 (nvd); Ubuntu jammy fixed in package 1:8.9p1-3ubuntu0.16; installed package version unknown -> check with the package manager | applicability:",
+   "preconditions": [
+    {
+     "text": "installed package version is older than the Ubuntu fix 1:8.9p1-3ubuntu0.16 (package version below fix)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-60001",
+     "chunk_id": "openssh:CVE-2026-60001::nvd::0511b354",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-60001",
+     "chunk_id": "openssh:CVE-2026-60001::cve_program::7dd3111d",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-60001",
+     "chunk_id": "openssh:CVE-2026-60001::ubuntu_tracker::249aaefd",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 14,
+   "cve": "CVE-2026-106585",
+   "applicability_label": "low",
+   "applicability": 0.3,
+   "risk": 6.5,
+   "impact": "CVE-2026-106585 Ubuntu Security CVE Page",
+   "kev": false,
+   "why": "KB version match: 8.9p1 in <10.6 (nvd); Ubuntu jammy fixed in package 1:8.9p1-3ubuntu0.18; installed package version unknown -> check with the package manager | applicability:",
+   "preconditions": [
+    {
+     "text": "installed package version is older than the Ubuntu fix 1:8.9p1-3ubuntu0.18 (package version below fix)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-106585",
+     "chunk_id": "openssh:CVE-2026-106585::cve_program::985d5d87",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-106585",
+     "chunk_id": "openssh:CVE-2026-106585::nvd::0d201660",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-106585",
+     "chunk_id": "openssh:CVE-2026-106585::ubuntu_tracker::4d2893c4",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 15,
+   "cve": "CVE-2023-51385",
+   "applicability_label": "low",
+   "applicability": 0.3,
+   "risk": 6.5,
+   "impact": "CVE-2023-51385",
+   "kev": false,
+   "why": "KB version match: 8.9p1 in <9.6 (nvd); Ubuntu jammy fixed in package 1:8.9p1-3ubuntu0.6; installed package version unknown -> check with the package manager | applicability:",
+   "preconditions": [
+    {
+     "text": "installed package version is older than the Ubuntu fix 1:8.9p1-3ubuntu0.6 (package version below fix)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-51385",
+     "chunk_id": "openssh:CVE-2023-51385::nvd::0db6a2c3",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2023-51385",
+     "chunk_id": "openssh:CVE-2023-51385::ubuntu_tracker::fda55c3c",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-51385",
+     "chunk_id": "openssh:CVE-2023-51385::cve_program::41adf865",
+     "supports": "KB version match"
+    }
+   ]
+  }
+ ],
+ "ruled_out": [
+  {
+   "cve": "CVE-2025-26466",
+   "reason": "8.9p1 not in the explicit version list (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-35386",
+   "reason": "8.9p1 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-123158",
+   "reason": "Ubuntu tracker: not-affected on jammy",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "vendor_patch_applied"
+  },
+  {
+   "cve": "CVE-2021-41617",
+   "reason": "Ubuntu tracker: not-affected on jammy",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "vendor_patch_applied"
+  },
+  {
+   "cve": "CVE-2023-51767",
+   "reason": "Ubuntu tracker: not-affected on jammy",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "vendor_patch_applied"
+  },
+  {
+   "cve": "CVE-2023-25136",
+   "reason": "Ubuntu tracker: not-affected on jammy",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "vendor_patch_applied"
+  },
+  {
+   "cve": "CVE-2019-6111",
+   "reason": "Ubuntu tracker: not-affected on jammy",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "vendor_patch_applied"
+  },
+  {
+   "cve": "CVE-2020-14145",
+   "reason": "Ubuntu tracker: not-affected on jammy",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "vendor_patch_applied"
+  },
+  {
+   "cve": "CVE-2026-55655",
+   "reason": "Ubuntu tracker: not-affected on jammy",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "vendor_patch_applied"
+  },
+  {
+   "cve": "CVE-2026-55653",
+   "reason": "Ubuntu tracker: not-affected on jammy",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "vendor_patch_applied"
+  },
+  {
+   "cve": "CVE-2021-36368",
+   "reason": "Ubuntu tracker: not-affected on jammy",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "vendor_patch_applied"
+  },
+  {
+   "cve": "CVE-2026-55654",
+   "reason": "Ubuntu tracker: not-affected on jammy",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "vendor_patch_applied"
+  },
+  {
+   "cve": "CVE-2026-106588",
+   "reason": "Ubuntu tracker: not-affected on jammy",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "vendor_patch_applied"
+  },
+  {
+   "cve": "CVE-2026-106589",
+   "reason": "Ubuntu tracker: not-affected on jammy",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "vendor_patch_applied"
+  },
+  {
+   "cve": "CVE-2024-39894",
+   "reason": "Ubuntu tracker: not-affected on jammy",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "vendor_patch_applied"
+  }
+ ],
+ "changes": [
+  {
+   "cve": "CVE-2023-38408",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 0,
+   "to_rank": 1
+  },
+  {
+   "cve": "CVE-2023-48795",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 0,
+   "to_rank": 2
+  },
+  {
+   "cve": "CVE-2024-6387",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 0,
+   "to_rank": 3
+  },
+  {
+   "cve": "CVE-2023-28531",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 0,
+   "to_rank": 4
+  },
+  {
+   "cve": "CVE-2019-16905",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 0,
+   "to_rank": 5
+  },
+  {
+   "cve": "CVE-2020-15778",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 0,
+   "to_rank": 6
+  },
+  {
+   "cve": "CVE-2026-60002",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 0,
+   "to_rank": 7
+  },
+  {
+   "cve": "CVE-2026-35385",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 0,
+   "to_rank": 8
+  },
+  {
+   "cve": "CVE-2020-12062",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 0,
+   "to_rank": 9
+  },
+  {
+   "cve": "CVE-2016-10708",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 0,
+   "to_rank": 10
+  },
+  {
+   "cve": "CVE-2021-28041",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 0,
+   "to_rank": 11
+  },
+  {
+   "cve": "CVE-2025-26465",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 0,
+   "to_rank": 12
+  },
+  {
+   "cve": "CVE-2026-60001",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 0,
+   "to_rank": 13
+  },
+  {
+   "cve": "CVE-2026-106585",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 0,
+   "to_rank": 14
+  },
+  {
+   "cve": "CVE-2023-51385",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 0,
+   "to_rank": 15
+  },
+  {
+   "cve": "CVE-2026-59999",
+   "reason": "moved to ruled_out (other)",
+   "from_rank": 0
+  },
+  {
+   "cve": "CVE-2023-51384",
+   "reason": "moved to ruled_out (other)",
+   "from_rank": 0
+  },
+  {
+   "cve": "CVE-2026-59998",
+   "reason": "moved to ruled_out (other)",
+   "from_rank": 0
+  },
+  {
+   "cve": "CVE-2026-73282",
+   "reason": "moved to ruled_out (other)",
+   "from_rank": 0
+  },
+  {
+   "cve": "CVE-2025-32728",
+   "reason": "moved to ruled_out (other)",
+   "from_rank": 0
+  },
+  {
+   "cve": "CVE-2020-14871",
+   "reason": "moved to ruled_out (other)",
+   "from_rank": 0
+  },
+  {
+   "cve": "CVE-2024-6409",
+   "reason": "moved to ruled_out (other)",
+   "from_rank": 0
+  }
+ ],
+ "contradictions": [],
+ "notes": [
+  "apply_updates claim for CVE-2024-6387 rejected: evidence ['o1'] is not a known observation",
+  "apply_updates claim for CVE-2023-48795 rejected: evidence ['o1'] is not a known observation",
+  "پروفایل فقط نسخه بالان (SSH-2.0-OpenSSH_8.9) را می‌دهد؛ در Ubuntu 22.04 نسخه بالان 8.9p1 با بسته‌های backport شده (تا 1:8.9p1-3ubuntu0.10) یکسان است، پس وضعیت واقعی فقط با dpkg -l openssh-server مشخص می‌شود.",
+  "CVE-2024-6387 (regreSSHion) و CVE-2023-48795 (Terrapin) روی خود sshd اثر دارند و پورت 22 باز است (o1)؛ این دو تا تأیید نشدن پچ backport، زنده فرض می‌شوند.",
+  "CVE-2023-38408 و CVE-2023-28531 سمت کلاینت/عامل (ssh-agent با agent forwarding / کلید اسمارت‌کارد) هستند و تا تأیید این شرایط به‌عنوان فرضی باقی می‌مانند.",
+  "پچ Ubuntu: CVE-2023-38408 در 1:8.9p1-3ubuntu0.3، CVE-2023-28531 و CVE-2023-48795 در 1:8.9p1-3ubuntu0.5، CVE-2024-6387 در 1:8.9p1-3ubuntu0.10 اصلاح شده است.",
+  "relabel CVE-2023-48795->medium by analyst evidence openssh:CVE-2023-48795::nvd::3f94db2f, openssh:CVE-2023-48795::ubuntu_tracker::9ed7dbff",
+  "relabel CVE-2023-38408->medium by analyst evidence openssh:CVE-2023-38408::nvd::432fcbcf, openssh:CVE-2023-38408::ubuntu_tracker::6e48f98e"
+ ],
+ "usage": {
+  "tool_calls": 14,
+  "tokens": 90059,
+  "seconds": 38.1
+ }
+}

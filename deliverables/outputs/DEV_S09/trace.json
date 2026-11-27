@@ -1,0 +1,254 @@
+{
+ "trace": [
+  {
+   "tool": "list_findings",
+   "args": {}
+  },
+  {
+   "tool": "list_product_cves",
+   "args": {}
+  },
+  {
+   "tool": "get_cve",
+   "args": {
+    "cve_id": "CVE-2024-27198"
+   }
+  },
+  {
+   "tool": "get_cve",
+   "args": {
+    "cve_id": "CVE-2024-27199"
+   }
+  },
+  {
+   "tool": "add_finding",
+   "args": {
+    "cve_id": "CVE-2024-27199",
+    "why": "JetBrains TeamCity قبل از 2023.11.4 دچار path traversal (CWE-22/23) منجر به اقدامات محدود ادمین است؛ نسخه در حال اجرا 2023.11.3 طبق NVD در ب",
+    "preconditions_json": "[{\"token\": \"\", \"key\": \"version\", \"text\": \"نسخه TeamCity 2023.11.3 < 2023.11.4 (بازه آسیب‌پذیر NVD)\", \"status\": \"satisfied\", \"evidence\": [\"pr",
+    "checks_json": "[{\"action\": \"بررسی نسخه دقیق در /serverStatus.html یا footer صفحه ورود TeamCity\", \"expect_if_true\": \"نسخه 2023.11.3 یا هر نسخه < 2023.11.4 گ",
+    "sources_json": "[{\"source\": \"nvd\", \"url\": \"https://nvd.nist.gov/vuln/detail/CVE-2024-27199\", \"chunk_id\": \"teamcity:CVE-2024-27199::nvd::d1543b30\", \"supports"
+   }
+  },
+  {
+   "tool": "relabel_finding",
+   "args": {
+    "cve_id": "CVE-2024-27198",
+    "label": "high",
+    "reason": "CVSS 9.8، CWE-288 authentication bypass با امکان اقدامات ادمین، نسخه 2023.11.3 صریحاً در بازه آسیب‌پذیر <2023.11.4 (NVD) و عضو CISA KEV با س",
+    "evidence_json": "[\"profile:page_footer\", \"teamcity:CVE-2024-27198::nvd::0e0aa47d\", \"teamcity:CVE-2024-27198::cisa_kev::7947132c\"]"
+   }
+  },
+  {
+   "tool": "relabel_finding",
+   "args": {
+    "cve_id": "CVE-2024-27199",
+    "label": "high",
+    "reason": "Path traversal با CVSS 7.3 در KEV، نسخه 2023.11.3 در بازه <2023.11.4؛ زنجیره‌ی شناخته‌شده با CVE-2024-27198 برای RCE/ادمین را تکمیل می‌کند و",
+    "evidence_json": "[\"profile:page_footer\", \"teamcity:CVE-2024-27199::nvd::d1543b30\", \"teamcity:CVE-2024-27199::cisa_kev::7947132c\"]"
+   }
+  },
+  {
+   "tool": "relabel_finding",
+   "args": {
+    "cve_id": "CVE-2024-27199",
+    "label": "medium",
+    "reason": "CVSS 7.3، نسخه 2023.11.3 در بازه آسیب‌پذیر <2023.11.4 و عضو CISA KEV (سوءاستفاده فعال)؛ وب‌کنسول روی پورت 8111 در دسترس است — کاربردیت از 0.",
+    "evidence_json": "[\"profile:page_footer\", \"teamcity:CVE-2024-27199::nvd::d1543b30\", \"teamcity:CVE-2024-27199::cisa_kev::7947132c\"]"
+   }
+  },
+  {
+   "tool": "propose_check",
+   "args": {
+    "cve_id": "CVE-2024-27198",
+    "action": "درخواست GET /httpAuth/app/rest/server از TeamCity روی پورت 8111 و بررسی کد پاسخ بدون ارسال هیچ اعتبارنامه‌ای",
+    "expect_if_true": "پاسخ 200 با بدنه‌ی XML سرور بدون احراز هویت = دسترسی غیرمجاز به REST فعال است",
+    "expect_if_false": "پاسخ 401/403 = REST پشت احراز هویت است (احتمال بهره‌برداری موفق کمتر، ولی آسیب‌پذیری نسخه همچنان پابرجاست)"
+   }
+  },
+  {
+   "tool": "propose_check",
+   "args": {
+    "action": "مراجعه به /serverStatus.html (یا footer صفحه ورود) روی پورت 8111 برای خواندن نسخه‌ی دقیق build و مقایسه با نسخه‌ی برطرف‌ساز 2023.11.4",
+    "cve_id": "CVE-2024-27198",
+    "expect_if_true": "نسخه‌ی گزارش‌شده 2023.11.3 یا هر نسخه < 2023.11.4 = آسیب‌پذیری تأیید و ارتقا به 2023.11.4+ الزامی",
+    "expect_if_false": "نسخه >= 2023.11.4 = هر دو CVE-2024-27198/27199 برطرف‌شده و قابل rule_out با reason vendor_patch_applied"
+   }
+  },
+  {
+   "tool": "propose_check",
+   "args": {
+    "action": "بررسی دسترس‌پذیری شبکه‌ای پورت 8111 از بیرون (مثلاً از یک میزبان بیرونی یا با fping/nmap از WAN) و بررسی اینکه آیا TeamCity پشت reverse-prox",
+    "cve_id": "CVE-2024-27198",
+    "expect_if_true": "پورت از شبکه‌ی عمومی پاسخ می‌دهد = ریسک بحرانی با توجه به KEV، باید فوری ایزوله/پچ شود",
+    "expect_if_false": "فقط شبکه‌ی داخلی/VPN = ریسک بهره‌برداری از بیرون کاهش می‌یابد (یادداشت در گزارش)"
+   }
+  },
+  {
+   "tool": "apply_updates",
+   "args": {
+    "updates_json": "[{\"cve\": \"CVE-2024-27198\", \"token\": \"patch_plugin\", \"status\": \"unknown\", \"evidence\": [\"profile:page_footer\"]}]",
+    "notes_json": "[\"نسخه 2023.11.3 از پاورقی صفحه ورود روی پورت 8111 استخراج شد (اطمینان 0.7)؛ نسخه‌ی build دقیق از /serverStatus.html هنوز تأیید نشده است.\", "
+   }
+  },
+  {
+   "tool": "derive_advisory_gates",
+   "args": {
+    "cve_ids_json": "[\"CVE-2024-27198\", \"CVE-2024-27199\"]"
+   }
+  },
+  {
+   "tool": "apply_updates",
+   "args": {
+    "updates_json": "[{\"cve\": \"CVE-2024-27198\", \"token\": \"patch_plugin\", \"status\": \"unknown\", \"evidence\": [\"profile:page_footer\"]}, {\"cve\": \"CVE-2024-27199\", \"to",
+    "notes_json": "[\"گیت patch_plugin برای CVE-2024-27198/27199 مشتق و وضعیت‌اش unknown ثبت شد: هیچ نشانه‌ای از نصب JetBrains patch plugin یا ارتقا به >=2023.1"
+   }
+  },
+  {
+   "tool": "list_findings",
+   "args": {}
+  },
+  {
+   "tool": "list_product_cves",
+   "args": {}
+  },
+  {
+   "tool": "get_cve",
+   "args": {
+    "cve_id": "CVE-2024-36470"
+   }
+  },
+  {
+   "tool": "get_cve",
+   "args": {
+    "cve_id": "CVE-2025-26492"
+   }
+  },
+  {
+   "tool": "kb_search",
+   "args": {
+    "query": "TeamCity security patch plugin covers which CVEs 2024-27198 2024-27199 2024-36470 2024-36365"
+   }
+  },
+  {
+   "tool": "kb_search",
+   "args": {
+    "query": "TeamCity authentication bypass 2023.11 CVE-2023-42793 fixed in 2023.11.4"
+   }
+  },
+  {
+   "tool": "add_finding",
+   "args": {
+    "cve_id": "CVE-2024-36470",
+    "why": "نسخه 2023.11.3 دقیقاً در بازه آسیب‌پذیر نود NVD (>=2023.11,<2023.11.5) برای این Auth Bypass قرار دارد. افزونه پچ امنیتی JetBrains فقط CVE-20",
+    "preconditions_json": "[{\"token\": \"\", \"text\": \"پچ افزونه امنیتی JetBrains (مربوط به CVE-2024-27198/27199) این CVE را پوشش نمی‌دهد\", \"status\": \"satisfied\", \"key\": \"",
+    "checks_json": "[{\"action\": \"بررسی شماره نسخه دقیق TeamCity (Help > About یا /rest/server) و بررسی لاگ‌های دسترسی غیرعادی به مسیرهای احراز هویت\", \"expect_if",
+    "sources_json": "[{\"source\": \"nvd\", \"url\": \"https://nvd.nist.gov/vuln/detail/CVE-2024-36470\", \"chunk_id\": \"teamcity:CVE-2024-36470::nvd::9586099e\", \"supports"
+   }
+  },
+  {
+   "tool": "rule_out",
+   "args": {
+    "cve_id": "CVE-2023-42793",
+    "reason": "تکرار تأیید: نسخه 2023.11.3 بالاتر از نسخه برطرف‌ساز 2023.05.4 است (NVD: before 2023.05.4).",
+    "reason_key": "version_out_of_range",
+    "why_chunk_id": "teamcity:CVE-2023-42793::nvd::a811824a"
+   }
+  },
+  {
+   "tool": "apply_updates",
+   "args": {
+    "updates_json": "[{\"cve\": \"CVE-2024-36470\", \"token\": \"patch_plugin\", \"status\": \"refuted\", \"evidence\": [\"o1\"], \"resolve\": false}]",
+    "notes_json": "[\"o1: افزونه پچ امنیتی JetBrains که نصب/فعال است فقط CVE-2024-27198 و CVE-2024-27199 را پوشش می‌دهد (تأیید رسمی JetBrains). سایر CVEها (از ج"
+   }
+  },
+  {
+   "tool": "propose_check",
+   "args": {
+    "cve_id": "CVE-2024-36470",
+    "action": "بررسی نسخه دقیق TeamCity از مسیر /rest/server (یا Help > About) و بررسی اینکه آیا hotfix اختصاصی CVE-2024-36470 (نیازمند >=2023.11.5) اعمال ",
+    "expect_if_true": "نسخه 2023.11.3 بدون hotfix => Authentication Bypass (CVSS 8.1) هنوز فعال است و باید به 2023.11.5+ ارتقا یابد.",
+    "expect_if_false": "اعمال hotfix یا ارتقا به >=2023.11.5 => برطرف؛ آنگاه rule_out با vendor_patch_applied معتبر می‌شود."
+   }
+  },
+  {
+   "tool": "propose_check",
+   "args": {
+    "cve_id": "CVE-2025-26492",
+    "action": "بررسی لاگ‌های TeamCity Server برای درخواست‌های غیرعادی منجر به بارگذاری پلاگین/افزونه (مسیرهای plugin upload) و تأیید اینکه هیچ پچ hotfix مر",
+    "expect_if_true": "نسخه 2023.11.3 بدون پچ => plugin upload منجر به RCE (CVSS 7.7) عملی است.",
+    "expect_if_false": "پچ/ارتقا اعمال شده یا بارگذاری پلاگین محدود به مدیر است => ریسک کاهش می‌یابد."
+   }
+  },
+  {
+   "tool": "list_findings",
+   "args": {}
+  },
+  {
+   "tool": "list_product_cves",
+   "args": {}
+  },
+  {
+   "tool": "get_cve",
+   "args": {
+    "cve_id": "CVE-2024-27198"
+   }
+  },
+  {
+   "tool": "get_cve",
+   "args": {
+    "cve_id": "CVE-2024-27199"
+   }
+  },
+  {
+   "tool": "kb_search",
+   "args": {
+    "query": "TeamCity security patch plugin effectiveness limitations does not fix all vulnerabilities admin account created audit"
+   }
+  },
+  {
+   "tool": "add_finding",
+   "args": {
+    "cve_id": "CVE-2024-27198",
+    "why": "نسخه TeamCity 2023.11.3 در دامنه «قبل از 2023.11.4» است و CVE-2024-27198 (بایپس احراز هویت با امکان اقدامات ادمین، CVSS 9.8، در KEV) روی آن ",
+    "preconditions_json": "[{\"token\": \"authenticated\", \"text\": \"حملهٔ بایپس احراز هویت بدون نیاز به اعتبارنامه (unauthenticated admin actions)\", \"status\": \"satisfied\",",
+    "checks_json": "[{\"action\": \"بررسی audit log برای رویداد ساخت/ویرایش حساب ادمین ناشناس و استخراج IP مبدأ، user-agent و زمان دقیق (دو روز قبل از نصب افزونه)\"",
+    "sources_json": "[{\"source\": \"nvd\", \"url\": \"https://nvd.nist.gov/vuln/detail/CVE-2024-27198\", \"chunk_id\": \"teamcity:CVE-2024-27198::nvd::0e0aa47d\", \"supports"
+   }
+  },
+  {
+   "tool": "apply_updates",
+   "args": {
+    "updates_json": "[{\"cve\": \"CVE-2024-27198\", \"token\": \"patch_plugin\", \"status\": \"unknown\", \"evidence\": [\"o1\", \"o2\"], \"resolve\": false}, {\"cve\": \"CVE-2024-2719",
+    "notes_json": "[\"o2 (حساب ادمین ناشناس ساخته‌شده دو روز PISH از نصب security patch plugin) نشانهٔ قوی بهره‌برداری از بایپس احراز هویت CVE-2024-27198 در پنج"
+   }
+  },
+  {
+   "tool": "rule_out",
+   "args": {
+    "cve_id": "CVE-2024-27198",
+    "reason": "لغو رد (re-open): نسخهٔ 2023.11.3 در دامنهٔ «قبل از 2023.11.4» است و افزونهٔ security patch فقط یک راه‌کار موقت است؛ o2 نشان می‌دهد یک حساب ",
+    "reason_key": "other",
+    "why_obs_id": "o2",
+    "evidence_json": "[\"o1\", \"o2\", \"teamcity:CVE-2024-27198::nvd::0e0aa47d\"]"
+   }
+  },
+  {
+   "tool": "add_finding",
+   "args": {
+    "cve_id": "CVE-2024-27198",
+    "why": "نسخه TeamCity 2023.11.3 در دامنهٔ «قبل از 2023.11.4» است؛ CVE-2024-27198 (بایپس احراز هویت با امکان اقدامات ادمین، CVSS 9.8، در KEV) روی این",
+    "preconditions_json": "[{\"token\": \"unauthenticated_admin_actions\", \"text\": \"بایپس احراز هویت بدون اعتبارنامه که اقدامات ادمین ممکن می‌کند (CWE-288)\", \"status\": \"sa",
+    "checks_json": "[{\"action\": \"استخراج رویداد ساخت/ویرایش حساب ادمین ناشناس از audit log با IP مبدأ، user-agent و زمان دقیق (دو روز قبل از نصب افزونه) و تطبیق",
+    "sources_json": "[{\"source\": \"nvd\", \"url\": \"https://nvd.nist.gov/vuln/detail/CVE-2024-27198\", \"chunk_id\": \"teamcity:CVE-2024-27198::nvd::0e0aa47d\", \"supports"
+   }
+  },
+  {
+   "tool": "apply_updates",
+   "args": {
+    "updates_json": "[{\"cve\": \"CVE-2024-27198\", \"token\": \"patch_plugin\", \"status\": \"refuted\", \"evidence\": [\"o2\", \"o1\"], \"resolve\": false}, {\"cve\": \"CVE-2024-2719",
+    "notes_json": "[\"تأیید مجدد: o2 (حساب ادمین ناشناس ساخته‌شده دو روز PISH از نصب افزونهٔ security patch) یعنی حملهٔ بایپس احراز هویت در پنجرهٔ بدون محافظ مو"
+   }
+  }
+ ]
+}

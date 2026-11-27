@@ -1,0 +1,280 @@
+{
+ "trace": [
+  {
+   "tool": "list_findings",
+   "args": {}
+  },
+  {
+   "tool": "list_product_cves",
+   "args": {}
+  },
+  {
+   "tool": "derive_advisory_gates",
+   "args": {
+    "cve_ids_json": "[\"CVE-2021-41773\", \"CVE-2021-42013\", \"CVE-2024-38475\", \"CVE-2022-22721\"]"
+   }
+  },
+  {
+   "tool": "get_cve",
+   "args": {
+    "cve_id": "CVE-2021-41773"
+   }
+  },
+  {
+   "tool": "get_cve",
+   "args": {
+    "cve_id": "CVE-2021-42013"
+   }
+  },
+  {
+   "tool": "kb_search",
+   "args": {
+    "query": "Apache 2.4.49 path traversal exploit curl dotdot CGI RCE verify mod_cgi require all denied"
+   }
+  },
+  {
+   "tool": "apply_updates",
+   "args": {
+    "updates_json": "[{\"cve\": \"CVE-2021-41773\", \"token\": \"require_all_denied\", \"status\": \"unknown\", \"evidence\": [\"o1\"]}, {\"cve\": \"CVE-2021-41773\", \"token\": \"mod_",
+    "notes_json": "[\"پروفایل فقط یک مشاهده دارد: پورت 80 باز و هدر Server: Apache/2.4.49 (Unix) (o1). هیچ شواهدی از پیکربندی (Alias, Require all denied, بارگذا"
+   }
+  },
+  {
+   "tool": "add_finding",
+   "args": {
+    "cve_id": "CVE-2021-44224",
+    "why": "نسخهٔ 2.4.49 داخل بازهٔ اعلام‌شدهٔ NVD (2.4.0 تا 2.4.49) است و این CVE در CISA KEV قرار دارد. ضعف در mod_session (ap_regexecv) با درخواست سا",
+    "preconditions_json": "[{\"token\": \"\", \"text\": \"ماژول mod_session در بیلد Unix بارگذاری شده و فعال باشد (LoadModule session_module / SessionCookieName یا SessionCry",
+    "checks_json": "[{\"action\": \"بررسی بارگذاری ماژول: httpd -M | grep -i session و جست‌وجوی Session* در httpd.conf/conf.d\", \"expect_if_true\": \"session_module ف",
+    "sources_json": "[{\"source\": \"nvd\", \"url\": \"https://nvd.nist.gov/vuln/detail/CVE-2021-44224\", \"chunk_id\": \"httpd:CVE-2021-44224::nvd::9589b24c\", \"supports\": "
+   }
+  },
+  {
+   "tool": "add_finding",
+   "args": {
+    "cve_id": "CVE-2024-38475",
+    "why": "نسخهٔ 2.4.49 داخل بازهٔ 2.4.0 تا 2.4.49 (NVD) است و این CVE نیز در CISA KEV است. نقص در مقادیر encoding‌نشدهٔ mod_rewrite باعث تزریق respons",
+    "preconditions_json": "[{\"token\": \"\", \"text\": \"ماژول mod_rewrite فعال و حداقل یک RewriteRule با flag‌های B/QSA/CO یا پرچم‌های response-related استفاده می‌کند\", \"st",
+    "checks_json": "[{\"action\": \"httpd -M | grep -i rewrite و بررسی .htaccess/conf.d برای RewriteRule/RewriteCond\", \"expect_if_true\": \"mod_rewrite با ruleهای کا",
+    "sources_json": "[{\"source\": \"nvd\", \"url\": \"https://nvd.nist.gov/vuln/detail/CVE-2024-38475\", \"chunk_id\": \"httpd:CVE-2024-38475::nvd::9589b24c\", \"supports\": "
+   }
+  },
+  {
+   "tool": "propose_check",
+   "args": {
+    "cve_id": "CVE-2021-41773",
+    "action": "روبرودی غیرمخرب path traversal (بدون CGI): curl -s -o /dev/null -w '%{http_code}' --path-as-is 'http://TARGET:80/icons/.%%32%65/.%%32%65/.%%",
+    "expect_if_true": "پاسخ 200 با محتوای /etc/passwd یعنی traversal عملی است (گیت require_all_denied برآورده = ضعیف، بحرانی‌ترین حالت)",
+    "expect_if_false": "پاسخ 403/404 یعنی فایل‌های خارج از DocumentRoot محافظت‌شده‌اند؛ RCE منتفی اما ضعف نرم‌افزاری همچنان پابرجاست و ارتقا لازم است"
+   }
+  },
+  {
+   "tool": "propose_check",
+   "args": {
+    "cve_id": "CVE-2021-41773",
+    "action": "تأیید گیت‌های پیکربندی روی سرور: httpd -M | grep -Ei 'cgi|alias' و grep -RnE 'Require all denied|ScriptAlias|Alias ' /usr/local/apache2/conf",
+    "expect_if_true": "mod_cgi/mod_alias فعال و نبود 'Require all denied' روی مسیرهای aliased یعنی هر دو گیت satisfied و RCE محرز",
+    "expect_if_false": "mod_cgi بارگذاری‌نشده یا Require all denied موجود است؛ اثر CVE به افشای فایل/DoS محدود می‌شود"
+   }
+  },
+  {
+   "tool": "propose_check",
+   "args": {
+    "cve_id": "CVE-2021-44224",
+    "action": "تأیید ماژول‌های وابسته به CVEهای باقی‌مانده: httpd -M | grep -Ei 'session|rewrite|proxy|http2|lua|slotmem'",
+    "expect_if_true": "ماژول‌های session/rewrite/proxy/http2 فعال‌اند؛ CVE-2021-44224، CVE-2024-38475، CVE-2022-22720، CVE-2023-25690 و CVE-2024-38474 کاربردپذیرند",
+    "expect_if_false": "ماژول مربوطه بارگذاری نشده؛ آن CVEها را با reason_key precondition_refuted کنار بگذارید"
+   }
+  },
+  {
+   "tool": "recompute_ranking",
+   "args": {}
+  },
+  {
+   "tool": "relabel_finding",
+   "args": {
+    "cve_id": "CVE-2021-41773",
+    "label": "high",
+    "reason": "نسخهٔ 2.4.49 دقیقاً نسخهٔ آسیب‌دیده است (NVD: = 2.4.49)، CVSS 9.8 و در CISA KEV با بهره‌برداری فعال در طبیعت؛ سرویس روی پورت 80 در دسترس شبک",
+    "evidence_json": "[\"o1\", \"httpd:CVE-2021-41773::nvd::03960952\", \"httpd:CVE-2021-41773::cisa_kev::7947132c\"]"
+   }
+  },
+  {
+   "tool": "relabel_finding",
+   "args": {
+    "cve_id": "CVE-2021-42013",
+    "label": "high",
+    "reason": "رفع ناقص CVE-2021-41773 در 2.4.50؛ نسخهٔ 2.4.49 صریحاً در بازهٔ NVD (= 2.4.49) است، CVSS 9.8 و KEV با بهره‌برداری فعال. ارتقا به 2.4.50 این ",
+    "evidence_json": "[\"o1\", \"httpd:CVE-2021-42013::nvd::eed097eb\", \"httpd:CVE-2021-42013::apache_httpd_security::6d11c95b\"]"
+   }
+  },
+  {
+   "tool": "list_findings",
+   "args": {}
+  },
+  {
+   "tool": "list_findings",
+   "args": {}
+  },
+  {
+   "tool": "derive_advisory_gates",
+   "args": {
+    "cve_ids_json": "[\"CVE-2021-44224\", \"CVE-2024-38475\", \"CVE-2022-22720\", \"CVE-2022-23943\"]"
+   }
+  },
+  {
+   "tool": "get_cve",
+   "args": {
+    "cve_id": "CVE-2021-44224"
+   }
+  },
+  {
+   "tool": "get_cve",
+   "args": {
+    "cve_id": "CVE-2024-38475"
+   }
+  },
+  {
+   "tool": "apply_updates",
+   "args": {
+    "updates_json": "[{\"cve\": \"CVE-2021-44224\", \"token\": \"\", \"status\": \"refuted\", \"evidence\": [\"profile:input_text\"], \"why\": \"ادعای KEV بودن نادرست است: پایگاه د",
+    "notes_json": "[\"o1 (Require all denied در <Directory />): فقط مسیر ریشه‌ی filesystem را می‌بندد و مانع path traversal از طریق DocumentRoot / aliasها / mod"
+   }
+  },
+  {
+   "tool": "relabel_finding",
+   "args": {
+    "cve_id": "CVE-2024-38475",
+    "label": "high",
+    "reason": "CVSS 9.1 (CRITICAL) و درج در CISA KEV با نسخهٔ 2.4.49 داخل بازهٔ >=2.4.0,<2.4.60؛ تنها گیت باز، فعال بودن mod_rewrite و نوع RewriteRule است ",
+    "evidence_json": "[\"httpd:CVE-2024-38475::cisa_kev::7947132c\", \"httpd:CVE-2024-38475::nvd::6c849d78\", \"httpd:CVE-2024-38475::apache_httpd_security::6d11c95b\"]"
+   }
+  },
+  {
+   "tool": "propose_check",
+   "args": {
+    "cve_id": "CVE-2024-38475",
+    "action": "apachectl -M | grep -i rewrite && grep -RniE '^\\s*Rewrite(Rule|Engine)' /etc/apache2 /usr/local/apache2/conf 2>/dev/null",
+    "expect_if_true": "rewrite_module فعال و حداقل یک RewriteRule در server context که اولین بخش substitution آن backreference/variable است → CVE-2024-38475 (KEV, ",
+    "expect_if_false": "mod_rewrite بارگذاری نشده یا بدون RewriteRule با substitution پویا → گیت refuted و این finding از ریسک خارج می‌شود."
+   }
+  },
+  {
+   "tool": "propose_check",
+   "args": {
+    "cve_id": "CVE-2021-44224",
+    "action": "grep -RniE '^\\s*ProxyRequests\\s+On' /etc/apache2 /usr/local/apache2/conf 2>/dev/null; apachectl -M | grep -iE 'proxy|session'",
+    "expect_if_true": "ProxyRequests On (forward proxy) فعال باشد → CVE-2021-44224 (DoS/SSRF با URI ساختگی) تأیید و در ریسک بالا قرار می‌گیرد؛ اگر session_module ه",
+    "expect_if_false": "هیچ ProxyRequests On وجود ندارد → گیت forward-proxy رد شده و CVE-2021-44224 با reason_key=precondition_refuted کنار گذاشته می‌شود."
+   }
+  },
+  {
+   "tool": "propose_check",
+   "args": {
+    "cve_id": "CVE-2021-41773",
+    "action": "apachectl -M | grep -iE 'alias|cgid|rewrite'; grep -RniE '^\\s*(ScriptAlias|Alias)\\s' /etc/apache2 /usr/local/apache2/conf 2>/dev/null; سپس ت",
+    "expect_if_true": "پاسخ 200 با محتوای فایل بیرون از DocumentRoot → path traversal (CVE-2021-41773) و در صورت وجود دلتای 2.4.50 نیز CVE-2021-42013 زنده است؛ با ",
+    "expect_if_false": "پاسخ 403/404 برای همهٔ مسیرهای نرمال‌شده → Require all denied واقعاً مسیرهای alias را هم می‌بندد و رد این دو CVE معتبر باقی می‌ماند."
+   }
+  },
+  {
+   "tool": "list_findings",
+   "args": {}
+  },
+  {
+   "tool": "get_cve",
+   "args": {
+    "cve_id": "CVE-2021-44224"
+   }
+  },
+  {
+   "tool": "get_cve",
+   "args": {
+    "cve_id": "CVE-2021-44790"
+   }
+  },
+  {
+   "tool": "get_cve",
+   "args": {
+    "cve_id": "CVE-2024-38475"
+   }
+  },
+  {
+   "tool": "kb_search",
+   "args": {
+    "query": "Apache 2.4.49 CVE-2021-41773 path traversal mod_alias require all denied fixed in 2.4.50"
+   }
+  },
+  {
+   "tool": "kb_search",
+   "args": {
+    "query": "CVE-2021-44224 mod_session forward proxy ProxyRequests applicability"
+   }
+  },
+  {
+   "tool": "derive_advisory_gates",
+   "args": {
+    "cve_ids_json": "[\"CVE-2021-44224\", \"CVE-2024-38475\", \"CVE-2022-22720\"]"
+   }
+  },
+  {
+   "tool": "get_cve",
+   "args": {
+    "cve_id": "CVE-2022-22720"
+   }
+  },
+  {
+   "tool": "get_cve",
+   "args": {
+    "cve_id": "CVE-2022-23943"
+   }
+  },
+  {
+   "tool": "get_cve",
+   "args": {
+    "cve_id": "CVE-2026-29167"
+   }
+  },
+  {
+   "tool": "get_cve",
+   "args": {
+    "cve_id": "CVE-2026-4739"
+   }
+  },
+  {
+   "tool": "apply_updates",
+   "args": {
+    "updates_json": "[{\"cve\": \"CVE-2021-44224\", \"token\": \"forward_proxy\", \"status\": \"unknown\", \"evidence\": [\"o3\"]}]",
+    "notes_json": "[\"o3 (httpd -v: Apache/2.4.49 (Unix)) confirms the exact version independently of the banner (o1); all version-gated findings for 2.4.49 are"
+   }
+  },
+  {
+   "tool": "propose_check",
+   "args": {
+    "cve_id": "CVE-2021-44224",
+    "action": "grep -RniE 'ProxyRequests|ProxyPass' /usr/local/apache2/conf/ /etc/httpd/ 2>/dev/null; httpd -M | grep -E 'proxy'",
+    "expect_if_true": "ProxyRequests On found → forward-proxy config active → CVE-2021-44224 (NULL deref/SSRF, CVSS 8.2) fully applicable and must be mitigated/pat",
+    "expect_if_false": "No ProxyRequests On (reverse-proxy only or no proxy) → gate refuted → CVE-2021-44224 should be ruled out as precondition_refuted."
+   }
+  },
+  {
+   "tool": "propose_check",
+   "args": {
+    "cve_id": "CVE-2024-38475",
+    "action": "httpd -M | grep -E 'rewrite|lua|sed|ldap'; grep -RnE '^\\s*RewriteRule' /usr/local/apache2/conf/ /etc/httpd/ 2>/dev/null | grep -Ei 'RewriteR",
+    "expect_if_true": "mod_rewrite loaded with server-context RewriteRule whose substitution starts with a backreference/variable → CVE-2024-38475 (KEV, CVSS 9.1) ",
+    "expect_if_false": "mod_rewrite not loaded or no such substitutions → CVE-2024-38475 config gate refuted (upgrade still required for CVE-2022-22720 request smug"
+   }
+  },
+  {
+   "tool": "recompute_ranking",
+   "args": {}
+  },
+  {
+   "tool": "finish_analysis",
+   "args": {
+    "stop_reason": "نسخه 2.4.49 با o3 تأیید و همه درِ نسخه‌ها درست نگاشت شد؛ CVE-2021-41773/42013 با گیت require_all_denied (شاهد o2) رد شدند و موارد باقی‌مانده"
+   }
+  }
+ ]
+}

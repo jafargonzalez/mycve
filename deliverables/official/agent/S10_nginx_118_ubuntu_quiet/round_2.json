@@ -1,0 +1,1002 @@
+{
+ "scenario": "S10_nginx_118_ubuntu_quiet",
+ "round": 2,
+ "status": "in_progress",
+ "stop_reason": "",
+ "assets": [
+  {
+   "input": "profile:input_text",
+   "product": "nginx",
+   "version": "1.18.0",
+   "cpe": "cpe:2.3:a:f5:nginx:1.18.0:*:*:*:*:*:*:*",
+   "confidence": 0.7
+  }
+ ],
+ "findings": [
+  {
+   "rank": 1,
+   "cve": "CVE-2026-97205",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 9.2,
+   "impact": "CVE-2026-97205 Ubuntu Security CVE Page",
+   "kev": false,
+   "why": "KB version match: 1.18.0 in >=0.8.11,<=1.31.6 (nginx_security); Ubuntu focal fixed in package 1.18.0-0ubuntu1.7+esm4; installed package version unknown -> check with the package manager | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "installed package version is older than the Ubuntu fix 1.18.0-0ubuntu1.7+esm4 (package version below fix)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-97205",
+     "chunk_id": "nginx:CVE-2026-97205::cve_program::1e7de395",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-97205",
+     "chunk_id": "nginx:CVE-2026-97205::ubuntu_tracker::80eb17a8",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nginx_security",
+     "url": "https://nginx.org/en/security_advisories.html",
+     "chunk_id": "nginx:CVE-2026-97205::nginx_security::99f0691d",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "cve": "CVE-2026-9256",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 9.2,
+   "impact": "CVE-2026-9256 Ubuntu Security CVE Page",
+   "kev": false,
+   "why": "KB version match: 1.18.0 in >=0.1.17,<=1.31.0 (nginx_security); Ubuntu focal fixed in package 1.18.0-0ubuntu1.7+esm1; installed package version unknown -> check with the package manager | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "installed package version is older than the Ubuntu fix 1.18.0-0ubuntu1.7+esm1 (package version below fix)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-9256",
+     "chunk_id": "nginx:CVE-2026-9256::cve_program::8a7d84e8",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-9256",
+     "chunk_id": "nginx:CVE-2026-9256::ubuntu_tracker::bb8dd869",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nginx_security",
+     "url": "https://nginx.org/en/security_advisories.html",
+     "chunk_id": "nginx:CVE-2026-9256::nginx_security::99f0691d",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "cve": "CVE-2026-42945",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 9.2,
+   "impact": "CVE-2026-42945 Ubuntu Security CVE Page",
+   "kev": false,
+   "why": "KB version match: 1.18.0 in >=0.6.27,<=1.30.0 (nginx_security); Ubuntu focal fixed in package 1.18.0-0ubuntu1.7+esm1; installed package version unknown -> check with the package manager | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "installed package version is older than the Ubuntu fix 1.18.0-0ubuntu1.7+esm1 (package version below fix)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-42945",
+     "chunk_id": "nginx:CVE-2026-42945::cve_program::2b60c3af",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-42945",
+     "chunk_id": "nginx:CVE-2026-42945::ubuntu_tracker::0b081021",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nginx_security",
+     "url": "https://nginx.org/en/security_advisories.html",
+     "chunk_id": "nginx:CVE-2026-42945::nginx_security::99f0691d",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 4,
+   "cve": "CVE-2026-42533",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 9.2,
+   "impact": "CVE-2026-42533 Ubuntu Security CVE Page",
+   "kev": false,
+   "why": "KB version match: 1.18.0 in >=0.9.6,<=1.31.2 (nginx_security); Ubuntu focal fixed in package 1.18.0-0ubuntu1.7+esm4; installed package version unknown -> check with the package manager | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "installed package version is older than the Ubuntu fix 1.18.0-0ubuntu1.7+esm4 (package version below fix)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-42533",
+     "chunk_id": "nginx:CVE-2026-42533::cve_program::95f94922",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-42533",
+     "chunk_id": "nginx:CVE-2026-42533::ubuntu_tracker::2c19bda4",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nginx_security",
+     "url": "https://nginx.org/en/security_advisories.html",
+     "chunk_id": "nginx:CVE-2026-42533::nginx_security::99f0691d",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 5,
+   "cve": "CVE-2026-42055",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 9.2,
+   "impact": "nginx security advisories",
+   "kev": false,
+   "why": "KB version match: 1.18.0 in >=1.13.10,<=1.31.1 (nginx_security); Ubuntu tracker has this CVE but no focal line | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 1.18.0 is older than the fixed version 1.31.2, 1.30.3, 1.30.1-5",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-42055",
+     "chunk_id": "nginx:CVE-2026-42055::cve_program::ee9e0805",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nginx_security",
+     "url": "https://nginx.org/en/security_advisories.html",
+     "chunk_id": "nginx:CVE-2026-42055::nginx_security::99f0691d",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-42055",
+     "chunk_id": "nginx:CVE-2026-42055::ubuntu_tracker::3d3573f2",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 6,
+   "cve": "CVE-2026-15176",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 9.2,
+   "impact": "CVE-2026-15176 Ubuntu Security CVE Page",
+   "kev": false,
+   "why": "KB version match: 1.18.0 in >=0.1.29,<=1.31.6 (nginx_security); Ubuntu focal fixed in package 1.18.0-0ubuntu1.7+esm4; installed package version unknown -> check with the package manager | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "installed package version is older than the Ubuntu fix 1.18.0-0ubuntu1.7+esm4 (package version below fix)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-15176",
+     "chunk_id": "nginx:CVE-2026-15176::cve_program::acf2c1fa",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-15176",
+     "chunk_id": "nginx:CVE-2026-15176::ubuntu_tracker::b0f74bd1",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nginx_security",
+     "url": "https://nginx.org/en/security_advisories.html",
+     "chunk_id": "nginx:CVE-2026-15176::nginx_security::99f0691d",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 7,
+   "cve": "CVE-2026-123007",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 9.2,
+   "impact": "CVE-2026-123007",
+   "kev": false,
+   "why": "KB version match: 1.18.0 in >=1.9.5,<=1.31.8 (nginx_security); Ubuntu focal fixed in package 1.18.0-0ubuntu1.7+esm5; installed package version unknown -> check with the package manager | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "installed package version is older than the Ubuntu fix 1.18.0-0ubuntu1.7+esm5 (package version below fix)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-123007",
+     "chunk_id": "nginx:CVE-2026-123007::cve_program::61069bc7",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.linkedin.com/sharing/share-offsite/?url=https://cert.europa.eu/publications/security-advisories/2026-022/",
+     "chunk_id": "nginx:CVE-2026-123007::cert_eu::fe079beb",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-123007",
+     "chunk_id": "nginx:CVE-2026-123007::ubuntu_tracker::7c3a5ed3",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nginx_security",
+     "url": "https://nginx.org/en/security_advisories.html",
+     "chunk_id": "nginx:CVE-2026-123007::nginx_security::99f0691d",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 8,
+   "cve": "CVE-2026-113425",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 9.2,
+   "impact": "CVE-2026-113425",
+   "kev": false,
+   "why": "KB version match: 1.18.0 in >=0.5.33,<=1.31.8 (nginx_security); Ubuntu focal fixed in package 1.18.0-0ubuntu1.7+esm5; installed package version unknown -> check with the package manager | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "installed package version is older than the Ubuntu fix 1.18.0-0ubuntu1.7+esm5 (package version below fix)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-113425",
+     "chunk_id": "nginx:CVE-2026-113425::cve_program::483065c1",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2026-022/",
+     "chunk_id": "nginx:CVE-2026-113425::cert_eu::94cd9bf4",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nginx_security",
+     "url": "https://nginx.org/en/security_advisories.html",
+     "chunk_id": "nginx:CVE-2026-113425::nginx_security::99f0691d",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-113425",
+     "chunk_id": "nginx:CVE-2026-113425::ubuntu_tracker::13570d00",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 9,
+   "cve": "CVE-2026-60005",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "nginx security advisories",
+   "kev": false,
+   "why": "KB version match: 1.18.0 in >=1.15.8,<=1.31.2 (nginx_security); Ubuntu tracker has this CVE but no focal line | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 1.18.0 is older than the fixed version 1.31.3, 1.30.4",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-60005",
+     "chunk_id": "nginx:CVE-2026-60005::cve_program::23acb3e6",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nginx_security",
+     "url": "https://nginx.org/en/security_advisories.html",
+     "chunk_id": "nginx:CVE-2026-60005::nginx_security::99f0691d",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-60005",
+     "chunk_id": "nginx:CVE-2026-60005::ubuntu_tracker::ca5c766b",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 10,
+   "cve": "CVE-2026-27654",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "nginx security advisories",
+   "kev": false,
+   "why": "KB version match: 1.18.0 in >=0.5.13,<=1.29.6 (nginx_security); Ubuntu focal fixed in package 1.18.0-0ubuntu1.7+esm1; installed package version unknown -> check with the package manager | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "installed package version is older than the Ubuntu fix 1.18.0-0ubuntu1.7+esm1 (package version below fix)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-27654",
+     "chunk_id": "nginx:CVE-2026-27654::cve_program::af211425",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nginx_security",
+     "url": "https://nginx.org/en/security_advisories.html",
+     "chunk_id": "nginx:CVE-2026-27654::nginx_security::99f0691d",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-27654",
+     "chunk_id": "nginx:CVE-2026-27654::ubuntu_tracker::667d1c81",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 11,
+   "cve": "CVE-2026-123634",
+   "applicability_label": "low",
+   "applicability": 0.4,
+   "risk": 9.2,
+   "impact": "CERT-EU - Critical vulnerabilities in Nginx",
+   "kev": false,
+   "why": "KB version match: 1.18.0 in >=0.6.18,<=1.31.8 (nginx_security); Ubuntu focal fixed in package 1.18.0-0ubuntu1.7+esm5; installed package version unknown -> check with the package manager | applicability: 1 required gate(s) unproven",
+   "preconditions": [
+    {
+     "text": "installed package version is older than the Ubuntu fix 1.18.0-0ubuntu1.7+esm5 (package version below fix)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "the 'resolver' directive is configured (resolver directive)",
+     "status": "unknown",
+     "evidence": []
+    }
+   ],
+   "checks": [
+    {
+     "action": "verify on the target: the 'resolver' directive is configured (resolver directive)",
+     "expect_if_true": "precondition holds -> CVE applies",
+     "expect_if_false": "precondition fails -> CVE does not apply",
+     "destructive": false
+    }
+   ],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-123634",
+     "chunk_id": "nginx:CVE-2026-123634::cve_program::d7990979",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2026-022/",
+     "chunk_id": "nginx:CVE-2026-123634::cert_eu::94cd9bf4",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nginx_security",
+     "url": "https://nginx.org/en/security_advisories.html",
+     "chunk_id": "nginx:CVE-2026-123634::nginx_security::99f0691d",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-123634",
+     "chunk_id": "nginx:CVE-2026-123634::ubuntu_tracker::77a83231",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 12,
+   "cve": "CVE-2026-27651",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.7,
+   "impact": "CVE-2026-27651",
+   "kev": false,
+   "why": "KB version match: 1.18.0 in >=0.5.15,<=1.29.6 (nginx_security); Ubuntu focal fixed in package 1.18.0-0ubuntu1.7+esm1; installed package version unknown -> check with the package manager | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "installed package version is older than the Ubuntu fix 1.18.0-0ubuntu1.7+esm1 (package version below fix)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-27651",
+     "chunk_id": "nginx:CVE-2026-27651::cve_program::eb192cb5",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nginx_security",
+     "url": "https://nginx.org/en/security_advisories.html",
+     "chunk_id": "nginx:CVE-2026-27651::nginx_security::99f0691d",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-27651",
+     "chunk_id": "nginx:CVE-2026-27651::ubuntu_tracker::ddf11193",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 13,
+   "cve": "CVE-2026-118899",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.7,
+   "impact": "nginx security advisories",
+   "kev": false,
+   "why": "KB version match: 1.18.0 in >=1.13.0,<=1.31.8 (nginx_security); Ubuntu focal fixed in package 1.18.0-0ubuntu1.7+esm6; installed package version unknown -> check with the package manager | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "installed package version is older than the Ubuntu fix 1.18.0-0ubuntu1.7+esm6 (package version below fix)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-118899",
+     "chunk_id": "nginx:CVE-2026-118899::cve_program::6c77ff4d",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nginx_security",
+     "url": "https://nginx.org/en/security_advisories.html",
+     "chunk_id": "nginx:CVE-2026-118899::nginx_security::99f0691d",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-118899",
+     "chunk_id": "nginx:CVE-2026-118899::ubuntu_tracker::420b4da6",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 14,
+   "cve": "CVE-2026-32647",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.5,
+   "impact": "nginx security advisories",
+   "kev": false,
+   "why": "KB version match: 1.18.0 in >=1.1.19,<=1.29.6 (nginx_security); Ubuntu focal fixed in package 1.18.0-0ubuntu1.7+esm1; installed package version unknown -> check with the package manager | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "installed package version is older than the Ubuntu fix 1.18.0-0ubuntu1.7+esm1 (package version below fix)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-32647",
+     "chunk_id": "nginx:CVE-2026-32647::cve_program::978677f6",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nginx_security",
+     "url": "https://nginx.org/en/security_advisories.html",
+     "chunk_id": "nginx:CVE-2026-32647::nginx_security::99f0691d",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-32647",
+     "chunk_id": "nginx:CVE-2026-32647::ubuntu_tracker::4601e22e",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 15,
+   "cve": "CVE-2026-56434",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.3,
+   "impact": "CVE-2026-56434 Ubuntu Security CVE Page",
+   "kev": false,
+   "why": "KB version match: 1.18.0 in >=0.8.11,<=1.31.2 (nginx_security); Ubuntu tracker has this CVE but no focal line | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 1.18.0 is older than the fixed version 1.31.3, 1.30.4",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-56434",
+     "chunk_id": "nginx:CVE-2026-56434::cve_program::349b56b7",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-56434",
+     "chunk_id": "nginx:CVE-2026-56434::ubuntu_tracker::20624643",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nginx_security",
+     "url": "https://nginx.org/en/security_advisories.html",
+     "chunk_id": "nginx:CVE-2026-56434::nginx_security::99f0691d",
+     "supports": "KB version match"
+    }
+   ]
+  }
+ ],
+ "ruled_out": [
+  {
+   "cve": "CVE-2026-121810",
+   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-123633",
+   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-42530",
+   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-93479",
+   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-11311",
+   "reason": "1.18.0 not in the explicit version list (cve_program)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-97629",
+   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2018-16845",
+   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2018-16843",
+   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2018-16844",
+   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-24990",
+   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-61629",
+   "reason": "1.18.0 outside all trusted ranges (cve_program)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-120993",
+   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-132779",
+   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-40460",
+   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-90439",
+   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-95101",
+   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-32760",
+   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-120967",
+   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-40701",
+   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-42926",
+   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-34161",
+   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-35200",
+   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-28755",
+   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-31079",
+   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-61630",
+   "reason": "1.18.0 outside all trusted ranges (cve_program)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2009-3555",
+   "reason": "1.18.0 outside all trusted ranges (nginx_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-7529",
+   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-20005",
+   "reason": "Ubuntu tracker: not-affected on focal",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "vendor_patch_applied"
+  },
+  {
+   "cve": "CVE-2026-61628",
+   "reason": "Ubuntu tracker: not-affected on focal",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "vendor_patch_applied"
+  },
+  {
+   "cve": "CVE-2024-24989",
+   "reason": "Ubuntu tracker: not-affected on focal",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "vendor_patch_applied"
+  },
+  {
+   "cve": "CVE-2020-21699",
+   "reason": "Ubuntu tracker: not-affected on focal",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "vendor_patch_applied"
+  },
+  {
+   "cve": "CVE-2019-9511",
+   "reason": "Ubuntu backport: installed package 1.18.0-0ubuntu1.2 is at or above the distro fix 1.16.1-0ubuntu1; the banner reports the running binary, not the package on disk",
+   "evidence": [
+    "o1",
+    "profile:input_text",
+    "o1"
+   ],
+   "reason_key": "distro_fixed"
+  },
+  {
+   "cve": "CVE-2021-23017",
+   "reason": "Ubuntu backport: installed package 1.18.0-0ubuntu1.2 is at or above the distro fix 1.18.0-0ubuntu1.2; the banner reports the running binary, not the package on disk",
+   "evidence": [
+    "o1",
+    "profile:input_text",
+    "o1"
+   ],
+   "reason_key": "distro_fixed"
+  }
+ ],
+ "changes": [
+  {
+   "cve": "CVE-2026-123007",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 8,
+   "to_rank": 7
+  },
+  {
+   "cve": "CVE-2026-113425",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 9,
+   "to_rank": 8
+  },
+  {
+   "cve": "CVE-2026-60005",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 10,
+   "to_rank": 9
+  },
+  {
+   "cve": "CVE-2026-27654",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 11,
+   "to_rank": 10
+  },
+  {
+   "cve": "CVE-2026-123634",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 7,
+   "to_rank": 11
+  },
+  {
+   "cve": "CVE-2026-56434",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 16,
+   "to_rank": 15
+  },
+  {
+   "cve": "CVE-2026-27784",
+   "reason": "moved to ruled_out (other)",
+   "from_rank": 15
+  },
+  {
+   "cve": "CVE-2019-9511",
+   "reason": "moved to ruled_out (distro_fixed)",
+   "from_rank": 21
+  },
+  {
+   "cve": "CVE-2021-32762",
+   "reason": "moved to ruled_out (other)",
+   "from_rank": 22
+  },
+  {
+   "cve": "CVE-2026-42946",
+   "reason": "moved to ruled_out (other)",
+   "from_rank": 17
+  },
+  {
+   "cve": "CVE-2026-1642",
+   "reason": "moved to ruled_out (other)",
+   "from_rank": 18
+  },
+  {
+   "cve": "CVE-2021-23017",
+   "reason": "moved to ruled_out (distro_fixed)",
+   "from_rank": 19
+  },
+  {
+   "cve": "CVE-2019-9512",
+   "reason": "moved to ruled_out (other)",
+   "from_rank": 20
+  }
+ ],
+ "contradictions": [],
+ "notes": [
+  "Asset: nginx 1.18.0, Server header 'nginx/1.18.0 (Ubuntu)' on 443, Ubuntu 20.04 LTS. package_version is NULL, so the Ubuntu backport verdicts (fixed in 1.18.0-0ubuntu1.7+esm1..+esm6) are only provisional: if dpkg -l shows a package at or above the per-CVE focal+ESM fix, those CVEs must be ruled out as distro_fixed.",
+  "CVE-2026-9657 is NOT in the nginx KB (get_cve: 'not in KB for nginx'); recorded as an aspirational/unknown finding only, never cite it as confirmed.",
+  "Ubuntu focal fix levels per CVE: esm6 -> CVE-2026-118899; esm5 -> CVE-2026-113425, CVE-2026-123007, CVE-2026-123634; esm4 -> CVE-2026-15176, CVE-2026-42533, CVE-2026-97205; esm1 -> CVE-2026-42945, CVE-2026-9256, CVE-2026-27654, CVE-2026-27651, CVE-2026-27784, CVE-2026-32647. CVE-2026-42055 and CVE-2026-60005 have no focal line in the Ubuntu tracker (upstream fixed 1.31.2/1.31.3).",
+  "No KEV-listed nginx CVE is currently in range for this asset; highest in-range CVSS are CVE-2026-113425 (9.2) and CVE-2026-118899 (8.1)."
+ ],
+ "usage": {
+  "tool_calls": 29,
+  "tokens": 187161,
+  "seconds": 52.2
+ }
+}

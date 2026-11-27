@@ -1,0 +1,840 @@
+{
+ "scenario": "S07_netscaler_131_4847",
+ "round": 3,
+ "status": "final",
+ "stop_reason": "baseline: all three rounds processed; version, backport and precondition state are fully settled by the deterministic pipeline",
+ "assets": [
+  {
+   "input": "profile:input_text",
+   "product": "NetScaler ADC / Gateway",
+   "version": "13.1-49.15",
+   "cpe": "cpe:2.3:a:citrix:netscaler_gateway:13.1-48.47:*:*:*:*:*:*:*",
+   "confidence": 0.7
+  }
+ ],
+ "findings": [
+  {
+   "rank": 1,
+   "cve": "CVE-2026-88772",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 10.0,
+   "impact": "CISA KEV Catalog [CISA KEV]",
+   "kev": true,
+   "why": "KB version match: 13.1-48.47 in >=13.1,<13.1-64.23 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 13.1-48.47 falls inside the affected range = 0 [cve_program]; >=13.1,<13.1-64.23 [nvd]; >=13.1,<13.1.37.279 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "the Gateway / AAA feature (VPN virtual server) is enabled (Gateway (AAA/VPN)) | Gateway (AAA/VPN vserver)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-88772",
+     "chunk_id": "netscaler:CVE-2026-88772::cve_program::df449a98",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-88772",
+     "chunk_id": "netscaler:CVE-2026-88772::nvd::daa9730e",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "netscaler:CVE-2026-88772::cisa_kev::7947132c",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.linkedin.com/sharing/share-offsite/?url=https://cert.europa.eu/publications/security-advisories/2026-014/",
+     "chunk_id": "netscaler:CVE-2026-88772::cert_eu::df700e8a",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "cve": "CVE-2026-88771",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 10.0,
+   "impact": "CERT-EU - Critical Vulnerabilities in Citrix NetScaler ADC and Gateway [CISA KEV]",
+   "kev": true,
+   "why": "KB version match: 13.1-48.47 in >=13.1,<13.1-64.23 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 13.1-48.47 falls inside the affected range >=13.1,<13.1-64.23 [nvd]; >=13.1,<13.1.37.279 [nvd]; >=14.1,<14.1-73.37 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "the Gateway / AAA feature (VPN virtual server) is enabled (Gateway (AAA/VPN)) | Gateway (AAA/VPN vserver)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-88771",
+     "chunk_id": "netscaler:CVE-2026-88771::nvd::dbd92ab8",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-88771",
+     "chunk_id": "netscaler:CVE-2026-88771::cve_program::5492e7db",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.linkedin.com/sharing/share-offsite/?url=https://cert.europa.eu/publications/security-advisories/2026-014/",
+     "chunk_id": "netscaler:CVE-2026-88771::cert_eu::df700e8a",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "netscaler:CVE-2026-88771::cisa_kev::7947132c",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "cve": "CVE-2026-3055",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 10.0,
+   "impact": "CERT-EU - Multiple Vulnerabilities in Citrix NetScaler and Citrix ADC [CISA KEV]",
+   "kev": true,
+   "why": "KB version match: 13.1-48.47 in >=13.1,<13.1-62.23 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 13.1-48.47 falls inside the affected range >=13.1,<13.1-37.262 [nvd]; >=13.1,<13.1-62.23 [nvd]; >=14.1,<14.1-60.58 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "the Gateway / AAA feature (VPN virtual server) is enabled (Gateway (AAA/VPN)) | Gateway (AAA/VPN vserver)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-3055",
+     "chunk_id": "netscaler:CVE-2026-3055::nvd::ee060c3f",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-3055",
+     "chunk_id": "netscaler:CVE-2026-3055::cve_program::393cd72f",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2026-003/",
+     "chunk_id": "netscaler:CVE-2026-3055::cert_eu::d7008fa9",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "netscaler:CVE-2026-3055::cisa_kev::7947132c",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 4,
+   "cve": "CVE-2026-19490",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 10.0,
+   "impact": "CVE-2026-19490 [CISA KEV]",
+   "kev": true,
+   "why": "KB version match: 13.1-48.47 in >=13.1,<13.1-63.21 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 13.1-48.47 falls inside the affected range >=13.1,<13.1-37.277 [nvd]; >=13.1,<13.1-63.21 [nvd]; >=14.1,<14.1-73.32 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "the Gateway / AAA feature (VPN virtual server) is enabled (Gateway (AAA/VPN)) | Gateway (AAA/VPN vserver)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-19490",
+     "chunk_id": "netscaler:CVE-2026-19490::nvd::a930f0ec",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-19490",
+     "chunk_id": "netscaler:CVE-2026-19490::cve_program::ceda63b7",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.facebook.com/sharer.php?u=https://cert.europa.eu/publications/security-advisories/2026-010/",
+     "chunk_id": "netscaler:CVE-2026-19490::cert_eu::e75a73a3",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "netscaler:CVE-2026-19490::cisa_kev::7947132c",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 5,
+   "cve": "CVE-2025-5777",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 10.0,
+   "impact": "CISA KEV Catalog [CISA KEV]",
+   "kev": true,
+   "why": "KB version match: 13.1-48.47 in >=13.1,<13.1-58.32 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 13.1-48.47 falls inside the affected range = 14.1 [cve_program]; = 13.1 [cve_program]; >=12.1,<12.1-55.328 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "the Gateway / AAA feature (VPN virtual server) is enabled (Gateway (AAA/VPN)) | Gateway (AAA/VPN vserver)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-5777",
+     "chunk_id": "netscaler:CVE-2025-5777::cve_program::305467ea",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-5777",
+     "chunk_id": "netscaler:CVE-2025-5777::nvd::4b81cc82",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "netscaler:CVE-2025-5777::cisa_kev::7947132c",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 6,
+   "cve": "CVE-2025-7775",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 9.9,
+   "impact": "CVE-2025-7775 [CISA KEV]",
+   "kev": true,
+   "why": "KB version match: 13.1-48.47 in >=13.1,<13.1-59.22 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 13.1-48.47 falls inside the affected range >=12.1,<12.1-55.330 [nvd]; >=13.1,<13.1-37.241 [nvd]; >=13.1,<13.1-59.22 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "the Gateway / AAA feature (VPN virtual server) is enabled (Gateway (AAA/VPN)) | Gateway (AAA/VPN vserver)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-7775",
+     "chunk_id": "netscaler:CVE-2025-7775::nvd::dca2f632",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-7775",
+     "chunk_id": "netscaler:CVE-2025-7775::cve_program::267d5be1",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "netscaler:CVE-2025-7775::cisa_kev::7947132c",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 7,
+   "cve": "CVE-2025-6543",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 9.9,
+   "impact": "CVE-2025-6543 [CISA KEV]",
+   "kev": true,
+   "why": "KB version match: 13.1-48.47 in >=13.1,<13.1-59.19 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 13.1-48.47 falls inside the affected range >=13.1,<13.1-37.236 [nvd]; >=13.1,<13.1-59.19 [nvd]; >=14.1,<14.1-47.46 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "the Gateway / AAA feature (VPN virtual server) is enabled (Gateway (AAA/VPN)) | Gateway (AAA/VPN vserver)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-6543",
+     "chunk_id": "netscaler:CVE-2025-6543::nvd::f7e469ca",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-6543",
+     "chunk_id": "netscaler:CVE-2025-6543::cve_program::e9ede5bb",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "netscaler:CVE-2025-6543::cisa_kev::7947132c",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 8,
+   "cve": "CVE-2026-8452",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 9.5,
+   "impact": "CISA KEV Catalog [CISA KEV]",
+   "kev": true,
+   "why": "KB version match: 13.1-48.47 in >=13.1,<13.1-63.18 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 13.1-48.47 falls inside the affected range <13.1-37.272 [nvd]; >=13.1,<13.1-63.18 [nvd]; >=14.1,<14.1-72.61 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "the Gateway / AAA feature (VPN virtual server) is enabled (Gateway (AAA/VPN)) | Gateway (AAA/VPN vserver)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-8452",
+     "chunk_id": "netscaler:CVE-2026-8452::nvd::63d5c0c9",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-8452",
+     "chunk_id": "netscaler:CVE-2026-8452::cve_program::91c78533",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "netscaler:CVE-2026-8452::cisa_kev::7947132c",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 9,
+   "cve": "CVE-2026-88773",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 9.3,
+   "impact": "CVE-2026-88773",
+   "kev": false,
+   "why": "KB version match: 13.1-48.47 in >=13.1,<13.1-64.23 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 13.1-48.47 falls inside the affected range = 0 [cve_program]; >=13.1,<13.1-64.23 [nvd]; >=13.1,<13.1.37.279 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "the Gateway / AAA feature (VPN virtual server) is enabled (Gateway (AAA/VPN)) | Gateway (AAA/VPN vserver)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-88773",
+     "chunk_id": "netscaler:CVE-2026-88773::cve_program::b71f9199",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-88773",
+     "chunk_id": "netscaler:CVE-2026-88773::nvd::40ae46ef",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.linkedin.com/sharing/share-offsite/?url=https://cert.europa.eu/publications/security-advisories/2026-014/",
+     "chunk_id": "netscaler:CVE-2026-88773::cert_eu::df700e8a",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 10,
+   "cve": "CVE-2026-88775",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "CERT-EU - Critical Vulnerabilities in Citrix NetScaler ADC and Gateway",
+   "kev": false,
+   "why": "KB version match: 13.1-48.47 in >=13.1,<13.1-64.23 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 13.1-48.47 falls inside the affected range >=13.1,<13.1-64.23 [nvd]; >=13.1,<13.1.37.279 [nvd]; >=14.1,<14.1-73.37 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "the Gateway / AAA feature (VPN virtual server) is enabled (Gateway (AAA/VPN)) | Gateway (AAA/VPN vserver)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-88775",
+     "chunk_id": "netscaler:CVE-2026-88775::nvd::33188cdb",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-88775",
+     "chunk_id": "netscaler:CVE-2026-88775::cve_program::1d1ddbf1",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.linkedin.com/sharing/share-offsite/?url=https://cert.europa.eu/publications/security-advisories/2026-014/",
+     "chunk_id": "netscaler:CVE-2026-88775::cert_eu::df700e8a",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 11,
+   "cve": "CVE-2026-8655",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "CVE-2026-8655",
+   "kev": false,
+   "why": "KB version match: 13.1-48.47 in >=13.1,<13.1-63.18 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 13.1-48.47 falls inside the affected range = 14.1 [cve_program]; = 13.1 [cve_program]; all [cve_program]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "the Gateway / AAA feature (VPN virtual server) is enabled (Gateway (AAA/VPN)) | Gateway (AAA/VPN vserver)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-8655",
+     "chunk_id": "netscaler:CVE-2026-8655::cve_program::8a9bab0c",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-8655",
+     "chunk_id": "netscaler:CVE-2026-8655::nvd::ceb1801a",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 12,
+   "cve": "CVE-2026-8451",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "CVE-2026-8451",
+   "kev": false,
+   "why": "KB version match: 13.1-48.47 in >=13.1,<13.1-63.18 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 13.1-48.47 falls inside the affected range = 14.1 [cve_program]; = 13.1 [cve_program]; all [cve_program]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "the Gateway / AAA feature (VPN virtual server) is enabled (Gateway (AAA/VPN)) | Gateway (AAA/VPN vserver)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-8451",
+     "chunk_id": "netscaler:CVE-2026-8451::cve_program::8343ca03",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-8451",
+     "chunk_id": "netscaler:CVE-2026-8451::nvd::33d201cd",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 13,
+   "cve": "CVE-2025-7776",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "CVE-2025-7776",
+   "kev": false,
+   "why": "KB version match: 13.1-48.47 in >=13.1,<13.1-59.22 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 13.1-48.47 falls inside the affected range >=12.1,<12.1-55.330 [nvd]; >=13.1,<13.1-37.241 [nvd]; >=13.1,<13.1-59.22 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "the Gateway / AAA feature (VPN virtual server) is enabled (Gateway (AAA/VPN)) | Gateway (AAA/VPN vserver)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-7776",
+     "chunk_id": "netscaler:CVE-2025-7776::nvd::f45c7920",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-7776",
+     "chunk_id": "netscaler:CVE-2025-7776::cve_program::f877a03b",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 14,
+   "cve": "CVE-2018-5314",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "risk": 7.5,
+   "impact": "CVE-2018-5314",
+   "kev": false,
+   "why": "KB version match: explicit version list (nvd) does not include 13.1-48.47, but cve_program is vague/unspecified -> possible coverage gap | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 13.1-48.47 falls inside the affected range = 11.0 [nvd]; = 11.1 [nvd]; = 12.0 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "the Gateway / AAA feature (VPN virtual server) is enabled (Gateway (AAA/VPN)) | Gateway (AAA/VPN vserver)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text",
+      "o1"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2018-5314",
+     "chunk_id": "netscaler:CVE-2018-5314::nvd::375e3a98",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2018-5314",
+     "chunk_id": "netscaler:CVE-2018-5314::cve_program::1405e89c",
+     "supports": "KB version match"
+    }
+   ]
+  }
+ ],
+ "ruled_out": [
+  {
+   "cve": "CVE-2020-8247",
+   "reason": "13.1-48.47 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22927",
+   "reason": "13.1-48.47 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-8246",
+   "reason": "13.1-48.47 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-22919",
+   "reason": "13.1-48.47 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-8299",
+   "reason": "13.1-48.47 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-8300",
+   "reason": "13.1-48.47 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-8245",
+   "reason": "13.1-48.47 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-3519",
+   "reason": "version 13.1-49.15 is outside the affected ranges (13.1-49.15 outside all trusted ranges (cve_program, nvd))",
+   "evidence": [
+    "o2",
+    "profile:input_text",
+    "o2"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-4966",
+   "reason": "version 13.1-49.15 is outside the affected ranges (13.1-49.15 outside all trusted ranges (cve_program, nvd))",
+   "evidence": [
+    "o2",
+    "profile:input_text",
+    "o2"
+   ],
+   "reason_key": "version_out_of_range"
+  }
+ ],
+ "changes": [
+  {
+   "cve": "CVE-2025-7775",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 8,
+   "to_rank": 6
+  },
+  {
+   "cve": "CVE-2025-6543",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 9,
+   "to_rank": 7
+  },
+  {
+   "cve": "CVE-2026-8452",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 10,
+   "to_rank": 8
+  },
+  {
+   "cve": "CVE-2026-88773",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 11,
+   "to_rank": 9
+  },
+  {
+   "cve": "CVE-2026-88775",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 12,
+   "to_rank": 10
+  },
+  {
+   "cve": "CVE-2026-8655",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 13,
+   "to_rank": 11
+  },
+  {
+   "cve": "CVE-2026-8451",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 14,
+   "to_rank": 12
+  },
+  {
+   "cve": "CVE-2025-7776",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 15,
+   "to_rank": 13
+  },
+  {
+   "cve": "CVE-2018-5314",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 16,
+   "to_rank": 14
+  },
+  {
+   "cve": "CVE-2023-3519",
+   "reason": "moved to ruled_out (version_out_of_range)",
+   "from_rank": 7
+  },
+  {
+   "cve": "CVE-2023-4966",
+   "reason": "moved to ruled_out (version_out_of_range)",
+   "from_rank": 6
+  }
+ ],
+ "contradictions": [],
+ "notes": [],
+ "usage": {
+  "tool_calls": 0,
+  "tokens": 0,
+  "seconds": 0.0
+ }
+}

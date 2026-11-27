@@ -1,0 +1,1316 @@
+{
+ "scenario": "S02_apache_2449_config",
+ "round": 2,
+ "status": "in_progress",
+ "stop_reason": "",
+ "assets": [
+  {
+   "input": "profile:input_text",
+   "product": "Apache HTTP Server",
+   "version": "2.4.49",
+   "cpe": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*",
+   "confidence": 0.7
+  }
+ ],
+ "findings": [
+  {
+   "rank": 1,
+   "cve": "CVE-2024-38475",
+   "applicability_label": "high",
+   "applicability": 0.8,
+   "risk": 8.8,
+   "impact": "CVE-2024-38475 Ubuntu Security CVE Page [CISA KEV]",
+   "kev": true,
+   "why": "نسخهٔ 2.4.49 داخل بازهٔ 2.4.0 تا 2.4.49 (NVD) است و این CVE نیز در CISA KEV است. نقص در مقادیر encoding‌نشدهٔ mod_rewrite باعث تزریق response header / cache poisoning و مسیرهای مرتبط با SSRF می‌شود. موتور آن را به finding تبدیل نکرده بود | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2.4.49 is older than the fixed version 2.4.60-1",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "ماژول mod_rewrite فعال و حداقل یک RewriteRule با flag‌های B/QSA/CO یا پرچم‌های response-related استفاده می‌کند",
+     "status": "unknown",
+     "evidence": []
+    }
+   ],
+   "checks": [
+    {
+     "action": "httpd -M | grep -i rewrite و بررسی .htaccess/conf.d برای RewriteRule/RewriteCond",
+     "expect_if_true": "mod_rewrite با ruleهای کاربری فعال است؛ تزریق هدر/کش‌آلوده‌سازی ممکن است",
+     "expect_if_false": "mod_rewrite خاموش یا بدون rule؛ کاربردپذیری منتفی",
+     "also_resolves": [
+      "CVE-2024-38475"
+     ],
+     "destructive": false
+    },
+    {
+     "action": "apachectl -M | grep -i rewrite && grep -RniE '^\\s*Rewrite(Rule|Engine)' /etc/apache2 /usr/local/apache2/conf 2>/dev/null",
+     "expect_if_true": "rewrite_module فعال و حداقل یک RewriteRule در server context که اولین بخش substitution آن backreference/variable است → CVE-2024-38475 (KEV, CVSS 9.1) قابل بهره‌برداری؛ فوری‌ترین اقدام: ارتقا به 2.4.60",
+     "expect_if_false": "mod_rewrite بارگذاری نشده یا بدون RewriteRule با substitution پویا → گیت refuted و این finding از ریسک خارج می‌شود.",
+     "destructive": false
+    }
+   ],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-38475",
+     "chunk_id": "httpd:CVE-2024-38475::nvd::9589b24c",
+     "supports": "بازهٔ 2.4.0-2.4.49 و نقص encoding در mod_rewrite"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "httpd:CVE-2024-38475::cisa_kev::7947132c",
+     "supports": "در حال بهره‌برداری در طبیعت"
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "cve": "CVE-2021-44790",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 9.0,
+   "impact": "CVE-2021-44790",
+   "kev": false,
+   "why": "KB version match: 2.4.49 in <2.4.52 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2.4.49 is older than the fixed version 2.4.52",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-44790",
+     "chunk_id": "httpd:CVE-2021-44790::nvd::e06abd49",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2021-44790",
+     "chunk_id": "httpd:CVE-2021-44790::ubuntu_tracker::cb7e5c98",
+     "supports": "KB version match"
+    },
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+     "chunk_id": "httpd:CVE-2021-44790::apache_httpd_security::6d11c95b",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2021-44790",
+     "chunk_id": "httpd:CVE-2021-44790::cve_program::aa8145d2",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "cve": "CVE-2026-59797",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "Apache HTTP Server 2.4 vulnerabilities - The Apache HTTP Server Project",
+   "kev": false,
+   "why": "KB version match: 2.4.49 in >=2.4.0,<2.4.69 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2.4.49 is older than the fixed version 2.4, 2.4.69-1",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-59797",
+     "chunk_id": "httpd:CVE-2026-59797::nvd::ec1fe7b7",
+     "supports": "KB version match"
+    },
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+     "chunk_id": "httpd:CVE-2026-59797::apache_httpd_security::6d11c95b",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-59797",
+     "chunk_id": "httpd:CVE-2026-59797::cve_program::254a073b",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-59797",
+     "chunk_id": "httpd:CVE-2026-59797::ubuntu_tracker::7bc9d519",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 4,
+   "cve": "CVE-2026-57941",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "CVE-2026-57941",
+   "kev": false,
+   "why": "KB version match: 2.4.49 in >=2.4.0,<2.4.69 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2.4.49 is older than the fixed version 2.4, 2.4.69-1",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-57941",
+     "chunk_id": "httpd:CVE-2026-57941::nvd::4a336dc3",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-57941",
+     "chunk_id": "httpd:CVE-2026-57941::cve_program::79e14b91",
+     "supports": "KB version match"
+    },
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+     "chunk_id": "httpd:CVE-2026-57941::apache_httpd_security::6d11c95b",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-57941",
+     "chunk_id": "httpd:CVE-2026-57941::ubuntu_tracker::a32f9d28",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 5,
+   "cve": "CVE-2026-56154",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "CVE-2026-56154",
+   "kev": false,
+   "why": "KB version match: 2.4.49 in >=2.4.0,<2.4.69 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2.4.49 is older than the fixed version 2.4.69-1, 2.4",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-56154",
+     "chunk_id": "httpd:CVE-2026-56154::nvd::d69c0042",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-56154",
+     "chunk_id": "httpd:CVE-2026-56154::cve_program::ec04b746",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-56154",
+     "chunk_id": "httpd:CVE-2026-56154::ubuntu_tracker::7c1a58c6",
+     "supports": "KB version match"
+    },
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+     "chunk_id": "httpd:CVE-2026-56154::apache_httpd_security::6d11c95b",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 6,
+   "cve": "CVE-2026-44631",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "Apache HTTP Server 2.4 vulnerabilities - The Apache HTTP Server Project",
+   "kev": false,
+   "why": "KB version match: 2.4.49 in >=2.4.0,<2.4.68 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2.4.49 is older than the fixed version 2.4, 2.4.68",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-44631",
+     "chunk_id": "httpd:CVE-2026-44631::nvd::8cd7430a",
+     "supports": "KB version match"
+    },
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+     "chunk_id": "httpd:CVE-2026-44631::apache_httpd_security::6d11c95b",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-44631",
+     "chunk_id": "httpd:CVE-2026-44631::cve_program::562c40f0",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-44631",
+     "chunk_id": "httpd:CVE-2026-44631::ubuntu_tracker::7b0c583f",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 7,
+   "cve": "CVE-2026-29167",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "Apache HTTP Server 2.4 vulnerabilities - The Apache HTTP Server Project",
+   "kev": false,
+   "why": "KB version match: 2.4.49 in >=2.4.0,<2.4.68 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2.4.49 is older than the fixed version 2.4, 2.4.68",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-29167",
+     "chunk_id": "httpd:CVE-2026-29167::nvd::ddcefdf5",
+     "supports": "KB version match"
+    },
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+     "chunk_id": "httpd:CVE-2026-29167::apache_httpd_security::6d11c95b",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-29167",
+     "chunk_id": "httpd:CVE-2026-29167::ubuntu_tracker::8c89bb89",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-29167",
+     "chunk_id": "httpd:CVE-2026-29167::cve_program::e8be5543",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 8,
+   "cve": "CVE-2026-28780",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "CVE-2026-28780",
+   "kev": false,
+   "why": "KB version match: 2.4.49 in <2.4.67 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2.4.49 is older than the fixed version 2.4.67",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-28780",
+     "chunk_id": "httpd:CVE-2026-28780::nvd::76d7d0e5",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-28780",
+     "chunk_id": "httpd:CVE-2026-28780::cve_program::71b7bbe3",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-28780",
+     "chunk_id": "httpd:CVE-2026-28780::ubuntu_tracker::178556e4",
+     "supports": "KB version match"
+    },
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+     "chunk_id": "httpd:CVE-2026-28780::apache_httpd_security::6d11c95b",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 9,
+   "cve": "CVE-2024-38476",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "Apache HTTP Server 2.4 vulnerabilities - The Apache HTTP Server Project",
+   "kev": false,
+   "why": "KB version match: 2.4.49 in <=2.4.59 (apache_httpd_security) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2.4.49 is older than the fixed version 2.4.60-1",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-38476",
+     "chunk_id": "httpd:CVE-2024-38476::nvd::c840fe7c",
+     "supports": "KB version match"
+    },
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+     "chunk_id": "httpd:CVE-2024-38476::apache_httpd_security::6d11c95b",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-38476",
+     "chunk_id": "httpd:CVE-2024-38476::cve_program::5cfe8eae",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2024-38476",
+     "chunk_id": "httpd:CVE-2024-38476::ubuntu_tracker::3aa1bbf3",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 10,
+   "cve": "CVE-2024-38474",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "CVE-2024-38474",
+   "kev": false,
+   "why": "KB version match: 2.4.49 in >=2.4.0,<2.4.60 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2.4.49 is older than the fixed version 2.4.60-1",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-38474",
+     "chunk_id": "httpd:CVE-2024-38474::nvd::7359311e",
+     "supports": "KB version match"
+    },
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+     "chunk_id": "httpd:CVE-2024-38474::apache_httpd_security::6d11c95b",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2024-38474",
+     "chunk_id": "httpd:CVE-2024-38474::ubuntu_tracker::c27a2d26",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-38474",
+     "chunk_id": "httpd:CVE-2024-38474::cve_program::4632fc2d",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 11,
+   "cve": "CVE-2023-25690",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "CVE-2023-25690",
+   "kev": false,
+   "why": "KB version match: 2.4.49 in >=2.4.0,<=2.4.55 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2.4.49 is older than the fixed version 2.4.56",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-25690",
+     "chunk_id": "httpd:CVE-2023-25690::nvd::bbaf9968",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-25690",
+     "chunk_id": "httpd:CVE-2023-25690::cve_program::0a11eb74",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2023-25690",
+     "chunk_id": "httpd:CVE-2023-25690::ubuntu_tracker::c1af5926",
+     "supports": "KB version match"
+    },
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+     "chunk_id": "httpd:CVE-2023-25690::apache_httpd_security::6d11c95b",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 12,
+   "cve": "CVE-2022-31813",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "CVE-2022-31813",
+   "kev": false,
+   "why": "KB version match: 2.4.49 in <=2.4.53 (apache_httpd_security) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2.4.49 is older than the fixed version 2.4.54-1",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-31813",
+     "chunk_id": "httpd:CVE-2022-31813::nvd::41b43b4a",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2022-31813",
+     "chunk_id": "httpd:CVE-2022-31813::cve_program::e298c3f2",
+     "supports": "KB version match"
+    },
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+     "chunk_id": "httpd:CVE-2022-31813::apache_httpd_security::6d11c95b",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2022-31813",
+     "chunk_id": "httpd:CVE-2022-31813::ubuntu_tracker::1eecf7fb",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 13,
+   "cve": "CVE-2022-23943",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "CVE-2022-23943",
+   "kev": false,
+   "why": "KB version match: 2.4.49 in >=2.4.0,<2.4.53 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2.4.49 falls inside the affected range >=2.4.0,<2.4.53 [nvd]; = 12.2.1.3.0 [nvd]; = 12.2.1.4.0 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-23943",
+     "chunk_id": "httpd:CVE-2022-23943::nvd::ef964ac4",
+     "supports": "KB version match"
+    },
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+     "chunk_id": "httpd:CVE-2022-23943::apache_httpd_security::6d11c95b",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2022-23943",
+     "chunk_id": "httpd:CVE-2022-23943::cve_program::5f3a5111",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2022-23943",
+     "chunk_id": "httpd:CVE-2022-23943::ubuntu_tracker::64f8b9cc",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 14,
+   "cve": "CVE-2022-22720",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "CVE-2022-22720 Ubuntu Security CVE Page",
+   "kev": false,
+   "why": "KB version match: 2.4.49 in <=2.4.52 (apache_httpd_security) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2.4.49 is older than the fixed version 2.4.53",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-22720",
+     "chunk_id": "httpd:CVE-2022-22720::nvd::0993dd82",
+     "supports": "KB version match"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2022-22720",
+     "chunk_id": "httpd:CVE-2022-22720::ubuntu_tracker::66cbb39f",
+     "supports": "KB version match"
+    },
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+     "chunk_id": "httpd:CVE-2022-22720::apache_httpd_security::6d11c95b",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2022-22720",
+     "chunk_id": "httpd:CVE-2022-22720::cve_program::522445ad",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 15,
+   "cve": "CVE-2021-44224",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 7.2,
+   "impact": "CVE-2021-44224 Ubuntu Security CVE Page",
+   "kev": false,
+   "why": "نسخهٔ 2.4.49 داخل بازهٔ اعلام‌شدهٔ NVD (2.4.0 تا 2.4.49) است و این CVE در CISA KEV قرار دارد. ضعف در mod_session (ap_regexecv) با درخواست ساختگی خاص می‌تواند منجر به write خارج از کرانه/کرش و در عمل RCE شود. موتور این CVE را به‌عنوان finding ثبت نکرده بود | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2.4.49 is older than the fixed version 2.4.52",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "ماژول mod_session در بیلد Unix بارگذاری شده و فعال باشد (LoadModule session_module / SessionCookieName یا SessionCryptoPassphrase در پیکربندی)",
+     "status": "unknown",
+     "evidence": []
+    }
+   ],
+   "checks": [
+    {
+     "action": "بررسی بارگذاری ماژول: httpd -M | grep -i session و جست‌وجوی Session* در httpd.conf/conf.d",
+     "expect_if_true": "session_module فعال است؛ CVE-2021-44224 قابل‌استفاده (DoS/احتمال RCE) و باید فوری رفع شود",
+     "expect_if_false": "mod_session بارگذاری نشده؛ کاربردپذیری این CVE منتفی است",
+     "also_resolves": [
+      "CVE-2021-44224"
+     ],
+     "destructive": false
+    },
+    {
+     "action": "تأیید ماژول‌های وابسته به CVEهای باقی‌مانده: httpd -M | grep -Ei 'session|rewrite|proxy|http2|lua|slotmem'",
+     "expect_if_true": "ماژول‌های session/rewrite/proxy/http2 فعال‌اند؛ CVE-2021-44224، CVE-2024-38475، CVE-2022-22720، CVE-2023-25690 و CVE-2024-38474 کاربردپذیرند",
+     "expect_if_false": "ماژول مربوطه بارگذاری نشده؛ آن CVEها را با reason_key precondition_refuted کنار بگذارید",
+     "destructive": false
+    },
+    {
+     "action": "grep -RniE '^\\s*ProxyRequests\\s+On' /etc/apache2 /usr/local/apache2/conf 2>/dev/null; apachectl -M | grep -iE 'proxy|session'",
+     "expect_if_true": "ProxyRequests On (forward proxy) فعال باشد → CVE-2021-44224 (DoS/SSRF با URI ساختگی) تأیید و در ریسک بالا قرار می‌گیرد؛ اگر session_module هم فعال باشد بررسی SessionCryptoKey/DoS مرتبط ادامه یابد.",
+     "expect_if_false": "هیچ ProxyRequests On وجود ندارد → گیت forward-proxy رد شده و CVE-2021-44224 با reason_key=precondition_refuted کنار گذاشته می‌شود.",
+     "destructive": false
+    }
+   ],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-44224",
+     "chunk_id": "httpd:CVE-2021-44224::nvd::9589b24c",
+     "supports": "بازهٔ 2.4.0-2.4.49 و ضعف mod_session"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "httpd:CVE-2021-44224::cisa_kev::7947132c",
+     "supports": "در حال بهره‌برداری در طبیعت"
+    },
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+     "chunk_id": "httpd:CVE-2021-44224::apache_httpd_security::6d11c95b",
+     "supports": "تأیید فروشنده و نسخهٔ رفع 2.4.50"
+    }
+   ]
+  }
+ ],
+ "ruled_out": [
+  {
+   "cve": "CVE-2020-11984",
+   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-26691",
+   "reason": "2.4.49 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-39275",
+   "reason": "2.4.49 outside all trusted ranges (apache_httpd_security, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-10082",
+   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-40438",
+   "reason": "2.4.49 outside all trusted ranges (apache_httpd_security, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-23918",
+   "reason": "2.4.49 not in the explicit version list (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-15715",
+   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-119618",
+   "reason": "2.4.49 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-0211",
+   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2018-1303",
+   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2018-1333",
+   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2018-17199",
+   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-0215",
+   "reason": "2.4.49 not in the explicit version list (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-0217",
+   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-10081",
+   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-11993",
+   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13950",
+   "reason": "2.4.49 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-9490",
+   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-26690",
+   "reason": "2.4.49 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-31618",
+   "reason": "2.4.49 not in the explicit version list (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-33193",
+   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-34798",
+   "reason": "2.4.49 outside all trusted ranges (apache_httpd_security, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-36160",
+   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-30522",
+   "reason": "2.4.49 not in the explicit version list (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-43622",
+   "reason": "2.4.49 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-47360",
+   "reason": "2.4.49 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-35452",
+   "reason": "2.4.49 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-48913",
+   "reason": "2.4.49 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-12171",
+   "reason": "2.4.49 not in the explicit version list (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-54090",
+   "reason": "2.4.49 not in the explicit version list (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-39884",
+   "reason": "2.4.49 not in the explicit version list (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-10092",
+   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-10098",
+   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-1927",
+   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2018-11763",
+   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2018-1301",
+   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2018-1302",
+   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-13938",
+   "reason": "2.4.49 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-36387",
+   "reason": "2.4.49 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2018-1283",
+   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-0196",
+   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-0220",
+   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-17567",
+   "reason": "2.4.49 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-11985",
+   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2020-1934",
+   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-30641",
+   "reason": "2.4.49 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-40725",
+   "reason": "2.4.49 not in the explicit version list (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2016-8612",
+   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-0197",
+   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2016-8740",
+   "reason": "2.4.49 outside all trusted ranges (cve_program)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-9789",
+   "reason": "2.4.49 not in the explicit version list (cve_program)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-9798",
+   "reason": "2.4.49 outside all trusted ranges (cve_program)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-106023",
+   "reason": "2.4.49 not in the explicit version list (cve_program)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-109163",
+   "reason": "2.4.49 not in the explicit version list (cve_program)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-41773",
+   "reason": "precondition refuted: directories outside the document root are NOT protected by 'Require all denied' - the protection is absent or overridden (Require all denied) (o1)",
+   "evidence": [
+    "o1"
+   ],
+   "reason_key": "precondition_refuted"
+  },
+  {
+   "cve": "CVE-2021-42013",
+   "reason": "precondition refuted: directories outside the document root are NOT protected by 'Require all denied' - the protection is absent or overridden (Require all denied) (o1)",
+   "evidence": [
+    "o1"
+   ],
+   "reason_key": "precondition_refuted"
+  }
+ ],
+ "changes": [
+  {
+   "cve": "CVE-2024-38475",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 16,
+   "to_rank": 1
+  },
+  {
+   "cve": "CVE-2021-44790",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 3,
+   "to_rank": 2
+  },
+  {
+   "cve": "CVE-2026-59797",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 4,
+   "to_rank": 3
+  },
+  {
+   "cve": "CVE-2026-57941",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 5,
+   "to_rank": 4
+  },
+  {
+   "cve": "CVE-2026-56154",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 6,
+   "to_rank": 5
+  },
+  {
+   "cve": "CVE-2026-44631",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 7,
+   "to_rank": 6
+  },
+  {
+   "cve": "CVE-2026-29167",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 8,
+   "to_rank": 7
+  },
+  {
+   "cve": "CVE-2026-28780",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 9,
+   "to_rank": 8
+  },
+  {
+   "cve": "CVE-2024-38476",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 10,
+   "to_rank": 9
+  },
+  {
+   "cve": "CVE-2024-38474",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 11,
+   "to_rank": 10
+  },
+  {
+   "cve": "CVE-2023-25690",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 12,
+   "to_rank": 11
+  },
+  {
+   "cve": "CVE-2022-31813",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 13,
+   "to_rank": 12
+  },
+  {
+   "cve": "CVE-2022-23943",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 14,
+   "to_rank": 13
+  },
+  {
+   "cve": "CVE-2022-22720",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 15,
+   "to_rank": 14
+  },
+  {
+   "cve": "CVE-2021-44224",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 17,
+   "to_rank": 15
+  },
+  {
+   "cve": "CVE-2021-41773",
+   "reason": "moved to ruled_out (precondition_refuted)",
+   "from_rank": 2
+  },
+  {
+   "cve": "CVE-2021-42013",
+   "reason": "moved to ruled_out (precondition_refuted)",
+   "from_rank": 1
+  },
+  {
+   "cve": "CVE-2018-1312",
+   "reason": "moved to ruled_out (other)",
+   "from_rank": 18
+  },
+  {
+   "cve": "CVE-2026-4739",
+   "reason": "moved to ruled_out (other)",
+   "from_rank": 19
+  }
+ ],
+ "contradictions": [],
+ "notes": [
+  "پروفایل فقط یک مشاهده دارد: پورت 80 باز و هدر Server: Apache/2.4.49 (Unix) (o1). هیچ شواهدی از پیکربندی (Alias, Require all denied, بارگذاری mod_cgi) یا از وجود پچ امنیتی در دسترس نیست، بنابراین گیت‌های config-محور نامشخص باقی می‌مانند.",
+  "نسخه 2.4.49 دقیقاً نسخه‌ای است که CVE-2021-41773 در آن معرفی شد و رفع ناقص آن در 2.4.50 منجر به CVE-2021-42013 شد؛ هر دو در CISA KEV و در حال بهره‌برداری فعال در طبیعت هستند.",
+  "ارتقا به 2.4.50 به‌تنهایی کافی نیست (رفع ناقص)؛ حداقل نسخهٔ ایمن برای این دو CVE نسخهٔ 2.4.51 و برای بقیه CVEهای in-range نسخه‌های جدیدتر است.",
+  "apply_updates claim for CVE-2021-44224 rejected: evidence ['profile:input_text'] is not a known observation",
+  "o1 (Require all denied در <Directory />): فقط مسیر ریشه‌ی filesystem را می‌بندد و مانع path traversal از طریق DocumentRoot / aliasها / mod_rewrite نمی‌شود؛ به همین دلیل ردِ CVE-2021-41773 و CVE-2021-42013 فقط بر پایهٔ همین مشاهده، قطعی نیست و نیاز به تست فعال دارد.",
+  "o2 (cgid_module فعال): با Require all denied روی / ترکیب می‌شود؛ اگر اسکریپتی در مسیری مجاز (مثلاً /usr/lib/cgi-bin یا /cgi-bin با ScriptAlias) قابل دسترسی باشد، RCE از طریق اجرای اسکریپت ممکن است. هیچ مشاهده‌ای دربارهٔ mod_rewrite، mod_session، mod_proxy/ProxyRequests، mod_ssl یا دسترسی شبکه هنوز ثبت نشده.",
+  "CVE-2024-38475 (KEV، CVSS 9.1) در بازه است و تنها گیت باز آن «فعال بودن mod_rewrite + RewriteRule با backreference/variable در اولین بخش substitution» است؛ برچسب فعلی medium با ریسک KEV هم‌خوان نیست.",
+  "CVE-2021-44224 طبق KB در CISA KEV نیست (kev=false)؛ یادداشت قبلی مبنی بر KEV بودن اصلاح شد و گیت باز آن بررسی ProxyRequests است.",
+  "relabel CVE-2024-38475->high by analyst evidence httpd:CVE-2024-38475::cisa_kev::7947132c, httpd:CVE-2024-38475::nvd::6c849d78, httpd:CVE-2024-38475::apache_httpd_security::6d11c95b"
+ ],
+ "usage": {
+  "tool_calls": 25,
+  "tokens": 186228,
+  "seconds": 86.6
+ }
+}

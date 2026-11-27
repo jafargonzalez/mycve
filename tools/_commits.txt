@@ -1,0 +1,27 @@
+﻿a9141d2 chore: project scaffolding (gitignore, deps, challenge statement)
+ec57f23 docs: challenge package (statement assets, schema, evaluator, dev scenarios)
+e933180 feat(core): config, product catalog, HTTP client, LLM gateway client
+f542465 feat(kb): source collectors and dataset builder (NVD, CVE.org, Ubuntu, GHSA, KEV, CERT, vendor pages)
+36f253d feat(kb): regex/rule-based normalizers (dates, packages, version ranges, CWE, bools, vuln type) with per-rule provenance
+2307132 feat(kb): dense/sparse text builders and BGE+BM25 embedding wrappers
+4808745 feat(kb): Qdrant collection schema, payload indexes, batched idempotent ingest CLI
+ff617fb feat(agent): version comparison (dpkg+generic), evidence state machine, transparent ranking formula
+8f12335 feat(agent): first-pass KB store, hybrid retrieval, deterministic version matching, embeddings/rerank
+0056758 feat(agent): deterministic asset recognition from banners/headers/artifacts (verified on all 10 dev profiles)
+e7ae772 feat(agent): LangGraph ReAct agent with guarded KB tools (first pass)
+4c43a81 test(ingestion): normalizer, text-builder, point-id and payload unit tests (33 passing)
+14b3c27 chore(tools): dataset/Qdrant inspection CLIs, local dashboard, embedding smoke test
+1b0901c chore(deploy): Qdrant server config (binary is downloaded, not committed)
+ad802d1 docs(data): fixed sample slice - raw source shapes, normalized records, chunk boundaries
+23e4ff6 making ai and agent
+a32d3e7 feat(ui): streaming trail with plan phase, 3-attempt budget, language guard
+0263b31 feat(ui+api): KEV badges, finding detail modal, round-JSON download, KB document explorer with chunk boundaries
+2fd1849 feat(eval): headless scenario runner+scorer (src.evaluate, /api/scenario upload, /api/score); fix Ubuntu banner/dpkg conflict detection and in-range boost
+767296c chore: ignore data/uploaded (runtime scenario uploads)
+22f7cef fix(agent): refuse rule_out over unresolved contradictions without decisive evidence; enforce resolve=true only on restart/verified obs
+0fa02c2 deterministic ranking fixes (S02 1.00, baseline 0.91) + LLM evidence-integrity guards + auto trace.json; agent S02 0.47->0.95
+2d8275e Redesign: general (untuned) engine mode + LLM-as-FIXER with bounded audited tools
+4ab6ecc Anti-degradation guards for general-mode fixer (gen_final2 0.83 -> 0.91)
+1bd1ecd Engine-owned gate tokens + end-of-round refuted sweep: gen_final6 0.95 agent / 0.81 baseline
+a257bb7 feat(ui): 3-panel console - chat with next-actions, collapsible plan/worklog per round, round tabs with findings/ruled/changes/sources, CVE detail modal (history + preconditions + checks + sources + analysis path), per-round schema JSON download, localStorage history
+192ffa9 web app

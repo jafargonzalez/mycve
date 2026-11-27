@@ -1,0 +1,1725 @@
+{
+ "scenario": "S04_jenkins_2441_cli",
+ "round": 2,
+ "status": "in_progress",
+ "stop_reason": "مشاهده o1 (دسترسی ناشناس خواندن) روی همه گیت‌های anonymous اعمال و گیت‌های باز بازرسی شد؛ CVE-2024-23897 به high ارتقا یافت، CVE-2017-1000353 به‌دلیل تضاد بازه‌های KB قابل rule-out قطعی نیست و برای سه مورد باز (فعال بودن CLI، WebSocket CLI، پروتکل remoting) چک تحلیلی تعریف شد — بقیه موارد قابل تصمیم‌گیری بسته شده‌اند.",
+ "assets": [
+  {
+   "input": "profile:input_text",
+   "product": "Jenkins",
+   "version": "2.441",
+   "cpe": "cpe:2.3:a:jenkins:jenkins:2.441:*:*:*:*:*:*:*",
+   "confidence": 0.7
+  }
+ ],
+ "findings": [
+  {
+   "rank": 1,
+   "cve": "CVE-2024-23897",
+   "applicability_label": "high",
+   "applicability": 0.8,
+   "risk": 10.0,
+   "impact": "CISA KEV Catalog [CISA KEV]",
+   "kev": true,
+   "why": "KB version match: 2.441 in <2.442 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2.441 is older than the fixed version 2.426.3, 2.442, 2.440.1",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "the /cli endpoint is enabled (CLI)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:default",
+      "o1"
+     ]
+    },
+    {
+     "text": "anonymous Overall/Read access is granted (anonymous Overall/Read access)",
+     "status": "satisfied",
+     "evidence": [
+      "o1"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "verify on the target: anonymous Overall/Read access is granted (anonymous Overall/Read access)",
+     "expect_if_true": "precondition holds -> CVE applies",
+     "expect_if_false": "precondition fails -> CVE does not apply",
+     "destructive": false
+    },
+    {
+     "action": "بررسی فعال بودن CLI روی HTTP: `curl -s http://TARGET:8080/cli` و در صورت فعال بودن، تست غیرمخرب expandAtFiles با `java -jar jenkins-cli.jar -s http://TARGET:8080/ help \"@/etc/passwd\"` (فقط خواندن فایل بی‌خطر) — یا بررسی پارامتر جاوا `-Dorg.kohsuke.args4j.CmdLineParser=disabled` / غیرفعال‌سازی 'Enabl",
+     "expect_if_true": "CLI فعال و expandAtFiles باز است → خواندن دلخواه فایل‌ها بدون احرازهویت و زنجیره RCE (KEV) تأیید می‌شود؛ فوراً به 2.442/2.426.3 ارتقا یا CLI غیرفعال شود",
+     "expect_if_false": "پیام 'You must enable the CLI over HTTP' یا خطای non-interactive → بردار حمله CLI بسته است؛ CVE-2024-23897 و CVE-2024-23898 عملاً بی‌اثر (پیش‌نیاز refuted)",
+     "destructive": false
+    },
+    {
+     "action": "بررسی فعال بودن endpoint CLI و قابلیت expandAtFiles: `curl -s -o /dev/null -w '%{http_code}' http://TARGET:8080/jnlpCliArgs` و `java -jar jenkins-cli.jar -s http://TARGET:8080/ help` (بدون احراز هویت)؛ در صورت امکان مقدار `-Djenkins.cli2.ExpandAtFiles=false` / خط فرمان سرویس (`systemctl cat jenkins`",
+     "expect_if_true": "پاسخ 200/خروجی CLI بدون لاگین → endpoint CLI باز است و با توجه به 2.441 (داخل بازه NVD/GHSA) و دسترسی ناشناس (o1)، CVE-2024-23897 قابل بهره‌برداری قطعی است (باید فوری به 2.442/2.426.3 ارتقا و غیرفعال‌",
+     "expect_if_false": "پاسخ 403/404 یا غیرفعال بودن CLI → گیت 'cli' رد (refuted) می‌شود و ریسک این CVE به‌طور چشمگیری کاهش می‌یابد.",
+     "destructive": false
+    }
+   ],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-23897",
+     "chunk_id": "jenkins:CVE-2024-23897::nvd::3ca4e956",
+     "supports": "KB version match"
+    },
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-6f9g-cxwr-q5jr",
+     "chunk_id": "jenkins:CVE-2024-23897::github_ghsa::5f58f46f",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "jenkins:CVE-2024-23897::cisa_kev::7947132c",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-23897",
+     "chunk_id": "jenkins:CVE-2024-23897::cve_program::50db8b14",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "cve": "CVE-2024-43044",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 9.0,
+   "impact": "CVE-2024-43044",
+   "kev": false,
+   "why": "KB version match: 2.441 in <2.452.4 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2.441 is older than the fixed version 3206.3208, 3248.3250, 3256.3258",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "anonymous Overall/Read access is granted (anonymous Overall/Read access)",
+     "status": "satisfied",
+     "evidence": [
+      "o1"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "verify on the target: anonymous Overall/Read access is granted (anonymous Overall/Read access)",
+     "expect_if_true": "precondition holds -> CVE applies",
+     "expect_if_false": "precondition fails -> CVE does not apply",
+     "destructive": false
+    }
+   ],
+   "sources": [
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-h856-ffvv-xvr4",
+     "chunk_id": "jenkins:CVE-2024-43044::github_ghsa::99ddd958",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-43044",
+     "chunk_id": "jenkins:CVE-2024-43044::nvd::7897d935",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-43044",
+     "chunk_id": "jenkins:CVE-2024-43044::cve_program::37ec2f1d",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "cve": "CVE-2026-84650",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "CVE-2026-84650",
+   "kev": false,
+   "why": "KB version match: 2.441 in <=2.579 (jenkins_security) | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2.441 falls inside the affected range <=2.579 [jenkins_security]; <=2.568.2 [jenkins_security]; <2.568.3 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "anonymous Overall/Read access is granted (anonymous Overall/Read access)",
+     "status": "satisfied",
+     "evidence": [
+      "o1"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "verify on the target: anonymous Overall/Read access is granted (anonymous Overall/Read access)",
+     "expect_if_true": "precondition holds -> CVE applies",
+     "expect_if_false": "precondition fails -> CVE does not apply",
+     "destructive": false
+    }
+   ],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-84650",
+     "chunk_id": "jenkins:CVE-2026-84650::nvd::4372cf54",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-84650",
+     "chunk_id": "jenkins:CVE-2026-84650::cve_program::49764ff2",
+     "supports": "KB version match"
+    },
+    {
+     "source": "jenkins_security",
+     "url": "https://www.jenkins.io/security/advisory/2026-09-02/",
+     "chunk_id": "jenkins:CVE-2026-84650::jenkins_security::a524c5aa",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 4,
+   "cve": "CVE-2026-84648",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "Jenkins Security Advisory 2026-09-02",
+   "kev": false,
+   "why": "KB version match: 2.441 in <=2.579 (jenkins_security) | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2.441 falls inside the affected range <=2.579 [jenkins_security]; <=2.568.2 [jenkins_security]; <2.568.3 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "anonymous Overall/Read access is granted (anonymous Overall/Read access)",
+     "status": "satisfied",
+     "evidence": [
+      "o1"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "verify on the target: anonymous Overall/Read access is granted (anonymous Overall/Read access)",
+     "expect_if_true": "precondition holds -> CVE applies",
+     "expect_if_false": "precondition fails -> CVE does not apply",
+     "destructive": false
+    }
+   ],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-84648",
+     "chunk_id": "jenkins:CVE-2026-84648::nvd::ec0d754c",
+     "supports": "KB version match"
+    },
+    {
+     "source": "jenkins_security",
+     "url": "https://www.jenkins.io/security/advisory/2026-09-02/",
+     "chunk_id": "jenkins:CVE-2026-84648::jenkins_security::a524c5aa",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-84648",
+     "chunk_id": "jenkins:CVE-2026-84648::cve_program::48b4c789",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 5,
+   "cve": "CVE-2026-84645",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "Jenkins Security Advisory 2026-09-02",
+   "kev": false,
+   "why": "KB version match: 2.441 in <=2.579 (jenkins_security) | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2.441 falls inside the affected range <=2.579 [jenkins_security]; <=2.568.2 [jenkins_security]; <2.568.3 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "anonymous Overall/Read access is granted (anonymous Overall/Read access)",
+     "status": "satisfied",
+     "evidence": [
+      "o1"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "verify on the target: anonymous Overall/Read access is granted (anonymous Overall/Read access)",
+     "expect_if_true": "precondition holds -> CVE applies",
+     "expect_if_false": "precondition fails -> CVE does not apply",
+     "destructive": false
+    }
+   ],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-84645",
+     "chunk_id": "jenkins:CVE-2026-84645::nvd::0cb8a837",
+     "supports": "KB version match"
+    },
+    {
+     "source": "jenkins_security",
+     "url": "https://www.jenkins.io/security/advisory/2026-09-02/",
+     "chunk_id": "jenkins:CVE-2026-84645::jenkins_security::a524c5aa",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-84645",
+     "chunk_id": "jenkins:CVE-2026-84645::cve_program::639b03b5",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 6,
+   "cve": "CVE-2026-53435",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "CVE-2026-53435",
+   "kev": false,
+   "why": "KB version match: 2.441 in <2.555.3 (nvd) | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2.441 is older than the fixed version 2.555.3, 2.568",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "anonymous Overall/Read access is granted (anonymous Overall/Read access)",
+     "status": "satisfied",
+     "evidence": [
+      "o1"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "verify on the target: anonymous Overall/Read access is granted (anonymous Overall/Read access)",
+     "expect_if_true": "precondition holds -> CVE applies",
+     "expect_if_false": "precondition fails -> CVE does not apply",
+     "destructive": false
+    }
+   ],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-53435",
+     "chunk_id": "jenkins:CVE-2026-53435::nvd::67c3cc5d",
+     "supports": "KB version match"
+    },
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-g2xq-2v27-4rh3",
+     "chunk_id": "jenkins:CVE-2026-53435::github_ghsa::a9a88714",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-53435",
+     "chunk_id": "jenkins:CVE-2026-53435::cve_program::27c6e293",
+     "supports": "KB version match"
+    },
+    {
+     "source": "jenkins_security",
+     "url": "https://www.jenkins.io/security/advisory/2026-06-10/",
+     "chunk_id": "jenkins:CVE-2026-53435::jenkins_security::37223fa4",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 7,
+   "cve": "CVE-2026-33001",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "CVE-2026-33001",
+   "kev": false,
+   "why": "KB version match: 2.441 in <=2.554 (github_ghsa) | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2.441 is older than the fixed version 2.555",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "anonymous Overall/Read access is granted (anonymous Overall/Read access)",
+     "status": "satisfied",
+     "evidence": [
+      "o1"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "verify on the target: anonymous Overall/Read access is granted (anonymous Overall/Read access)",
+     "expect_if_true": "precondition holds -> CVE applies",
+     "expect_if_false": "precondition fails -> CVE does not apply",
+     "destructive": false
+    }
+   ],
+   "sources": [
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-r6qv-frpc-q66c",
+     "chunk_id": "jenkins:CVE-2026-33001::github_ghsa::15a239e5",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-33001",
+     "chunk_id": "jenkins:CVE-2026-33001::nvd::56230e71",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-33001",
+     "chunk_id": "jenkins:CVE-2026-33001::cve_program::943281de",
+     "supports": "KB version match"
+    },
+    {
+     "source": "jenkins_security",
+     "url": "https://www.jenkins.io/security/advisory/2026-03-18/",
+     "chunk_id": "jenkins:CVE-2026-33001::jenkins_security::34aab402",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 8,
+   "cve": "CVE-2026-117624",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "CVE-2026-117624",
+   "kev": false,
+   "why": "KB version match: 2.441 in <2.580.2 (nvd) | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2.441 falls inside the affected range <2.580.2 [nvd]; <2.588 [nvd]; <=2.587 [jenkins_security]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "anonymous Overall/Read access is granted (anonymous Overall/Read access)",
+     "status": "satisfied",
+     "evidence": [
+      "o1"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "verify on the target: anonymous Overall/Read access is granted (anonymous Overall/Read access)",
+     "expect_if_true": "precondition holds -> CVE applies",
+     "expect_if_false": "precondition fails -> CVE does not apply",
+     "destructive": false
+    }
+   ],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-117624",
+     "chunk_id": "jenkins:CVE-2026-117624::nvd::f5823883",
+     "supports": "KB version match"
+    },
+    {
+     "source": "jenkins_security",
+     "url": "https://www.jenkins.io/security/advisory/2026-10-28/",
+     "chunk_id": "jenkins:CVE-2026-117624::jenkins_security::b585d2d4",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-117624",
+     "chunk_id": "jenkins:CVE-2026-117624::cve_program::64b502e2",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 9,
+   "cve": "CVE-2026-117620",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "Jenkins Security Advisory 2026-10-28",
+   "kev": false,
+   "why": "KB version match: 2.441 in <=2.587 (jenkins_security) | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2.441 falls inside the affected range <=2.587 [jenkins_security]; <=2.580.1 [jenkins_security]; <2.580.2 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "anonymous Overall/Read access is granted (anonymous Overall/Read access)",
+     "status": "satisfied",
+     "evidence": [
+      "o1"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "verify on the target: anonymous Overall/Read access is granted (anonymous Overall/Read access)",
+     "expect_if_true": "precondition holds -> CVE applies",
+     "expect_if_false": "precondition fails -> CVE does not apply",
+     "destructive": false
+    }
+   ],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-117620",
+     "chunk_id": "jenkins:CVE-2026-117620::nvd::92f824d1",
+     "supports": "KB version match"
+    },
+    {
+     "source": "jenkins_security",
+     "url": "https://www.jenkins.io/security/advisory/2026-10-28/",
+     "chunk_id": "jenkins:CVE-2026-117620::jenkins_security::b585d2d4",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-117620",
+     "chunk_id": "jenkins:CVE-2026-117620::cve_program::8e4c921b",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 10,
+   "cve": "CVE-2026-117616",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "CVE-2026-117616",
+   "kev": false,
+   "why": "KB version match: 2.441 in <2.580.2 (nvd) | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2.441 falls inside the affected range <2.580.2 [nvd]; <2.588 [nvd]; <=2.587 [jenkins_security]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "anonymous Overall/Read access is granted (anonymous Overall/Read access)",
+     "status": "satisfied",
+     "evidence": [
+      "o1"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "verify on the target: anonymous Overall/Read access is granted (anonymous Overall/Read access)",
+     "expect_if_true": "precondition holds -> CVE applies",
+     "expect_if_false": "precondition fails -> CVE does not apply",
+     "destructive": false
+    }
+   ],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-117616",
+     "chunk_id": "jenkins:CVE-2026-117616::nvd::0a6bb8ee",
+     "supports": "KB version match"
+    },
+    {
+     "source": "jenkins_security",
+     "url": "https://www.jenkins.io/security/advisory/2026-10-28/",
+     "chunk_id": "jenkins:CVE-2026-117616::jenkins_security::b585d2d4",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-117616",
+     "chunk_id": "jenkins:CVE-2026-117616::cve_program::285e64c9",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 11,
+   "cve": "CVE-2026-117614",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "CVE-2026-117614",
+   "kev": false,
+   "why": "KB version match: 2.441 in <2.580.2 (nvd) | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2.441 falls inside the affected range <2.580.2 [nvd]; <2.588 [nvd]; <=2.587 [jenkins_security]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "anonymous Overall/Read access is granted (anonymous Overall/Read access)",
+     "status": "satisfied",
+     "evidence": [
+      "o1"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "verify on the target: anonymous Overall/Read access is granted (anonymous Overall/Read access)",
+     "expect_if_true": "precondition holds -> CVE applies",
+     "expect_if_false": "precondition fails -> CVE does not apply",
+     "destructive": false
+    }
+   ],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-117614",
+     "chunk_id": "jenkins:CVE-2026-117614::nvd::b4d7aa34",
+     "supports": "KB version match"
+    },
+    {
+     "source": "jenkins_security",
+     "url": "https://www.jenkins.io/security/advisory/2026-10-28/",
+     "chunk_id": "jenkins:CVE-2026-117614::jenkins_security::b585d2d4",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-117614",
+     "chunk_id": "jenkins:CVE-2026-117614::cve_program::0bbe0885",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 12,
+   "cve": "CVE-2026-117612",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "CVE-2026-117612",
+   "kev": false,
+   "why": "KB version match: 2.441 in <2.580.2 (nvd) | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2.441 falls inside the affected range <2.580.2 [nvd]; <2.588 [nvd]; <=2.587 [jenkins_security]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "anonymous Overall/Read access is granted (anonymous Overall/Read access)",
+     "status": "satisfied",
+     "evidence": [
+      "o1"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "verify on the target: anonymous Overall/Read access is granted (anonymous Overall/Read access)",
+     "expect_if_true": "precondition holds -> CVE applies",
+     "expect_if_false": "precondition fails -> CVE does not apply",
+     "destructive": false
+    }
+   ],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-117612",
+     "chunk_id": "jenkins:CVE-2026-117612::nvd::b6c472f1",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-117612",
+     "chunk_id": "jenkins:CVE-2026-117612::cve_program::dd6ac4a3",
+     "supports": "KB version match"
+    },
+    {
+     "source": "jenkins_security",
+     "url": "https://www.jenkins.io/security/advisory/2026-10-28/",
+     "chunk_id": "jenkins:CVE-2026-117612::jenkins_security::b585d2d4",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 13,
+   "cve": "CVE-2024-23898",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "CVE-2024-23898",
+   "kev": false,
+   "why": "Jenkins 2.217 تا 2.441 (موجود در 2.441) اعتبارسنجی Origin را روی endpoint WebSocket کلی انجام نمی‌دهد → cross-site WebSocket hijacking و اجرای دستورات CLI روی کنترلر. نسخه 2.441 دقیقاً در بازه NVD (>=2.217,<=2.441) است؛ رفع در 2.442 / 2.426.3 | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2.441 is older than the fixed version 2.426.3, 2.442",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "the /cli endpoint is enabled (CLI)",
+     "status": "satisfied",
+     "evidence": [
+      "profile:default",
+      "o1"
+     ]
+    },
+    {
+     "text": "anonymous Overall/Read access is granted (anonymous Overall/Read access)",
+     "status": "satisfied",
+     "evidence": [
+      "o1"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "بررسی فعال بودن endpoint CLI: GET /cli و بررسی پیام 'You must enable the CLI over HTTP'; همچنین بررسی Jetty version در /manage",
+     "expect_if_true": "CLI over HTTP/WebSocket فعال است و CVE-2024-23898 قابل بهره‌برداری (با تعامل کاربر احرازهویت‌شده)",
+     "expect_if_false": "CLI غیرفعال است؛ CVE-2024-23898 و CVE-2024-23897 بی‌اثر می‌شوند",
+     "destructive": false
+    },
+    {
+     "action": "تست اعتبارسنجی Origin: ارسال درخواست WebSocket به /cli?protocol=... با هدر Origin دلخواه (مثلاً https://evil.example) و بررسی پاسخ",
+     "expect_if_true": "عدم اعتبارسنجی Origin → آسیب‌پذیری تأیید می‌شود",
+     "expect_if_false": "درخواست‌های با Origin نامعتبر رد می‌شوند → پچ/محافظت اعمال شده",
+     "destructive": false
+    },
+    {
+     "action": "بررسی endpoint WebSocket کلاینت: `curl -i -N -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' -H 'Origin: http://evil.example' http://TARGET:8080/cli` و بررسی نسخه Jetty در `systemctl cat jenkins` / کتابخانه‌های WEB-INF.",
+     "expect_if_true": "پاسخ 101 Switching Protocols → endpoint CLI WebSocket فعال است؛ با توجه به بازه NVD (2.217 تا 2.441) CVE-2024-23898 تأیید می‌شود (نیازمند نشست کاربر احراز هویت‌شده در مرورگر برای CSWSH).",
+     "expect_if_false": "پاسخ 404/400 یا عدم پشتیبانی Jetty از این endpoint → گیت مربوطه رد و CVE-2024-23898 عملاً غیرقابل بهره‌برداری است.",
+     "destructive": false
+    }
+   ],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-23898",
+     "chunk_id": "jenkins:CVE-2024-23898::nvd::45a2392a",
+     "supports": "بازه >=2.217,<=2.441 و نبود اعتبارسنجی Origin در CLI WebSocket"
+    },
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-53ph-2r2x-vqw8",
+     "chunk_id": "jenkins:CVE-2024-23898::github_ghsa::90e56e29",
+     "supports": "شرح CSWSH و وابستگی به احرازهویت پیش‌فرض وب"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-23898",
+     "chunk_id": "jenkins:CVE-2024-23898::cve_program::5561c3fa",
+     "supports": "تأیید رسمی CVE و بازه نسخه"
+    }
+   ]
+  },
+  {
+   "rank": 14,
+   "cve": "CVE-2017-1000353",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "risk": 10.0,
+   "impact": "CISA KEV Catalog [CISA KEV]",
+   "kev": true,
+   "why": "KB version match: precise ranges (nvd) do not cover 2.441, but cve_program lists affected versions as unspecified -> vendor/collector ranges conflict | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2.441 falls inside the affected range <=2.56 [nvd]; <=2.46.1 [nvd]; all [cve_program]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "anonymous Overall/Read access is granted (anonymous Overall/Read access)",
+     "status": "satisfied",
+     "evidence": [
+      "o1"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "verify on the target: anonymous Overall/Read access is granted (anonymous Overall/Read access)",
+     "expect_if_true": "precondition holds -> CVE applies",
+     "expect_if_false": "precondition fails -> CVE does not apply",
+     "destructive": false
+    },
+    {
+     "action": "تأیید غیرفعال بودن پروتکل remoting-based CLI: `java -jar jenkins-cli.jar -s http://TARGET:8080/ -noHttpCLI? ` به‌جای آن: تلاش برای `java -jar jenkins-cli.jar -s http://TARGET:8080/ -remoting help` و بررسی لاگ Jenkins برای پیام «remoting-based CLI protocol is disabled»؛ همچنین بررسی پلاگین‌های نصب‌شد",
+     "expect_if_true": "اگر پروتکل remoting پاسخ دهد (نه پیام غیرفعال بودن)، CVE-2017-1000353 باید از حالت uncertain خارج و فعال تلقی شود (KEV، CVSS 9.8).",
+     "expect_if_false": "پیام «Remoting-based CLI protocol is disabled/deprecated» → گیت پروتکل رد می‌شود و این CVE با reason_key precondition_refuted کنار گذاشته خواهد شد (بازه NVD هم 2.441 را پوشش نمی‌دهد).",
+     "destructive": false
+    }
+   ],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2017-1000353",
+     "chunk_id": "jenkins:CVE-2017-1000353::nvd::770c003b",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "jenkins:CVE-2017-1000353::cisa_kev::7947132c",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2017-1000353",
+     "chunk_id": "jenkins:CVE-2017-1000353::cve_program::afe21ec4",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 15,
+   "cve": "CVE-2026-117618",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.1,
+   "impact": "Jenkins Security Advisory 2026-10-28",
+   "kev": false,
+   "why": "KB version match: 2.441 in <=2.587 (jenkins_security) | applicability: | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2.441 falls inside the affected range <=2.587 [jenkins_security]; <=2.580.1 [jenkins_security]; <2.580.2 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    },
+    {
+     "text": "anonymous Overall/Read access is granted (anonymous Overall/Read access)",
+     "status": "satisfied",
+     "evidence": [
+      "o1"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "verify on the target: anonymous Overall/Read access is granted (anonymous Overall/Read access)",
+     "expect_if_true": "precondition holds -> CVE applies",
+     "expect_if_false": "precondition fails -> CVE does not apply",
+     "destructive": false
+    }
+   ],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-117618",
+     "chunk_id": "jenkins:CVE-2026-117618::nvd::e357f108",
+     "supports": "KB version match"
+    },
+    {
+     "source": "jenkins_security",
+     "url": "https://www.jenkins.io/security/advisory/2026-10-28/",
+     "chunk_id": "jenkins:CVE-2026-117618::jenkins_security::b585d2d4",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-117618",
+     "chunk_id": "jenkins:CVE-2026-117618::cve_program::b1adb23e",
+     "supports": "KB version match"
+    }
+   ]
+  }
+ ],
+ "ruled_out": [
+  {
+   "cve": "CVE-2023-27898",
+   "reason": "2.441 outside all trusted ranges (cve_program, github_ghsa, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2012-4438",
+   "reason": "2.441 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-2608",
+   "reason": "2.441 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-10384",
+   "reason": "2.441 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-43496",
+   "reason": "2.441 outside all trusted ranges (github_ghsa, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-1003049",
+   "reason": "2.441 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-43497",
+   "reason": "2.441 outside all trusted ranges (github_ghsa, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-43498",
+   "reason": "2.441 outside all trusted ranges (github_ghsa, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-35141",
+   "reason": "2.441 outside all trusted ranges (github_ghsa, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-43495",
+   "reason": "2.441 outside all trusted ranges (github_ghsa, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2012-0785",
+   "reason": "2.441 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-10353",
+   "reason": "2.441 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-28165",
+   "reason": "2.441 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-43859",
+   "reason": "2.441 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-2048",
+   "reason": "2.441 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-27900",
+   "reason": "2.441 outside all trusted ranges (github_ghsa, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-27901",
+   "reason": "2.441 outside all trusted ranges (github_ghsa, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-36478",
+   "reason": "2.441 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-1003003",
+   "reason": "2.441 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-1003004",
+   "reason": "2.441 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-27899",
+   "reason": "2.441 outside all trusted ranges (github_ghsa, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-10352",
+   "reason": "2.441 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2012-4439",
+   "reason": "2.441 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2012-4440",
+   "reason": "2.441 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2012-4441",
+   "reason": "2.441 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-2601",
+   "reason": "2.441 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-2599",
+   "reason": "2.441 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-2610",
+   "reason": "2.441 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-2612",
+   "reason": "2.441 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-2613",
+   "reason": "2.441 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-1003050",
+   "reason": "2.441 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-10401",
+   "reason": "2.441 outside all trusted ranges (cve_program, github_ghsa, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-10402",
+   "reason": "2.441 outside all trusted ranges (cve_program, github_ghsa, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-10403",
+   "reason": "2.441 outside all trusted ranges (cve_program, github_ghsa, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-10404",
+   "reason": "2.441 outside all trusted ranges (cve_program, github_ghsa, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-10405",
+   "reason": "2.441 outside all trusted ranges (cve_program, github_ghsa, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2021-21615",
+   "reason": "2.441 outside all trusted ranges (cve_program, github_ghsa, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-27904",
+   "reason": "2.441 outside all trusted ranges (github_ghsa, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-10383",
+   "reason": "2.441 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-10406",
+   "reason": "2.441 outside all trusted ranges (cve_program, github_ghsa, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-27903",
+   "reason": "2.441 outside all trusted ranges (github_ghsa, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-2598",
+   "reason": "2.441 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-2600",
+   "reason": "2.441 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-2604",
+   "reason": "2.441 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-2606",
+   "reason": "2.441 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-2609",
+   "reason": "2.441 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-2611",
+   "reason": "2.441 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2019-10354",
+   "reason": "2.441 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-27902",
+   "reason": "2.441 outside all trusted ranges (github_ghsa, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-43494",
+   "reason": "2.441 outside all trusted ranges (github_ghsa, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-2607",
+   "reason": "2.441 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-2602",
+   "reason": "2.441 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2017-2603",
+   "reason": "2.441 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-64134",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-64137",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-64139",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-64140",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-64142",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-64143",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-64145",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-64147",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-64148",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2025-64150",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-33004",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-42521",
+   "reason": "2.441 not in the explicit version list (cve_program)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-42523",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-48919",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-48923",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-48924",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-48925",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-48927",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-57288",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-57296",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-57301",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-57302",
+   "reason": "2.441 outside all trusted ranges (cve_program, jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-57303",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-57305",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-70433",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-70435",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-70436",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-70439",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-70440",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-70441",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-70444",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-70445",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-70447",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-70448",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-84664",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-84665",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-84667",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-84669",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2026-92141",
+   "reason": "2.441 outside all trusted ranges (jenkins_security)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  }
+ ],
+ "changes": [
+  {
+   "cve": "CVE-2026-84650",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 4,
+   "to_rank": 3
+  },
+  {
+   "cve": "CVE-2026-84648",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 5,
+   "to_rank": 4
+  },
+  {
+   "cve": "CVE-2026-84645",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 6,
+   "to_rank": 5
+  },
+  {
+   "cve": "CVE-2026-53435",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 7,
+   "to_rank": 6
+  },
+  {
+   "cve": "CVE-2026-33001",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 8,
+   "to_rank": 7
+  },
+  {
+   "cve": "CVE-2026-117624",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 9,
+   "to_rank": 8
+  },
+  {
+   "cve": "CVE-2026-117620",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 10,
+   "to_rank": 9
+  },
+  {
+   "cve": "CVE-2026-117616",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 11,
+   "to_rank": 10
+  },
+  {
+   "cve": "CVE-2026-117614",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 12,
+   "to_rank": 11
+  },
+  {
+   "cve": "CVE-2026-117612",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 13,
+   "to_rank": 12
+  },
+  {
+   "cve": "CVE-2024-23898",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 3,
+   "to_rank": 13
+  },
+  {
+   "cve": "CVE-2026-117617",
+   "reason": "moved to ruled_out (other)",
+   "from_rank": 16
+  },
+  {
+   "cve": "CVE-2023-44487",
+   "reason": "moved to ruled_out (other)",
+   "from_rank": 17
+  }
+ ],
+ "contradictions": [],
+ "notes": [
+  "add_finding CVE-2024-23898: precondition token 'cli' is engine-owned - rejected; call derive_advisory_gates([\"CVE-2024-23898\"]) and settle the returned gate with apply_updates",
+  "add_finding CVE-2024-23898: precondition token 'anonymous' is engine-owned - rejected; call derive_advisory_gates([\"CVE-2024-23898\"]) and settle the returned gate with apply_updates",
+  "نسخه از هدر X-Jenkins: 2.441 (و X-Hudson: 1.395) روی پورت 8080 تأیید شده؛ 2.441 آخرین نسخه قبل از رفع CVE-2024-23897/23898 است (رفع در 2.442 و LTS 2.426.3).",
+  "تعارض منبع: GHSA-6f9g-cxwr-q5jr بازه را '>2.441' نشان می‌دهد اما متن GHSA و NVD/cve_program صراحتاً '2.441 and earlier' را پوشش می‌دهند → 2.441 آلوده در نظر گرفته می‌شود.",
+  "CVE-2024-23896 / 23899 / 23900 / 23901 در پایگاه دانش این محصول وجود ندارند؛ طبق سیاست KB ارجاع داده نمی‌شوند.",
+  "پروفایل فعلی هیچ شواهدی درباره فعال/غیرفعال بودن CLI روی HTTP، تنظیمات احرازهویت (Anonymous/Authorization) یا اتصال Agentها ندارد؛ همه گیت‌های config 'unknown' باقی می‌مانند تا تحلیلگر بررسی کند.",
+  "o1: در Configure Global Security گزینه Allow anonymous read access فعال است (دسترسی ناشناس خواندن تأیید شد). این فقط دسترسی ناشناس را تأیید می‌کند و به‌تنهایی ثابت نمی‌کند که endpoint CLI یا پروتکل remoting/Java-serialization فعال است.",
+  "CVE-2017-1000353: بازه‌های دقیق NVD (<=2.56 و <=2.46.1 LTS) نسخه 2.441 را پوشش نمی‌دهند؛ تنها منبع 'all [cve_program]' است که مبهم/واضحاً عام است. پروتکل remoting-based CLI در Jenkins 2.441 به‌صورت پیش‌فرض غیرفعال است.",
+  "CVE-2024-23897: منبع رسمی NVD و GHSA هر دو 'Jenkins 2.441 and earlier' را پوشش می‌دهند (نسخه نصب‌شده دقیقاً مرز بالایی بازه است)؛ تضاد منبعی به نفع تأثیرپذیری است.",
+  "CVE-2024-23898: NVD بازه >=2.217,<=2.441 را تأیید می‌کند؛ نیازمند آن است که endpoint CLI WebSocket روی Jetty پشتیبانی‌کننده فعال باشد و کاربر احراز هویت‌شده در مرورگر نشسته باشد."
+ ],
+ "usage": {
+  "tool_calls": 27,
+  "tokens": 197901,
+  "seconds": 54.5
+ }
+}

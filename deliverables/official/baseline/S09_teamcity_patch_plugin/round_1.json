@@ -1,0 +1,1093 @@
+{
+ "scenario": "S09_teamcity_patch_plugin",
+ "round": 1,
+ "status": "in_progress",
+ "stop_reason": "",
+ "assets": [
+  {
+   "input": "profile:input_text",
+   "product": "JetBrains TeamCity",
+   "version": "2023.11.3",
+   "cpe": "cpe:2.3:a:jetbrains:teamcity:2023.11.3:*:*:*:*:*:*:*",
+   "confidence": 0.7
+  }
+ ],
+ "findings": [
+  {
+   "rank": 1,
+   "cve": "CVE-2026-63077",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 10.0,
+   "impact": "CISA KEV Catalog [CISA KEV]",
+   "kev": true,
+   "why": "KB version match: 2023.11.3 in <2025.11.7 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2023.11.3 falls inside the affected range <2025.11.7 [nvd]; >=2026.1,<2026.1.3 [nvd]; = 0 [cve_program]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-63077",
+     "chunk_id": "teamcity:CVE-2026-63077::nvd::5a1ef018",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-63077",
+     "chunk_id": "teamcity:CVE-2026-63077::cve_program::156814bd",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "teamcity:CVE-2026-63077::cisa_kev::7947132c",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "cve": "CVE-2024-27198",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 10.0,
+   "impact": "CVE-2024-27198 [CISA KEV]",
+   "kev": true,
+   "why": "KB version match: 2023.11.3 in <2023.11.4 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2023.11.3 falls inside the affected range = 0 [cve_program]; <2023.11.4 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-27198",
+     "chunk_id": "teamcity:CVE-2024-27198::cve_program::94b2f50c",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-27198",
+     "chunk_id": "teamcity:CVE-2024-27198::nvd::0e0aa47d",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "teamcity:CVE-2024-27198::cisa_kev::7947132c",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "cve": "CVE-2026-65906",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "CVE-2026-65906",
+   "kev": false,
+   "why": "KB version match: 2023.11.3 in <2025.11.6 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2023.11.3 falls inside the affected range <2025.11.6 [nvd]; >=2026.1,<2026.1.2 [nvd]; = 0 [cve_program]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-65906",
+     "chunk_id": "teamcity:CVE-2026-65906::nvd::f4bb5904",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-65906",
+     "chunk_id": "teamcity:CVE-2026-65906::cve_program::b93681d0",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 4,
+   "cve": "CVE-2026-59793",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "CVE-2026-59793",
+   "kev": false,
+   "why": "KB version match: 2023.11.3 in <2026.1.2 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2023.11.3 falls inside the affected range <2026.1.2 [nvd]; = 0 [cve_program]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-59793",
+     "chunk_id": "teamcity:CVE-2026-59793::nvd::4724feaf",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-59793",
+     "chunk_id": "teamcity:CVE-2026-59793::cve_program::4c6da56a",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 5,
+   "cve": "CVE-2026-106218",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "CVE-2026-106218",
+   "kev": false,
+   "why": "KB version match: 2023.11.3 in <2025.11.7 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2023.11.3 falls inside the affected range = 0 [cve_program]; <2025.11.7 [nvd]; >=2026.1.1,<2026.1.3 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-106218",
+     "chunk_id": "teamcity:CVE-2026-106218::cve_program::2ba638d3",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-106218",
+     "chunk_id": "teamcity:CVE-2026-106218::nvd::ee30fb43",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 6,
+   "cve": "CVE-2026-100254",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "CVE-2026-100254",
+   "kev": false,
+   "why": "KB version match: 2023.11.3 in <2025.11.8 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2023.11.3 falls inside the affected range = 0 [cve_program]; <2025.11.8 [nvd]; >=2026.1,<2026.1.4 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-100254",
+     "chunk_id": "teamcity:CVE-2026-100254::cve_program::df48b9be",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-100254",
+     "chunk_id": "teamcity:CVE-2026-100254::nvd::64c5815c",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 7,
+   "cve": "CVE-2026-100253",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.8,
+   "impact": "CVE-2026-100253",
+   "kev": false,
+   "why": "KB version match: 2023.11.3 in <2025.11.8 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2023.11.3 falls inside the affected range <2025.11.8 [nvd]; >=2026.1,<2026.1.4 [nvd]; = 0 [cve_program]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-100253",
+     "chunk_id": "teamcity:CVE-2026-100253::nvd::6d794bc9",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-100253",
+     "chunk_id": "teamcity:CVE-2026-100253::cve_program::798a8f19",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 8,
+   "cve": "CVE-2026-44413",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.2,
+   "impact": "CVE-2026-44413",
+   "kev": false,
+   "why": "KB version match: 2023.11.3 in <2025.11.5 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2023.11.3 falls inside the affected range = 0 [cve_program]; <2025.11.5 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-44413",
+     "chunk_id": "teamcity:CVE-2026-44413::cve_program::56779d8b",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-44413",
+     "chunk_id": "teamcity:CVE-2026-44413::nvd::730d4e40",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 9,
+   "cve": "CVE-2026-59796",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.1,
+   "impact": "CVE-2026-59796",
+   "kev": false,
+   "why": "KB version match: 2023.11.3 in <2026.1.2 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2023.11.3 falls inside the affected range = 0 [cve_program]; <2026.1.2 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-59796",
+     "chunk_id": "teamcity:CVE-2026-59796::cve_program::bec4179c",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-59796",
+     "chunk_id": "teamcity:CVE-2026-59796::nvd::3ea4f463",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 10,
+   "cve": "CVE-2026-59795",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.1,
+   "impact": "CVE-2026-59795",
+   "kev": false,
+   "why": "KB version match: 2023.11.3 in <2026.1.2 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2023.11.3 falls inside the affected range = 0 [cve_program]; <2026.1.2 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-59795",
+     "chunk_id": "teamcity:CVE-2026-59795::cve_program::0c026abb",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-59795",
+     "chunk_id": "teamcity:CVE-2026-59795::nvd::765846a0",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 11,
+   "cve": "CVE-2026-111094",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.1,
+   "impact": "CVE-2026-111094",
+   "kev": false,
+   "why": "KB version match: 2023.11.3 in <2025.11.8 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2023.11.3 falls inside the affected range = 0 [cve_program]; <2025.11.8 [nvd]; >=2026.1,<2026.1.4 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-111094",
+     "chunk_id": "teamcity:CVE-2026-111094::cve_program::1e0b6abc",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-111094",
+     "chunk_id": "teamcity:CVE-2026-111094::nvd::5ec2a884",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 12,
+   "cve": "CVE-2026-100255",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.1,
+   "impact": "CVE-2026-100255",
+   "kev": false,
+   "why": "KB version match: 2023.11.3 in <2025.11.8 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2023.11.3 falls inside the affected range = 0 [cve_program]; <2025.11.8 [nvd]; >=2026.1,<2026.1.4 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-100255",
+     "chunk_id": "teamcity:CVE-2026-100255::cve_program::863deb85",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-100255",
+     "chunk_id": "teamcity:CVE-2026-100255::nvd::624e65a0",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 13,
+   "cve": "CVE-2024-36470",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.1,
+   "impact": "CVE-2024-36470",
+   "kev": false,
+   "why": "KB version match: 2023.11.3 in >=2023.11,<2023.11.5 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2023.11.3 falls inside the affected range = 0 [cve_program]; <2022.04.7 [nvd]; >=2022.10,<2022.10.6 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-36470",
+     "chunk_id": "teamcity:CVE-2024-36470::cve_program::f5886aed",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-36470",
+     "chunk_id": "teamcity:CVE-2024-36470::nvd::9586099e",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 14,
+   "cve": "CVE-2026-111095",
+   "applicability_label": "medium",
+   "applicability": 0.55,
+   "risk": 8.0,
+   "impact": "CVE-2026-111095",
+   "kev": false,
+   "why": "KB version match: 2023.11.3 in <2025.11.8 (nvd) | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2023.11.3 falls inside the affected range = 0 [cve_program]; <2025.11.8 [nvd]; >=2026.1,<2026.1.4 [nvd]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-111095",
+     "chunk_id": "teamcity:CVE-2026-111095::cve_program::fc87f2be",
+     "supports": "KB version match"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-111095",
+     "chunk_id": "teamcity:CVE-2026-111095::nvd::72f7b22d",
+     "supports": "KB version match"
+    }
+   ]
+  },
+  {
+   "rank": 15,
+   "cve": "CVE-2019-12157",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "risk": 9.8,
+   "impact": "CVE-2019-12157",
+   "kev": false,
+   "why": "KB version match: precise ranges (nvd) do not cover 2023.11.3, but cve_program lists affected versions as unspecified -> vendor/collector ranges conflict | applicability:",
+   "preconditions": [
+    {
+     "text": "running version 2023.11.3 falls inside the affected range <2018.2.5 [nvd]; all [cve_program]",
+     "status": "satisfied",
+     "evidence": [
+      "profile:input_text"
+     ]
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2019-12157",
+     "chunk_id": "teamcity:CVE-2019-12157::nvd::ba38f7b7",
+     "supports": "KB version match"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2019-12157",
+     "chunk_id": "teamcity:CVE-2019-12157::cve_program::9d33f0dc",
+     "supports": "KB version match"
+    }
+   ]
+  }
+ ],
+ "ruled_out": [
+  {
+   "cve": "CVE-2023-42793",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-23917",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-34218",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-46831",
+   "reason": "2023.11.3 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2015-1313",
+   "reason": "2023.11.3 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-44623",
+   "reason": "2023.11.3 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-44624",
+   "reason": "2023.11.3 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-36322",
+   "reason": "2023.11.3 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-48343",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-48344",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-39173",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-35302",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-34227",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-34228",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-24938",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-24942",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-48342",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-34224",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-29927",
+   "reason": "2023.11.3 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-48427",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-48428",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-34220",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-34221",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-34222",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-34225",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-34226",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-34229",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-38061",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-38063",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-38065",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-38066",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-39175",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-41248",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-41249",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-24937",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-36372",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-29928",
+   "reason": "2023.11.3 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-40979",
+   "reason": "2023.11.3 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-34219",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-34223",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-38062",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-38064",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-38067",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-39174",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-50870",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-24936",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-29880",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-36321",
+   "reason": "2023.11.3 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-46830",
+   "reason": "2023.11.3 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-29929",
+   "reason": "2023.11.3 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-41250",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2023-43566",
+   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2024-35300",
+   "reason": "2023.11.3 not in the explicit version list (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-38133",
+   "reason": "2023.11.3 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-44622",
+   "reason": "2023.11.3 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  },
+  {
+   "cve": "CVE-2022-44646",
+   "reason": "2023.11.3 outside all trusted ranges (cve_program, nvd)",
+   "evidence": [
+    "profile:input_text"
+   ],
+   "reason_key": "version_out_of_range"
+  }
+ ],
+ "changes": [
+  {
+   "cve": "CVE-2026-63077",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 0,
+   "to_rank": 1
+  },
+  {
+   "cve": "CVE-2024-27198",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 0,
+   "to_rank": 2
+  },
+  {
+   "cve": "CVE-2026-65906",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 0,
+   "to_rank": 3
+  },
+  {
+   "cve": "CVE-2026-59793",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 0,
+   "to_rank": 4
+  },
+  {
+   "cve": "CVE-2026-106218",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 0,
+   "to_rank": 5
+  },
+  {
+   "cve": "CVE-2026-100254",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 0,
+   "to_rank": 6
+  },
+  {
+   "cve": "CVE-2026-100253",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 0,
+   "to_rank": 7
+  },
+  {
+   "cve": "CVE-2026-44413",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 0,
+   "to_rank": 8
+  },
+  {
+   "cve": "CVE-2026-59796",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 0,
+   "to_rank": 9
+  },
+  {
+   "cve": "CVE-2026-59795",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 0,
+   "to_rank": 10
+  },
+  {
+   "cve": "CVE-2026-111094",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 0,
+   "to_rank": 11
+  },
+  {
+   "cve": "CVE-2026-100255",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 0,
+   "to_rank": 12
+  },
+  {
+   "cve": "CVE-2024-36470",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 0,
+   "to_rank": 13
+  },
+  {
+   "cve": "CVE-2026-111095",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 0,
+   "to_rank": 14
+  },
+  {
+   "cve": "CVE-2019-12157",
+   "reason": "observations changed precondition status; ranking recomputed",
+   "from_rank": 0,
+   "to_rank": 15
+  },
+  {
+   "cve": "CVE-2025-26492",
+   "reason": "moved to ruled_out (other)",
+   "from_rank": 0
+  }
+ ],
+ "contradictions": [],
+ "notes": [],
+ "usage": {
+  "tool_calls": 0,
+  "tokens": 0,
+  "seconds": 0.0
+ }
+}

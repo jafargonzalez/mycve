@@ -1,0 +1,47 @@
+﻿collection: vulnerabilities_v1 | points: 16526
+scrolled: 16526 | distinct CVEs: 7341
+
+-- points per source --
+cve_program               7294
+nvd                       4178
+cisa_kev                  1790
+ubuntu_tracker            1256
+drupal_security            584
+tomcat_security            297
+apache_httpd_security      255
+jenkins_security           192
+github_ghsa                184
+grafana_security           148
+paloalto_security          115
+nginx_security              78
+cert_eu                     75
+joomla_security             39
+openssh_security            15
+fortiguard_psirt            15
+openssh_releasenotes        11
+
+-- records with NO usable version info: 4822 (29.2%)
+
+-- dataset records on disk: 16547 (unreadable 0) --
+cve_program               7294
+nvd                       4178
+cisa_kev                  1790
+ubuntu_tracker            1256
+drupal_security            584
+tomcat_security            297
+apache_httpd_security      255
+jenkins_security           192
+github_ghsa                184
+grafana_security           148
+paloalto_security          115
+nginx_security              78
+cert_eu                     75
+joomla_security             39
+?                           21
+fortiguard_psirt            15
+openssh_security            15
+openssh_releasenotes        11
+
+-- Dense Text length, chars (budget 1700) --
+min 0 | p25 253 | median 474 | p75 672 | p95 1127 | max 1700 | mean 504
+records at the budget cap: 128 (0.8%)

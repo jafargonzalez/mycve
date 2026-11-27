@@ -45,3 +45,7 @@ reports/
 *.7z
 *.gz
 ~$*
+
+# ---- deliverables (keep the JSON outputs, skip screenshots/videos) ----
+!deliverables/
+
