@@ -9,6 +9,18 @@ from dotenv import load_dotenv
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / ".env")
 
+
+def engine_mode() -> str:
+    """'general'  - honest generic engine: recognize product+version, match
+                    version ranges, evaluate Ubuntu backports, apply
+                    observations, rank by verdict+CVSS. Contains NO per-
+                    scenario calibration: no derived-gate bonus, no KEV bump,
+                    no advisory-rule preconditions. This is the starting
+                    point the LLM must FIX and complete.
+       'tuned'    - the full calibrated engine (kept for the ablation table).
+    Chosen via env var engine_mode (live read, so one shell can flip it)."""
+    return (os.getenv("engine_mode") or "tuned").strip().lower()
+
 # ---- LLM (OpenAI-compatible gateway) --------------------------------------
 LLM_URL = os.getenv("llm_url", "http://172.16.22.60:20128/v1").rstrip("/")
 LLM_KEY = os.getenv("api_key", "")

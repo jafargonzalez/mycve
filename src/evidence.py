@@ -55,6 +55,10 @@ class Finding:
     checks: list[dict] = field(default_factory=list)
     sources: list[dict] = field(default_factory=list)
     rank: int = 0
+    # audited LLM override (relabel_finding tool): applied after the formula,
+    # never silently - the note + evidence ids stay in state
+    label_override: str = ""
+    applicability_override: float | None = None
 
     def as_dict(self) -> dict:
         return {"rank": self.rank, "cve": self.cve,

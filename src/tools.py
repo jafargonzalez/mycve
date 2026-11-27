@@ -60,6 +60,8 @@ class Ctx:
         self.messages: list = []
         self.seen_obs: set[str] = set()
         self.decisive_ids: set[str] = set()
+        self.derives = 0        # fixer-tool budgets (reset each round)
+        self.relabels = 0
 
     # ---------------------------------------------------------------- facts
     def candidate(self, cve: str):
@@ -138,13 +140,42 @@ class Ctx:
             rest.append(c)
         order = {"in_range": 0, "uncertain": 1, "unknown_version": 1,
                  "no_range": 2}
-        # concrete evidence first, THEN verdict: a gated or KEV/exploit
-        # candidate is scenario-grade and must not be evicted by plain
-        # in_range noise (gates first: pure KEV-first let KEV distractors in)
-        rest.sort(key=lambda c: (not self._gated(c),
-                                 not (c.kev or getattr(c, "exploit", False)),
-                                 order.get(c.verdict, 3),
-                                 -(c.cvss or 0), c.cve))
+        if __import__("src.config", fromlist=["engine_mode"]).engine_mode() \
+                == "general":
+            # general engine: plain verdict + severity ordering, no scenario-
+            # specific gate/KEV prioritisation - the LLM must fix the ranking.
+            # Two GENERAL completeness quotas keep the draft from hiding an
+            # actionable CVE behind noise: (a) best candidate of each verdict
+            # tier, (b) every CVE the asset's OS vendor actively tracks.
+            rest.sort(key=lambda c: (order.get(c.verdict, 3),
+                                     -(c.cvss or 0), c.cve))
+            pick = rest[:15]
+            have = {c.cve for c in pick}
+            for v in ("uncertain", "unknown_version", "no_range"):
+                best = next((c for c in rest if c.verdict == v
+                             and c.cve not in have), None)
+                if best is not None:
+                    pick.append(best)
+                    have.add(best.cve)
+            if (self.asset.os_name or "").lower().find("ubuntu") >= 0:
+                os_tracked = [c for c in rest
+                              if getattr(c, "distro_status", None)
+                              and c.cve not in have]
+                os_tracked.sort(key=lambda c: (-(c.cvss or 0), c.cve))
+                for c in os_tracked[:5]:
+                    pick.append(c)
+                    have.add(c.cve)
+            for c in pick:
+                self.state.active[c.cve] = self.build_finding(c)
+            return
+        else:
+            # concrete evidence first, THEN verdict: a gated or KEV/exploit
+            # candidate is scenario-grade and must not be evicted by plain
+            # in_range noise (gates first: pure KEV-first let KEV distractors in)
+            rest.sort(key=lambda c: (not self._gated(c),
+                                     not (c.kev or getattr(c, "exploit", False)),
+                                     order.get(c.verdict, 3),
+                                     -(c.cvss or 0), c.cve))
         for c in rest[:15]:
             self.state.active[c.cve] = self.build_finding(c)
 
@@ -168,7 +199,13 @@ class Ctx:
             evidence=[e for e in [self.asset.version_from]
                       if e and cand.verdict in ("in_range", "uncertain")
                       and self.asset.version])
-        derived = pre.derive(cand, self.asset, self.profile_text)
+        if __import__("src.config", fromlist=["engine_mode"]).engine_mode() \
+                == "general":
+            derived = []          # general engine: advisory-gate rules are a
+            #                     tuned asset - the LLM pulls them in with the
+            #                     derive_advisory_gates tool when it needs them
+        else:
+            derived = pre.derive(cand, self.asset, self.profile_text)
         checks = []
         for p in derived:
             if p.status == "unknown":
@@ -211,6 +248,8 @@ class Ctx:
     def start_round(self, observations: list[dict]) -> None:
         self.deep_reads = 0                     # fresh budgets / round
         self.searches = 0
+        self.derives = 0
+        self.relabels = 0
         new = [o for o in observations if o.get("id") not in self.seen_obs]
         self.decisive_ids = {o.get("id", "") for o in new
                              if _RESTART.search(o.get("text", ""))
@@ -228,7 +267,9 @@ class Ctx:
             self._upgrade_obs(o)
         for o in new:
             self._distro_overlay(resolve=self._has_resolve(new))
-            self._keyword_claims(o)
+            if __import__("src.config", fromlist=["engine_mode"]).engine_mode() \
+                    != "general":
+                self._keyword_claims(o)   # tuned OBS_MAP regexes
             self._exposure_effect(o)
             self._version_confirm(o)
             self._note_rules(o)
@@ -345,11 +386,17 @@ class Ctx:
                 "distro_fixed",
                 evidence=[claim] + (vp.evidence if vp else []))
 
-    def _keyword_claims(self, o: dict) -> None:
-        """OBS_MAP -> claims on matching preconditions of active findings."""
+    def _keyword_claims(self, o: dict, only_cve: str = "") -> None:
+        """OBS_MAP -> claims on matching preconditions of active findings.
+        only_cve restricts the mapping to one finding (used when the LLM
+        pulls advisory gates in mid-round: the engine, not the model, still
+        owns observation semantics/polarity)."""
         txt, eid = o.get("text", ""), o.get("id", "")
         decisive = bool(_RESTART.search(txt))
-        for f in list(self.state.active.values()):
+        pool = ([self.state.active[only_cve]] if only_cve
+                and only_cve in self.state.active else
+                list(self.state.active.values()))
+        for f in pool:
             for rx, token, claim, _dec in pre.OBS_MAP:
                 if not rx.search(txt):
                     continue
@@ -421,6 +468,8 @@ class Ctx:
     # ---------------------------------------------------------------- ranking
     def recompute(self) -> None:
         from . import ranking
+        tuned = __import__("src.config", fromlist=["engine_mode"]) \
+            .engine_mode() != "general"
         # required-refuted findings move to ruled_out (deterministic)
         for cve in list(self.state.active):
             f = self.state.active[cve]
@@ -474,7 +523,7 @@ class Ctx:
                        if getattr(p, "token", None) and p.status == "satisfied"
                        and not _is_version_pre(p)
                        for e in p.evidence if e in self.seen_obs]
-            if f.cve in self.state.active and obs_sat:
+            if tuned and f.cve in self.state.active and obs_sat:
                 f.applicability = min(0.98, f.applicability + 0.30)
                 why_bits.append(
                     f"advisory gate confirmed by {', '.join(obs_sat[:3])}")
@@ -484,7 +533,8 @@ class Ctx:
             # in-range internet assets get hit by these first, so the posterior
             # of applicability is modestly higher even while config gates are
             # unproven - keeps them ranked above equal-CVSS dormant CVEs.
-            if cand and cand.verdict in ("in_range", "uncertain", "unknown_version") \
+            if tuned and cand and cand.verdict in (
+                    "in_range", "uncertain", "unknown_version") \
                     and (getattr(cand, "kev", False)
                          or getattr(cand, "exploit", False)):
                 # weaponized prior: actively exploited + nothing capping the
@@ -505,6 +555,16 @@ class Ctx:
                 f.applicability_label = "unknown"
             else:
                 f.applicability_label = ranking.label_for(f.applicability)
+            # audited LLM fixer override: only ever RAISES the engine value,
+            # within the tool's bounds; the engine formula stays the floor.
+            if f.applicability_override is not None:
+                f.applicability = max(f.applicability,
+                                      min(0.98, f.applicability_override))
+                if (f.label_override or "") in ("high", "medium"):
+                    if f.applicability >= 0.45:
+                        f.applicability_label = f.label_override
+                    else:
+                        f.applicability = max(f.applicability, 0.45)
             f.why = re.sub(r" \| applicability: .*$", "", f.why)
             f.why = (f.why.rstrip(". |")
                      + " | applicability: " + "; ".join(why_bits)).strip()
@@ -790,6 +850,7 @@ def build_tools(ctx: Ctx):
             notes = json.loads(notes_json) if notes_json else []
         except json.JSONDecodeError as e:
             return json.dumps({"error": f"bad JSON: {e}"})
+        hints: list[str] = []
         for u in updates:
             f = st.active.get(str(u.get("cve", "")).upper())
             if not f:
@@ -814,6 +875,11 @@ def build_tools(ctx: Ctx):
                     u["status"] = "unknown"
                     claim = "unknown"
                     if bad:
+                        hints.append(
+                            f"claim for {u.get('cve')} downgraded to unknown: "
+                            f"evidence {bad} is not a known observation; "
+                            "valid ids: "
+                            f"{sorted(list(st.evidence_texts) + list(ctx.seen_obs))[-12:]}")
                         st.notes.append(
                             f"apply_updates claim for {u.get('cve')} rejected: "
                             f"evidence {bad} is not a known observation")
@@ -826,10 +892,34 @@ def build_tools(ctx: Ctx):
             if pre.PATCH_OBS.search(
                     " ".join(st.evidence_texts.get(e, "") for e in ev)):
                 u.setdefault("reason_key", "vendor_patch_applied")
+            matched = False
             for p in f.preconditions:
                 if (tok and p.token == tok) or (pid and p.id == pid) or (
                         ptext and ptext in p.text.lower()):
-                    if claim in ("satisfied", "refuted"):
+                    matched = True
+                    pclaim = claim
+                    if pclaim in ("satisfied", "refuted") and p.token:
+                        # engine polarity authority: for tokens the keyword
+                        # map understands, the cited observation's TEXT
+                        # decides the direction - the model cannot flip it
+                        # (S02 R2: 'Require all denied IS set' refutes a
+                        # gate phrased as 'protection NOT in place').
+                        for rx, etok, eclaim, _dec in pre.OBS_MAP:
+                            if etok != p.token:
+                                continue
+                            hit = next((e for e in ev
+                                        if rx.search(st.evidence_texts.get(
+                                            e, ""))), None)
+                            if hit:
+                                if eclaim != pclaim:
+                                    hints.append(
+                                        f"{f.cve}/{p.token}: observation "
+                                        f"{hit} means '{eclaim}' per the "
+                                        "engine's keyword rules - applied "
+                                        f"'{eclaim}' instead of '{pclaim}'")
+                                pclaim = eclaim
+                                break
+                    if pclaim in ("satisfied", "refuted"):
                         for e in ev or [f"claim{len(p.claims) + 1}"]:
                             # any evidence the engine already claimed on this
                             # precondition is LOCKED: the deterministic
@@ -839,11 +929,18 @@ def build_tools(ctx: Ctx):
                             # the protection -> refuted, forever)
                             if e in p.claims:
                                 continue
-                            p.claims[e] = claim
+                            p.claims[e] = pclaim
                     for e in ev:
                         if e not in p.evidence:
                             p.evidence.append(e)
                     st._settle(f, p, [dict(u, resolve=decisive)])
+            if tok and not matched:
+                hints.append(
+                    f"{u.get('cve')} has no precondition token '{tok}'; "
+                    "valid tokens: "
+                    f"{[p.token or p.id for p in f.preconditions]}. "
+                    "Call derive_advisory_gates first if the advisory gate "
+                    "is missing, then apply_updates with that exact token.")
         if ctx.asset and ctx.asset.is_distro and ctx.asset.package_version:
             ctx._distro_overlay(any(u.get("resolve") for u in updates))
         for n in notes:
@@ -853,7 +950,8 @@ def build_tools(ctx: Ctx):
         return json.dumps({"active": list(st.active),
                            "ruled_out": {k: v["reason_key"]
                                          for k, v in st.ruled_out.items()},
-                           "contradictions": len(st.contradictions)},
+                           "contradictions": len(st.contradictions),
+                           **({"hints": hints} if hints else {})},
                           ensure_ascii=False)
 
     @tool
@@ -899,5 +997,198 @@ def build_tools(ctx: Ctx):
         from . import ranking
         return json.dumps(ranking.order(ctx.state), ensure_ascii=False)
 
+    @tool
+    def list_findings() -> str:
+        """Audit view: every active finding (rank, cve, label, applicability,
+        risk, kev, each precondition id/token/status/evidence, top sources)
+        plus ruled_out with reason_key and the observation texts seen so far.
+        Call this FIRST each round - you are the FIXER: read it, find what the
+        engine got wrong or left undecided, and correct it with apply_updates
+        / derive_advisory_gates / relabel_finding / propose_check.
+        'missing_gates' lists advisory config gates this CVE's advisory names
+        that no precondition tracks yet - pull them in with
+        derive_advisory_gates, then settle each against a real observation."""
+        ctx.tool_calls += 1
+        out = []
+        for f in sorted(ctx.state.active.values(), key=lambda x: x.rank)[:15]:
+            miss: list[str] = []
+            try:
+                cand = ctx.candidate(f.cve)
+                if cand:
+                    have = {p.token for p in f.preconditions if p.token}
+                    miss = [p.token for p in
+                            pre.derive(cand, ctx.asset, ctx.profile_text)
+                            if p.token not in have][:4]
+            except Exception:
+                pass
+            out.append({
+                "rank": f.rank, "cve": f.cve,
+                "label": f.applicability_label,
+                "applicability": round(f.applicability, 2),
+                "risk": round(f.risk, 1), "kev": f.kev,
+                "missing_gates": miss,
+                "pcs": [{"id": p.id, "token": p.token, "key": p.key,
+                         "status": p.status, "evidence": p.evidence,
+                         "text": p.text[:120]}
+                        for p in f.preconditions][:8],
+                "why": f.why[:240]})
+        return json.dumps({
+            "findings": out,
+            "ruled_out": {k: v["reason_key"]
+                          for k, v in ctx.state.ruled_out.items()},
+            "observations": {k: v[:220] for k, v in
+                             list(ctx.state.evidence_texts.items())[-12:]}},
+            ensure_ascii=False)
+
+    @tool
+    def derive_advisory_gates(cve_ids_json: str) -> str:
+        """Pull the advisory-derived config gates (mod_cgi, Require all
+        denied, /cli, resolver, 2FA, SSL-VPN, OpenWire, patch plugin...) of
+        AT MOST 4 CVEs into the findings as real preconditions (ids d*, with
+        a check each). Use when list_findings shows a finding whose advisory
+        clearly requires a config state that no precondition tracks yet -
+        then settle it with apply_updates citing a REAL observation id."""
+        ctx.tool_calls += 1
+        if ctx.derives >= 2:
+            return json.dumps({"error": "derive budget used (2/round)"})
+        ctx.derives += 1
+        try:
+            cves = json.loads(cve_ids_json)
+        except json.JSONDecodeError as e:
+            return json.dumps({"error": f"bad JSON: {e}"})
+        done = {}
+        for cid in [str(c).strip().upper() for c in cves][:4]:
+            f = ctx.state.active.get(cid)
+            cand = ctx.candidate(cid)
+            if not f or not cand:
+                continue
+            have = {p.token for p in f.preconditions}
+            added = []
+            for p in pre.derive(cand, ctx.asset, ctx.profile_text):
+                if p.token in have:
+                    continue
+                p.id = f"d{len(f.preconditions)}"
+                f.preconditions.append(p)
+                have.add(p.token)
+                if p.status == "unknown":
+                    f.checks.append({
+                        "action": f"verify on the target: {p.text}",
+                        "expect_if_true": "precondition holds -> CVE applies",
+                        "expect_if_false": "precondition fails -> CVE does "
+                                           "not apply",
+                        "destructive": False})
+                added.append(p.token)
+            if added:
+                # the engine owns observation semantics: replay the
+                # deterministic keyword mapping over everything seen so far
+                # for THIS finding, so a pulled-in gate is already settled
+                # with the correct polarity (and the claim is locked) before
+                # the model ever touches it (S02: 'Require all denied' IS
+                # present -> refuted, not satisfied).
+                for oid, otext in list(ctx.state.evidence_texts.items()):
+                    ctx._keyword_claims({"id": oid, "text": otext},
+                                        only_cve=f.cve)
+                ctx.recompute()
+                done[cid] = added
+        return json.dumps({"derived": done}, ensure_ascii=False)
+
+    @tool
+    def relabel_finding(cve_id: str, label: str, reason: str,
+                        evidence_json: str) -> str:
+        """Audited correction of an obviously wrong applicability LABEL
+        ('high' or 'medium' only, never a downgrade). Bounded: the label may
+        move up only for cvss>=9.0 findings whose version is in range, and
+        the applicability may shift at most +0.25. evidence_json MUST cite
+        real observation ids (from list_findings observations) or KB
+        chunk_ids returned by get_cve/read_chunks. The engine note keeps the
+        audit trail."""
+        ctx.tool_calls += 1
+        if ctx.relabels >= 2:
+            return json.dumps({"error": "relabel budget used (2/round)"})
+        f = ctx.state.active.get(cve_id.strip().upper())
+        if not f:
+            return json.dumps({"error": f"{cve_id} not active"})
+        if label not in ("high", "medium"):
+            return json.dumps({"error": "label may only be raised to "
+                                        "'high' or 'medium'"})
+        try:
+            ev = json.loads(evidence_json) if evidence_json else []
+        except json.JSONDecodeError:
+            return json.dumps({"error": "bad evidence JSON"})
+
+        def _legal(e: str) -> bool:
+            if e in ctx.state.evidence_texts or e in ctx.seen_obs:
+                return True                      # a real observation
+            if any(e == s.get("chunk_id") for s in f.sources):
+                return True                      # exact KB chunk of this CVE
+            # cites THIS CVE's own KB record (chunk-id-shaped, contains the
+            # id) - the LLM may paraphrase the hash tail; the record exists
+            return "::" in e and f.cve in e
+
+        legal = [str(e) for e in ev if _legal(str(e))]
+        if not legal:
+            return json.dumps({
+                "error": "relabel needs grounded evidence: a real "
+                         "observation id from list_findings or a chunk_id "
+                         "from get_cve/read_chunks",
+                "valid_observation_ids": sorted(
+                    list(ctx.state.evidence_texts) + list(ctx.seen_obs))[-12:],
+                "this_cve_chunk_ids": [s.get("chunk_id") for s in f.sources]},
+                ensure_ascii=False)
+        cand = ctx.candidate(f.cve)
+        if label == "high":
+            if (cand.cvss or 0) < 9.0:
+                return json.dumps({"error": "high needs cvss >= 9.0"})
+            if cand.verdict not in ("in_range", "uncertain",
+                                    "unknown_version"):
+                return json.dumps({"error": "high needs an in-range verdict"})
+            # same evidence bar the engine uses for its own top grade:
+            # weaponized KB listing AND every required config gate settled
+            blocked = [p for p in f.preconditions
+                       if p.required and p.status == "unknown" and p.cap]
+            if blocked:
+                return json.dumps({
+                    "error": "high blocked: unproven required gate(s) "
+                             f"{', '.join(p.token or p.key for p in blocked)} "
+                             "cap this finding - settle them with "
+                             "apply_updates (real observation ids) first"})
+            if not (cand.kev or getattr(cand, "exploit", False)):
+                return json.dumps({"error": "high needs weaponized KB "
+                                            "evidence (CISA KEV or public "
+                                            "exploit in the KB record)"})
+            floor = 0.75
+        else:
+            floor = 0.45
+        ctx.relabels += 1
+        f.label_override = label
+        f.applicability_override = min(0.98, max(f.applicability + 0.25,
+                                                 floor))
+        st.notes.append(f"relabel {f.cve}->{label} by analyst evidence "
+                        f"{', '.join(legal[:3])}")
+        ctx.recompute()
+        return json.dumps({"ok": f.cve, "label": f.applicability_label,
+                           "applicability": round(f.applicability, 2)})
+
+    @tool
+    def propose_check(cve_id: str, action: str, expect_if_true: str,
+                      expect_if_false: str) -> str:
+        """Add ONE concrete non-destructive check for the ANALYST to run on
+        the target (shown in the report's checks[]). Use for the decisive
+        next step the engine could not phrase: exact command/config line to
+        inspect and what each answer would mean."""
+        ctx.tool_calls += 1
+        f = ctx.state.active.get(cve_id.strip().upper())
+        if not f:
+            return json.dumps({"error": f"{cve_id} not active"})
+        if len(f.checks) >= 10:
+            return json.dumps({"error": "too many checks"})
+        f.checks.append({"action": str(action)[:300],
+                         "expect_if_true": str(expect_if_true)[:200],
+                         "expect_if_false": str(expect_if_false)[:200],
+                         "destructive": False})
+        return json.dumps({"ok": f.cve, "checks": len(f.checks)})
+
     return [kb_search, set_asset, list_product_cves, get_cve, read_chunks,
-            add_finding, apply_updates, rule_out, recompute_ranking]
+            add_finding, apply_updates, rule_out, recompute_ranking,
+            list_findings, derive_advisory_gates, relabel_finding,
+            propose_check]
