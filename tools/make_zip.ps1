@@ -25,6 +25,8 @@ if (Test-Path chatbot-mockup.png) {
     if ($tracked -notcontains 'chatbot-mockup.png') {
         $extras += Get-Item chatbot-mockup.png }
 }
+if (Test-Path deliverable_history.bundle) {
+    $extras += Get-Item deliverable_history.bundle }
 if ($extras.Count -gt 0) {
   $exe = (Get-Command 7z -ErrorAction SilentlyContinue)
   if ($exe) {
