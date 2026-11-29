@@ -49,3 +49,5 @@ reports/
 # ---- deliverables (keep the JSON outputs, skip screenshots/videos) ----
 !deliverables/
 
+
+deliverable_history.bundle
