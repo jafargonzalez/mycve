@@ -1,119 +1,82 @@
-# DATA.md — sources, merging, chunking, KB statistics
+# داده‌ها، منابع، نرمال‌سازی، بخش‌بندی و آمار پایگاه دانش
 
-Collection date of every source: **2026-11-22 → 2026-11-24** (raw responses
-cached under `data/raw/`, never modified afterwards). Rebuilding the whole KB
-offline from that cache is one command: `python tools/rebuild_dataset.py`
-(then `python -m kb.ingest_qdrant`). A fixed slice of the collected data is
-committed at `data/samples/` (raw NVD/Ubuntu/KEV shapes, normalized rows, real
-chunk boundaries) so the format is reviewable without the 500 MB crawl.
+داده‌ها در بازه ۲۲ تا ۲۴ نوامبر ۲۰۲۶ جمع‌آوری شده‌اند. پاسخ‌های خام در `data/raw/` cache شده‌اند و پس از دریافت تغییر داده نشده‌اند. بازسازی آفلاین مجموعه از cache با `python tools/rebuild_dataset.py` و سپس `python -m kb.ingest_qdrant` انجام می‌شود. برشی ثابت از داده در `data/samples/` قرار دارد تا ساختار منابع، رکوردهای نرمال‌شده و مرز chunkها بدون دریافت مجموعه حجیم قابل بررسی باشد.
 
-## 1. Sources and why
+## ۱. منابع و دلیل انتخاب
 
-| # | Source | Points | Why chosen / role |
-|---|--------|-------:|-------------------|
-| 1 | **NVD** (`nvd`) | 4,178 | authoritative CVSS + structured CPE version ranges — the backbone of version matching |
-| 2 | **CVE.org / CNA records** (`cve_program`) | 7,294 | the CNA's own statement: often carries version ranges and product naming NVD's CPE mapping misses (e.g. Atlassian's full Server/Data Center range) |
-| 3 | **Ubuntu Security Tracker** (`ubuntu_tracker`) | 1,256 | per-release package status → the only way to detect **backports** (Example-1 class: 8.9p1 with `1:8.9p1-3ubuntu0.10` is patched) |
-| 4 | **CISA KEV** (`cisa_kev`) | 1,790 | exploitation-in-the-wild signal → risk bump only, **never** applicability |
-| 5 | **Vendor / OSV advisories** (apache/jenkins/tomcat/grafana/paloalto/nginx/joomla/drupal/fortiguard/openssh…) | ~1,738 | config-level gates (mod_cgi, `/cli`, resolver, SSL-VPN…) and ranges where NVD and the vendor disagree (Example-3 class) |
-| 6 | **GitHub Security Advisories** (`github_ghsa`) | 184 | cross-check for OSS products (GitLab, Grafana) |
-| 7 | **CERT-EU bulletins** (`cert_eu`) | 75 | third-party analysis used forApache-type advisory context |
-| 8 | **Metasploit index** (`exploits`) | folded into records | existence of a public PoC = risk signal **only**; no code is ever fetched-executed (constraint §10) |
+| منبع | تعداد نقطه | نقش |
+|---|---:|---|
+| NVD (`nvd`) | ۴٬۱۷۸ | منبع CVSS و بازه‌های ساختاریافته CPE؛ پایه تطبیق نسخه |
+| CVE.org / CNA (`cve_program`) | ۷٬۲۹۴ | اطلاعات مستقیم CNA؛ پوشش نام محصول و بازه‌هایی که CPE در NVD ممکن است از قلم بیندازد |
+| Ubuntu Security Tracker (`ubuntu_tracker`) | ۱٬۲۵۶ | وضعیت بسته در releaseهای Ubuntu؛ تشخیص backport |
+| CISA KEV (`cisa_kev`) | ۱٬۷۹۰ | نشانه بهره‌برداری واقعی؛ فقط سیگنال ریسک، نه اثبات صدق روی هدف |
+| مشاوره فروشنده و OSV | حدود ۱٬۷۳۸ | پیش‌نیازهای پیکربندی و بازه‌ها، به‌ویژه در اختلاف با NVD |
+| GitHub Security Advisories (`github_ghsa`) | ۱۸۴ | بررسی متقابل برای محصولات متن‌باز مانند GitLab و Grafana |
+| CERT-EU (`cert_eu`) | ۷۵ | تحلیل تکمیلی، به‌ویژه برای زمینه مشاوره‌های Apache |
+| نمایه Metasploit (`exploits`) | در رکوردها تلفیق شده | وجود PoC عمومی، صرفاً سیگنال ریسک؛ هیچ کدی دریافت یا اجرا نمی‌شود |
 
-Totals: **16,526 points / 7,341 distinct CVEs**, 20 domain products +
-`unmapped` (CVEs the vendor/product match could not place — kept, never
-guessed onto a product).
+مجموع: **۱۶٬۵۲۶ نقطه و ۷٬۳۴۱ CVE یکتا**، برای ۲۰ محصول دامنه به‌علاوه دسته `unmapped`. مواردی که انتساب محصول قطعی نبوده حفظ می‌شوند؛ محصولی به آن‌ها حدس زده نمی‌شود.
 
-## 2. Merging vs. keeping sources apart
+## ۲. نگهداری جداگانه منابع و ادغام هنگام تحلیل
 
-**Records are never merged into one synthetic record.** One (CVE × source
-document) = exactly one JSON record = exactly one Qdrant point
-(`point_id = UUID5(product_key::CVE::source::doc-hash)`). Merging would destroy
-the provenance the challenge demands (§7: "which field came from which source").
+رکوردها در زمان ذخیره‌سازی ادغام نمی‌شوند. هر زوج CVE و سند منبع یک رکورد JSON و یک نقطه Qdrant دارد. شناسه نقطه با UUID5 و هویت محتوا ساخته می‌شود؛ ادغام زودهنگام، منشأ فیلدها را از بین می‌برد.
 
-Merge happens at **query/analysis time** in `src/kbmatch.py`:
+ترکیب اطلاعات هنگام تحلیل در `src/kbmatch.py` صورت می‌گیرد:
+- شدت و CVSS: NVD اولویت دارد؛ در نبود آن CNA یا فروشنده جایگزین می‌شود.
+- بازه نسخه: اتحاد بازه‌های تمام منابع، همراه با انتساب هر بازه به منبع. در اختلاف، هر دو باقی می‌مانند و تناقض ثبت می‌شود؛ برای بازه اختصاصی محصول، گفته vendor/CNA ترجیح دارد.
+- Ubuntu: وضعیت بسته بر شماره نسخه upstream مقدم است. اگر نسخه upstream در بازه باشد، بدون شواهد بسته نتیجه نمی‌تواند بالاتر از نامشخص/متوسط شود.
+- KEV یا وجود PoC: ترکیب منطقی OR، اما فقط در سمت ریسک.
 
-* severity/CVSS: NVD preferred, CNA/vendor as fallback;
-* version ranges: **union** of all sources' ranges for the CVE, each range
-  tagged with its source; when sources *disagree* (NVD range skips 7.10.x,
-  vendor says all ≥1.3.0), both survive and the engine records a
-  **contradiction**, preferring the vendor/CNA statement for product-specific
-  ranges (Example-3 policy, documented in DESIGN.md §4);
-* Ubuntu package status overrides the upstream number: on Ubuntu assets an
-  in-range upstream version never yields more than "unknown/medium" without
-  package evidence (Example-1 policy);
-* KEV / PoC presence: boolean OR, risk-side only.
+## ۳. نرمال‌سازی
 
-## 3. Normalization (rule-based, auditable, no models)
+نرمال‌سازی با شش مجموعه قواعد regex و lookup در `kb/normalize.py` انجام می‌شود؛ از مدل زبانی استفاده نمی‌شود. هر مقدار نرمال‌شده شناسه قاعده تولیدکننده را همراه دارد (مثلاً `N3.r4_prior_to`) تا تبدیل قابل بازبینی و بازتولید باشد.
 
-Six regex/lookup normalizers (`kb/normalize.py`), each emitted value carries
-the rule id that produced it (`rule: "N3.r4_prior_to"`) — every field is
-replayable and auditable. Dates, package names, version ranges
-(`prior to X`, `>=a, <b`, `through`, `all/*` → `match_all + low-confidence`,
-never guessed), CWE ids, booleans (`Unknown ≠ false → null`), vulnerability
-type (46 patterns + CWE map). Normalization happens in memory at ingest; the
-JSON files on disk remain the untouched source of truth. Full table:
-`docs/INGEST.md`.
+موارد نرمال‌شده شامل تاریخ‌ها، نام بسته، بازه نسخه، شناسه CWE، مقادیر Boolean و نوع آسیب‌پذیری (۴۶ الگو به‌علاوه نگاشت CWE) است. عباراتی مانند `prior to X`، `>=a, <b`، `through` و `all/*` به ساختار قابل مقایسه تبدیل می‌شوند؛ موارد مبهم با `match_all` و اعتماد پایین ثبت می‌شوند، نه با حدس. `Unknown` معادل false نیست و به null تبدیل می‌شود.
 
-## 4. Chunking
+نرمال‌سازی هنگام ingest در حافظه انجام می‌شود؛ فایل‌های خام روی دیسک منبع اصلی باقی می‌مانند. جزئیات کامل قواعد در `docs/INGEST.md` است.
 
-**Unit: the record/section, not a sliding window.** Each source document is
-split by section (description / affected-versions / remediation / references /
-per-package status for Ubuntu trackers), and each section becomes retrievable
-text. Two derived views per record (`kb/texts.py`):
+## ۴. بخش‌بندی و متن‌های بازیابی
 
-* **Dense text** — priority-ordered, deduplicated prose (identifiers, title,
-  description, normalized ranges, remediation) capped at **1,700 chars**
-  (≈425 tokens, under the BGE 512-token window). Over-budget documents drop
-  whole low-priority *lines*, never mid-identifier slices.
-* **Sparse text** — identifier-rich token string (CVE ids, versions, CWE,
-  packages, tags) for BM25.
+واحد بخش‌بندی، رکورد یا بخش سند است، نه پنجره لغزان. سند به بخش‌هایی مانند شرح، نسخه‌های تحت تأثیر، اصلاح، منابع و وضعیت هر بسته در Ubuntu تقسیم می‌شود. از هر رکورد دو متن مشتق‌شده در `kb/texts.py` ساخته می‌شود:
 
-Measured dense-text size over all 16,547 records
-(`python tools/kb_stats.py`, script included):
+- **متن Dense:** متن اولویت‌بندی و تکرارزدایی‌شده شامل شناسه‌ها، عنوان، شرح، بازه‌های نرمال‌شده و اصلاح؛ سقف ۱٬۷۰۰ نویسه (حدود ۴۲۵ توکن، کمتر از پنجره ۵۱۲ توکنی BGE). در صورت عبور از سقف، خطوط کم‌اولویت کامل حذف می‌شوند، نه اینکه شناسه‌ها از وسط بریده شوند.
+- **متن Sparse:** رشته‌ای غنی از شناسه‌ها شامل CVE، نسخه، CWE، بسته و tagها برای BM25.
 
-| min | p25 | median | p75 | p95 | max | mean | at cap |
-|----:|----:|-------:|----:|----:|----:|-----:|-------:|
-| 0¹ | 253 | 474 | 672 | 1,127 | 1,700 | 504 | 128 (0.8 %) |
+آمار اندازه متن Dense در ۱۶٬۵۴۷ رکورد اندازه‌گیری شده است:
 
-¹ KEV pointer-records are intentionally thin (CVE id + product + KEV dates).
+| کمینه | صدک ۲۵ | میانه | صدک ۷۵ | صدک ۹۵ | بیشینه | میانگین | در سقف |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| ۰ | ۲۵۳ | ۴۷۴ | ۶۷۲ | ۱٬۱۲۷ | ۱٬۷۰۰ | ۵۰۴ | ۱۲۸ (۰٫۸٪) |
 
-**Metadata per chunk** (payload, filter-indexed): `cve_id, product_key,
-vendor, product, component, source_name/type/url, document_id/title,
-published/updated/retrieved_at, severity, cvss_score/vector, attack_vector,
-privileges_required, cwe, affected_ranges (structured), package_names,
-release_versions, known_exploited, cisa_kev, exploit_available, tags,
-raw_ref, norm_rules, embed_version`. Version comparison is never done by
-string search in the vector DB — structured ranges are stored, real
-comparison happens in `src/versions.py` (dpkg + generic vercmp).
+صفر در حداقل، مربوط به رکوردهای اشاره‌گر KEV کم‌متن است که عمداً بسیار مختصر هستند.
 
-**Embeddings:** dense `BAAI/bge-small-en-v1.5` (384-d, cosine, ONNX via
-fastembed, fixed query prompt identical at index/query time) + sparse
-`Qdrant/bm25` with Qdrant IDF modifier. Hybrid (RRF-fused) retrieval.
+## ۵. فراداده chunkها
 
-## 5. KB statistics & known gaps (honest list)
+فراداده قابل فیلتر و index‌شده در payload شامل مواردی مانند `cve_id`، `product_key`، vendor، محصول، component، نام/نوع/URL منبع، عنوان سند، تاریخ انتشار/به‌روزرسانی/دریافت، severity، CVSS و vector، attack vector، privileges required، CWE، بازه‌های آسیب‌پذیر ساختاریافته، نام بسته، نسخه release، وضعیت KEV، وجود exploit، tagها، ارجاع به داده خام، قواعد نرمال‌سازی و نسخه embedding است.
 
-* 16,526 points · 7,341 CVEs · 21 product folders · 21 sources represented.
-* **29.2 % of records carry no usable version info** (4,822: mostly KEV
-  pointers, CERT bulletins, and descriptions without ranges). Consequence,
-  openly reported in answers: such CVEs can only reach "uncertain", never a
-  version verdict — S10-style misses in RESULTS.md trace back here.
-* Ubuntu tracking covers the 22.04/20.04 packages relevant to the domain
-  products; other distros (Debian security tracker, RHEL errata) are **not**
-  collected — RHEL backports would be missed; flagged as a scope decision.
-* Vendor coverage is deepest for the 10 scenario products; thin vendor pages
-  (e.g. Ivanti ICS) yield fewer advisory records than their NVD slice.
-* Live-web re-fetching is out of scope; KB freshness = collection date above.
+مقایسه نسخه با جست‌وجوی رشته‌ای در Vector DB انجام نمی‌شود؛ بازه ساختاریافته است و مقایسه در `src/versions.py` (dpkg و vercmp عمومی) صورت می‌گیرد.
 
-## 6. Reproducibility
+## ۶. Embedding و بازیابی
+
+- Dense: `BAAI/bge-small-en-v1.5`، ۳۸۴ بعد، Cosine، اجرا با ONNX و fastembed. prompt ثابت query در زمان index و query یکسان است.
+- Sparse: `Qdrant/bm25` با IDF modifier.
+- بازیابی: ترکیب هیبریدی و ادغام رتبه‌ها به روش RRF.
+
+## ۷. شکاف‌ها و محدودیت‌های شناخته‌شده
+
+- ۱۶٬۵۲۶ نقطه، ۷٬۳۴۱ CVE و ۲۱ پوشه محصول/دسته و ۲۱ منبع.
+- ۲۹٫۲٪ رکوردها (۴٬۸۲۲) اطلاعات نسخه قابل استفاده ندارند؛ بیشتر اشاره‌گرهای KEV، بولتن CERT یا شرح‌هایی بدون بازه‌اند. چنین CVEهایی در نتیجه تطبیق نسخه فقط می‌توانند نامشخص باشند؛ بخشی از missهای S10 از این محدودیت ناشی می‌شوند.
+- پوشش Ubuntu برای بسته‌های مرتبط با دامنه در Ubuntu 22.04 و 20.04 فراهم شده؛ trackerهای Debian و RHEL جمع‌آوری نشده‌اند و backportهای آن‌ها ممکن است تشخیص داده نشوند.
+- پوشش vendor برای ۱۰ محصول سناریو عمیق‌تر است؛ برخی منابع کم‌عمق (مثلاً Ivanti ICS) رکورد کمتری نسبت به NVD دارند.
+- دریافت مجدد زنده از وب در دامنه نیست؛ تازگی KB به تاریخ جمع‌آوری محدود است.
+
+## ۸. بازتولید
 
 ```powershell
-python tools/rebuild_dataset.py        # full dataset rebuild from data/raw cache
-python -m kb.ingest_qdrant             # resumable, idempotent upsert
-python tools/kb_stats.py               # the exact numbers in §4-§5
-python tools/probe_qdrant.py "regreSSHion Ubuntu 8.9p1"   # retrieval smoke
+python tools/rebuild_dataset.py
+python -m kb.ingest_qdrant
+python tools/kb_stats.py
+python tools/probe_qdrant.py "regreSSHion Ubuntu 8.9p1"
 ```
 
-The dataset (500 MB) and Qdrant storage stay out of git (see `.gitignore`);
-the **slice** at `data/samples/` + the collectors + these scripts reproduce
-the KB bit-for-bit (point ids are UUID5 of content identity).
+داده کامل (حدود ۵۰۰ مگابایت) و ذخیره Qdrant از Git خارج هستند. برش نمونه، جمع‌آوری‌کننده‌ها و اسکریپت‌ها برای بازسازی مجموعه با هویت محتوایی و point IDهای UUID5 در مخزن موجودند.

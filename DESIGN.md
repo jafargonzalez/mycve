@@ -1,112 +1,130 @@
-# DESIGN.md — architecture, agent decisions, ranking formula
+# طراحی سامانه، تصمیم‌های Agent و رتبه‌بندی
 
-(≤3 pages. Data/chunking in DATA.md, scores/errors in RESULTS.md,
-annotated pipeline dump in docs/AGENT_PIPELINE.txt.)
+این سند معماری انتخاب‌شده و منطق تصمیم‌گیری را توضیح می‌دهد. جزئیات داده و بخش‌بندی در `DATA.md` و نمرات و خطاها در `RESULTS.md` آمده‌اند.
 
-## 1. Shape of the system
+## ۱. معماری کلی
 
+سامانه از دو بخش مکمل تشکیل شده است:
+
+1. **موتور قطعی (بدون LLM):** اطلاعات ورودی را تحلیل می‌کند، دارایی را تشخیص می‌دهد، CVEها را با بازه‌های نسخه تطبیق می‌دهد، وضعیت backport را در Ubuntu بررسی می‌کند، پیش‌نیازهای شناخته‌شده را استخراج می‌کند، مشاهدات را اعمال می‌کند و پیش‌نویس رتبه‌بندی را می‌سازد.
+2. **Agent مبتنی بر LangGraph/ReAct:** پیش‌نویس موتور را با ابزارهای محدود و ممیزی‌شده بررسی و در صورت نیاز اصلاح یا تکمیل می‌کند. سپس گزارش نهایی را کد تولید می‌کند، نه متن آزاد مدل.
+
+```text
+پروفایل / پیام کاربر
+        │
+        ▼
+موتور قطعی: تشخیص دارایی → بازیابی و تطبیق نسخه → پیش‌نیازها
+             → اعمال مشاهدات → رتبه‌بندی اولیه
+        │
+        ▼
+       State اولیه
+        │
+        ▼
+Agent (LangGraph ReAct): بررسی → اصلاح/تکمیل با ابزارهای مجاز
+        │
+        ▼
+     State مشترک
+        │
+        ▼
+سازنده گزارش → JSON معتبر مطابق schema
 ```
-                 ┌────────────────────────── deterministic engine (no LLM) ─────────────────────────┐
-profile / chat ─► assets.recognize ─► kbmatch (hybrid + structured version match + Ubuntu backports) │
-                 │        seed: verdicts, derived gates, observation effects, ranking               │
-                 └───────────────┬──────────────────────────────────────────────────────────────────┘
-                                 ▼  draft state
-                 ┌───────────── LangGraph ReAct FIXER (LLM, bounded audited tools) ─────────────┐
-                 │ audit (list_findings/list_product_cves) → correct (derive gates, apply       │
-                 │ updates, add finding, relabel, propose check, rule out) → recompute → finish │
-                 └───────────────┬──────────────────────────────────────────────────────────────┘
-                                 ▼  shared state (single source of truth)
-                 src.report.build_report → schema-valid round_N.json  (identical writer for
-                 UI download, CLI, and baseline; UI never re-renders from prose)
-```
 
-Storage: JSON dataset on disk (source of truth) → **Qdrant** hybrid collection
-(16,526 points = one per CVE×source-document, never merged). Retrieval: dense
-BGE-small + BM25 fused; version comparison is *never* vector search — ranges
-are structured and evaluated by `src/versions.py` (Debian `dpkg_vercmp` +
-generic vercmp).
+پایگاه داده اصلی به صورت فایل‌های JSON نگهداری می‌شود و Qdrant برای بازیابی هیبریدی به کار می‌رود. هر نقطه Qdrant نماینده یک CVE در یک سند منبع است و منابع در مرحله تحلیل کنار هم بررسی می‌شوند؛ در مرحله ذخیره‌سازی در یک رکورد مصنوعی ادغام نمی‌شوند.
 
-Baseline mode (§5.4 of the challenge) = the exact same pipeline with the ReAct
-box removed (`src/baseline.py`): version match + CVSS ordering. Same seed code
-path, same report writer — the comparison is honest.
+بازیابی متنی با ترکیب embedding متراکم BGE-small و BM25 انجام می‌شود. مقایسه نسخه از روی جست‌وجوی برداری انجام نمی‌شود: بازه‌های نسخه ساختاریافته‌اند و در `src/versions.py` با مقایسه‌گر عمومی و `dpkg_vercmp` ارزیابی می‌شوند.
 
-## 2. How the Agent decides (and stops)
+**Baseline:** همان مسیر قطعی و همان تولیدکننده گزارش، با حذف بخش ReAct. در این حالت تطبیق نسخه و ترتیب‌دهی CVSS مبنای مقایسه است؛ به این ترتیب تفاوت نتیجه به نقش Agent مربوط می‌شود، نه مسیر متفاوت تولید گزارش.
 
-Every round: the engine seeds, the LLM plans (5-line plan, streamed to the
-UI), then a ReAct loop with **hard budgets**: ≤3 `kb_search`, ≤6 `get_cve`,
-≤40 steps, 300 s. Tools that *change state* are bounded and audited:
+## ۲. نحوه تصمیم‌گیری و توقف Agent
 
-| tool | guard |
+در هر دور، موتور ابتدا state اولیه را می‌سازد. LLM یک برنامه کوتاه (حداکثر پنج خط) ارائه می‌کند که در رابط نمایش داده می‌شود و سپس حلقه ReAct اجرا می‌شود. بودجه‌های اجرایی محدود هستند: حداکثر ۳ جست‌وجوی `kb_search`، حداکثر ۶ فراخوانی `get_cve`، ۴۰ گام و ۳۰۰ ثانیه.
+
+| ابزار | محدودیت و کنترل |
 |---|---|
-| `add_finding` | CVE must exist in KB; invented preconditions are marked `required=False` hypotheses and **engine-owned gate tokens are rejected** (the LLM cannot fake a version gate); sources required |
-| `derive_advisory_gates` | only rule-table gates backed by KB chunks (chunk_id cited) |
-| `apply_updates` | must cite real observation ids; a refutation that contradicts a satisfied claim needs `resolve=true` (restart/verified-package evidence) or it becomes a **contradiction**, never a silent overwrite |
-| `relabel_finding` | upgrade-only, bounded by the label lattice, needs cited evidence (KEV+CVSS+version playbook); recorded in notes |
-| `rule_out` | refuses when an open contradiction exists without decisive evidence |
-| `finish_analysis` | gate: open unknown-required preconditions without checks keep the round `in_progress`; round 3 finalizes mechanically |
+| `add_finding` | CVE باید در KB وجود داشته باشد؛ پیش‌نیازهای ساخته‌شده توسط مدل فرضیه غیرالزامی محسوب می‌شوند؛ gateهای متعلق به موتور پذیرفته نمی‌شوند؛ منبع لازم است |
+| `derive_advisory_gates` | فقط gateهای جدول قواعد که با chunk پایگاه دانش پشتیبانی شده و ارجاع دارند |
+| `apply_updates` | شناسه مشاهده باید واقعی باشد؛ رد کردن ادعای قبلاً تأییدشده بدون شاهد قاطع، تناقض ثبت می‌کند نه بازنویسی خاموش |
+| `relabel_finding` | ارتقای محدود و مبتنی بر شواهد و قواعد؛ ثبت در یادداشت‌ها |
+| `rule_out` | در حضور تناقض حل‌نشده و بدون شاهد قاطع، کنارگذاری را رد می‌کند |
+| `finish_analysis` | پیش‌نیاز الزامیِ نامشخص و بدون بررسی، وضعیت را در حال انجام نگه می‌دارد؛ دور سوم طبق قاعده مکانیکی نهایی می‌شود |
 
-Stop reasons are explicit and shown in the UI (`stop_reason`). The run path
-differs per input — visible in the worklog panel — satisfying §5.4
-("input-dependent execution path"). **No CVE can appear in an output that is
-not in the KB**: reports are assembled from state that only KB tools create.
+دلیل توقف در `stop_reason` ثبت و در رابط نمایش داده می‌شود. مسیر اجرای Agent با ورودی تغییر می‌کند و صرفاً توالی ثابتی از فراخوانی ابزارها نیست. گزارش از state ساخته می‌شود؛ بنابراین CVE خارج از KB وارد گزارش نمی‌شود.
 
-## 3. Ranking formula (transparent, from `src/ranking.py`)
+## ۳. فرمول رتبه‌بندی
 
-```
-score = 0.65·applicability + 0.35·(risk/10)      (+small sort-only boost when a
-                                                  finding carries engine-derived config gates)
-applicability = base(verdict) adjusted by precondition evidence:
-  base: in_range .55 | sources-conflict .45 | unknown version .35 |
-        no/out-of-range .05 | Ubuntu-asset caps at .30 (number alone lies)
-  +.30 all required gates satisfied; required-unknown caps at .45;
-  required-refuted −.90 (and the finding moves to ruled_out)
-risk = CVSS (v3 else v2) + 0.7 if KEV, capped 10; observation risk_adj ±4
-labels: ≥.75 high | ≥.45 medium | ≥.15 low | else unknown
-```
+امتیاز ترکیبی:
 
-Probability (does it apply?) and impact (what if it does?) stay visibly
-separate fields everywhere: `applicability(_label)` vs `risk`. Tie-break:
-risk, then recency. Report keeps ≤15 findings (eval limit), rest are noted.
+`score = 0.65 × applicability + 0.35 × (risk / 10)`
 
-## 4. Conflicting sources policy
+در صورت وجود gateهای پیکربندی استخراج‌شده توسط موتور، یک افزایش کوچک صرفاً برای ترتیب مرتب‌سازی اعمال می‌شود.
 
-Version ranges are unioned per source. On disagreement the engine (a) keeps
-both ranges, (b) records a **contradiction** visible in the report/UI,
-(c) evaluates applicability against the union but *never* raises an Ubuntu
-package above "unknown" without dpkg evidence, and (d) prefers the
-vendor/CNA statement for product-specific ranges (this is what rescues
-CVE-2022-26134 from the NVD CPE gap — Example-3 class). Which field came from
-which source is queryable per finding (sources[] with chunk_ids → UI shows
-the chunk text + document with boundaries).
+**پایه احتمال صدق (applicability) بر اساس verdict:**
+- نسخه در بازه: ۰٫۵۵
+- تعارض منابع: ۰٫۴۵
+- نسخه نامشخص: ۰٫۳۵
+- خارج از بازه یا فاقد بازه: ۰٫۰۵
+- برای دارایی Ubuntu، سقف ۰٫۳۰ تا وقتی شواهد بسته (dpkg) فراهم نشده باشد
 
-## 5. Three decisions I would defend, with the rejected alternative
+تعدیل بر اساس پیش‌نیاز:
+- تأیید همه gateهای الزامی: افزایش ۰٫۳۰
+- gate الزامی نامشخص: سقف ۰٫۴۵
+- gate الزامی ردشده: کاهش ۰٫۹۰ و انتقال یافته به فهرست کنارگذاشته‌شده
 
-1. **LLM as FIXER of a deterministic draft, not free author.**
-   *Chosen:* a conservative untuned engine seeds every round; the LLM only
-   corrects/completes through audited tools; report assembly is code.
-   *Rejected:* classic ReAct-first (agent searches, then writes findings) —
-   measured 0.61→0.47 on S02-style config traps: nondeterministic seeds,
-   ungrounded findings, schema drift. The fixer design moved the same
-   scenarios to 0.95–1.00 with the **same** guardrails.
-   *Cost:* the fixer occasionally under-fixes (see RESULTS error #2).
-2. **Evidence state machine instead of LLM memory.**
-   *Chosen:* claims are per-evidence, refuted-wins needs `resolve`,
-   conflicts → contradictions, refuted-required → ruled_out with reason_key.
-   *Rejected:* letting the LLM restate status each round — silent
-   resurrection of ruled-out CVEs and "quiet overwrite" of contradictions,
-   both seen in early prototypes and both forbidden by §5.3. 34 unit tests
-   pin this module now.
-3. **Per-source points, merged only at analysis time.**
-   *Chosen:* one Qdrant point per source-document with full metadata.
-   *Rejected:* one merged record per CVE — smaller DB, but destroys
-   field-level provenance (challenge §7) and source-conflict reporting; the
-   merge-at-read cost is ~zero at 16.5 k points.
+**ریسک (risk):** CVSS نسخه ۳ و در صورت نبود آن نسخه ۲، به‌علاوه ۰٫۷ در صورت KEV بودن، با سقف ۱۰؛ تعدیل مبتنی بر مشاهده می‌تواند در بازه ±۴ باشد.
 
-## 6. Stack
+برچسب‌ها: امتیاز ۰٫۷۵ و بالاتر High؛ ۰٫۴۵ تا کمتر از ۰٫۷۵ Medium؛ ۰٫۱۵ تا کمتر از ۰٫۴۵ Low؛ کمتر از آن Unknown. احتمال صدق و اثر در UI و گزارش جدا باقی می‌مانند. در تساوی، ریسک و سپس تازگی ملاک است. حداکثر ۱۵ یافته در گزارش ارزیابی قرار می‌گیرد.
 
-Python 3.13, FastAPI + SSE streaming, LangGraph/LangChain (ReAct only),
-Qdrant (server mode) + fastembed (ONNX BGE + BM25, CPU-only), SQLite helper
-KB, plain vanilla-JS RTL UI (no framework — one HTML file, reload-safe via
-localStorage). LLM: internal OpenAI-compatible gateway; the system is
-model-agnostic behind `src/llm.py`. Assistant used: GitHub Copilot agent
-(challenge §12 disclosure).
+## ۴. سیاست برخورد با اختلاف منابع
+
+بازه‌ها برای هر منبع حفظ و هنگام تحلیل کنار هم ارزیابی می‌شوند. اگر منابع اختلاف داشته باشند:
+- هر دو بازه حفظ می‌شوند و اختلاف به صورت تناقض قابل مشاهده ثبت می‌شود.
+- ارزیابی روی اتحاد بازه‌ها انجام می‌شود.
+- برای Ubuntu، بدون شواهد بسته نمی‌توان نتیجه را از سطح نامشخص بالاتر برد.
+- در بازه‌های اختصاصی محصول، گفته CNA/فروشنده ترجیح داده می‌شود؛ این سیاست نمونه‌هایی را که نگاشت CPE در NVD پوشش ناقص دارد (مانند CVE-2022-26134) بازیابی می‌کند.
+
+برای هر یافته، منابع و chunkها قابل پیگیری‌اند و رابط متن chunk و سند دارای مرز بخش‌ها را نشان می‌دهد.
+
+## ۵. سه تصمیم طراحی و گزینه‌های کنارگذاشته‌شده
+
+### تصمیم اول: LLM اصلاح‌کننده پیش‌نویس باشد، نه نویسنده آزاد
+**انتخاب:** موتور عمومی و محافظه‌کار، پیش‌نویس اولیه را می‌سازد و مدل فقط با ابزارهای ممیزی‌شده آن را اصلاح یا تکمیل می‌کند؛ تولید گزارش به کد سپرده شده است.
+
+**گزینه ردشده:** ReAct کلاسیک که Agent ابتدا جست‌وجو و سپس آزادانه یافته‌ها را می‌سازد. در آزمایش‌های S02-مانند، این رویکرد به دلیل seed ناپایدار، یافته‌های بی‌منبع و تغییر ساختار گزارش افت داشت. معماری fixer با همان محافظ‌ها عملکرد بهتر نشان داد، هرچند گاهی اصلاح کافی انجام نمی‌دهد (تحلیل در RESULTS).
+
+### تصمیم دوم: ماشین حالت شواهد، به‌جای اتکا به حافظه و بازگویی مدل
+**انتخاب:** وضعیت هر ادعا بر اساس شواهد نگهداری می‌شود؛ تناقض به‌صورت تناقض باقی می‌ماند و resolve نیازمند شاهد قاطع است. رد یک پیش‌نیاز الزامی، یافته را با دلیل مشخص کنار می‌گذارد.
+
+**گزینه ردشده:** اجازه دادن به مدل برای بازنویسی وضعیت در هر دور. نمونه‌های اولیه نشان دادند این روش می‌تواند یافته‌های کنارگذاشته‌شده را بی‌دلیل دوباره فعال کند یا تناقض را خاموش بازنویسی کند. آزمون‌های واحد این رفتار را تثبیت می‌کنند.
+
+### تصمیم سوم: ذخیره هر سند منبع جداگانه، ادغام هنگام تحلیل
+**انتخاب:** یک نقطه برای هر CVE×سند منبع، با فراداده و provenance کامل.
+
+**گزینه ردشده:** رکورد واحدِ ادغام‌شده برای هر CVE. هرچند حجم را کم می‌کند، منشأ فیلدها و امکان گزارش اختلاف منابع را از بین می‌برد. هزینه ادغام در زمان تحلیل برای مجموعه ۱۶٫۵ هزار نقطه ناچیز ارزیابی شده است.
+
+## ۶. فناوری‌ها
+
+Python 3.13، FastAPI و SSE، LangGraph/LangChain (فقط ReAct)، Qdrant، fastembed با ONNX (BGE و BM25، اجرا روی CPU)، SQLite کمکی، رابط RTL با JavaScript خام در یک فایل HTML و localStorage. اتصال LLM از gateway سازگار با OpenAI API و از طریق `src/llm.py` مدل‌محور نیست. دستیار کدنویسی مورد استفاده GitHub Copilot Agent بوده است (طبق افشای بند ۱۲ چالش).
+
+## ۶. دلیل استفاده از فناوری ها 
+
+\- **Python 3.13** --> زبان اصلی توسعه پروژه را پایتون انتخاب کردم، چون پروژه ترکیبی از پردازش داده، بازیابی اطلاعات، تحلیل نسخه‌ها، منطق ارزیابی آسیب‌پذیری و تعامل با مدل زبانی بود. پایتون اکوسیستم مناسبی از کتابخانه‌ها و ابزارها برای این حوزه‌ها در اختیارم قرار می‌داد و امکان توسعه و یکپارچه‌سازی سریع اجزای مختلف را فراهم می‌کرد. همچنین توسعه، آزمایش و بازنگری منطق پروژه با این زبان ساده‌تر بود.
+
+\- **FastAPI** --> از FastAPI برای ایجاد لایه API و جداسازی Backend از Frontend استفاده کردم. با این کار منطق اصلی پروژه مستقل از رابط کاربری باقی ماند و ارتباط میان اجزای سامانه از طریق API انجام شد. همچنین FastAPI به دلیل سادگی توسعه، سازگاری با اکوسیستم پایتون و پشتیبانی مناسب از قابلیت‌هایی مثل SSE، انتخاب مناسبی برای این پروژه بود.
+
+\- **SSE (Server-Sent Events)** --> چون فرآیند ارزیابی و اجرای Agent چندمرحله‌ای و زمان‌بر بود، نیاز داشتم وضعیت اجرا، فعالیت ابزارها و مراحل پردازش را به‌صورت تدریجی در اختیار کاربر قرار بدهم. SSE این امکان را فراهم کرد که سرور در طول اجرای درخواست، اطلاعات را به رابط کاربری ارسال کند. از آنجا که نیاز اصلی من ارسال اطلاعات از سرور به کلاینت بود و ارتباط دوطرفه دائمی نیاز نداشتم، SSE را به WebSocket ترجیح دادم.
+
+\- **LangGraph / LangChain (فقط ReAct)** --> از این چارچوب‌ها صرفاً برای پیاده‌سازی چرخه ReAct و مدیریت تعامل Agent با ابزارها استفاده کردم. Agent باید بتواند نتایج اولیه موتور را بررسی کند، ابزار مناسب را فراخوانی کند، خروجی ابزار را دریافت کند و بر اساس آن تصمیم بگیرد که آیا به بررسی بیشتری نیاز دارد یا خیر. در عین حال، موتور اصلی ارزیابی مستقل از Agent و به‌صورت قطعی طراحی شده است؛ بنابراین این چارچوب‌ها مسئول اجرای چرخه Agent هستند، نه کل منطق ارزیابی آسیب‌پذیری.
+
+\- **Qdrant** --> از Qdrant به‌عنوان زیرساخت بازیابی اطلاعات استفاده کردم، چون نیاز داشتم اسناد آسیب‌پذیری را علاوه بر تطابق لفظی، بر اساس شباهت معنایی نیز بازیابی کنم. Qdrant امکان نگهداری بردارها، Metadata و اجرای جستجوی برداری و ترکیبی را فراهم کرد و به این ترتیب می‌توانستم بازیابی Dense و Sparse را در یک زیرساخت واحد انجام دهم. انتخاب آن به دلیل نیاز پروژه به بازیابی اطلاعات و نه صرفاً ذخیره‌سازی رکوردهای ساختاریافته بود.
+
+\- **FastEmbed با ONNX (BGE و BM25، اجرا روی CPU)** --> از FastEmbed برای اجرای مدل embedding استفاده کردم تا بتوانم بخش Dense Retrieval را بدون وابستگی به GPU اجرا کنم. استفاده از ONNX Runtime امکان اجرای بهینه مدل روی CPU را فراهم می‌کرد و به ساده‌تر شدن استقرار پروژه کمک می‌کرد. در کنار Dense Retrieval از BM25 نیز استفاده کردم، چون در حوزه امنیت سایبری تطابق دقیق واژگان فنی، شناسه‌های CVE، نام محصولات و نسخه‌ها اهمیت زیادی دارد. ترکیب این دو روش به پوشش بهتر نیازهای معنایی و لفظی بازیابی کمک می‌کرد.
+
+\- **SQLite (کمکی)** --> از SQLite برای بخش‌های کمکی پروژه استفاده کردم که به قابلیت‌های تخصصی بازیابی برداری نیاز نداشتند. SQLite یک دیتابیس Embedded است و بدون نیاز به راه‌اندازی سرویس مستقل، امکان ذخیره‌سازی اطلاعات در قالب یک فایل را فراهم می‌کند. با توجه به نیاز محدود این بخش‌ها، استفاده از SQLite باعث کاهش پیچیدگی زیرساخت و ساده‌تر شدن استقرار پروژه شد.
+
+\- **رابط RTL با JavaScript خام در یک فایل HTML** --> برای Frontend از HTML و JavaScript خام استفاده کردم، چون رابط کاربری پروژه نیازهای مشخص و محدودی داشت؛ از جمله دریافت ورودی کاربر، نمایش گفتگو، نمایش مراحل اجرای Agent، ارائه نتایج و مشاهده جزئیات. برای این سطح از پیچیدگی، استفاده از Frameworkهایی مثل React ضرورت مشخصی نداشت و استفاده از JavaScript خام باعث کاهش وابستگی‌ها، ساده‌تر شدن استقرار و سرعت بیشتر توسعه شد. رابط را نیز RTL طراحی کردم تا نمایش متن فارسی و تعامل با سامانه برای کاربر فارسی‌زبان طبیعی‌تر باشد.
+
+\- **localStorage** --> از localStorage برای حفظ برخی وضعیت‌ها و اطلاعات رابط کاربری در مرورگر استفاده کردم تا در بعضی موارد با Refresh شدن صفحه، اطلاعات و وضعیت قبلی کاربر از بین نرود. این روش برای ذخیره اطلاعات کوچک و مربوط به تجربه کاربری مناسب بود و بدون نیاز به درخواست جداگانه از Backend، امکان نگهداری این اطلاعات را در سمت مرورگر فراهم می‌کرد.
+
+\- **اتصال LLM از طریق Gateway سازگار با OpenAI API و در لایه مستقل&#x20;**`src/llm.py` --> اتصال مدل زبانی را در یک لایه مستقل پیاده‌سازی کردم تا منطق پروژه به یک مدل یا ارائه‌دهنده خاص وابسته نباشد. استفاده از Gateway سازگار با OpenAI API این امکان را فراهم کرد که در صورت تغییر مدل یا ارائه‌دهنده، با تغییر تنظیمات اتصال بتوانم از مدل دیگری استفاده کنم، بدون اینکه نیاز به تغییر اساسی در منطق اصلی Agent داشته باشم. این تصمیم باعث جداسازی منطق Agent از جزئیات اتصال به مدل زبانی و افزایش انعطاف‌پذیری معماری شد.
+
+\- **GitHub Copilot Agent (دستیار کدنویسی)** --> در فرآیند توسعه پروژه از GitHub Copilot Agent به‌عنوان دستیار کدنویسی استفاده کردم. این ابزار در توسعه، بازنگری، اصلاح و رفع خطاهای بخش‌های مختلف پروژه به من کمک کرد و با توجه به تعدد اجزای پروژه، به تسریع فرآیند توسعه کمک می‌کرد. استفاده از این دستیار کدنویسی نیز مطابق الزام افشای استفاده از ابزارهای کدنویسی هوش مصنوعی در بند ۱۲ چالش اعلام شده است.
