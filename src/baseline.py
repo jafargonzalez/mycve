@@ -24,7 +24,7 @@ def run_round(ctx: Ctx, profile_text: str, observations: list[dict],
     ctx.recompute()
     if round_no >= 3:
         ctx.final = True
-        ctx.stop_reason = ("baseline: all three rounds processed; version, "
-                           "backport and precondition state are fully settled "
-                           "by the deterministic pipeline")
+        ctx.stop_reason = ("خطِ قطعی هر سه دور را پردازش کرد؛ وضعیت نسخه، "
+                           "بک‌پورت و پیش‌نیازها تا جایی که شواهد اجازه می‌دهد "
+                           "تعیین شده است")
     return ctx

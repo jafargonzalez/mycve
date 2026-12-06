@@ -35,6 +35,7 @@ pip install -r requirements.txt
 ```text
 llm_url=http://<your-openai-compatible-host>/v1
 api_key=<token>
+llm_model=<نام-مدل-روی-gateway>   مثلاً noor-agents-priority
 qdrant_url=http://localhost:6333
 # اختیاری:
 engine_mode=general

@@ -93,7 +93,8 @@ def _reply_from_agent(ctx: Ctx) -> str:
 
 
 def _summary(rep: dict) -> str:
-    parts = [f"دور {rep['round']} - وضعیت: {rep['status']}"]
+    st = "نهایی" if rep["status"] == "final" else "در حال بررسی"
+    parts = [f"دور {rep['round']} - وضعیت: {st}"]
     if rep.get("assets"):
         a = rep["assets"][0]
         parts.append(f"دارایی: {a.get('product')} {a.get('version') or ''}".rstrip())

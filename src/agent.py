@@ -111,9 +111,40 @@ Never invent CVE ids or evidence ids. Never rule out a CVE the deterministic
 layer kept unless you cite a decisive observation id. applicability/risk come
 from the engine; relabel_finding is the only bounded exception.
 
-LANGUAGE: always write your final summary and every note/check text in the
-SAME LANGUAGE as the analyst's input text (Persian input -> Persian output).
-Keep CVE ids, version strings, source names and evidence ids verbatim in Latin.
+LANGUAGE: the FINAL summary (and every user-visible line you write) MUST be
+written ENTIRELY in the analyst's language - for a Persian case the whole
+sentences, verbs and adjectives must be Persian (فارسی); a few Persian words
+inside English sentences do NOT count. Keep CVE ids, version strings, source
+names and evidence ids verbatim in Latin. Be CONCRETE: name the exact CVE
+ids, their labels, the exact file/config line or command to check next.
+NEVER be vague ("continue the investigation", "more analysis is needed").
+
+NEVER ASK FOR WHAT YOU ALREADY HAVE: the profile and every observation so
+far are already in your context and applied by the engine. Before asking
+the analyst for anything (version, config state, command output), re-read
+the profile and observations - if the answer is already there, USE it
+(apply_updates/set_asset with that evidence id) and never ask again.
+Once the exact running version is confirmed (version page, footer + a
+second source, package query), the version gate is CLOSED: never propose
+or repeat any "confirm the exact version / check the patch state" action
+for that CVE. When every gate of a finding is settled, its analysis is
+DONE - say so plainly and give the applicability verdict plus the
+remediation from the advisory (the nearest fixed version). Only log or
+traffic hunting may remain open, and proving active exploitation is NOT
+required to call the analysis complete.
+
+SOURCE CONFLICTS: when a finding's why-text carries "منبع‌متضاد" (the KB
+sources disagree, e.g. NVD CPE ranges skipping versions the vendor advisory
+covers), the finding with the conflict - especially if it is CISA KEV - is the
+HEADLINE of the summary: state the disagreement plainly, name BOTH sources
+(NVD range vs vendor advisory), say which one you base the verdict on (the
+vendor advisory when it is broader and authoritative), and link both. A
+version read only from a page footer/banner is NOT confirmed (footers are
+spoofable): keep the version gate unknown and propose reading the product's
+own version page (e.g. admin System Information / about endpoint) as the next
+check. NEVER propose exploitation or vulnerability scans as next steps - only
+non-destructive confirmation checks.
+
 If the detected product is 'unknown', do NOT give up: call set_asset with the
 right catalog key (openssh, httpd, nginx, ...) and re-run list_product_cves.
 
@@ -136,7 +167,12 @@ Profile:
 Audit the draft (list_findings), correct/complete it per your workflow, then
 recompute_ranking and summarize in one short paragraph: what the engine got
 right, what you fixed, and the exact next checks for the analyst.
-Do not finish yet if checks remain open."""
+Keep genuinely open checks open (do not finish while a DECIDABLE check is
+still unhandled), but never ask for information the profile already gives.
+On the final round (round >= 3) write a DECISION report instead of a to-do
+list: for each CVE its verdict (بروز آن محتمل است / نسخه خارج از بازه است /
+شرط رد شد / نامشخص ماند), the remediation (نزدیک‌ترین نسخه وصله‌شده), and
+that analysis of the confirmed CVEs is تمام‌شده."""
 
 USER_RN = """Round {round}. New observations (the engine already applied them):
 
@@ -185,6 +221,21 @@ def _is_fa(text: str) -> bool:
 
 def _has_fa(text: str) -> bool:
     return _is_fa(text or "")
+
+
+def _mostly_fa(text: str) -> bool:
+    """True if the PROSE of the reply is Persian: enough Persian letters AND
+    Persian characters clearly outweigh Latin letters. A reply that is
+    mostly English with a token of Persian sprinkled in is NOT mostly
+    Persian (CVE ids, versions and commands stay Latin and are discounted
+    by comparing against free Latin letters, not total length)."""
+    t = text or ""
+    fa = sum(1 for ch in t if "\u0600" <= ch <= "\u06FF" and ch != " "
+             and not ("\u0660" <= ch <= "\u0669"))
+    latin = sum(1 for ch in t if ch.isascii() and ch.isalpha())
+    if fa < 20:
+        return False
+    return fa >= max(20, latin * 0.6)
 
 
 def make_llm(model: str | None = None, temperature: float = 0.1) -> ChatOpenAI:
@@ -488,7 +539,8 @@ class AgentRunner:
                         last_ai = str(m.content)
                         break
         except Exception as e:
-            note = f"LLM step failed; deterministic state stands: {str(e)[:200]}"
+            note = (f"مرحله‌ی مدل زبانی خطا داد؛ وضعیت قطعی موتور دست‌نخورده "
+                    f"است: {str(e)[:200]}")
             try:
                 ctx.state.notes.append(note)
             except Exception:
@@ -496,16 +548,26 @@ class AgentRunner:
             if events:
                 events({"type": "error", "text": str(e)[:300]})
         ctx.seconds += time.time() - t0
+        fa_ctx = (_is_fa(profile_text)
+                  or _is_fa(" ".join(str(o.get("text", ""))
+                                     for o in (observations or [])))
+                  or _is_fa(" ".join(ctx.state.evidence_texts.values())))
         if ctx.state.active and (not last_ai.strip()
-                                 or (_is_fa(profile_text)
-                                     and not _has_fa(last_ai))):
-            # loop died, stayed silent, or answered in the wrong language:
+                                 or (fa_ctx and not _mostly_fa(last_ai))):
+            # loop died, stayed silent, or answered in mostly-English prose:
             # one compact call so the BIG final message is real LLM prose in
             # the analyst's own language
             fb = self._fallback_summary(ctx, profile_text, observations,
                                         round_no, events)
-            if fb:
+            if fb and (not fa_ctx or _has_fa(fb)):
                 last_ai = fb
+            elif fb and not last_ai.strip():
+                last_ai = fb
+        if fa_ctx and not _mostly_fa(last_ai):
+            # HARD language guard: a Persian case must never get an English
+            # final answer, whatever the model did. Compose the reply from
+            # the deterministic state in Persian instead.
+            last_ai = self._persian_summary(ctx, round_no)
         ctx.last_ai = last_ai
 
         # final safety: every active finding grounded + fresh ranks
@@ -522,13 +584,50 @@ class AgentRunner:
             # (same contract as the baseline) instead of emitting
             # status=in_progress with an empty stop_reason.
             ctx.final = True
+            open_gates = sum(1 for f in ctx.state.active.values()
+                             for p in f.preconditions
+                             if p.status == "unknown")
             ctx.stop_reason = (
-                "all three rounds processed; every active finding has its "
-                "version verdict and config gates settled as far as the "
-                "observed evidence allows, and unproven gates stay unknown "
-                "with a concrete check - further progress requires new "
-                "observations from the analyst")
+                "هر سه دور پردازش شد؛ برای همه‌ی یافته‌های فعال حکم نسخه و "
+                "گیت‌های پیکربندی تا جایی که شواهد اجازه می‌دهد تعیین شده "
+                f"است ({open_gates} گیت بی‌شاهد آگاهانه نامشخص مانده و چک "
+                "مربوط به خودش را دارد). پیشرفت بیشتر نیازمند مشاهده‌ی تازه "
+                "از تحلیل‌گر است.")
         return ctx
+
+    @staticmethod
+    def _persian_summary(ctx: Ctx, round_no: int) -> str:
+        """Last-resort Persian answer composed from the deterministic state.
+        Guarantees the analyst never sees an English final reply on a Persian
+        case even when every LLM attempt came back in English."""
+        st = ctx.state
+        L = [f"خلاصه‌ی دور {round_no}."]
+        act = sorted(st.active.values(), key=lambda f: f.rank)[:8]
+        if act:
+            L.append("مهم‌ترین موارد فعال:")
+            for f in act:
+                kev = " (در فهرست KEV)" if f.kev else ""
+                L.append(f"• {f.cve}{kev} — احتمال صدق «{f.applicability_label}»"
+                         f"، ریسک {f.risk:.1f}. {f.impact[:120]}")
+                open_g = [p.text for p in f.preconditions
+                          if p.status == "unknown"][:2]
+                for g in open_g:
+                    L.append(f"   - بررسی باقی‌مانده: {g}")
+        if st.ruled_out:
+            L.append("موارد ردشده: " + ", ".join(
+                list(st.ruled_out)[:12]) + ".")
+        if st.contradictions:
+            L.append("تناقض ثبت‌شده: " + "; ".join(
+                str(c.get("about", "")) for c in st.contradictions[:3]) + ".")
+        for n in st.notes[-2:]:
+            L.append(f"یادداشت: {str(n)[:200]}")
+        if ctx.final:
+            L.append("تحلیل این موارد تمام‌شده اعلام می‌شود. "
+                     + (ctx.stop_reason or ""))
+        else:
+            L.append("اگر مشاهده‌ی تازه‌ای داری بنویس تا در دور بعد اعمال "
+                     "شود؛ اگر همه‌چیز روشن شد، بگو «تمام شد».")
+        return "\n".join(L)
 
     def _fallback_summary(self, ctx: Ctx, profile_text: str,
                           observations: list[dict], round_no: int,
@@ -544,8 +643,11 @@ class AgentRunner:
         lines = [(f"Round {round_no}. Asset: "
                   f"{ctx.asset.product} {ctx.asset.version or ''}").strip()]
         for f in sorted(st.active.values(), key=lambda x: x.rank)[:8]:
+            cand = ctx.candidate(f.cve)
+            fixed = (f" [fixed in: {', '.join(cand.fixed_versions[:3])}]"
+                     if cand and cand.fixed_versions else "")
             lines.append(f"- {f.cve} (rank {f.rank}, {f.applicability_label}, "
-                         f"risk {f.risk}): {f.why[:170]}")
+                         f"risk {f.risk}): {f.why[:170]}{fixed}")
         if st.ruled_out:
             lines.append("Ruled out: " + ", ".join(
                 f"{k} [{v.get('reason_key')}]"
@@ -556,16 +658,35 @@ class AgentRunner:
             lines.append(f"Note: {str(n)[:160]}")
         obs = "; ".join(str(o.get("text", ""))[:150]
                         for o in (observations or [])[:6])
+        if round_no >= 3:
+            body = ("This is the FINAL round: write a DECISION report, not a "
+                    "to-do list. For EVERY active CVE in the digest state the "
+                    "applicability verdict and WHY (which gates are proven by "
+                    "which evidence), say plainly that its analysis is "
+                    "complete, and give the remediation: the nearest patched "
+                    "version from the digest/advisory info (if the running "
+                    "branch has no in-branch patch, name the nearest fixed "
+                    "version above it). State that proving active "
+                    "exploitation is out of scope unless log evidence "
+                    "appears. List ONLY genuinely still-unknown gates as "
+                    "remaining items - never re-ask anything already proven "
+                    "(especially the exact version). "
+                    + ("MUST WRITE ONLY IN PERSIAN (فارسی script). Do NOT "
+                       "write English sentences." if fa else
+                       "Use the SAME LANGUAGE as the analyst's case text."))
+        else:
+            body = ("2-4 short paragraphs: top active CVEs with their exact "
+                    "ids and labels and why they rank there, what was ruled "
+                    "out and why, contradictions/notes, and the CONCRETE "
+                    "next checks (exact file, config line or command to look "
+                    "at - never vague phrases like 'continue the "
+                    "investigation'). Never ask for information the profile "
+                    "or observations already give. ")
         messages = [
             {"role": "system", "content":
              "You are a CVE validation assistant. Write this round's "
              "final answer for the analyst from the digest ONLY (invent "
-             "nothing, add no CVE ids). 2-4 short paragraphs: top active "
-             "CVEs and why, what was ruled out and why, contradictions/"
-             "notes, and the next checks to run. Keep CVE ids verbatim. "
-             + ("MUST WRITE ONLY IN PERSIAN (فارسی script). Do NOT write "
-                "English sentences." if fa else
-                "Use the SAME LANGUAGE as the analyst's case text.")},
+             "nothing, add no CVE ids). Keep CVE ids verbatim. " + body},
             {"role": "user", "content":
              f"Analyst's case:\n{(profile_text or '')[:900]}\n\n"
              + (f"New observations: {obs}\n\n" if obs else "")

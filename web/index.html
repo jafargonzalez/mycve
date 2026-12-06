@@ -242,11 +242,12 @@ function renderChat(){
 function nextActions(){
   const r=cur(); if(!r)return [];
   const out=[];
+  const final=r.report?.status==='final';
   const un=(r.report?.findings||[]).flatMap(f=>(f.checks||[]).map(c=>
     `${f.cve}: ${c.action}`));
-  if(un.length)out.push('این بررسی‌ها روی هدف باقی مانده: '+un.slice(0,3).join(' | ')
+  if(un.length)out.push((final?'موارد باز باقی‌مانده در پرونده (برای قطعی‌شدن گیت‌های نامشخص، مشاهده‌ی تازه بفرست): ':'این بررسی‌ها روی هدف باقی مانده: ')+un.slice(0,3).join(' | ')
     +(un.length>3?`  (+${un.length-3} مورد دیگر)`:''));
-  (r.report?.contradictions||[]).forEach(c=>
+  if(!final)(r.report?.contradictions||[]).forEach(c=>
     out.push(`درباره‌ی ${c.about} شواهد متناقض است؛ یک مشاهده‌ی قاطع (ری‌استارت یا بررسی مستقیم) بفرست.`));
   if((r.report?.findings||[]).length&&r.report?.status!=='final')
     out.push('اگر مشاهده‌ی تازه‌ای داری بنویس تا دور بعد اجرا شود؛ اگر همه‌چیز روشن شد، بگو «تمام شد».');
@@ -349,7 +350,8 @@ function renderResults(){
     <div class="blk"><h4>منابع رتبه‌بندی‌شده (${(r.sources||[]).length})</h4>${srcs||'—'}</div>`;
   $('#resMeta').textContent=`${(rep.findings||[]).length} فعال · ${(rep.ruled_out||[]).length} کنار‌رفته`;
 }
-function chip(st){return `<span class="st ${esc(st)}">${esc(st)}</span>`}
+const STFA={satisfied:'برآورده',refuted:'ردشده',unknown:'نامشخص',not_applicable:'نامرتبط'};
+function chip(st){return `<span class="st ${esc(st)}">${esc(STFA[st]||st)}</span>`}
 function SIDD(n){return S.sid?`<a class="kbd" style="margin-inline-start:6px"
   href="/api/session/${S.sid}/report/${n}" download
   onclick="event.stopPropagation()" title="JSON سازگار با schema دور ${n}">⬇ JSON دور ${n}</a>`:''}

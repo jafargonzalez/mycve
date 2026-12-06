@@ -100,9 +100,9 @@ def build_report(ctx, scenario: str, round_no: int) -> dict:
         status = "in_progress" if not _settled(ctx) else "final"
     stop_reason = ctx.stop_reason or ""
     if status == "final" and not stop_reason.strip():
-        stop_reason = ("all required preconditions are settled by profile and "
-                       "observations; nothing further is decidable without "
-                       "vendor confirmation")
+        stop_reason = ("هر سه دور پردازش شد؛ همه‌ی پیش‌نیازهای ضروری با "
+                       "پروفایل و مشاهدات تعیین شده‌اند و بدون شاهد تازه "
+                       "چیز دیگری قابل تصمیم‌گیری نیست")
 
     contradictions = [
         {"about": str(c["about"]),

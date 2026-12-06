@@ -43,6 +43,7 @@ pip install -r requirements.txt
 # 2) secrets -> .env  (three lines; keys are NEVER committed)
 #    llm_url=http://<your-openai-compatible-host>/v1
 #    api_key=<token>
+#    llm_model=<model-name-on-the-gateway>   e.g. noor-agents-priority
 #    qdrant_url=http://localhost:6333
 #    (optional) engine_mode=general     <- the honest, untuned engine used for
 #                                          every number in RESULTS.md

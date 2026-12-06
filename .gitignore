@@ -19,6 +19,9 @@ data/embed_cache/
 data/qdrant/
 data/vulnerability_dataset/
 data/kb.sqlite3
+data/*.sqlite3-shm
+data/*.sqlite3-wal
+.qdrant-initialized
 data/*.txt
 data/*.err
 data/*.jsonl

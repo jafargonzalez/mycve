@@ -1,4 +1,4 @@
-# Ingestion → Qdrant (`vulnerabilities_v1`)
+ # Ingestion → Qdrant (`vulnerabilities_v1`)
 
 JSON files under `data/vulnerability_dataset/<product>/*.json` remain the
 **source of truth and are never modified**. Qdrant holds only an optimized,

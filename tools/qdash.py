@@ -13,12 +13,15 @@ with raw_ref traceability back to the source JSON file.
 from __future__ import annotations
 
 import json
+import os
+import pathlib
 import sys
 import warnings
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 warnings.filterwarnings("ignore")
-sys.path.insert(0, r"d:\nasir\RAG_Challenge")
+# works from the repo on Windows and from /app inside the docker image
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 from qdrant_client import models  # noqa: E402
 
@@ -228,5 +231,6 @@ class H(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    host = os.getenv("qdash_host", "127.0.0.1")
     print(f"CVE dashboard on http://localhost:{PORT}")
-    ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()
+    ThreadingHTTPServer((host, PORT), H).serve_forever()

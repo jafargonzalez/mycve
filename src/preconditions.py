@@ -185,12 +185,13 @@ PATCH_OBS = _rx(r"patch plugin|افزونه.{0,50}پچ|پچ.{0,50}افزونه")
 NOTE_RX: list[tuple[re.Pattern, str]] = [
     (_rx(r"audit ?log|حساب ادمین ناشناس|admin account.{0,60}created"
          r"|قبل از نصب افزونه"),
-     "Possible past compromise: an anonymous admin account appears in the "
-     "audit log created BEFORE the security patch plugin was installed - "
-     "investigate that account and the incident history."),
+     "احتمال نفوذ پیشین: یک حساب ادمین ناشناس در لاگ حساب‌رسیابی «قبل» از "
+     "نصب افزونه‌ی امنیتی ساخته شده است - آن حساب و تاریخچه‌ی رخداد را "
+     "بررسی کنید."),
     (_rx(r"(web ?mode|ssl[- ]?vpn).{0,60}(غیرفعال|disable)"
          r"|غیرفعال.{0,60}(web ?mode|ssl)"),
-     "Operator CLAIMS SSL-VPN web mode was disabled but this is unverified; "
-     "the version evidence still shows the vulnerable build. Verify "
-     "/remote/login is really closed before treating this as mitigated."),
+     "اپراتور مدعی است حالت وب SSL-VPN غیرفعال شده، اما این ادعا تأییدنشده "
+     "است؛ شواهد نسخه همچنان بترِ آسیب‌پذیر را نشان می‌دهد. پیش از تلقی "
+     "این مورد به‌عنوان کنترل‌شده، واقعاً بسته‌بودن /remote/login را "
+     "بررسی کنید."),
 ]

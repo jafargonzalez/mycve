@@ -36,6 +36,18 @@ _UPGRADE_RX = re.compile(r"upgrade|ارتقا|به.?روزرسان|updated? to",
 _RESTART = re.compile(r"restart|ری.?استارت|re-?read|بنر جدید|new banner", re.I)
 
 
+# reachability-gate wording and "internal-only / closed to internet"
+# wording (S03 R3: the model refuted the web-UI reachability gate with
+# "8090 closed from the internet"; expected.json: closing exposure lowers
+# risk but never refutes the CVE)
+_EXPOSURE_PRE = re.compile(
+    r"دسترس|در دسترس|exposed|exposure|reachab| accessible|accessible|"
+    r"unauthenticated|بدون احراز|network|شبکه", re.I)
+_EXP_ONLY = re.compile(
+    r"فقط|only|internal|داخل|زیرشبکه|subnet|بسته|closed|filtered|"
+    r"firewall|فایروال|vpn", re.I)
+
+
 def _is_version_pre(p: Precondition) -> bool:
     low = p.text.lower()
     return p.key == "version" or "version" in low or "package" in low
@@ -139,8 +151,8 @@ class Ctx:
             return None
         self.finish_nudged = True
         self.state.notes.append(
-            "finish_analysis rejected once: settleable gates remained "
-            f"({', '.join(sorted({p['cve'] for p in pending}))})")
+            f"«finish_analysis» یک‌بار رد شد: هنوز گیت‌هایی وجود دارند که با "
+            f"مشاهدات موجود قابل تعیین‌اند ({', '.join(sorted({p['cve'] for p in pending}))})")
         return {"error": ("open gates are settleable from observations "
                           "already in evidence - finish rejected; handle "
                           "these NOW, then call finish_analysis again "
@@ -220,12 +232,13 @@ class Ctx:
                  "no_range": 2}
         if __import__("src.config", fromlist=["engine_mode"]).engine_mode() \
                 == "general":
-            # general engine: plain verdict + severity ordering, no scenario-
-            # specific gate/KEV prioritisation - the LLM must fix the ranking.
+            # general engine: KEV listing first (a CISA Known-Exploited CVE is
+            # a general priority signal on ANY asset), then plain verdict +
+            # severity ordering. The LLM must still fix the rest.
             # Two GENERAL completeness quotas keep the draft from hiding an
             # actionable CVE behind noise: (a) best candidate of each verdict
             # tier, (b) every CVE the asset's OS vendor actively tracks.
-            rest.sort(key=lambda c: (order.get(c.verdict, 3),
+            rest.sort(key=lambda c: (not c.kev, order.get(c.verdict, 3),
                                      -(c.cvss or 0), c.cve))
             pick = rest[:15]
             have = {c.cve for c in pick}
@@ -301,8 +314,30 @@ class Ctx:
                 "expect_if_true": "inside the affected range listed in the KB",
                 "expect_if_false": "outside the range / already patched",
                 "destructive": False})
+        if cand.conflict_notes:
+            # source disagreement (e.g. NVD CPE ranges skipping versions the
+            # vendor advisory covers): say so in the finding, and make the
+            # version gate honest - a version read from a footer/banner is
+            # spoofable, so it stays UNKNOWN with a "confirm from the
+            # product's own version page" check until verified properly.
+            vp.status = "unknown"
+            vp.claims = {}
+            vp.evidence = []
+            if not checks or "version page" not in checks[0]["action"]:
+                checks.insert(0, {
+                    "action": "confirm the exact running version from the "
+                              "product's own version page (e.g. System "
+                              "Information / about endpoint), not the page "
+                              "footer",
+                    "expect_if_true": "version confirmed inside the affected "
+                                      "range listed in the KB",
+                    "expect_if_false": "version outside the range / patched",
+                    "destructive": False})
         return Finding(
-            cve=cand.cve, why=f"KB version match: {cand.why}",
+            cve=cand.cve,
+            why=(f"KB version match: {cand.why}"
+                 + (" | منبع‌متضاد: " + "؛ ".join(cand.conflict_notes[:2])
+                    if cand.conflict_notes else "")),
             kev=cand.kev,
             impact=(cand.title or cand.description[:150])
                    + (" [CISA KEV]" if cand.kev else ""),
@@ -559,7 +594,8 @@ class Ctx:
 
     def _version_confirm(self, o: dict) -> None:
         """Product's own page confirms the running version -> satisfies an
-        unknown version precondition (S03 System Information 7.10.2)."""
+        unknown version precondition (S03 System Information 7.10.2). A
+        repeat confirmation is still recorded as supporting evidence."""
         txt = o.get("text", "")
         if _PKG_OBS.search(txt) or not self.asset or not self.asset.version:
             return
@@ -570,11 +606,13 @@ class Ctx:
         eid = o.get("id", "")
         for f in self.state.active.values():
             vp = next((p for p in f.preconditions if _is_version_pre(p)), None)
-            if vp and vp.status == "unknown":
+            if not vp:
+                continue
+            if eid and eid not in vp.evidence:
+                vp.evidence.append(eid)
+            if vp.status == "unknown":
                 vp.claims.setdefault(eid, "satisfied")
                 vp.status = "satisfied"
-                if eid not in vp.evidence:
-                    vp.evidence.append(eid)
 
     def _note_rules(self, o: dict) -> None:
         txt = o.get("text", "")
@@ -583,8 +621,51 @@ class Ctx:
                 self.state.notes.append(note)
 
     # ---------------------------------------------------------------- ranking
+    _VER_CONFIRM_RX = re.compile(
+        r"version|نسخه|fixed|پچ|patch|dpkg|about|manifest|footer|پاورقی|"
+        r"system information|build", re.I)
+
+    def _prune_checks(self) -> None:
+        """A check asking to verify a precondition the evidence already
+        settled is no longer analyst work - drop it (the same gate can get
+        a generic check appended before the keyword replay settles it), and
+        drop duplicate actions so the analyst is never asked twice."""
+        for f in self.state.active.values():
+            settled = [p.text for p in f.preconditions
+                       if p.status in ("satisfied", "refuted",
+                                       "not_applicable")]
+            vp = next((p for p in f.preconditions if _is_version_pre(p)),
+                      None)
+            ver_ok = vp is not None and vp.status in ("satisfied", "refuted")
+            open_tokens = [p.token for p in f.preconditions
+                           if p.status == "unknown" and p.token]
+            kept: list[dict] = []
+            seen: set[str] = set()
+            for c in f.checks:
+                a = str(c.get("action", ""))
+                key = a.strip().lower()
+                if key in seen:
+                    continue
+                if a.startswith("verify on the target:"):
+                    rest = a[len("verify on the target:"):].strip().lower()
+                    if rest and any(st.lower().startswith(rest[:60])
+                                    for st in settled):
+                        continue
+                # version already proven by the engine (version page/dpkg/
+                # distro fix): any remaining "confirm the version/patch"
+                # asking - engine's own or LLM-proposed - is stale. Keep the
+                # check only if it also covers a still-unknown gate.
+                if ver_ok and self._VER_CONFIRM_RX.search(a) \
+                        and not any(tok and tok.lower() in a.lower()
+                                    for tok in open_tokens):
+                    continue
+                seen.add(key)
+                kept.append(c)
+            f.checks = kept
+
     def recompute(self) -> None:
         from . import ranking
+        self._prune_checks()
         tuned = __import__("src.config", fromlist=["engine_mode"]) \
             .engine_mode() != "general"
         # required-refuted findings move to ruled_out (deterministic)
@@ -913,8 +994,8 @@ def build_tools(ctx: Ctx):
             if p.get("key") == "version" or "version" in ptxt_l \
                     or "package" in ptxt_l:
                 st.notes.append(
-                    f"add_finding {cve_id}: version/package precondition "
-                    "stays engine-owned (your status ignored)")
+                    f"add_finding {cve_id}: پیش‌نیاز نسخه/بسته مال موتور است "
+                    "(وضعیت پیشنهادی شما نادیده گرفته شد)")
                 continue
             tok = p.get("token") or ""
             if tok in _ENGINE_TOKENS:
@@ -922,10 +1003,9 @@ def build_tools(ctx: Ctx):
                 # entry carrying one (usually required=False) shadows the
                 # real gate and silently disarms the required-refuted sweep
                 st.notes.append(
-                    f"add_finding {cve_id}: precondition token '{tok}' is "
-                    "engine-owned - rejected; call "
-                    f'derive_advisory_gates(["{cve_id}"]) and settle the '
-                    "returned gate with apply_updates")
+                    f"add_finding {cve_id}: پیش‌نیاز توکن '{tok}' مال موتور است "
+                    "- رد شد؛ «derive_advisory_gates» را صدا بزن و گیت بازگشتی "
+                    "را با apply_updates تعیین کن")
                 continue
             target = by_token.get(tok)
             if target is None:
@@ -940,8 +1020,8 @@ def build_tools(ctx: Ctx):
             if stt in ("satisfied", "refuted") and not legal:
                 stt = "unknown"     # a status needs real, citable evidence
                 st.notes.append(
-                    f"add_finding {cve_id}: precondition without valid "
-                    "evidence stays unknown")
+                    f"add_finding {cve_id}: پیش‌نیاز بدون شاهد معتبر همچنان "
+                    "نامشخص می‌ماند")
             if stt in ("satisfied", "refuted"):
                 target.status = stt
                 for e in legal:
@@ -1021,8 +1101,8 @@ def build_tools(ctx: Ctx):
                             "valid ids: "
                             f"{sorted(list(st.evidence_texts) + list(ctx.seen_obs))[-12:]}")
                         st.notes.append(
-                            f"apply_updates claim for {u.get('cve')} rejected: "
-                            f"evidence {bad} is not a known observation")
+                            f"claim برای {u.get('cve')} رد شد: شاهد {bad} یک "
+                            "مشاهده‌ی شناخته‌شده نیست")
             if claim in ("satisfied", "refuted") and ctx.derives < 2:
                 # guard A: the engine's RULES know required advisory gates
                 # for this CVE that the finding does not track yet - pulling
@@ -1070,6 +1150,20 @@ def build_tools(ctx: Ctx):
                             "propose a version-confirmation check instead")
                         continue
                     pclaim = claim
+                    if pclaim == "refuted" and _EXPOSURE_PRE.search(p.text) \
+                            and any(EXP_ONLY.search(
+                                st.evidence_texts.get(e, "")) for e in ev):
+                        # S03 R3: "port 8090 closed from the internet /
+                        # internal-only" proves nothing about an internal
+                        # unauthenticated path - it lowers exposure (risk
+                        # effect already applied) but must NEVER refute a
+                        # reachability gate and trigger rule-out
+                        hints.append(
+                            f"{f.cve}/{p.token or p.id}: an internal-only / "
+                            "closed-to-internet observation lowers exposure, "
+                            "it cannot refute unauthenticated network "
+                            "access - the refutation was ignored")
+                        continue
                     if pclaim in ("satisfied", "refuted") and p.token:
                         # engine polarity authority: for tokens the keyword
                         # map understands, the cited observation's TEXT
@@ -1363,8 +1457,8 @@ def build_tools(ctx: Ctx):
         f.label_override = label
         f.applicability_override = min(0.98, max(f.applicability + 0.25,
                                                  floor))
-        st.notes.append(f"relabel {f.cve}->{label} by analyst evidence "
-                        f"{', '.join(legal[:3])}")
+        st.notes.append(f"برچسب {f.cve} به «{label}» با شاهد تحلیل‌گر "
+                        f"{', '.join(legal[:3])} اصلاح شد")
         ctx.recompute()
         return json.dumps({"ok": f.cve, "label": f.applicability_label,
                            "applicability": round(f.applicability, 2)})
@@ -1382,6 +1476,13 @@ def build_tools(ctx: Ctx):
             return json.dumps({"error": f"{cve_id} not active"})
         if len(f.checks) >= 10:
             return json.dumps({"error": "too many checks"})
+        new_a = str(action).strip().lower()
+        for c in f.checks:                  # never ask the analyst twice
+            old_a = str(c.get("action", "")).strip().lower()
+            if new_a == old_a or new_a in old_a or old_a in new_a:
+                return json.dumps({"ok": f.cve, "checks": len(f.checks),
+                                   "note": "duplicate - an equivalent check "
+                                           "is already proposed"})
         f.checks.append({"action": str(action)[:300],
                          "expect_if_true": str(expect_if_true)[:200],
                          "expect_if_false": str(expect_if_false)[:200],
