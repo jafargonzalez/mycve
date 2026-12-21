@@ -1,0 +1,372 @@
+"""خط لوله اصلی: تحلیل اولیه -> جستجوی ۵۰ CVE -> بررسی دسته‌ای با LLM -> جمع‌بندی."""
+from __future__ import annotations
+
+import json
+from typing import Generator
+
+from . import config, llm, prompts, query_builder, search
+
+# برچسب فارسی تصمیم هر CVE
+DECISION_LABELS = {
+    "vulnerable": "آسیب‌پذیر",
+    "suspicious": "مشکوک",
+    "ruled_out": "کنارگذاشته‌شده",
+    "unknown": "نامشخص",
+    "pending": "در حال بررسی",
+}
+
+# مقادیر مجاز در خروجی مدل
+_DECISIONS = {"vulnerable", "suspicious", "ruled_out", "unknown"}
+_APPLICABILITY_LEVELS = {"high", "medium", "low", "unknown"}
+_PRECONDITION_STATUSES = {"satisfied", "refuted", "unknown", "not_applicable"}
+_RULED_OUT_KEYS = {"version_out_of_range", "distro_fixed", "vendor_patch_applied",
+                   "precondition_refuted", "product_mismatch", "other"}
+
+# ترتیب نمایش تصمیم‌ها در نتایج نهایی
+_RESULT_ORDER = {"vulnerable": 0, "suspicious": 1, "unknown": 2, "ruled_out": 3}
+
+
+def stream_analysis(user_message: str) -> Generator[dict, None, None]:
+    """اجرای تحلیل به‌صورت استریم و yield کردن رویدادها برای UI."""
+    # ۱) تحلیل اولیه: تشخیص محصول/نسخه و ساخت کوئری انگلیسی جستجو
+    yield {"type": "status", "value": "تحلیل اولیه ورودی..."}
+    try:
+        asset_raw = yield from _run_json_stream(
+            prompts.EXTRACTION_SYSTEM_PROMPT, user_message, "تحلیل اولیه ورودی", 4000)
+    except Exception:  # noqa: BLE001 - در صورت خطای مدل با متن خام ادامه می‌دهیم
+        asset_raw = {}
+    asset = query_builder.normalize_asset(asset_raw, user_message)
+    yield {"type": "asset", "value": asset}
+
+    # ۲) جستجوی هیبریدی: ۵۰ رکورد CVE برتر (یکتا بر اساس شناسه)
+    yield {"type": "status", "value": "جستجوی هیبریدی در پایگاه دانش..."}
+    hits = _unique_hits(search.search_cves(asset["search_query"]))
+    yield {"type": "hits", "value": [_hit_as_dict(hit) for hit in hits]}
+
+    # ۳) بررسی دسته‌ای: هر بار چند CVE همراه با خلاصه تصمیمات قبلی
+    decisions: dict[str, dict] = {}
+    carry_summary = ""
+    batches = [hits[i:i + config.BATCH_SIZE] for i in range(0, len(hits), config.BATCH_SIZE)]
+
+    for batch_index, batch in enumerate(batches, start=1):
+        step_title = f"بررسی دسته {batch_index} از {len(batches)} ({len(batch)} مورد)"
+        batch_prompt = _build_batch_prompt(user_message, asset, batch, decisions, carry_summary)
+        batch_result: dict = {}
+        try:
+            batch_result = yield from _run_json_stream(
+                prompts.BATCH_CHECK_SYSTEM_PROMPT, batch_prompt, step_title)
+            batch_decisions = _normalize_decisions(batch_result.get("decisions"), batch)
+        except Exception as exc:  # noqa: BLE001 - خطای یک دسته، کل تحلیل را متوقف نکند
+            yield {"type": "notice", "value": f"خطا در {step_title}: {exc}"}
+            batch_decisions = [_normalize_decision({}, hit.cve_id) for hit in batch]
+        for decision in batch_decisions:
+            decisions[decision["cve_id"]] = decision
+        yield {"type": "decisions", "value": batch_decisions}
+
+        summary_text = str(batch_result.get("summary") or "").strip()
+        if summary_text:
+            carry_summary = summary_text
+
+    # ۴) جمع‌بندی نهایی: پاسخ کاربر، تناقض‌ها، تغییرات، دلیل توقف
+    yield {"type": "status", "value": "جمع‌بندی نهایی..."}
+    synthesis_prompt = _build_synthesis_prompt(user_message, asset, decisions, carry_summary)
+    try:
+        final_raw = yield from _run_json_stream(
+            prompts.SYNTHESIS_SYSTEM_PROMPT, synthesis_prompt, "جمع‌بندی نهایی")
+    except Exception:  # noqa: BLE001 - اگر جمع‌بندی ناموفق بود، خودمان پاسخ می‌سازیم
+        final_raw = {}
+    yield {"type": "final", "value": _normalize_final(final_raw, asset, decisions)}
+
+
+def analyze_user_message(user_message: str) -> dict:
+    """نسخه بدون استریم: همه رویدادها را اجرا و خروجی نهایی را برمی‌گرداند."""
+    asset: dict = {}
+    hits: list[dict] = []
+    final: dict = {}
+    for event in stream_analysis(user_message):
+        if event["type"] == "asset":
+            asset = event["value"]
+        elif event["type"] == "hits":
+            hits = event["value"]
+        elif event["type"] == "final":
+            final = event["value"]
+    return {"user_message": user_message, "asset": asset, "hits": hits, **final}
+
+
+def _run_json_stream(system_prompt: str, user_prompt: str, step_title: str,
+                     max_tokens: int = config.STREAM_MAX_TOKENS) -> Generator[dict, None, dict]:
+    """اجرای یک کال استریم با خروجی JSON؛ رویدادها را yield و نتیجه را return می‌کند."""
+    yield {"type": "step", "value": step_title}
+    parsed: dict | None = None
+    for event in llm.stream_llm_json(system_prompt, user_prompt,
+                                     max_attempts=2, max_tokens=max_tokens):
+        if event["type"] == "json":
+            parsed = event["value"]
+        else:
+            yield event
+    return parsed or {}
+
+
+def _unique_hits(hits: list[search.CveHit]) -> list[search.CveHit]:
+    """حذف رکوردهای تکراری بر اساس شناسه CVE (اولین رکورد نگه داشته می‌شود)."""
+    seen: set[str] = set()
+    unique: list[search.CveHit] = []
+    for hit in hits:
+        if not hit.cve_id or hit.cve_id in seen:
+            continue
+        seen.add(hit.cve_id)
+        unique.append(hit)
+    return unique
+
+
+def _build_batch_prompt(user_message: str, asset: dict, batch: list[search.CveHit],
+                        decisions: dict[str, dict], carry_summary: str) -> str:
+    """ساخت ورودی مدل برای بررسی یک دسته CVE."""
+    lines = [
+        "پیام کاربر:",
+        user_message,
+        "",
+        "تحلیل اولیه دارایی:",
+        f"- محصول: {asset.get('product') or 'نامشخص'}",
+        f"- نسخه: {asset.get('version') or 'نامشخص'}",
+        f"- توزیع: {asset.get('distro') or 'نامشخص'}",
+        f"- اطمینان تشخیص: {asset.get('confidence')}",
+        f"- CVEهای ذکرشده کاربر: {', '.join(asset.get('cve_ids') or []) or 'ندارد'}",
+        "",
+        "خلاصه و پلن مدل از دسته‌های قبلی:",
+        carry_summary or "این اولین دسته است.",
+        "",
+        "تصمیمات ثبت‌شده تا اینجا:",
+        _format_decisions_digest(decisions),
+        "",
+        "دسته فعلی برای بررسی:",
+    ]
+    for index, hit in enumerate(batch, start=1):
+        lines.append(_format_hit_for_model(index, hit))
+    return "\n".join(lines)
+
+
+def _format_decisions_digest(decisions: dict[str, dict]) -> str:
+    """خلاصه متنی تصمیمات قبلی برای دادن به مدل در قدم بعد."""
+    if not decisions:
+        return "(هنوز تصمیمی ثبت نشده است)"
+    lines = []
+    for cve_id, decision in decisions.items():
+        reason = str(decision.get("reason") or "")[:160]
+        lines.append(f"- {cve_id}: {decision.get('decision')} | {reason}")
+    return "\n".join(lines)
+
+
+def _format_hit_for_model(index: int, hit: search.CveHit) -> str:
+    """نمایش خلاصه یک رکورد CVE برای پرامپت مدل."""
+    ranges_text = json.dumps(hit.affected_ranges, ensure_ascii=False)
+    unaffected_text = json.dumps(hit.unaffected_ranges, ensure_ascii=False)
+    fixed_text = json.dumps(hit.fixed, ensure_ascii=False)
+    return (
+        f"\n[{index}] {hit.cve_id} | {hit.title}\n"
+        f"توضیح: {hit.description}\n"
+        f"شدت: {hit.severity or 'نامشخص'} | CVSS: {hit.cvss_score}\n"
+        f"بازه‌های آسیب‌پذیر: {ranges_text}\n"
+        f"بازه‌های غیرآسیب‌پذیر: {unaffected_text}\n"
+        f"نسخه‌های وصله‌شده: {fixed_text}\n"
+        f"منبع: {hit.source_name} - {hit.source_url}"
+    )
+
+
+def _build_synthesis_prompt(user_message: str, asset: dict,
+                            decisions: dict[str, dict], carry_summary: str) -> str:
+    """ساخت ورودی مدل برای جمع‌بندی نهایی."""
+    lines = [
+        "پیام کاربر:",
+        user_message,
+        "",
+        "تحلیل اولیه دارایی:",
+        f"- محصول: {asset.get('product') or 'نامشخص'}",
+        f"- نسخه: {asset.get('version') or 'نامشخص'}",
+        f"- توزیع: {asset.get('distro') or 'نامشخص'}",
+        f"- اطمینان تشخیص: {asset.get('confidence')}",
+        "",
+        "خلاصه پلن و جمع‌بندی مدل:",
+        carry_summary or "(ندارد)",
+        "",
+        "تصمیمات نهایی همه CVEها:",
+        _format_full_decisions(decisions),
+    ]
+    return "\n".join(lines)
+
+
+def _format_full_decisions(decisions: dict[str, dict]) -> str:
+    """نمایش کامل تصمیمات و پیش‌نیازها برای جمع‌بندی نهایی."""
+    if not decisions:
+        return "(CVEای بررسی نشد)"
+    lines = []
+    for cve_id, decision in decisions.items():
+        preconditions = "; ".join(
+            f"{item['text']} [{item['status']}]" for item in decision.get("preconditions", [])
+        )
+        lines.append(
+            f"- {cve_id}: {decision.get('decision')} (احتمال: {decision.get('applicability')})"
+            f" | دلیل: {decision.get('reason')}"
+            f" | پیش‌نیازها: {preconditions or 'ندارد'}"
+        )
+    return "\n".join(lines)
+
+
+def _normalize_decisions(raw_decisions, batch: list[search.CveHit]) -> list[dict]:
+    """یکسان‌سازی تصمیم‌های یک دسته و تضمین تصمیم برای همه CVEهای دسته."""
+    by_id: dict[str, dict] = {}
+    if isinstance(raw_decisions, list):
+        for item in raw_decisions:
+            if isinstance(item, dict):
+                by_id[str(item.get("cve_id") or "").upper()] = item
+    return [_normalize_decision(by_id.get(hit.cve_id.upper()) or {}, hit.cve_id) for hit in batch]
+
+
+def _normalize_decision(item: dict, cve_id: str) -> dict:
+    """یکسان‌سازی یک تصمیم CVE با مقادیر مجاز."""
+    decision = str(item.get("decision") or "unknown").strip().lower()
+    if decision not in _DECISIONS:
+        decision = "unknown"
+
+    applicability = str(item.get("applicability") or "unknown").strip().lower()
+    if applicability not in _APPLICABILITY_LEVELS:
+        applicability = "unknown"
+
+    reason_key = str(item.get("ruled_out_reason_key") or "").strip().lower()
+    if reason_key not in _RULED_OUT_KEYS:
+        reason_key = None
+
+    reason = str(item.get("reason") or "").strip() or "دلیل ذکر نشده"
+    return {
+        "cve_id": cve_id,
+        "decision": decision,
+        "decision_label": DECISION_LABELS[decision],
+        "applicability": applicability,
+        "reason": reason,
+        "ruled_out_reason_key": reason_key,
+        "preconditions": _normalize_preconditions(item.get("preconditions")),
+    }
+
+
+def _normalize_preconditions(raw_preconditions) -> list[dict]:
+    """یکسان‌سازی پیش‌نیازها با وضعیت‌های مجاز و شاهد."""
+    if not isinstance(raw_preconditions, list):
+        return []
+    normalized = []
+    for item in raw_preconditions:
+        if not isinstance(item, dict):
+            continue
+        status = str(item.get("status") or "unknown").strip().lower()
+        if status not in _PRECONDITION_STATUSES:
+            status = "unknown"
+        evidence = item.get("evidence")
+        if isinstance(evidence, str):
+            evidence = [evidence]
+        if not isinstance(evidence, list):
+            evidence = []
+        normalized.append({
+            "text": str(item.get("text") or "").strip(),
+            "status": status,
+            "evidence": [str(entry) for entry in evidence],
+        })
+    return normalized
+
+
+def _normalize_final(raw: dict, asset: dict, decisions: dict[str, dict]) -> dict:
+    """یکسان‌سازی جمع‌بندی نهایی و ساخت آمار/فهرست نتایج."""
+    ordered_results = sorted(
+        decisions.values(),
+        key=lambda item: (_RESULT_ORDER.get(item["decision"], 9), item["cve_id"]),
+    )
+    counts = {key: 0 for key in _DECISIONS}
+    for decision in decisions.values():
+        counts[decision["decision"]] = counts.get(decision["decision"], 0) + 1
+
+    answer = str(raw.get("answer") or "").strip() or _fallback_answer(asset, ordered_results, counts)
+    status = str(raw.get("status") or "final").strip().lower()
+    if status not in {"final", "in_progress"}:
+        status = "final"
+    stop_reason = str(raw.get("stop_reason") or "").strip() or "همه دسته‌های CVE بررسی شدند."
+
+    return {
+        "answer": answer,
+        "contradictions": _normalize_contradictions(raw.get("contradictions")),
+        "changes": _normalize_changes(raw.get("changes")),
+        "notes": _normalize_notes(raw.get("notes")),
+        "status": status,
+        "stop_reason": stop_reason,
+        "counts": counts,
+        "results": ordered_results,
+    }
+
+
+def _normalize_contradictions(raw) -> list[dict]:
+    """یکسان‌سازی فهرست تناقض‌ها."""
+    if not isinstance(raw, list):
+        return []
+    items = []
+    for item in raw:
+        if not isinstance(item, dict):
+            continue
+        between = item.get("between")
+        if isinstance(between, str):
+            between = [between]
+        if not isinstance(between, list):
+            between = []
+        items.append({
+            "about": str(item.get("about") or "").strip(),
+            "between": [str(entry) for entry in between],
+            "explanation": str(item.get("explanation") or "").strip(),
+        })
+    return items
+
+
+def _normalize_changes(raw) -> list[dict]:
+    """یکسان‌سازی فهرست تغییرات تصمیم‌ها."""
+    if not isinstance(raw, list):
+        return []
+    items = []
+    for item in raw:
+        if not isinstance(item, dict):
+            continue
+        items.append({
+            "cve": str(item.get("cve") or "").strip(),
+            "reason": str(item.get("reason") or "").strip(),
+        })
+    return items
+
+
+def _normalize_notes(raw) -> list[str]:
+    """یکسان‌سازی یادداشت‌های نهایی."""
+    if not isinstance(raw, list):
+        return []
+    return [str(item).strip() for item in raw if str(item).strip()]
+
+
+def _fallback_answer(asset: dict, results: list[dict], counts: dict[str, int]) -> str:
+    """ساخت پاسخ نهایی ساده وقتی جمع‌بندی مدل در دسترس نیست."""
+    product = asset.get("product") or "نامشخص"
+    version = asset.get("version") or ""
+    lines = [f"دارایی تشخیص‌داده‌شده: {product} {version}".strip()]
+    lines.append(
+        f"بررسی {len(results)} CVE: آسیب‌پذیر {counts.get('vulnerable', 0)}، "
+        f"مشکوک {counts.get('suspicious', 0)}، نامشخص {counts.get('unknown', 0)}، "
+        f"کنارگذاشته‌شده {counts.get('ruled_out', 0)}."
+    )
+    vulnerable = [item["cve_id"] for item in results if item["decision"] == "vulnerable"]
+    if vulnerable:
+        lines.append("CVEهای آسیب‌پذیر: " + ", ".join(vulnerable))
+    return "\n".join(lines)
+
+
+def _hit_as_dict(hit: search.CveHit) -> dict:
+    """تبدیل CveHit به دیکشنری برای ارسال به UI."""
+    return {
+        "cve_id": hit.cve_id,
+        "title": hit.title,
+        "description": hit.description,
+        "source_name": hit.source_name,
+        "source_url": hit.source_url,
+        "severity": hit.severity,
+        "cvss_score": hit.cvss_score,
+    }

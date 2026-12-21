@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>تحلیل CVE</title>
+  <style>
+    body {
+      font-family: Tahoma, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      max-width: 880px;
+      margin: 24px auto;
+      padding: 0 16px;
+      line-height: 1.8;
+    }
+    h1 { font-size: 20px; margin-bottom: 8px; }
+
+    /* تب‌ها */
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab {
+      padding: 6px 18px;
+      border-radius: 8px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tab.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ورودی چت */
+    textarea {
+      width: 100%;
+      min-height: 80px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-family: inherit;
+      box-sizing: border-box;
+    }
+    button.send {
+      margin-top: 8px;
+      padding: 8px 20px;
+      border: 0;
+      border-radius: 8px;
+      background: #3b82f6;
+      color: #fff;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    button.send:disabled { opacity: .5; cursor: default; }
+
+    /* پیام‌ها */
+    .bubble {
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-top: 12px;
+      white-space: pre-wrap;
+    }
+    .user-bubble { background: #1e293b; border: 1px solid #334155; }
+    .stream-bubble {
+      display: none;
+      background: #111827;
+      border: 1px solid #475569;
+      color: #94a3b8;
+      font-size: 13px;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+    .stream-bubble .label { color: #64748b; font-weight: bold; }
+    .final-bubble {
+      display: none;
+      background: #052e16;
+      border: 1px solid #16a34a;
+      color: #bbf7d0;
+    }
+    .final-bubble .label { color: #4ade80; font-weight: bold; }
+    .meta-line { color: #94a3b8; font-size: 12px; margin-top: 6px; }
+    .error-bubble { background: #450a0a; border: 1px solid #dc2626; color: #fecaca; }
+
+    /* لیست CVEها */
+    .cve-item {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-top: 10px;
+    }
+    .cve-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .cve-id { font-weight: bold; direction: ltr; unicode-bidi: embed; }
+    .cve-title { color: #cbd5e1; font-size: 13px; }
+    .cve-desc { font-size: 12px; color: #94a3b8; margin-top: 6px; }
+    .cve-reason { font-size: 12px; color: #7dd3fc; margin-top: 4px; }
+    .cve-source { font-size: 11px; margin-top: 4px; }
+    .cve-source a { color: #60a5fa; text-decoration: none; }
+    .badge {
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .vulnerable { background: #7f1d1d; color: #fecaca; }
+    .suspicious { background: #78350f; color: #fde68a; }
+    .ruled_out { background: #14532d; color: #bbf7d0; }
+    .unknown { background: #374151; color: #e5e7eb; }
+    .pending { background: #1e3a8a; color: #bfdbfe; }
+
+    /* کارت تحلیل اولیه و اعلان‌ها */
+    .asset-bubble {
+      background: #172554;
+      border: 1px solid #1d4ed8;
+      color: #bfdbfe;
+      font-size: 13px;
+    }
+    .notice-bubble {
+      background: #3b1d0a;
+      border: 1px solid #b45309;
+      color: #fde68a;
+      font-size: 12px;
+    }
+    .stream-step { color: #64748b; font-size: 12px; font-weight: bold; margin-top: 8px; }
+
+    /* گروه‌بندی CVEها */
+    .cve-group-title {
+      margin: 18px 0 6px;
+      font-size: 14px;
+      color: #cbd5e1;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 4px;
+    }
+    .precond { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    .precond-status { color: #93c5fd; }
+    .final-meta { color: #86efac; font-size: 12px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <h1>تحلیل CVE</h1>
+
+  <!-- تب‌ها: چت کاربر و لیست CVEها -->
+  <div class="tabs">
+    <button class="tab active" id="tab-btn-chat" data-tab="chat">چت</button>
+    <button class="tab" id="tab-btn-cves" data-tab="cves">CVEها (<span id="cve-count">0</span>)</button>
+  </div>
+
+  <!-- تب چت -->
+  <div class="tab-panel active" id="panel-chat">
+    <textarea id="message" placeholder="مثلاً: روی سرور من Apache HTTP Server 2.4.49 نصب است"></textarea>
+    <button class="send" id="send">تحلیل</button>
+    <div id="chat-box"></div>
+  </div>
+
+  <!-- تب CVEها -->
+  <div class="tab-panel" id="panel-cves">
+    <div id="cve-list">هنوز CVEای پیدا نشده است.</div>
+  </div>
+
+  <script>
+    // عناصر اصلی صفحه
+    const messageBox = document.getElementById("message");
+    const sendButton = document.getElementById("send");
+    const chatBox = document.getElementById("chat-box");
+    const cveList = document.getElementById("cve-list");
+    const cveCount = document.getElementById("cve-count");
+
+    // برچسب فارسی تصمیم‌ها و پیش‌نیازها
+    const DECISION_LABELS = {
+      vulnerable: "آسیب‌پذیر",
+      suspicious: "مشکوک",
+      unknown: "نامشخص",
+      ruled_out: "کنارگذاشته‌شده",
+      pending: "در حال بررسی",
+    };
+    const GROUP_ORDER = ["vulnerable", "suspicious", "unknown", "ruled_out", "pending"];
+    const PRECONDITION_LABELS = {
+      satisfied: "تأییدشده",
+      refuted: "ردشده",
+      unknown: "نامشخص",
+      not_applicable: "نامرتبط",
+    };
+
+    // وضعیت آخرین تحلیل: رکوردهای پیدا شده و تصمیم هر CVE
+    let foundHits = [];
+    let decisionByCve = {};
+
+    // جلوگیری از تزریق HTML در متن‌های مدل
+    function escapeHtml(text) {
+      return String(text || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;");
+    }
+
+    // جابه‌جایی بین تب‌ها
+    document.querySelectorAll(".tab").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        button.classList.add("active");
+        document.getElementById(`panel-${button.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    // ساخت HTML پیش‌نیازهای یک CVE
+    function renderPreconditions(preconditions) {
+      if (!preconditions || !preconditions.length) return "";
+      return preconditions.map((item) => {
+        const status = PRECONDITION_LABELS[item.status] || item.status;
+        const evidence = (item.evidence || []).length
+          ? ` — شاهد: ${escapeHtml(item.evidence.join(", "))}` : "";
+        return `<div class="precond">${escapeHtml(item.text)} <span class="precond-status">[${status}]</span>${evidence}</div>`;
+      }).join("");
+    }
+
+    // ساخت HTML یک رکورد CVE
+    function renderCveItem(hit) {
+      const info = decisionByCve[hit.cve_id] || {};
+      const decision = info.decision || "pending";
+      const label = DECISION_LABELS[decision] || decision;
+      const score = hit.cvss_score != null ? `CVSS ${hit.cvss_score}` : "";
+      const reason = info.reason || "";
+      return `
+        <div class="cve-item">
+          <div class="cve-head">
+            <div>
+              <div class="cve-id">${escapeHtml(hit.cve_id)}</div>
+              <div class="cve-title">${escapeHtml(hit.title)}</div>
+            </div>
+            <span class="badge ${decision}">${label}</span>
+          </div>
+          ${reason ? `<div class="cve-reason">دلیل: ${escapeHtml(reason)}</div>` : ""}
+          ${renderPreconditions(info.preconditions)}
+          <div class="cve-desc">${escapeHtml(hit.description)}</div>
+          <div class="cve-source">
+            ${escapeHtml(hit.source_name)} ${score}
+            ${hit.source_url ? ` - <a href="${escapeHtml(hit.source_url)}" target="_blank" rel="noopener">منبع</a>` : ""}
+          </div>
+        </div>`;
+    }
+
+    // نمایش CVEها در تب دوم (گروه‌بندی‌شده بر اساس تصمیم) — بلافاصله بعد از جستجو
+    function renderCveList() {
+      cveCount.textContent = foundHits.length;
+      if (!foundHits.length) {
+        cveList.textContent = "هنوز CVEای پیدا نشده است.";
+        return;
+      }
+
+      const groups = {};
+      GROUP_ORDER.forEach((key) => { groups[key] = []; });
+      foundHits.forEach((hit) => {
+        const decision = (decisionByCve[hit.cve_id] || {}).decision || "pending";
+        (groups[decision] || groups.pending).push(hit);
+      });
+
+      cveList.innerHTML = GROUP_ORDER
+        .filter((key) => groups[key].length)
+        .map((key) => `
+          <div class="cve-group-title">${DECISION_LABELS[key]} (${groups[key].length})</div>
+          ${groups[key].map(renderCveItem).join("")}`)
+        .join("");
+    }
+
+    // پردازش رویدادهای استریم و نمایش زنده آن‌ها
+    async function runAnalysis(userMessage) {
+      // ساخت بلوک پیام کاربر و بلوک‌های استریم/نهایی برای این پرسش
+      const turn = document.createElement("div");
+      turn.innerHTML = `
+        <div class="bubble user-bubble">${escapeHtml(userMessage)}</div>
+        <div class="bubble asset-bubble" style="display:none"></div>
+        <div class="bubble stream-bubble">
+          <div class="label stream-label"></div>
+          <div class="stream-view"></div>
+        </div>
+        <div class="bubble final-bubble">
+          <div class="label">پاسخ نهایی</div>
+          <div class="final-view"></div>
+          <div class="final-meta"></div>
+        </div>`;
+      chatBox.appendChild(turn);
+
+      const assetBubble = turn.querySelector(".asset-bubble");
+      const streamBubble = turn.querySelector(".stream-bubble");
+      const streamLabel = turn.querySelector(".stream-label");
+      const streamView = turn.querySelector(".stream-view");
+      const finalBubble = turn.querySelector(".final-bubble");
+      const finalView = turn.querySelector(".final-view");
+      const finalMeta = turn.querySelector(".final-meta");
+
+      let currentStep = "";
+      let phase = "";
+
+      // نمایش زنده متن و پایین رفتن خودکار بلوک استریم
+      function appendLive(text) {
+        streamBubble.style.display = "block";
+        streamView.textContent += text;
+        streamBubble.scrollTop = streamBubble.scrollHeight;
+      }
+
+      // نمایش عنوان مرحله در بلوک استریم
+      function startStep(title) {
+        currentStep = title;
+        phase = "";
+        streamBubble.style.display = "block";
+        streamLabel.textContent = title;
+        streamView.textContent += `\n\n── ${title} ──\n`;
+        streamBubble.scrollTop = streamBubble.scrollHeight;
+      }
+
+      // نمایش کارت تحلیل اولیه (محصول/نسخه/کوئری) — خارج از پاسخ سبز
+      function renderAsset(asset) {
+        assetBubble.style.display = "block";
+        assetBubble.innerHTML = `
+          <div><b>تحلیل اولیه:</b> محصول: ${escapeHtml(asset.product || "نامشخص")} |
+            نسخه: ${escapeHtml(asset.version || "نامشخص")} |
+            توزیع: ${escapeHtml(asset.distro || "نامشخص")} |
+            اطمینان: ${escapeHtml(asset.confidence)}</div>
+          <div>کوئری جستجو: ${escapeHtml(asset.search_query)}</div>`;
+      }
+
+      // افزودن اعلان کوتاه به گفتگو
+      function addNotice(text) {
+        const notice = document.createElement("div");
+        notice.className = "bubble notice-bubble";
+        notice.textContent = text;
+        turn.insertBefore(notice, finalBubble);
+      }
+
+      // پردازش هر رویداد SSE
+      function handleEvent(event) {
+        if (event.type === "status") {
+          streamBubble.style.display = "block";
+          streamLabel.textContent = event.value;
+        } else if (event.type === "step") {
+          startStep(event.value);
+        } else if (event.type === "reasoning") {
+          if (phase !== "reasoning") {
+            phase = "reasoning";
+            streamLabel.textContent = `${currentStep} — فکر مدل`;
+            appendLive("\n");
+          }
+          appendLive(event.value);
+        } else if (event.type === "content") {
+          if (phase !== "content") {
+            phase = "content";
+            streamLabel.textContent = `${currentStep} — خروجی خام مدل`;
+            appendLive("\n\n");
+          }
+          appendLive(event.value);
+        } else if (event.type === "retry") {
+          phase = "content";
+          streamLabel.textContent = `${currentStep} — تلاش مجدد (JSON نامعتبر بود)`;
+          appendLive("\n\n");
+        } else if (event.type === "asset") {
+          renderAsset(event.value);
+        } else if (event.type === "hits") {
+          foundHits = event.value || [];
+          decisionByCve = {};
+          renderCveList();
+        } else if (event.type === "decisions") {
+          (event.value || []).forEach((item) => {
+            decisionByCve[item.cve_id] = item;
+          });
+          renderCveList();
+        } else if (event.type === "notice") {
+          addNotice(event.value);
+        } else if (event.type === "final") {
+          const value = event.value || {};
+          finalBubble.style.display = "block";
+          finalView.textContent = value.answer || "";
+          const metaParts = [];
+          if (value.stop_reason) metaParts.push(`دلیل توقف: ${value.stop_reason}`);
+          (value.contradictions || []).forEach((item) => {
+            metaParts.push(`تناقض (${item.about}): ${item.explanation}`);
+          });
+          (value.notes || []).forEach((note) => metaParts.push(`یادداشت: ${note}`));
+          finalMeta.textContent = metaParts.join("\n");
+          (value.results || []).forEach((item) => {
+            decisionByCve[item.cve_id] = item;
+          });
+          renderCveList();
+        } else if (event.type === "error") {
+          const errorBubble = document.createElement("div");
+          errorBubble.className = "bubble error-bubble";
+          errorBubble.textContent = `خطا: ${event.value}`;
+          turn.appendChild(errorBubble);
+        }
+      }
+
+      // خواندن جریان SSE از پاسخ fetch
+      const response = await fetch("/api/analyze/stream", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: userMessage }),
+      });
+      if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`);
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder("utf-8");
+      let buffer = "";
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        let boundary;
+        while ((boundary = buffer.indexOf("\n\n")) !== -1) {
+          const rawEvent = buffer.slice(0, boundary).trim();
+          buffer = buffer.slice(boundary + 2);
+          if (!rawEvent.startsWith("data:")) continue;
+          handleEvent(JSON.parse(rawEvent.slice(5).trim()));
+        }
+      }
+    }
+
+    // ارسال پیام با زدن دکمه
+    sendButton.addEventListener("click", async () => {
+      const userMessage = messageBox.value.trim();
+      if (!userMessage) return;
+      messageBox.value = "";
+      sendButton.disabled = true;
+      try {
+        await runAnalysis(userMessage);
+      } catch (error) {
+        const bubble = document.createElement("div");
+        bubble.className = "bubble error-bubble";
+        bubble.textContent = `خطا: ${error.message}`;
+        chatBox.appendChild(bubble);
+      } finally {
+        sendButton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

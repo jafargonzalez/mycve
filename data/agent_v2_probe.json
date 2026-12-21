@@ -1,0 +1,68 @@
+{
+ "user_message": "Apache HTTP Server 2.4.49 on my server",
+ "llm_answer": "نسخه Apache HTTP Server 2.4.49 شما در برابر CVE-2021-41524 و CVE-2021-42013 آسیب‌پذیر است؛ سایر CVEهای ذکرشده این نسخه را تحت تأثیر قرار نمی‌دهند.",
+ "results": [
+  {
+   "cve_id": "CVE-2018-17189",
+   "status": "not_vulnerable",
+   "status_label": "غیر آسیب‌پذیر",
+   "reason": "این آسیب‌پذیری در نسخه‌های قدیمی‌تر پیش از 2.4.49 رفع شده است."
+  },
+  {
+   "cve_id": "CVE-2021-41524",
+   "status": "vulnerable",
+   "status_label": "آسیب‌پذیر",
+   "reason": "آسیب‌پذیری مخصوص نسخه 2.4.49 است و سرور شما همین نسخه را دارد."
+  },
+  {
+   "cve_id": "CVE-2024-39884",
+   "status": "not_vulnerable",
+   "status_label": "غیر آسیب‌پذیر",
+   "reason": "این رگرسیون مربوط به نسخه 2.4.60 است و نسخه 2.4.49 را شامل نمی‌شود."
+  },
+  {
+   "cve_id": "CVE-2021-33193",
+   "status": "not_vulnerable",
+   "status_label": "غیر آسیب‌پذیر",
+   "reason": "محدوده تأثیر 2.4.17 تا 2.4.48 است؛ نسخه 2.4.49 خارج از محدوده است."
+  },
+  {
+   "cve_id": "CVE-2021-42013",
+   "status": "vulnerable",
+   "status_label": "آسیب‌پذیر",
+   "reason": "این CVE صراحتاً نسخه‌های 2.4.49 و 2.4.50 را تحت تأثیر قرار می‌دهد."
+  }
+ ],
+ "hits": [
+  {
+   "cve_id": "CVE-2018-17189",
+   "title": "Apache HTTP Server 2.4 vulnerabilities - The Apache HTTP Server Project",
+   "source_name": "apache_httpd_security",
+   "source_url": "https://httpd.apache.org/security/vulnerabilities_24.html"
+  },
+  {
+   "cve_id": "CVE-2021-41524",
+   "title": "CVE-2021-41524",
+   "source_name": "cve_program",
+   "source_url": "https://www.cve.org/CVERecord?id=CVE-2021-41524"
+  },
+  {
+   "cve_id": "CVE-2024-39884",
+   "title": "CVE-2024-39884",
+   "source_name": "cve_program",
+   "source_url": "https://www.cve.org/CVERecord?id=CVE-2024-39884"
+  },
+  {
+   "cve_id": "CVE-2021-33193",
+   "title": "CVE-2021-33193",
+   "source_name": "nvd",
+   "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2021-33193"
+  },
+  {
+   "cve_id": "CVE-2021-42013",
+   "title": "CVE-2021-42013",
+   "source_name": "nvd",
+   "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2021-42013"
+  }
+ ]
+}
