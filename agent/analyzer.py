@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 import uuid
 from typing import Generator
@@ -112,7 +113,7 @@ def _stream_initial(user_message: str, session_id: str) -> Generator[dict, None,
 
     # ۲) جستجوی هیبریدی: رکوردهای CVE برتر (یکتا بر اساس شناسه)
     yield {"type": "status", "value": "جستجوی هیبریدی در پایگاه دانش..."}
-    hits = _unique_hits(search.search_cves(asset["search_query"]))
+    hits = _unique_hits(search.search_cves(asset["search_query"], asset=asset))
     yield {"type": "hits", "value": [_hit_as_dict(hit) for hit in hits]}
 
     # ۳) بررسی دسته‌ای: هر بار چند CVE همراه با خلاصه تصمیمات قبلی
@@ -376,25 +377,136 @@ def _format_decisions_digest(decisions: dict[str, dict]) -> str:
     return "\n".join(lines)
 
 
+def _range_brief(item: dict, include_source: bool = True) -> str:
+    """نمایش فشرده یک بازه نسخه برای پرامپت مدل."""
+    if not isinstance(item, dict):
+        return ""
+    if item.get("match_all"):
+        text = "همه نسخه‌ها"
+    else:
+        parts = []
+        if item.get("version") is not None:
+            parts.append(f"= {item.get('version')}")
+        if item.get("version_start") is not None:
+            op = ">=" if item.get("version_start_inclusive", True) else ">"
+            parts.append(f"{op}{item.get('version_start')}")
+        if item.get("version_end") is not None:
+            op = "<=" if item.get("version_end_inclusive", True) else "<"
+            parts.append(f"{op}{item.get('version_end')}")
+        text = " ".join(parts) or "?"
+    extra = []
+    if item.get("platform"):
+        extra.append(f"platform={item.get('platform')}")
+    if item.get("package"):
+        extra.append(f"package={item.get('package')}")
+    if item.get("cpe_product"):
+        extra.append(f"cpe_product={item.get('cpe_product')}")
+    status = str(item.get("status") or "")
+    if status and status != "affected":
+        extra.append(status)
+    if item.get("confidence"):
+        extra.append(f"confidence={item.get('confidence')}")
+    if extra:
+        text += " (" + "، ".join(extra) + ")"
+    if include_source and str(item.get("source") or "").strip():
+        text += f" [{item.get('source')}]"
+    return text
+
+
+def _ranges_brief(ranges: list[dict], limit: int = 40,
+                  include_source: bool = True) -> str:
+    """فهرست فشرده بازه‌ها برای پرامپت (با سقف امن برای کنترل حجم)."""
+    items = [text for text in (
+        _range_brief(item, include_source=include_source) for item in (ranges or [])) if text]
+    if not items:
+        return "(ندارد)"
+    if len(items) > limit:
+        return "؛ ".join(items[:limit]) + f"؛ ... (+{len(items) - limit} مورد دیگر)"
+    return "؛ ".join(items)
+
+
+def _normalize_text(text: str) -> str:
+    """یکسان‌سازی متن برای مقایسه توضیحات منابع."""
+    return re.sub(r"\s+", " ", str(text or "").strip().lower())
+
+
+def _format_source_for_model(entry: dict, merged_description: str) -> str:
+    """نمایش اطلاعات کامل یک منبع برای پرامپت (CVSS/شدت/بازه‌ها/توضیح متفاوت)."""
+    name = str(entry.get("source") or "knowledge_base")
+    parts = [f"منبع: {name}"]
+    if entry.get("basis"):
+        parts.append("منبع مبنا")
+    if entry.get("type"):
+        parts.append(f"نوع={entry.get('type')}")
+    if entry.get("cvss_score") is not None:
+        parts.append(f"CVSS={entry.get('cvss_score')}")
+    if entry.get("severity"):
+        parts.append(f"شدت={entry.get('severity')}")
+    if entry.get("kev"):
+        kev_date = entry.get("kev_date_added")
+        parts.append("KEV=بله" + (f" ({kev_date})" if kev_date else ""))
+    if entry.get("cwe"):
+        parts.append("CWE=" + "، ".join(entry.get("cwe") or []))
+    if entry.get("url"):
+        parts.append(f"لینک={entry.get('url')}")
+    lines = ["  - " + " | ".join(parts)]
+    ranges = entry.get("affected_ranges") or []
+    if ranges:
+        lines.append("    بازه‌های آسیب‌پذیر این منبع: "
+                     + _ranges_brief(ranges, limit=30, include_source=False))
+    if entry.get("unaffected_ranges"):
+        lines.append("    بازه‌های غیرآسیب‌پذیر این منبع: "
+                     + _ranges_brief(entry.get("unaffected_ranges") or [], limit=12,
+                                     include_source=False))
+    if entry.get("fixed"):
+        lines.append("    وصله‌های این منبع: "
+                     + _ranges_brief(entry.get("fixed") or [], limit=12,
+                                     include_source=False))
+    description = str(entry.get("description") or "").strip()
+    if description and _normalize_text(description) != _normalize_text(merged_description):
+        lines.append("    توضیح متفاوت این منبع: " + description[:500])
+    return "\n".join(lines)
+
+
+def _format_conflicts_for_model(conflicts: list[dict]) -> str:
+    """نمایش تناقض‌های قطعی بین منابع برای پرامپت مدل."""
+    if not conflicts:
+        return ""
+    lines = ["\nتناقض‌های قطعی منابع:"]
+    for item in conflicts:
+        between = "، ".join(str(name) for name in (item.get("between") or []))
+        lines.append(
+            f"  - {item.get('about')} | بین: {between} | {item.get('explanation')}")
+    return "\n".join(lines)
+
+
 def _format_hit_for_model(index: int, hit: search.CveHit, asset: dict) -> str:
-    """نمایش خلاصه یک رکورد CVE برای پرامپت مدل (نشانه مقایسه قطعی نسخه)."""
+    """نمایش یک رکورد CVE برای مدل: اطلاعات هر منبع، منبع مبنا و تناقض‌ها."""
     version = asset.get("version")
-    ranges_text = json.dumps(hit.affected_ranges, ensure_ascii=False)
-    unaffected_text = json.dumps(hit.unaffected_ranges, ensure_ascii=False)
-    fixed_text = json.dumps(hit.fixed, ensure_ascii=False)
     comparison = version_hint.compare(asset, _hit_for_compare(hit))
     hint_line = f"{comparison.verdict} — {comparison.detail}"
     if comparison.fixed_version:
         hint_line += f" (نسخه وصله: {comparison.fixed_version})"
+    sources = hit.sources or (
+        [{"source": hit.source_name, "url": hit.source_url, "basis": True}]
+        if hit.source_name or hit.source_url else [])
+    basis_name = hit.basis_source or (str(sources[0].get("source") or "") if sources else "") or "نامشخص"
+    source_lines = "\n".join(
+        _format_source_for_model(entry, hit.description) for entry in sources)
+    cwe_text = "، ".join(hit.cwe) if getattr(hit, "cwe", None) else "نامشخص"
     return (
         f"\n[{index}] {hit.cve_id} | {hit.title}\n"
-        f"توضیح: {hit.description}\n"
-        f"شدت: {hit.severity or 'نامشخص'} | CVSS: {hit.cvss_score} | KEV: {hit.kev}\n"
+        f"توضیح (کامل‌ترین منبع؛ منبع مبنا برای تحلیل: {basis_name}): {hit.description}\n"
+        f"مقدارهای مبنا: شدت={hit.severity or 'نامشخص'} | CVSS={hit.cvss_score} | "
+        f"KEV(اگر هر منبعی)={hit.kev} | CWE={cwe_text}\n"
         f"نشانه مقایسه قطعی نسخه: {hint_line} (نسخه کاربر: {version or 'نامشخص'})\n"
-        f"بازه‌های آسیب‌پذیر: {ranges_text}\n"
-        f"بازه‌های غیرآسیب‌پذیر: {unaffected_text}\n"
-        f"نسخه‌های وصله‌شده: {fixed_text}\n"
-        f"منبع: {hit.source_name} - {hit.source_url}"
+        f"بازه‌های آسیب‌پذیر ادغام‌شده: {_ranges_brief(hit.affected_ranges)}\n"
+        f"بازه‌های غیرآسیب‌پذیر ادغام‌شده: {_ranges_brief(hit.unaffected_ranges)}\n"
+        f"نسخه‌های وصله‌شده ادغام‌شده: {_ranges_brief(hit.fixed)}\n"
+        f"منبع مبنا: {basis_name} (در تناقض‌ها مبنای تحلیل است؛ استثنا: KEV از cisa_kev "
+        f"و وضعیت وصله توزیع از ubuntu_tracker)\n"
+        f"منابع ({len(sources)}) — اطلاعات هر منبع جدا آمده:\n{source_lines}"
+        f"{_format_conflicts_for_model(hit.source_conflicts or [])}"
     )
 
 
@@ -459,6 +571,9 @@ def _build_followup_synthesis_prompt(existing: session.AnalysisSession, observat
         "تغییرات این دور (تصمیم قبلی -> تصمیم جدید):",
         _format_changes(changes),
         "",
+        "راهنمای منابع: هر CVE یک «منبع مبنا» دارد و تناقض‌های منابع در فهرست تصمیمات آمده است؛ "
+        "در پاسخ نهایی تناقض‌ها را ذکر کن و بگو کدام منبع مبنا قرار گرفته است.",
+        "",
         "تصمیمات نهایی همه CVEها:",
         _format_full_decisions(existing.decisions),
         "",
@@ -506,6 +621,9 @@ def _build_synthesis_prompt(user_message: str, asset: dict,
         "خلاصه پلن و جمع‌بندی مدل:",
         carry_summary or "(ندارد)",
         "",
+        "راهنمای منابع: هر CVE یک «منبع مبنا» دارد و تناقض‌های منابع در فهرست تصمیمات آمده است؛ "
+        "در پاسخ نهایی تناقض‌ها را ذکر کن و بگو کدام منبع مبنا قرار گرفته و چه اطلاعاتی را مبنا قرار داده‌ای.",
+        "",
         "تصمیمات نهایی همه CVEها:",
         _format_full_decisions(decisions),
     ]
@@ -524,14 +642,23 @@ def _format_full_decisions(decisions: dict[str, dict]) -> str:
         checks = "; ".join(
             str(item.get("action") or "") for item in decision.get("checks", [])
         )
+        conflicts = decision.get("conflicts") or []
+        conflict_text = ""
+        if conflicts:
+            conflict_text = " | تناقض منابع: " + "؛ ".join(
+                f"{item.get('about')} بین {'/'.join(item.get('between') or [])}: "
+                f"{item.get('explanation')}"
+                for item in conflicts[:3])
         lines.append(
             f"- {cve_id}: {decision.get('decision')} | رتبه: {decision.get('rank')}"
+            f" | منبع مبنا: {decision.get('basis_source') or 'نامشخص'}"
             f" | احتمال صدق: {decision.get('applicability')} ({decision.get('applicability_score')})"
             f" | امتیاز: {decision.get('score')} | ریسک: {decision.get('risk_score')}"
             f" | اثر: {decision.get('impact')}"
             f" | دلیل: {decision.get('reason')}"
             f" | پیش‌نیازها: {preconditions or 'ندارد'}"
             f" | بررسی‌های پیشنهادی: {checks or 'ندارد'}"
+            f"{conflict_text}"
         )
     return "\n".join(lines)
 
@@ -547,7 +674,11 @@ def _normalize_decisions(raw_decisions, batch: list[search.CveHit],
     normalized = []
     for hit in batch:
         decision = _normalize_decision(by_id.get(hit.cve_id.upper()) or {}, hit.cve_id)
-        normalized.append(_apply_version_hint(decision, hit, asset))
+        decision = _apply_version_hint(decision, hit, asset)
+        decision["basis_source"] = hit.basis_source
+        decision["conflicts"] = _merge_conflicts(
+            decision.get("conflicts"), getattr(hit, "source_conflicts", []) or [])
+        normalized.append(decision)
     return normalized
 
 
@@ -820,6 +951,7 @@ def _normalize_decision(item: dict, cve_id: str) -> dict:
         "ruled_out_reason_key": reason_key,
         "preconditions": _normalize_preconditions(item.get("preconditions")),
         "checks": _normalize_checks(item.get("checks")),
+        "conflicts": _normalize_conflicts(item.get("conflicts"), cve_id),
     }
 
 
@@ -915,6 +1047,20 @@ def _normalize_final(raw: dict, asset: dict, decisions: dict[str, dict]) -> dict
         counts[decision["decision"]] = counts.get(decision["decision"], 0) + 1
 
     answer = str(raw.get("answer") or "").strip() or _fallback_answer(asset, ordered_results, counts)
+    # تناقض‌های قطعی منابع + تناقض‌های گزارش‌شده مدل
+    deterministic_conflicts = _decision_contradictions(decisions)
+    contradictions = _merge_contradictions(
+        deterministic_conflicts, _normalize_contradictions(raw.get("contradictions")))
+    if deterministic_conflicts:
+        missing = [item for item in deterministic_conflicts
+                   if str(item.get("explanation") or "")[:30] not in answer]
+        if missing:
+            lines = ["", "تناقض‌های منابع (مبنای تحلیل: منبع مبنا):"]
+            for item in missing[:6]:
+                lines.append(
+                    f"- {item.get('about')}: بین {'، '.join(item.get('between') or [])} — "
+                    f"{item.get('explanation')}")
+            answer = answer + "\n" + "\n".join(lines)
     status = str(raw.get("status") or "final").strip().lower()
     if status not in {"final", "in_progress"}:
         status = "final"
@@ -922,7 +1068,7 @@ def _normalize_final(raw: dict, asset: dict, decisions: dict[str, dict]) -> dict
 
     return {
         "answer": answer,
-        "contradictions": _normalize_contradictions(raw.get("contradictions")),
+        "contradictions": contradictions,
         "changes": _normalize_changes(raw.get("changes")),
         "notes": _normalize_notes(raw.get("notes")),
         "next_checks": _normalize_next_checks(raw.get("next_checks"), ordered_results),
@@ -1017,6 +1163,143 @@ def _normalize_contradictions(raw) -> list[dict]:
     return items
 
 
+def _conflict_key(item: dict) -> tuple:
+    """کلید یکسان‌سازی یک تناقض (موضوع + طرفین)."""
+    about = str(item.get("about") or "").strip().lower()
+    between = tuple(sorted(str(name).strip().lower()
+                           for name in (item.get("between") or [])))
+    return (about, between)
+
+
+def _normalize_conflicts(raw, cve_id: str) -> list[dict]:
+    """یکسان‌سازی تناقض‌های گزارش‌شده مدل برای یک CVE."""
+    if not isinstance(raw, list):
+        return []
+    items: list[dict] = []
+    for item in raw:
+        if not isinstance(item, dict):
+            continue
+        about = str(item.get("about") or "").strip()
+        between = item.get("between")
+        if isinstance(between, str):
+            between = [between]
+        if not isinstance(between, list):
+            between = []
+        between = [str(entry).strip() for entry in between if str(entry).strip()]
+        explanation = str(item.get("explanation") or "").strip()
+        if not about or len(between) < 2 or not explanation:
+            continue
+        entry = {"cve": cve_id, "about": about, "between": between,
+                 "explanation": explanation}
+        field = str(item.get("field") or "").strip()
+        if field:
+            entry["field"] = field
+        items.append(entry)
+    return items
+
+
+_CVE_ID_RE = re.compile(r"CVE-\d{4}-\d{4,}", re.IGNORECASE)
+
+
+def _conflict_cves(item: dict) -> set[str]:
+    """شناسه‌های CVE مرتبط با یک تناقض."""
+    cves = {match.upper() for match in _CVE_ID_RE.findall(
+        f"{item.get('about') or ''} {item.get('explanation') or ''}")}
+    if item.get("cve"):
+        cves.add(str(item.get("cve")).upper())
+    return cves
+
+
+def _conflict_category(item: dict) -> str:
+    """دسته موضوعی تناقض (CVSS/شدت/CWE/بازه نسخه/سایر)."""
+    field = str(item.get("field") or "").strip().lower()
+    if field:
+        return field
+    text = f"{item.get('about') or ''} {item.get('explanation') or ''}".lower()
+    if "cvss" in text:
+        return "cvss"
+    if "cwe" in text:
+        return "cwe"
+    if "شدت" in text or "severity" in text:
+        return "severity"
+    if "بازه" in text or "range" in text or "نسخه" in text:
+        return "version_range"
+    return "other"
+
+
+def _is_duplicate_conflict(item: dict, existing: list[dict]) -> bool:
+    """آیا این تناقض تکراری یکی از تناقض‌های قبلی است؟
+
+    تکراری وقتی است که هم‌CVE، هم‌دسته (CVSS/شدت/CWE/بازه) و منابع درگیر
+    بین آن‌ها مشترک/زیرمجموعه باشند (مدل و کد ممکن است یک تناقض را با متن متفاوت بیاورند).
+    """
+    cves = _conflict_cves(item)
+    category = _conflict_category(item)
+    sources = {str(name).strip().lower() for name in (item.get("between") or []) if str(name).strip()}
+    for other in existing:
+        if _conflict_category(other) != category:
+            continue
+        other_cves = _conflict_cves(other)
+        if cves and other_cves and not (cves & other_cves):
+            continue
+        other_sources = {str(name).strip().lower()
+                         for name in (other.get("between") or []) if str(name).strip()}
+        if not sources or not other_sources or (sources & other_sources) or sources <= other_sources or other_sources <= sources:
+            return True
+    return False
+
+
+def _merge_conflicts(*groups) -> list[dict]:
+    """ادغام فهرست‌های تناقض یک CVE بدون تکرار (اولویت با گروه‌های اول)."""
+    merged: list[dict] = []
+    for group in groups:
+        for item in group or []:
+            if not isinstance(item, dict):
+                continue
+            between = item.get("between") or []
+            if not item.get("about") or len(between) < 2 or not item.get("explanation"):
+                continue
+            if _is_duplicate_conflict(item, merged):
+                continue
+            merged.append(item)
+    return merged
+
+
+def _decision_contradictions(decisions: dict[str, dict]) -> list[dict]:
+    """ساخت تناقض‌های سطح گزارش از تناقض‌های منابع هر تصمیم."""
+    items: list[dict] = []
+    for cve_id, decision in decisions.items():
+        for conflict in decision.get("conflicts") or []:
+            about = str(conflict.get("about") or "").strip()
+            explanation = str(conflict.get("explanation") or "").strip()
+            between = conflict.get("between") or []
+            if not about or len(between) < 2 or not explanation:
+                continue
+            if cve_id and cve_id.upper() not in about.upper():
+                about = f"{cve_id} — {about}"
+            items.append({
+                "about": about,
+                "between": list(between),
+                "explanation": explanation,
+            })
+    return items
+
+
+def _merge_contradictions(*groups) -> list[dict]:
+    """ادغام تناقض‌ها بدون تکرار (قطعی‌ها اول)."""
+    merged: list[dict] = []
+    for group in groups:
+        for item in group or []:
+            if not isinstance(item, dict):
+                continue
+            if not item.get("about") or len(item.get("between") or []) < 2 or not item.get("explanation"):
+                continue
+            if _is_duplicate_conflict(item, merged):
+                continue
+            merged.append(item)
+    return merged
+
+
 def _normalize_changes(raw) -> list[dict]:
     """یکسان‌سازی فهرست تغییرات تصمیم‌ها."""
     if not isinstance(raw, list):
@@ -1056,14 +1339,19 @@ def _fallback_answer(asset: dict, results: list[dict], counts: dict[str, int]) -
 
 
 def _hit_as_dict(hit: search.CveHit) -> dict:
-    """تبدیل CveHit به دیکشنری برای ارسال به UI."""
+    """تبدیل CveHit به دیکشنری برای ارسال به UI (همه منابع + منبع مبنا + تناقض‌ها)."""
     return {
         "cve_id": hit.cve_id,
         "title": hit.title,
         "description": hit.description,
         "source_name": hit.source_name,
         "source_url": hit.source_url,
+        "sources": hit.sources,
+        "basis_source": hit.basis_source,
+        "source_conflicts": hit.source_conflicts,
         "severity": hit.severity,
         "cvss_score": hit.cvss_score,
+        "kev": hit.kev,
+        "cwe": hit.cwe,
         "chunk_id": hit.chunk_id,
     }

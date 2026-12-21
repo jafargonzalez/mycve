@@ -164,6 +164,11 @@ def _target_version(asset: dict) -> str:
     return ""
 
 
+def owns_range(product_key: str, item: dict) -> bool:
+    """رابط عمومی: آیا این بازه به محصول مشخص‌شده تعلق دارد؟"""
+    return _owned_by_product(product_key, item)
+
+
 def _owned_by_product(product_key: str, item: dict) -> bool:
     """آیا این بازه به محصول نقطه‌یابی‌شده تعلق دارد (نه محصولات دیگر رکورد)؟"""
     cpe = str(item.get("cpe_product") or "").lower()

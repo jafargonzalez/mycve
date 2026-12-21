@@ -1,18 +1,43 @@
-"""جستجوی هیبریدی (dense + sparse + RRF) در کالکشن Qdrant."""
+"""جستجوی هیبریدی (dense + sparse + RRF) در کالکشن Qdrant.
+
+در پایگاه دانش هر point یک رکورد (CVE × منبع) است؛ این ماژول همه رکوردهای
+یک CVE را از همه منابع (NVD، cve.org، KEV، GHSA، Ubuntu، vendor، ...) جمع
+و در یک `CveHit` واحد ادغام می‌کند تا اطلاعات هیچ منبعی از دست نرود.
+"""
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
 
-from qdrant_client import QdrantClient
+from qdrant_client import QdrantClient, models
 
 from kb import qdrant_store
 
-from . import config
+from . import config, version_hint
+
+# رتبه اعتبار منبع برای انتخاب «منبع مبنا» (عدد کمتر = معتبرتر)
+_TYPE_AUTHORITY = {
+    "vendor_advisory": 0,          # advisory رسمی خود محصول
+    "identifier_authority": 1,     # CNA / CVE Program
+    "advisory_database": 2,        # GHSA / GitLab
+    "aggregator": 3,               # NVD
+    "linux_distribution": 4,       # Ubuntu tracker
+    "cert": 5,
+    "exploitation_catalog": 6,     # CISA KEV
+}
+_SEVERITY_ORDER = {"critical": 4, "high": 3, "medium": 2, "low": 1, "none": 0}
+
+# فیلدهای معنادار بازه‌ها (برای پرامپت/نمایش؛ rule و فیلدهای داخلی حذف می‌شوند)
+_RANGE_FIELDS = (
+    "version_start", "version_start_inclusive", "version_end",
+    "version_end_inclusive", "match_all", "cpe_product", "package",
+    "platform", "status", "version", "confidence",
+)
 
 
 @dataclass
 class CveHit:
-    """یک رکورد CVE که از نتیجه جستجو گرفته شده است."""
+    """یک CVE یکتا با اطلاعات ادغام‌شده از همه منابع موجود در پایگاه دانش."""
 
     cve_id: str
     title: str
@@ -30,45 +55,516 @@ class CveHit:
     fixed: list[dict]
     vulnerability_type: list[str] = field(default_factory=list)
     cwe: list[str] = field(default_factory=list)
+    sources: list[dict] = field(default_factory=list)
+    basis_source: str = ""
+    source_conflicts: list[dict] = field(default_factory=list)
 
 
-def search_cves(query: str, limit: int = config.SEARCH_LIMIT) -> list[CveHit]:
-    """جستجوی هیبریدی و برگرداندن `limit` CVE یکتا (با حذف رکوردهای تکراری)."""
+def search_cves(query: str, limit: int = config.SEARCH_LIMIT,
+                asset: dict | None = None) -> list[CveHit]:
+    """جستجوی هیبریدی؛ برای هر CVE همه منابعش جمع و در یک CveHit ادغام می‌شود.
+
+    اگر `asset` داده شود، اختلاف منابع در نتیجه مقایسه نسخه هم برای همین
+    دارایی محاسبه و در `source_conflicts` ثبت می‌شود.
+    """
     client = QdrantClient(url=config.QDRANT_URL, timeout=30)
     # کمی بیشتر از limit می‌گیریم تا بعد از حذف تکراری‌ها همچنان limit مورد یکتا بماند
     points = qdrant_store.hybrid_search(client, query, limit=limit * 2, pool=limit * 2)
-    hits: list[CveHit] = []
-    seen: set[str] = set()
+
+    order: list[str] = []
+    groups: dict[str, list[dict]] = {}
     for point in points:
-        hit = _point_to_hit(point.payload or {})
-        if not hit.cve_id or hit.cve_id in seen:
+        payload = point.payload or {}
+        cve_id = str(payload.get("cve_id") or "").upper()
+        if not cve_id:
             continue
-        seen.add(hit.cve_id)
-        hits.append(hit)
+        if cve_id not in groups:
+            groups[cve_id] = []
+            order.append(cve_id)
+        groups[cve_id].append(payload)
+
+    candidates = order[:limit]
+    # همه رکوردهای همین CVEها (همه منابع) را از Qdrant بگیر تا منبعی جا نیفتد
+    for cve_id, extra_payloads in _all_payloads_by_cve(client, candidates).items():
+        known = {str(payload.get("record_id") or "") for payload in groups.get(cve_id, [])}
+        for payload in extra_payloads:
+            record_id = str(payload.get("record_id") or "")
+            if record_id in known:
+                continue
+            known.add(record_id)
+            groups.setdefault(cve_id, []).append(payload)
+
+    hits: list[CveHit] = []
+    for cve_id in candidates:
+        hit = _merge_payloads(cve_id, groups.get(cve_id) or [], asset)
+        if hit is not None:
+            hits.append(hit)
         if len(hits) >= limit:
             break
     return hits
 
 
-def _point_to_hit(payload: dict) -> CveHit:
-    """تبدیل payload یک point در Qdrant به شیء CveHit."""
-    product_key = str(payload.get("product_key") or "")
-    record_id = str(payload.get("record_id") or "")
+def _all_payloads_by_cve(client: QdrantClient,
+                         cve_ids: list[str]) -> dict[str, list[dict]]:
+    """گرفتن payload همه نقاط مربوط به فهرست CVEها (یک اسکرول با فیلتر)."""
+    if not cve_ids:
+        return {}
+    scroll_filter = models.Filter(must=[models.FieldCondition(
+        key="cve_id", match=models.MatchAny(any=cve_ids))])
+    collection = getattr(
+        getattr(qdrant_store, "config", None), "QDRANT_COLLECTION",
+        "vulnerabilities_v1")
+    found: dict[str, list[dict]] = {}
+    offset = None
+    for _ in range(50):
+        points, offset = client.scroll(
+            collection_name=collection, scroll_filter=scroll_filter, limit=256,
+            offset=offset, with_payload=True, with_vectors=False)
+        for point in points:
+            payload = point.payload or {}
+            cve_id = str(payload.get("cve_id") or "").upper()
+            if cve_id:
+                found.setdefault(cve_id, []).append(payload)
+        if offset is None:
+            break
+    return found
+
+
+def _payload_authority(payload: dict) -> int:
+    """رتبه اعتبار یک رکورد بر اساس نوع/نام منبع (۰ = معتبرترین)."""
+    source_type = str(payload.get("source_type") or "").strip().lower()
+    if source_type in _TYPE_AUTHORITY:
+        return _TYPE_AUTHORITY[source_type]
+    name = str(payload.get("source_name") or "").strip().lower()
+    if any(token in name for token in ("security", "psirt", "releasenotes")):
+        return 0
+    if name in {"cve_program", "cveorg"}:
+        return 1
+    if name == "nvd":
+        return 3
+    if name == "ubuntu_tracker":
+        return 4
+    if name == "cisa_kev":
+        return 6
+    return 9
+
+
+def _is_substantive(payload: dict) -> bool:
+    """آیا رکورد آن‌قدر اطلاعات دارد که بتواند منبع مبنا باشد؟"""
+    return bool(
+        payload.get("affected_ranges") or payload.get("unaffected_ranges")
+        or payload.get("fixed") or _cvss_value(payload) is not None
+        or len(str(payload.get("description") or "").strip()) >= 60)
+
+
+def _order_payloads(payloads: list[dict]) -> list[dict]:
+    """مرتب‌سازی منابع: اول منابع دارای اطلاعات کافی، سپس بر اساس اعتبار منبع."""
+    indexed = list(enumerate(payloads))
+    indexed.sort(key=lambda pair: (
+        0 if _is_substantive(pair[1]) else 1,
+        _payload_authority(pair[1]),
+        pair[0],
+    ))
+    return [payload for _, payload in indexed]
+
+
+def _merge_payloads(cve_id: str, payloads: list[dict],
+                    asset: dict | None = None) -> CveHit | None:
+    """ادغام رکوردهای چند منبعِ یک CVE در یک CveHit (بدون حذف اطلاعات منبعی).
+
+    منبع مبنا (معتبرترین منبع دارای اطلاعات) تعیین می‌شود؛ عنوان/توضیح/شدت/CVSS
+    بر اساس آن (و در نبود آن، معتبرترین منبع دارای همان فیلد) انتخاب می‌شوند و
+    بازه‌ها با برچسب منبع ادغام می‌شوند.
+    """
+    if not payloads:
+        return None
+    product_key = str(payloads[0].get("product_key") or "")
+    # فقط رکوردهای همان پوشه محصول (یک CVE می‌تواند برای چند محصول رکورد داشته باشد)
+    same_product = [
+        payload for payload in payloads
+        if str(payload.get("product_key") or "") in {product_key, ""}
+    ] or payloads
+
+    ordered = _order_payloads(same_product)
+    basis = ordered[0]
+    basis_name = str(basis.get("source_name") or "").strip() or "knowledge_base"
+
+    longest_description = max(
+        (str(payload.get("description") or "").strip() for payload in ordered),
+        key=len, default="")
+    description = (longest_description or str(basis.get("description") or "").strip())[:1200]
+
+    cvss_payload = _cvss_source_payload(ordered)
+    best_cvss = _cvss_value(cvss_payload) if cvss_payload is not None else None
+    severity_payload = cvss_payload if (cvss_payload is not None
+                                         and str(cvss_payload.get("severity") or "").strip()) else _severity_source_payload(ordered)
+    severity = str(severity_payload.get("severity") or "").strip() if severity_payload else ""
+
+    kev = any(
+        bool(payload.get("cisa_kev") or payload.get("known_exploited"))
+        for payload in ordered)
+    basis_cwe = _unique_strings([basis], "cwe")
+    basis_types = _unique_strings([basis], "vulnerability_type")
+
+    sources = _build_sources(ordered, product_key, basis=basis, asset=asset)
+    record_id = str(basis.get("record_id") or "")
     return CveHit(
-        cve_id=str(payload.get("cve_id") or ""),
-        title=str(payload.get("document_title") or payload.get("title") or ""),
-        description=str(payload.get("description") or "")[:900],
-        source_name=str(payload.get("source_name") or ""),
-        source_url=str(payload.get("source_url") or ""),
-        severity=str(payload.get("severity") or ""),
-        cvss_score=payload.get("cvss_score"),
-        kev=bool(payload.get("cisa_kev") or payload.get("known_exploited")),
+        cve_id=cve_id,
+        title=_best_title(cve_id, ordered, basis),
+        description=description,
+        source_name=basis_name,
+        source_url=str(basis.get("source_url") or ""),
+        severity=severity,
+        cvss_score=best_cvss,
+        kev=kev,
         product_key=product_key,
         record_id=record_id,
-        chunk_id=f"{product_key}:{record_id}" if product_key and record_id else record_id,
-        affected_ranges=(payload.get("affected_ranges") or [])[:8],
-        unaffected_ranges=(payload.get("unaffected_ranges") or [])[:5],
-        fixed=(payload.get("fixed") or [])[:10],
-        vulnerability_type=[str(item) for item in (payload.get("vulnerability_type") or []) if str(item).strip()],
-        cwe=[str(item) for item in (payload.get("cwe") or []) if str(item).strip()],
+        chunk_id=_chunk_id(product_key, record_id),
+        affected_ranges=_merge_ranges(ordered, "affected_ranges", product_key),
+        unaffected_ranges=_merge_ranges(ordered, "unaffected_ranges", product_key),
+        fixed=_merge_ranges(ordered, "fixed", product_key),
+        vulnerability_type=basis_types or _unique_strings(ordered, "vulnerability_type"),
+        cwe=basis_cwe or _unique_strings(ordered, "cwe"),
+        sources=sources,
+        basis_source=basis_name,
+        source_conflicts=_detect_conflicts(cve_id, ordered, product_key, asset),
     )
+
+
+def _chunk_id(product_key: str, record_id: str) -> str:
+    """شناسه تکه برای ارجاع در گزارش."""
+    return f"{product_key}:{record_id}" if product_key and record_id else record_id
+
+
+def compact_ranges(ranges: list[dict] | None) -> list[dict]:
+    """فقط فیلدهای معنادار بازه‌ها (حذف rule و فیلدهای داخلی)."""
+    compact: list[dict] = []
+    for item in ranges or []:
+        if not isinstance(item, dict):
+            continue
+        row = {key: item[key] for key in _RANGE_FIELDS if item.get(key) is not None}
+        if row:
+            compact.append(row)
+    return compact
+
+
+def _cvss_value(payload: dict) -> float | None:
+    """مقدار عددی CVSS یک رکورد (یا None)."""
+    value = payload.get("cvss_score")
+    try:
+        if value is not None:
+            return float(value)
+    except (TypeError, ValueError):
+        return None
+    return None
+
+
+def _cvss_source_payload(payloads: list[dict]) -> dict | None:
+    """معتبرترین منبعی که CVSS دارد."""
+    for payload in payloads:
+        if _cvss_value(payload) is not None:
+            return payload
+    return None
+
+
+def _severity_source_payload(payloads: list[dict]) -> dict | None:
+    """معتبرترین منبعی که شدت دارد (یا بالاترین شدت)."""
+    for payload in payloads:
+        if str(payload.get("severity") or "").strip():
+            return payload
+    return None
+
+
+def _title_is_useful(title: str, cve_id: str) -> bool:
+    """آیا عنوان واقعاً توصیفی است (نه فقط شناسه یا کلمه بی‌معنی مثل Affects/n/a)؟"""
+    cleaned = title.strip()
+    if len(cleaned) < 12:
+        return False
+    if cleaned.upper() == cve_id.upper():
+        return False
+    if cleaned.lower() in {"n/a", "affects", "vulnerability", "security advisory"}:
+        return False
+    return True
+
+
+def _best_title(cve_id: str, ordered_payloads: list[dict], primary: dict) -> str:
+    """عنوان توصیفی (اولویت با منبع مبنا، سپس منابع معتبر دیگر)."""
+    for payload in ordered_payloads:
+        title = str(payload.get("title") or payload.get("document_title") or "").strip()
+        if _title_is_useful(title, cve_id):
+            return title
+    for payload in ordered_payloads:
+        title = str(payload.get("document_title") or payload.get("title") or "").strip()
+        if title and title.upper() != cve_id.upper():
+            return title
+    return str(primary.get("document_title") or primary.get("title") or cve_id).strip()
+
+
+def _unique_strings(payloads: list[dict], key: str) -> list[str]:
+    """یکپارچه‌سازی فهرست رشته‌های یک فیلد در میان منابع (بدون تکرار)."""
+    values: list[str] = []
+    for payload in payloads:
+        for item in payload.get(key) or []:
+            text = str(item).strip()
+            if text and text not in values:
+                values.append(text)
+    return values
+
+
+def _merge_ranges(payloads: list[dict], key: str, product_key: str) -> list[dict]:
+    """ادغام بازه‌ها/وصله‌های همه منابع با حذف تکراری‌های هم‌معنی.
+
+    هر بازه ادغام‌شده با نام منبع و شناسه رکورد منبعش برچسب می‌خورد
+    (`source` و `record_id`) تا قابل ردیابی باشد.
+    """
+    merged: list[dict] = []
+    seen: set[tuple] = set()
+    for payload in payloads:
+        source_name = str(payload.get("source_name") or "").strip() or "knowledge_base"
+        record_id = str(payload.get("record_id") or "")
+        for item in payload.get(key) or []:
+            if not isinstance(item, dict):
+                continue
+            owned = version_hint.owns_range(product_key, item) if product_key else True
+            if key == "affected_ranges":
+                signature = (
+                    item.get("version_start"), item.get("version_start_inclusive"),
+                    item.get("version_end"), item.get("version_end_inclusive"),
+                    bool(item.get("match_all")), str(item.get("status") or ""),
+                    str(item.get("confidence") or ""), owned,
+                    "" if owned else f"{item.get('cpe_product')}|{item.get('package')}",
+                )
+            else:
+                signature = (owned, json.dumps(item, sort_keys=True,
+                                                ensure_ascii=False, default=str))
+            if signature in seen:
+                continue
+            seen.add(signature)
+            tagged = dict(item)
+            tagged.setdefault("source", source_name)
+            if record_id:
+                tagged.setdefault("record_id", record_id)
+            merged.append(tagged)
+    return merged
+
+
+def _build_sources(payloads: list[dict], product_key: str,
+                   basis: dict | None = None, asset: dict | None = None) -> list[dict]:
+    """ساخت فهرست منابع یک CVE؛ منبع مبنا اول، بقیه به ترتیب اعتبار منبع."""
+    entries: list[dict] = []
+    seen: set[str] = set()
+    for index, payload in enumerate(payloads):
+        record_id = str(payload.get("record_id") or "")
+        source_name = str(payload.get("source_name") or "").strip().lower()
+        key = record_id or f"{source_name}:{index}"
+        if key in seen:
+            continue
+        seen.add(key)
+        entries.append(_source_entry(payload, product_key, basis=basis, asset=asset))
+    if not entries:
+        return []
+    primary = next((entry for entry in entries if entry.get("basis")), entries[0])
+    rest = [entry for entry in entries if entry is not primary]
+    rest.sort(key=lambda entry: (
+        int(entry.get("authority") or 9),
+        str(entry.get("source") or ""),
+        str(entry.get("chunk_id") or ""),
+    ))
+    return [primary] + rest
+
+
+def _source_entry(payload: dict, product_key: str, basis: dict | None = None,
+                  asset: dict | None = None) -> dict:
+    """اطلاعات کامل یک منبع: نام، لینک، CVSS/شدت/KEV/CWE، بازه‌ها، توضیح و سهم آن."""
+    record_id = str(payload.get("record_id") or "")
+    source_name = str(payload.get("source_name") or "").strip() or "knowledge_base"
+    entry: dict = {
+        "source": source_name,
+        "record_id": record_id,
+        "chunk_id": _chunk_id(product_key, record_id),
+        "authority": _payload_authority(payload),
+    }
+    if basis is not None and payload is basis:
+        entry["basis"] = True
+    url = str(payload.get("source_url") or "").strip()
+    if url:
+        entry["url"] = url
+    source_type = str(payload.get("source_type") or "").strip()
+    if source_type:
+        entry["type"] = source_type
+    cvss = _cvss_value(payload)
+    if cvss is not None:
+        entry["cvss_score"] = round(max(0.0, min(10.0, cvss)), 1)
+    severity = str(payload.get("severity") or "").strip()
+    if severity:
+        entry["severity"] = severity
+    if payload.get("cisa_kev") or payload.get("known_exploited"):
+        entry["kev"] = True
+        if payload.get("kev_date_added"):
+            entry["kev_date_added"] = str(payload.get("kev_date_added"))
+    cwe = [str(item).strip() for item in (payload.get("cwe") or []) if str(item).strip()]
+    if cwe:
+        entry["cwe"] = cwe
+    for key in ("affected_ranges", "unaffected_ranges", "fixed"):
+        compact = compact_ranges(payload.get(key))
+        if compact:
+            entry[key] = compact
+    description = str(payload.get("description") or "").strip()
+    if description:
+        entry["description"] = description[:800]
+    supports = _supports_text(payload)
+    if supports:
+        entry["supports"] = supports
+    return entry
+
+
+def _source_version_verdict(payload: dict, product_key: str,
+                            asset: dict | None) -> str | None:
+    """نظر این منبع درباره قرارگیری نسخه کاربر در بازه آسیب‌پذیر (یا None)."""
+    if not asset or not str(asset.get("version") or asset.get("package_version") or "").strip():
+        return None
+    ranges = payload.get("affected_ranges") or []
+    if not ranges:
+        return None
+    comparison = version_hint.compare(
+        asset,
+        {
+            "product_key": product_key,
+            "affected_ranges": ranges,
+            "unaffected_ranges": payload.get("unaffected_ranges") or [],
+            "fixed": payload.get("fixed") or [],
+        },
+    )
+    if comparison.verdict in {"no_range", "no_version"}:
+        return None
+    return comparison.verdict
+
+
+def _detect_conflicts(cve_id: str, ordered_payloads: list[dict],
+                      product_key: str, asset: dict | None) -> list[dict]:
+    """تشخیص قطعی تناقض‌های بین منابع (CVSS، شدت، CWE و نتیجه مقایسه نسخه)."""
+    if len(ordered_payloads) < 2:
+        return []
+    conflicts: list[dict] = []
+
+    def add(field: str, about: str, values: list[tuple[str, str]],
+            explanation: str) -> None:
+        names: list[str] = []
+        for name, _ in values:
+            if name and name not in names:
+                names.append(name)
+        if len(names) < 2:
+            return
+        conflicts.append({
+            "cve": cve_id,
+            "field": field,
+            "about": about,
+            "between": names[:5],
+            "explanation": explanation,
+            "values": {name: value for name, value in values[:5]},
+        })
+
+    # ۱) اختلاف CVSS
+    cvss_values: list[tuple[str, str]] = []
+    for payload in ordered_payloads:
+        value = _cvss_value(payload)
+        if value is not None:
+            name = str(payload.get("source_name") or "").strip() or "knowledge_base"
+            cvss_values.append((name, str(round(value, 1))))
+    if len({value for _, value in cvss_values}) > 1:
+        chosen = _cvss_source_payload(ordered_payloads)
+        chosen_name = str(chosen.get("source_name") or "") if chosen is not None else ""
+        chosen_value = _cvss_value(chosen) if chosen is not None else None
+        add("cvss", f"CVSS {cve_id}", cvss_values,
+            f"CVSS در منابع متفاوت است ({'، '.join(f'{n}={v}' for n, v in cvss_values)})؛ "
+            f"مقدار مبنا: {chosen_value} از منبع {chosen_name}.")
+
+    # ۲) اختلاف شدت
+    severity_values: list[tuple[str, str]] = []
+    for payload in ordered_payloads:
+        severity = str(payload.get("severity") or "").strip()
+        if severity:
+            name = str(payload.get("source_name") or "").strip() or "knowledge_base"
+            severity_values.append((name, severity))
+    if len({value.lower() for _, value in severity_values}) > 1:
+        chosen = _severity_source_payload(ordered_payloads)
+        chosen_name = str(chosen.get("source_name") or "") if chosen is not None else ""
+        chosen_severity = str(chosen.get("severity") or "") if chosen is not None else ""
+        add("severity", f"شدت {cve_id}", severity_values,
+            f"شدت در منابع متفاوت است ({'، '.join(f'{n}={v}' for n, v in severity_values)})؛ "
+            f"مقدار مبنا: {chosen_severity} از منبع {chosen_name}.")
+
+    # ۳) اختلاف CWE (فقط وقتی مجموعه‌ها هم‌پوشانی/زیرمجموعه ندارند و واقعاً ناسازگارند)
+    cwe_by_source: list[tuple[str, list[str]]] = []
+    for payload in ordered_payloads:
+        cwe = sorted({str(item).strip() for item in (payload.get("cwe") or []) if str(item).strip()})
+        if cwe:
+            name = str(payload.get("source_name") or "").strip() or "knowledge_base"
+            cwe_by_source.append((name, cwe))
+    if len(cwe_by_source) > 1:
+        disjoint = False
+        for index, (_, cwe_a) in enumerate(cwe_by_source):
+            for _, cwe_b in cwe_by_source[index + 1:]:
+                set_a, set_b = set(cwe_a), set(cwe_b)
+                if not (set_a <= set_b or set_b <= set_a):
+                    disjoint = True
+        if disjoint:
+            add("cwe", f"CWE {cve_id}",
+                [(name, "، ".join(cwe)) for name, cwe in cwe_by_source],
+                f"CWE در منابع متفاوت است ("
+                f"{ '، '.join(f'{n}={v}' for n, v in [(name, '، '.join(cwe)) for name, cwe in cwe_by_source]) })؛ "
+                "CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد.")
+
+    # ۴) اختلاف نظر منابع در قرارگیری نسخه کاربر در بازه آسیب‌پذیر
+    # فقط وقتی واقعاً دو حکم متضاد (in_range و out_of_range) وجود دارد سر و صدا می‌کنیم؛
+    # حکم unknown یعنی آن منبع بازه دقیق نداشته، نه تناقض.
+    if asset:
+        verdicts: list[tuple[str, str]] = []
+        for payload in ordered_payloads:
+            verdict = _source_version_verdict(payload, product_key, asset)
+            if verdict:
+                name = str(payload.get("source_name") or "").strip() or "knowledge_base"
+                verdicts.append((name, verdict))
+        concrete = {verdict for _, verdict in verdicts}
+        if "in_range" in concrete and "out_of_range" in concrete:
+            basis_name = str(ordered_payloads[0].get("source_name") or "").strip()
+            basis_verdict = next(
+                (verdict for name, verdict in verdicts if name == basis_name), None)
+            if basis_verdict:
+                basis_part = f"منبع مبنا ({basis_name}) حکم {basis_verdict} دارد"
+            else:
+                top_name, top_verdict = verdicts[0]
+                basis_part = (f"منبع مبنا ({basis_name or 'نامشخص'}) خودش بازه‌ای اعلام نکرده؛ "
+                              f"معتبرترین منبع دارای بازه ({top_name}) حکم {top_verdict} دارد")
+            add("version_range", f"بازه نسخه {cve_id}", verdicts,
+                f"منابع در بازه آسیب‌پذیر اختلاف دارند "
+                f"({ '، '.join(f'{n}={v}' for n, v in verdicts)})؛ "
+                f"{basis_part} و ارزیابی قطعی روی اجتماع بازه‌ها انجام می‌شود.")
+    return conflicts
+
+
+def _supports_text(payload: dict) -> str:
+    """خلاصه این‌که این منبع چه اطلاعاتی را تأمین کرده است."""
+    parts: list[str] = []
+    affected = payload.get("affected_ranges") or []
+    if affected:
+        parts.append(f"{len(affected)} بازه نسخه آسیب‌پذیر")
+    if payload.get("unaffected_ranges"):
+        parts.append(f"{len(payload.get('unaffected_ranges') or [])} بازه غیرآسیب‌پذیر")
+    if payload.get("fixed"):
+        parts.append(f"{len(payload.get('fixed') or [])} نسخه وصله")
+    cvss = _cvss_value(payload)
+    if cvss is not None:
+        parts.append(f"CVSS {round(cvss, 1)}")
+    severity = str(payload.get("severity") or "").strip()
+    if severity:
+        parts.append(f"شدت {severity}")
+    cwe = [str(item) for item in (payload.get("cwe") or []) if str(item).strip()]
+    if cwe:
+        parts.append("CWE: " + "، ".join(cwe[:3]))
+    if payload.get("cisa_kev") or payload.get("known_exploited"):
+        kev_date = payload.get("kev_date_added")
+        parts.append("KEV" + (f" (افزوده‌شده {kev_date})" if kev_date else ""))
+    if str(payload.get("description") or "").strip():
+        parts.append("شرح آسیب‌پذیری")
+    return " · ".join(parts)

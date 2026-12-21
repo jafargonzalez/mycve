@@ -96,6 +96,13 @@ BATCH_CHECK_SYSTEM_PROMPT = """\
 13) برای هر CVE که تصمیمش confirmed یا unknown است (و در صورت لزوم ruled_out برای رد قطعی)
     دستورهای عملی غیرمخرب و خواندنی پیشنهاد بده تا کاربر با اجرای آن‌ها وضعیت را مشخص کند.
     دستور ساختگی نساز؛ اگر مطمئن نیستی همان بررسی خواندنی مشخص را توصیف کن.
+14) دربارهٔ منابع: بخش «منابع» هر رکورد، اطلاعات هر منبع (CVSS، شدت، CWE، بازه‌ها و
+    توضیح متفاوت) را جدا نشان می‌دهد و «منبع مبنا» معتبرترین منبع است.
+    - اگر منابع با هم تناقض دارند (در بخش «تناقض‌های قطعی منابع» آمده یا از مقایسه
+      توضیحات/بازه‌های منابع می‌فهمی)، آن را در فیلد `conflicts` همان CVE بنویس و در
+      `reason` هم به تناقض اشاره کن.
+    - مبنای تحلیل و تصمیم را «منبع مبنا» قرار بده؛ فقط دو استثنا: KEV را از منبع
+      cisa_kev و وضعیت وصله/backport توزیع Ubuntu را از ubuntu_tracker بگیر.
 
 وضعیت‌های مجاز تصمیم هر CVE (فقط این چهار حالت):
 - confirmed: تأیید شده (نسخه/شرایط کاربر مطابقت دارد)
@@ -110,6 +117,7 @@ BATCH_CHECK_SYSTEM_PROMPT = """\
    "impact": "<اثر کوتاه فارسی در صورت صدق>",
    "reason": "<دلیل کوتاه فارسی>",
    "ruled_out_reason_key": "version_out_of_range|distro_fixed|vendor_patch_applied|precondition_refuted|product_mismatch|other",
+   "conflicts": [{"about": "...", "between": ["<نام منبع>", "<نام منبع>"], "explanation": "..."}],
    "preconditions": [
      {"text": "...", "category": "version|module|config|endpoint|access|other",
       "status": "satisfied|refuted|unknown|not_applicable", "evidence": ["..."]}
@@ -135,6 +143,9 @@ SYNTHESIS_SYSTEM_PROMPT = """\
 - یک پاسخ نهایی کوتاه و مفید به فارسی برای کاربر بنویس
   (یافته‌های تأییدشده، نامشخص‌ها، ردشده‌ها، نامرتبط‌ها و نکات مهم).
 - اگر مشاهده یا حرفی با اطلاعات قبلی/پایگاه دانش تناقض دارد، آن را گزارش کن؛ بی‌صدا جایگزین نکن.
+- اگر بین منابع مختلف (مثلاً NVD، CNA، vendor، Ubuntu، KEV) درباره CVSS/شدت/CWE/بازه نسخه/توضیح
+  تناقض وجود دارد، هم در متن پاسخ و هم در `contradictions` آن را بیاور و بگو کدام «منبع مبنا»
+  قرار گرفته و چرا؛ برای هر CVE در فهرست تصمیمات فیلد «منبع مبنا» و «تناقض منابع» آمده است.
 - اگر تصمیمی نسبت به شروع یا دور قبل عوض شده، تغییر را با دلیلش بنویس.
 - تشخیص بده تحلیل تمام است یا نه و دلیل توقف را بگو.
 - هیچ CVEای که در تصمیمات نیست از خودت اضافه نکن.
@@ -187,6 +198,9 @@ FOLLOWUP_EVIDENCE_SYSTEM_PROMPT = """\
    destructive=false. بررسی مبهم قبول نیست. اگر یک بررسی چند CVE را روشن می‌کند،
    آن را در `also_resolves` بنویس و اول فهرست checks بیاور.
 9) فیلد `impact` (اثر کوتاه در صورت صدق) را نگه دار یا دقیق‌تر کن.
+10) دربارهٔ منابع: بخش «منابع» هر رکورد اطلاعات هر منبع را جدا دارد و «منبع مبنا» معتبرترین منبع است؛
+    اگر تناقضی بین منابع هست در `conflicts` بنویس و مبنای تحلیل را منبع مبنا قرار بده
+    (استثنا: KEV از cisa_kev و وضعیت وصله توزیع Ubuntu از ubuntu_tracker).
 
 خروجی فقط JSON معتبر:
 {"decisions": [
@@ -195,6 +209,7 @@ FOLLOWUP_EVIDENCE_SYSTEM_PROMPT = """\
    "impact": "<اثر کوتاه فارسی>",
    "reason": "<دلیل کوتاه فارسی>",
    "ruled_out_reason_key": "version_out_of_range|distro_fixed|vendor_patch_applied|precondition_refuted|product_mismatch|other",
+   "conflicts": [{"about": "...", "between": ["<نام منبع>", "<نام منبع>"], "explanation": "..."}],
    "preconditions": [{"text": "...", "category": "version|module|config|endpoint|access|other",
                       "status": "satisfied|refuted|unknown|not_applicable", "evidence": ["..."]}],
    "checks": [{"for": ["..."], "action": "...", "where": "...",

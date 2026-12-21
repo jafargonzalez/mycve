@@ -124,7 +124,7 @@ def run_baseline(user_message: str,
     search_query = build_search_query(asset)
 
     if hits is None:
-        hits = search.search_cves(search_query)
+        hits = search.search_cves(search_query, asset=asset)
 
     evaluated = evaluate_hits(asset, hits)
     return {
@@ -284,6 +284,8 @@ def _evaluate_hit(asset: dict, hit: dict) -> dict:
         "version_applicability": verdict,
         "why": detail,
         "sources": _sources_for(hit),
+        "basis_source": hit.get("basis_source") or "",
+        "source_conflicts": hit.get("source_conflicts") or [],
     }
     if decision in {"ruled_out", "not_related"}:
         entry["reason_key"] = _REASON_KEY_BY_VERDICT.get(verdict, "other")
@@ -325,7 +327,22 @@ def _applicability_label(verdict: str, score: float) -> str:
 
 
 def _sources_for(hit: dict) -> list[dict]:
-    """منبع، لینک و شناسه تکه برای ارجاع."""
+    """همه منابع ادغام‌شده یک CVE (منبع، لینک، شناسه تکه)."""
+    entries: list[dict] = []
+    for raw in hit.get("sources") or []:
+        if not isinstance(raw, dict):
+            continue
+        entry = {"source": str(raw.get("source") or raw.get("source_name") or "").strip()
+                         or "knowledge_base"}
+        url = str(raw.get("url") or raw.get("source_url") or "").strip()
+        if url:
+            entry["url"] = url
+        chunk_id = str(raw.get("chunk_id") or "").strip()
+        if chunk_id:
+            entry["chunk_id"] = chunk_id
+        entries.append(entry)
+    if entries:
+        return entries
     entry = {"source": str(hit.get("source_name") or "").strip() or "knowledge_base"}
     if hit.get("source_url"):
         entry["url"] = hit["source_url"]
@@ -353,6 +370,9 @@ def _hit_to_dict(hit: search.CveHit | dict) -> dict:
         "affected_ranges": hit.affected_ranges,
         "unaffected_ranges": hit.unaffected_ranges,
         "fixed": hit.fixed,
+        "sources": hit.sources,
+        "basis_source": hit.basis_source,
+        "source_conflicts": hit.source_conflicts,
     }
 
 
@@ -372,6 +392,8 @@ def _ordered_finding(entry: dict) -> dict:
         "version_applicability": entry["version_applicability"],
         "why": entry["why"],
         "sources": entry["sources"],
+        "basis_source": entry.get("basis_source") or "",
+        "source_conflicts": entry.get("source_conflicts") or [],
     }
 
 

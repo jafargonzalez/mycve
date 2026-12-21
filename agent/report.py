@@ -143,8 +143,9 @@ def _build_finding(item: dict, hit: dict) -> dict:
     preconditions = _clean_preconditions(item.get("preconditions"))
     checks = _clean_checks(item.get("checks"))
     sources = _sources_for(hit)
+    basis = str(item.get("basis_source") or hit.get("basis_source") or "").strip()
 
-    return {
+    finding = {
         "rank": 0,
         "cve": str(item.get("cve_id") or "").upper(),
         "applicability_label": applicability,
@@ -158,12 +159,23 @@ def _build_finding(item: dict, hit: dict) -> dict:
         "sources": sources,
         "_decision": decision,
     }
+    if basis:
+        finding["basis_source"] = basis
+    conflicts = item.get("conflicts") or []
+    if isinstance(conflicts, list) and conflicts:
+        finding["source_conflicts"] = [
+            {"about": str(entry.get("about") or "").strip(),
+             "between": [str(name) for name in (entry.get("between") or [])],
+             "explanation": str(entry.get("explanation") or "").strip()}
+            for entry in conflicts if isinstance(entry, dict)
+        ]
+    return finding
 
 
 def _sorted_finding(finding: dict) -> dict:
     """حذف کلید داخلی موقت از یافته و مرتب‌سازی کلیدها."""
     item = {key: value for key, value in finding.items() if not key.startswith("_")}
-    return {
+    ordered = {
         "rank": item["rank"],
         "cve": item["cve"],
         "applicability_label": item["applicability_label"],
@@ -176,6 +188,11 @@ def _sorted_finding(finding: dict) -> dict:
         "checks": item["checks"],
         "sources": item["sources"],
     }
+    if item.get("basis_source"):
+        ordered["basis_source"] = item["basis_source"]
+    if item.get("source_conflicts"):
+        ordered["source_conflicts"] = item["source_conflicts"]
+    return ordered
 
 
 def _risk_for(hit: dict) -> float:
@@ -253,7 +270,25 @@ def _clean_checks(raw) -> list[dict]:
 
 
 def _sources_for(hit: dict) -> list[dict]:
-    """ساخت `sources` با حداقل یک مورد (منبع + لینک + شناسه تکه)."""
+    """ساخت `sources` از همه منابع ادغام‌شده یک CVE (حداقل یک مورد)."""
+    entries: list[dict] = []
+    for raw in hit.get("sources") or []:
+        if not isinstance(raw, dict):
+            continue
+        entry = {"source": str(raw.get("source") or raw.get("source_name") or "").strip()
+                         or "knowledge_base"}
+        url = str(raw.get("url") or raw.get("source_url") or "").strip()
+        if url:
+            entry["url"] = url
+        chunk_id = str(raw.get("chunk_id") or "").strip()
+        if chunk_id:
+            entry["chunk_id"] = chunk_id
+        supports = str(raw.get("supports") or "").strip()
+        if supports:
+            entry["supports"] = supports
+        entries.append(entry)
+    if entries:
+        return entries
     source = str(hit.get("source_name") or "").strip() or "knowledge_base"
     entry = {"source": source}
     url = str(hit.get("source_url") or "").strip()
@@ -285,14 +320,15 @@ def _build_ruled_out(item: dict, hit: dict) -> dict:
 
 
 def _evidence_for(item: dict, hit: dict) -> list[str]:
-    """جمع‌آوری شاهدها برای مورد ردشده (نتیجه مقایسه نسخه/لینک منبع)."""
+    """جمع‌آوری شاهدها برای مورد ردشده (نتیجه مقایسه نسخه + لینک همه منابع)."""
     evidence: list[str] = []
     hint = item.get("version_hint")
     if hint:
         evidence.append(f"version_hint:{hint}")
-    url = str(hit.get("source_url") or "").strip()
-    if url:
-        evidence.append(url)
+    for entry in _sources_for(hit):
+        url = str(entry.get("url") or "").strip()
+        if url and url not in evidence:
+            evidence.append(url)
     return evidence
 
 
