@@ -352,27 +352,30 @@ def _normalize_final(raw: dict, asset: dict, decisions: dict[str, dict]) -> dict
 
 
 def _normalize_next_checks(raw_next, results: list[dict]) -> list[dict]:
-    """یکسان‌سازی دستورهای عملی نهایی؛ اگر مدل نداده بود، از checks نتایج برمی‌داریم."""
+    """یکسان‌سازی بررسی‌های پیشنهادی نهایی (ادغام خروجی مدل + checks دسته‌ای)."""
     checks: list[dict] = []
+    seen: set[str] = set()
+
+    # اول بررسی‌هایی که خود مدل در جمع‌بندی اولویت داده
     if isinstance(raw_next, list):
         for item in raw_next:
             if not isinstance(item, dict):
                 continue
             action = str(item.get("action") or "").strip()
-            if not action:
+            if not action or action in seen:
                 continue
+            seen.add(action)
             checks.append({
                 "cve": str(item.get("cve") or "").strip(),
                 "action": action,
                 "expect_if_true": str(item.get("expect_if_true") or "").strip(),
                 "expect_if_false": str(item.get("expect_if_false") or "").strip(),
             })
-    if checks:
-        return checks[:10]
 
-    # جایگزین: جمع‌آوری بررسی‌های ثبت‌شده روی نتایج دسته‌ای (بدون تکرار)
-    seen: set[str] = set()
+    # سپس بررسی‌های ثبت‌شده روی نتایج دسته‌ای (بدون تکرار)
     for decision in results:
+        if decision.get("decision") in {"ruled_out", "not_related"}:
+            continue
         for check in decision.get("checks", []):
             action = check["action"]
             if action in seen:
@@ -384,9 +387,9 @@ def _normalize_next_checks(raw_next, results: list[dict]) -> list[dict]:
                 "expect_if_true": check.get("expect_if_true", ""),
                 "expect_if_false": check.get("expect_if_false", ""),
             })
-            if len(checks) >= 10:
+            if len(checks) >= 12:
                 return checks
-    return checks
+    return checks[:12]
 
 
 def _normalize_contradictions(raw) -> list[dict]:

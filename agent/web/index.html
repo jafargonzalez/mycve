@@ -5,181 +5,626 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>تحلیل CVE</title>
   <style>
+    :root {
+      --bg: #070b14;
+      --panel: rgba(15, 23, 42, 0.78);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.32);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --accent: #6366f1;
+      --accent-2: #818cf8;
+      --blue: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #fb7185;
+      --violet: #a78bfa;
+      --radius: 16px;
+      --shadow: 0 18px 50px rgba(2, 6, 23, 0.55);
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
     body {
-      font-family: Tahoma, sans-serif;
-      background: #0f172a;
-      color: #e2e8f0;
-      max-width: 1400px;
-      margin: 20px auto;
-      padding: 0 16px;
-      line-height: 1.8;
-    }
-    h1 { font-size: 20px; margin-bottom: 12px; }
-
-    /* چیدمان دو بخشی: چت و CVEها کنار هم */
-    .layout {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      align-items: start;
-    }
-    .panel {
-      background: #0b1220;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 12px 14px;
-    }
-    .panel h2 { font-size: 15px; margin: 0 0 10px; color: #cbd5e1; }
-    .cve-panel { max-height: calc(100vh - 110px); overflow-y: auto; }
-    @media (max-width: 1000px) {
-      .layout { grid-template-columns: 1fr; }
-      .cve-panel { max-height: none; }
-    }
-
-    /* ورودی چت */
-    textarea {
-      width: 100%;
-      min-height: 80px;
-      padding: 10px;
-      border-radius: 8px;
-      border: 1px solid #334155;
-      background: #1e293b;
-      color: #e2e8f0;
-      font-family: inherit;
-      box-sizing: border-box;
-    }
-    button.send {
-      margin-top: 8px;
-      padding: 8px 20px;
-      border: 0;
-      border-radius: 8px;
-      background: #3b82f6;
-      color: #fff;
-      cursor: pointer;
-      font-family: inherit;
-    }
-    button.send:disabled { opacity: .5; cursor: default; }
-
-    /* پیام‌ها */
-    .bubble {
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin-top: 12px;
-      white-space: pre-wrap;
-    }
-    .user-bubble { background: #1e293b; border: 1px solid #334155; }
-    .stream-bubble {
-      display: none;
-      background: #111827;
-      border: 1px solid #475569;
-      color: #94a3b8;
-      font-size: 13px;
-      max-height: 320px;
-      overflow-y: auto;
-    }
-    .stream-bubble .label { color: #64748b; font-weight: bold; }
-    .final-bubble {
-      display: none;
-      background: #052e16;
-      border: 1px solid #16a34a;
-      color: #bbf7d0;
-    }
-    .final-bubble .label { color: #4ade80; font-weight: bold; }
-    .meta-line { color: #94a3b8; font-size: 12px; margin-top: 6px; }
-    .error-bubble { background: #450a0a; border: 1px solid #dc2626; color: #fecaca; }
-
-    /* لیست CVEها */
-    .cve-item {
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin-top: 10px;
-    }
-    .cve-head {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      background:
+        radial-gradient(1100px 600px at 85% -10%, rgba(99, 102, 241, 0.16), transparent 60%),
+        radial-gradient(900px 500px at 0% 110%, rgba(56, 189, 248, 0.1), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.85;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+      flex-direction: column;
+      overflow: hidden;
     }
-    .cve-id { font-weight: bold; direction: ltr; unicode-bidi: embed; }
-    .cve-title { color: #cbd5e1; font-size: 13px; }
-    .cve-desc { font-size: 12px; color: #94a3b8; margin-top: 6px; }
-    .cve-reason { font-size: 12px; color: #7dd3fc; margin-top: 4px; }
-    .cve-source { font-size: 11px; margin-top: 4px; }
-    .cve-source a { color: #60a5fa; text-decoration: none; }
-    .badge {
-      padding: 2px 10px;
-      border-radius: 999px;
+
+    /* هدر */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 20px;
+      flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #6366f1, #38bdf8);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
       font-size: 12px;
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.45);
+      letter-spacing: 0.5px;
+    }
+    .brand h1 { margin: 0; font-size: 17px; }
+    .brand p { margin: 0; font-size: 12px; color: var(--muted); }
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
       white-space: nowrap;
     }
-    .vulnerable { background: #7f1d1d; color: #fecaca; }
-    .suspicious { background: #78350f; color: #fde68a; }
-    .ruled_out { background: #14532d; color: #bbf7d0; }
-    .not_related { background: #312e81; color: #c7d2fe; }
-    .unknown { background: #374151; color: #e5e7eb; }
-    .pending { background: #1e3a8a; color: #bfdbfe; }
-
-    /* کارت تحلیل اولیه و اعلان‌ها */
-    .asset-bubble {
-      background: #172554;
-      border: 1px solid #1d4ed8;
-      color: #bfdbfe;
-      font-size: 13px;
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.15);
     }
-    .notice-bubble {
-      background: #3b1d0a;
-      border: 1px solid #b45309;
-      color: #fde68a;
+    .status-pill.busy .status-dot {
+      background: var(--amber);
+      box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.15);
+      animation: pulse 1.1s infinite;
+    }
+    @keyframes pulse { 50% { opacity: 0.45; } }
+
+    /* چیدمان دو بخشی */
+    .layout {
+      display: grid;
+      grid-template-columns: 1.02fr 1fr;
+      gap: 16px;
+      padding: 0 16px 16px;
+      flex: 1;
+      min-height: 0;
+    }
+    .panel {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: linear-gradient(180deg, rgba(17, 25, 45, 0.9), rgba(11, 18, 32, 0.92));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.55);
+      flex-shrink: 0;
+    }
+    .panel-head h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .panel-head .hint { font-size: 11px; color: var(--dim); font-weight: 400; }
+    .count-pill {
+      font-size: 12px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.18);
+      color: #c7d2fe;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+    }
+
+    /* بخش چت */
+    .chat-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scroll-behavior: smooth;
+    }
+    .empty-state {
+      margin: auto;
+      text-align: center;
+      color: var(--dim);
+      font-size: 13px;
+      max-width: 340px;
+      padding: 30px 10px;
+    }
+    .empty-state .icon { font-size: 32px; margin-bottom: 8px; opacity: 0.75; }
+    .composer {
+      flex-shrink: 0;
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      background: rgba(9, 14, 26, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .composer textarea {
+      width: 100%;
+      min-height: 64px;
+      max-height: 160px;
+      resize: vertical;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.8;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .composer textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
+    }
+    .composer textarea::placeholder { color: var(--dim); }
+    .composer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .composer-tip { font-size: 11px; color: var(--dim); }
+    .send-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border: 0;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s, filter 0.15s, opacity 0.15s;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.35);
+    }
+    .send-btn:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
+    .send-btn:active:not(:disabled) { transform: translateY(0); }
+    .send-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .send-btn:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #fff;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    .send-btn.busy .spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* پیام‌ها */
+    .turn { display: flex; flex-direction: column; gap: 10px; animation: fadeUp 0.2s ease; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } }
+    .msg {
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 13px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .msg-label {
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 3px;
+      opacity: 0.85;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .user-msg {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(56, 189, 248, 0.08));
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      align-self: flex-start;
+      max-width: 92%;
+    }
+    .asset-card {
+      background: rgba(8, 47, 73, 0.45);
+      border: 1px solid rgba(56, 189, 248, 0.28);
       font-size: 12px;
     }
-    .stream-step { color: #64748b; font-size: 12px; font-weight: bold; margin-top: 8px; }
-
-    /* گروه‌بندی CVEها */
-    .cve-group-title {
-      margin: 18px 0 6px;
-      font-size: 14px;
-      color: #cbd5e1;
-      border-bottom: 1px solid #334155;
-      padding-bottom: 4px;
+    .asset-grid { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-top: 4px; }
+    .fact-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      color: #bae6fd;
     }
-    .precond { font-size: 11px; color: #94a3b8; margin-top: 2px; }
-    .precond-status { color: #93c5fd; }
-    .check-item { font-size: 11px; color: #a7f3d0; margin-top: 3px; }
-    .final-meta { color: #86efac; font-size: 12px; margin-top: 8px; }
-    .notice-bubble a { color: #fde68a; }
+    .fact-chip b { color: #e0f2fe; font-weight: 600; }
+    .query-line { margin-top: 8px; font-size: 11px; color: var(--muted); }
+    .query-line code {
+      background: rgba(2, 6, 23, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1px 6px;
+      color: #a5b4fc;
+      font-family: Consolas, monospace;
+      font-size: 11.5px;
+      direction: ltr;
+      display: inline-block;
+    }
+    .stream-card {
+      display: none;
+      background: rgba(2, 6, 23, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .stream-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      font-size: 11.5px;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.55);
+      border-bottom: 1px solid var(--border);
+    }
+    .stream-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-2); flex-shrink: 0; }
+    .stream-body {
+      max-height: 240px;
+      overflow-y: auto;
+      padding: 8px 12px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 11.5px;
+      color: #9fb0c8;
+      white-space: pre-wrap;
+      word-break: break-word;
+      direction: ltr;
+      text-align: left;
+      line-height: 1.65;
+    }
+    .notice {
+      background: rgba(120, 53, 15, 0.28);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fde68a;
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      white-space: pre-wrap;
+    }
+    .notice a { color: #fcd34d; text-decoration: underline; text-underline-offset: 3px; }
+    .final-card {
+      display: none;
+      background: linear-gradient(135deg, rgba(6, 78, 59, 0.55), rgba(5, 46, 22, 0.75));
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.1), 0 12px 30px rgba(6, 78, 59, 0.25);
+    }
+    .final-card .msg-label { color: #6ee7b7; }
+    .final-answer { font-size: 13.5px; color: #d1fae5; white-space: pre-wrap; word-break: break-word; }
+    .final-meta {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(52, 211, 153, 0.3);
+      font-size: 12px;
+      color: #a7f3d0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .final-meta:empty { display: none; }
+    .checks-card {
+      display: none;
+      background: linear-gradient(135deg, rgba(12, 74, 110, 0.55), rgba(8, 47, 73, 0.78));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.08), 0 12px 30px rgba(8, 47, 73, 0.28);
+    }
+    .checks-card .msg-label { color: #7dd3fc; }
+    .checks-intro { font-size: 12px; color: #bae6fd; margin-bottom: 4px; }
+    .check-card-item {
+      background: rgba(2, 13, 26, 0.45);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-top: 7px;
+    }
+    .check-card-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .check-card-cve {
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      color: #93c5fd;
+      direction: ltr;
+      unicode-bidi: embed;
+    }
+    .check-card-action {
+      font-size: 12.5px;
+      color: #e0f2fe;
+      margin-top: 3px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .check-card-outcomes {
+      font-size: 11px;
+      color: #93c5fd;
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .error-card {
+      background: rgba(69, 10, 10, 0.5);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      white-space: pre-wrap;
+    }
+
+    /* بخش CVEها */
+    .cve-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 14px 4px;
+      flex-shrink: 0;
+    }
+    .cve-summary:empty { display: none; }
+    .summary-chip {
+      font-size: 11px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .summary-chip.vulnerable { background: rgba(127, 29, 29, 0.55); color: #fecaca; border-color: rgba(248, 113, 113, 0.3); }
+    .summary-chip.suspicious { background: rgba(120, 53, 15, 0.5); color: #fde68a; border-color: rgba(251, 191, 36, 0.3); }
+    .summary-chip.ruled_out { background: rgba(6, 78, 59, 0.5); color: #bbf7d0; border-color: rgba(52, 211, 153, 0.3); }
+    .summary-chip.not_related { background: rgba(49, 46, 129, 0.5); color: #c7d2fe; border-color: rgba(129, 140, 248, 0.35); }
+    .summary-chip.unknown { background: rgba(51, 65, 85, 0.55); color: #e2e8f0; border-color: rgba(148, 163, 184, 0.25); }
+    .summary-chip.pending { background: rgba(30, 58, 138, 0.5); color: #bfdbfe; border-color: rgba(96, 165, 250, 0.3); }
+    .cve-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 6px 14px 16px;
+    }
+    .cve-group { margin-top: 14px; }
+    .cve-group-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+    .cve-group-head .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .cve-group-head .count { font-size: 11px; color: var(--dim); font-weight: 400; }
+    .cve-card {
+      background: rgba(15, 23, 42, 0.68);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      transition: border-color 0.15s;
+    }
+    .cve-card:hover { border-color: var(--border-strong); }
+    .cve-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .cve-id {
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #c7d2fe;
+      direction: ltr;
+      unicode-bidi: embed;
+    }
+    .cve-title { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .cve-reason {
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: #7dd3fc;
+      background: rgba(8, 47, 73, 0.28);
+      border-right: 2px solid rgba(56, 189, 248, 0.5);
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+    .preconditions { margin-top: 6px; display: flex; flex-direction: column; gap: 3px; }
+    .precond { font-size: 11px; color: #94a3b8; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+    .precond-tag {
+      font-size: 10px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .precond-tag.satisfied { color: #bbf7d0; border-color: rgba(52, 211, 153, 0.35); background: rgba(6, 78, 59, 0.3); }
+    .precond-tag.refuted { color: #fecaca; border-color: rgba(248, 113, 113, 0.35); background: rgba(127, 29, 29, 0.3); }
+    .precond-tag.unknown { color: #e2e8f0; border-color: rgba(148, 163, 184, 0.25); background: rgba(51, 65, 85, 0.35); }
+    .precond-tag.not_applicable { color: #c7d2fe; border-color: rgba(129, 140, 248, 0.3); background: rgba(49, 46, 129, 0.3); }
+    .checks {
+      margin-top: 7px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: rgba(6, 78, 59, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.18);
+    }
+    .check-row { font-size: 11px; color: #a7f3d0; margin-top: 3px; }
+    .check-row:first-child { margin-top: 0; }
+    .check-label { color: #6ee7b7; font-weight: 600; }
+    details.cve-details { margin-top: 6px; font-size: 11.5px; color: #94a3b8; }
+    details.cve-details summary { cursor: pointer; color: var(--dim); font-size: 11px; user-select: none; }
+    details.cve-details p { margin: 4px 0 0; }
+    .cve-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--dim);
+    }
+    .cve-foot a { color: #93c5fd; text-decoration: none; }
+    .cve-foot a:hover { text-decoration: underline; }
+    .cvss-chip {
+      font-size: 10px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      direction: ltr;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .badge.vulnerable { background: rgba(127, 29, 29, 0.6); color: #fecaca; border-color: rgba(248, 113, 113, 0.35); }
+    .badge.suspicious { background: rgba(120, 53, 15, 0.55); color: #fde68a; border-color: rgba(251, 191, 36, 0.3); }
+    .badge.ruled_out { background: rgba(6, 78, 59, 0.55); color: #bbf7d0; border-color: rgba(52, 211, 153, 0.3); }
+    .badge.not_related { background: rgba(49, 46, 129, 0.55); color: #c7d2fe; border-color: rgba(129, 140, 248, 0.35); }
+    .badge.unknown { background: rgba(51, 65, 85, 0.6); color: #e2e8f0; border-color: rgba(148, 163, 184, 0.25); }
+    .badge.pending { background: rgba(30, 58, 138, 0.55); color: #bfdbfe; border-color: rgba(96, 165, 250, 0.3); }
+
+    /* اسکرول‌بار */
+    .chat-scroll::-webkit-scrollbar,
+    .cve-scroll::-webkit-scrollbar,
+    .stream-body::-webkit-scrollbar { width: 8px; }
+    .chat-scroll::-webkit-scrollbar-thumb,
+    .cve-scroll::-webkit-scrollbar-thumb,
+    .stream-body::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 999px;
+    }
+    .chat-scroll::-webkit-scrollbar-track,
+    .cve-scroll::-webkit-scrollbar-track,
+    .stream-body::-webkit-scrollbar-track { background: transparent; }
+
+    /* ریسپانسیو */
+    @media (max-width: 1024px) {
+      body { overflow: auto; height: auto; }
+      .layout { grid-template-columns: 1fr; }
+      .panel { max-height: none; }
+      .chat-scroll { max-height: 60vh; }
+      .cve-scroll { max-height: 70vh; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
   </style>
 </head>
 <body>
-  <h1>تحلیل CVE</h1>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark">CVE</div>
+      <div>
+        <h1>دستیار تحلیل CVE</h1>
+        <p>جستجوی هیبریدی در پایگاه دانش + بررسی مرحله‌به‌مرحله با مدل زبانی</p>
+      </div>
+    </div>
+    <div class="status-pill" id="app-status">
+      <span class="status-dot"></span>
+      <span id="app-status-text">آماده</span>
+    </div>
+  </header>
 
-  <!-- دو بخش کنار هم: چت (راست) و CVEها (چپ) -->
-  <div class="layout">
+  <main class="layout">
     <!-- بخش چت -->
-    <section class="panel" id="panel-chat">
-      <h2>چت</h2>
-      <textarea id="message" placeholder="مثلاً: روی سرور من Apache HTTP Server 2.4.49 نصب است"></textarea>
-      <button class="send" id="send">تحلیل</button>
-      <div id="chat-box"></div>
+    <section class="panel" id="panel-chat" aria-label="چت">
+      <div class="panel-head">
+        <h2>چت <span class="hint">مشخصات هدف یا مشاهده‌ها</span></h2>
+      </div>
+
+      <div class="chat-scroll" id="chat-box">
+        <div class="empty-state" id="chat-empty">
+          <div class="icon">🛡️</div>
+          <div>مثلاً بنویسید: «روی سرور من Apache HTTP Server 2.4.49 نصب است»</div>
+        </div>
+      </div>
+
+      <div class="composer">
+        <textarea id="message" placeholder="مشخصات هدف یا مشاهده‌ها را بنویسید…"></textarea>
+        <div class="composer-row">
+          <span class="composer-tip">Ctrl + Enter برای ارسال</span>
+          <button class="send-btn" id="send">
+            <span class="spinner"></span>
+            <span id="send-label">تحلیل</span>
+          </button>
+        </div>
+      </div>
     </section>
 
     <!-- بخش CVEها — همیشه جلوی چشم کاربر -->
-    <section class="panel cve-panel" id="panel-cves">
-      <h2>CVEها (<span id="cve-count">0</span>)</h2>
-      <div id="cve-list">هنوز CVEای پیدا نشده است.</div>
+    <section class="panel" id="panel-cves" aria-label="فهرست CVEها">
+      <div class="panel-head">
+        <h2>CVEها <span class="count-pill" id="cve-count">0</span></h2>
+        <span class="hint">بلافاصله بعد از جستجو نمایش داده می‌شوند</span>
+      </div>
+      <div class="cve-summary" id="cve-summary"></div>
+      <div class="cve-scroll" id="cve-list">
+        <div class="empty-state">
+          <div class="icon">📚</div>
+          <div>هنوز CVEای پیدا نشده است. یک پیام در بخش چت بفرستید.</div>
+        </div>
+      </div>
     </section>
-  </div>
+  </main>
 
   <script>
     // عناصر اصلی صفحه
     const messageBox = document.getElementById("message");
     const sendButton = document.getElementById("send");
+    const sendLabel = document.getElementById("send-label");
     const chatBox = document.getElementById("chat-box");
+    const chatEmpty = document.getElementById("chat-empty");
     const cveList = document.getElementById("cve-list");
     const cveCount = document.getElementById("cve-count");
+    const cveSummary = document.getElementById("cve-summary");
+    const appStatus = document.getElementById("app-status");
+    const appStatusText = document.getElementById("app-status-text");
 
-    // برچسب فارسی تصمیم‌ها و پیش‌نیازها
+    // برچسب‌ها و رنگ گروه‌ها
     const DECISION_LABELS = {
       vulnerable: "آسیب‌پذیر",
       suspicious: "مشکوک",
@@ -189,6 +634,14 @@
       pending: "در حال بررسی",
     };
     const GROUP_ORDER = ["vulnerable", "suspicious", "unknown", "ruled_out", "not_related", "pending"];
+    const GROUP_COLORS = {
+      vulnerable: "#fb7185",
+      suspicious: "#fbbf24",
+      unknown: "#94a3b8",
+      ruled_out: "#34d399",
+      not_related: "#a78bfa",
+      pending: "#60a5fa",
+    };
     const PRECONDITION_LABELS = {
       satisfied: "تأییدشده",
       refuted: "ردشده",
@@ -199,6 +652,7 @@
     // وضعیت آخرین تحلیل: رکوردهای پیدا شده و تصمیم هر CVE
     let foundHits = [];
     let decisionByCve = {};
+    let isBusy = false;
 
     // جلوگیری از تزریق HTML در متن‌های مدل
     function escapeHtml(text) {
@@ -208,25 +662,33 @@
         .replaceAll(">", "&gt;");
     }
 
-    // ساخت HTML پیش‌نیازهای یک CVE
+    // ساخت HTML پیش‌نیازها
     function renderPreconditions(preconditions) {
       if (!preconditions || !preconditions.length) return "";
-      return preconditions.map((item) => {
-        const status = PRECONDITION_LABELS[item.status] || item.status;
+      const rows = preconditions.map((item) => {
+        const status = item.status || "unknown";
+        const statusLabel = PRECONDITION_LABELS[status] || status;
         const evidence = (item.evidence || []).length
-          ? ` — شاهد: ${escapeHtml(item.evidence.join(", "))}` : "";
-        return `<div class="precond">${escapeHtml(item.text)} <span class="precond-status">[${status}]</span>${evidence}</div>`;
+          ? `<span>— شاهد: ${escapeHtml(item.evidence.join("، "))}</span>` : "";
+        return `
+          <div class="precond">
+            <span class="precond-tag ${escapeHtml(status)}">${statusLabel}</span>
+            <span>${escapeHtml(item.text)}</span>
+            ${evidence}
+          </div>`;
       }).join("");
+      return `<div class="preconditions">${rows}</div>`;
     }
 
-    // ساخت HTML دستورهای بررسی غیرمخرب یک CVE
+    // ساخت HTML بررسی‌های غیرمخرب
     function renderChecks(checks) {
       if (!checks || !checks.length) return "";
-      return checks.map((item) => {
+      const rows = checks.map((item) => {
         const ifTrue = item.expect_if_true ? ` | اگر درست: ${escapeHtml(item.expect_if_true)}` : "";
         const ifFalse = item.expect_if_false ? ` | اگر غلط: ${escapeHtml(item.expect_if_false)}` : "";
-        return `<div class="check-item">بررسی: ${escapeHtml(item.action)}${ifTrue}${ifFalse}</div>`;
+        return `<div class="check-row"><span class="check-label">بررسی:</span> ${escapeHtml(item.action)}${ifTrue}${ifFalse}</div>`;
       }).join("");
+      return `<div class="checks">${rows}</div>`;
     }
 
     // ساخت HTML یک رکورد CVE
@@ -237,30 +699,39 @@
       const score = hit.cvss_score != null ? `CVSS ${hit.cvss_score}` : "";
       const reason = info.reason || "";
       return `
-        <div class="cve-item">
-          <div class="cve-head">
+        <article class="cve-card">
+          <div class="cve-top">
             <div>
               <div class="cve-id">${escapeHtml(hit.cve_id)}</div>
               <div class="cve-title">${escapeHtml(hit.title)}</div>
             </div>
-            <span class="badge ${decision}">${label}</span>
+            <span class="badge ${escapeHtml(decision)}">${label}</span>
           </div>
           ${reason ? `<div class="cve-reason">دلیل: ${escapeHtml(reason)}</div>` : ""}
           ${renderPreconditions(info.preconditions)}
           ${renderChecks(info.checks)}
-          <div class="cve-desc">${escapeHtml(hit.description)}</div>
-          <div class="cve-source">
-            ${escapeHtml(hit.source_name)} ${score}
-            ${hit.source_url ? ` - <a href="${escapeHtml(hit.source_url)}" target="_blank" rel="noopener">منبع</a>` : ""}
+          <details class="cve-details">
+            <summary>توضیحات</summary>
+            <p>${escapeHtml(hit.description)}</p>
+          </details>
+          <div class="cve-foot">
+            <span>${escapeHtml(hit.source_name) || "منبع نامشخص"}</span>
+            ${score ? `<span class="cvss-chip">${escapeHtml(score)}</span>` : ""}
+            ${hit.source_url ? `<a href="${escapeHtml(hit.source_url)}" target="_blank" rel="noopener">منبع اصلی ↗</a>` : ""}
           </div>
-        </div>`;
+        </article>`;
     }
 
-    // نمایش CVEها در تب دوم (گروه‌بندی‌شده بر اساس تصمیم) — بلافاصله بعد از جستجو
+    // نمایش CVEها (گروه‌بندی‌شده) — بلافاصله بعد از جستجو
     function renderCveList() {
       cveCount.textContent = foundHits.length;
       if (!foundHits.length) {
-        cveList.textContent = "هنوز CVEای پیدا نشده است.";
+        cveSummary.innerHTML = "";
+        cveList.innerHTML = `
+          <div class="empty-state">
+            <div class="icon">📚</div>
+            <div>هنوز CVEای پیدا نشده است. یک پیام در بخش چت بفرستید.</div>
+          </div>`;
         return;
       }
 
@@ -271,45 +742,85 @@
         (groups[decision] || groups.pending).push(hit);
       });
 
+      // نوار خلاصه شمارش وضعیت‌ها
+      cveSummary.innerHTML = GROUP_ORDER
+        .filter((key) => groups[key].length)
+        .map((key) => `<span class="summary-chip ${key}">${DECISION_LABELS[key]}: ${groups[key].length}</span>`)
+        .join("");
+
       cveList.innerHTML = GROUP_ORDER
         .filter((key) => groups[key].length)
         .map((key) => `
-          <div class="cve-group-title">${DECISION_LABELS[key]} (${groups[key].length})</div>
-          ${groups[key].map(renderCveItem).join("")}`)
+          <section class="cve-group">
+            <div class="cve-group-head">
+              <span class="dot" style="background:${GROUP_COLORS[key]}"></span>
+              <span>${DECISION_LABELS[key]}</span>
+              <span class="count">(${groups[key].length})</span>
+            </div>
+            ${groups[key].map(renderCveItem).join("")}
+          </section>`)
         .join("");
+    }
+
+    // تغییر وضعیت هدر (آماده / در حال تحلیل)
+    function setBusy(busy) {
+      isBusy = busy;
+      sendButton.disabled = busy;
+      sendButton.classList.toggle("busy", busy);
+      sendLabel.textContent = busy ? "در حال تحلیل..." : "تحلیل";
+      appStatus.classList.toggle("busy", busy);
+      appStatusText.textContent = busy ? "در حال تحلیل..." : "آماده";
     }
 
     // پردازش رویدادهای استریم و نمایش زنده آن‌ها
     async function runAnalysis(userMessage) {
-      // ساخت بلوک پیام کاربر و بلوک‌های استریم/نهایی برای این پرسش
+      if (chatEmpty) chatEmpty.style.display = "none";
+
+      // ساخت بلوک‌های این پرسش
       const turn = document.createElement("div");
+      turn.className = "turn";
       turn.innerHTML = `
-        <div class="bubble user-bubble">${escapeHtml(userMessage)}</div>
-        <div class="bubble asset-bubble" style="display:none"></div>
-        <div class="bubble stream-bubble">
-          <div class="label stream-label"></div>
-          <div class="stream-view"></div>
+        <div class="msg user-msg">
+          <div class="msg-label">شما</div>
+          <div>${escapeHtml(userMessage)}</div>
         </div>
-        <div class="bubble final-bubble">
-          <div class="label">پاسخ نهایی</div>
-          <div class="final-view"></div>
+        <div class="msg asset-card" style="display:none"></div>
+        <div class="stream-card">
+          <div class="stream-head">
+            <span class="stream-dot"></span>
+            <span class="stream-label"></span>
+          </div>
+          <div class="stream-body"><div class="stream-view"></div></div>
+        </div>
+        <div class="final-card">
+          <div class="msg-label">پاسخ نهایی</div>
+          <div class="final-answer"></div>
           <div class="final-meta"></div>
+        </div>
+        <div class="checks-card">
+          <div class="msg-label">بررسی‌های پیشنهادی برای مشخص شدن وضعیت</div>
+          <div class="checks-intro">برای موارد نامشخص یا مشکوک، این بررسی‌های غیرمخرب را انجام دهید و نتیجه را همین‌جا بنویسید:</div>
+          <div class="checks-list"></div>
         </div>`;
       chatBox.appendChild(turn);
+      chatBox.scrollTop = chatBox.scrollHeight;
 
-      const assetBubble = turn.querySelector(".asset-bubble");
-      const streamBubble = turn.querySelector(".stream-bubble");
+      const assetCard = turn.querySelector(".asset-card");
+      const streamCard = turn.querySelector(".stream-card");
       const streamLabel = turn.querySelector(".stream-label");
+      const streamBody = turn.querySelector(".stream-body");
       const streamView = turn.querySelector(".stream-view");
-      const finalBubble = turn.querySelector(".final-bubble");
-      const finalView = turn.querySelector(".final-view");
+      const finalCard = turn.querySelector(".final-card");
+      const finalAnswer = turn.querySelector(".final-answer");
       const finalMeta = turn.querySelector(".final-meta");
+      const checksCard = turn.querySelector(".checks-card");
+      const checksList = turn.querySelector(".checks-list");
 
       let currentStep = "";
       let phase = "";
       let hitsNoticeShown = false;
 
-      // بافر کردن متن استریم و نوشتن در DOM حداکثر یک‌بار در هر فریم (روان‌تر)
+      // بافر کردن متن استریم و نوشتن در DOM حداکثر یک‌بار در هر فریم
       let pendingText = "";
       let flushScheduled = false;
       function flushLive() {
@@ -317,10 +828,10 @@
         if (!pendingText) return;
         streamView.textContent += pendingText;
         pendingText = "";
-        streamBubble.scrollTop = streamBubble.scrollHeight;
+        streamBody.scrollTop = streamBody.scrollHeight;
       }
       function appendLive(text) {
-        streamBubble.style.display = "block";
+        streamCard.style.display = "block";
         pendingText += text;
         if (!flushScheduled) {
           flushScheduled = true;
@@ -333,49 +844,52 @@
         currentStep = title;
         phase = "";
         flushLive();
-        streamBubble.style.display = "block";
+        streamCard.style.display = "block";
         streamLabel.textContent = title;
         streamView.textContent += `\n\n── ${title} ──\n`;
-        streamBubble.scrollTop = streamBubble.scrollHeight;
+        streamBody.scrollTop = streamBody.scrollHeight;
       }
 
-      // نمایش کارت تحلیل اولیه (محصول/نسخه/کوئری) — خارج از پاسخ سبز
+      // نمایش کارت تحلیل اولیه
       function renderAsset(asset) {
-        assetBubble.style.display = "block";
-        assetBubble.innerHTML = `
-          <div><b>تحلیل اولیه:</b> محصول: ${escapeHtml(asset.product || "نامشخص")} |
-            نسخه: ${escapeHtml(asset.version || "نامشخص")} |
-            توزیع: ${escapeHtml(asset.distro || "نامشخص")} |
-            اطمینان: ${escapeHtml(asset.confidence)}</div>
-          <div>کوئری گسترش‌یافته جستجو: ${escapeHtml(asset.search_query)}</div>`;
+        assetCard.style.display = "block";
+        assetCard.innerHTML = `
+          <div class="msg-label">تحلیل اولیه</div>
+          <div class="asset-grid">
+            <span class="fact-chip"><b>محصول</b> ${escapeHtml(asset.product || "نامشخص")}</span>
+            <span class="fact-chip"><b>نسخه</b> ${escapeHtml(asset.version || "نامشخص")}</span>
+            <span class="fact-chip"><b>توزیع</b> ${escapeHtml(asset.distro || "نامشخص")}</span>
+            <span class="fact-chip"><b>اطمینان</b> ${escapeHtml(asset.confidence)}</span>
+          </div>
+          <div class="query-line">کوئری گسترش‌یافته جستجو: <code>${escapeHtml(asset.search_query)}</code></div>`;
       }
 
-      // افزودن اعلان کوتاه به گفتگو
+      // افزودن اعلان کوتاه
       function addNotice(text) {
         const notice = document.createElement("div");
-        notice.className = "bubble notice-bubble";
+        notice.className = "notice";
         notice.textContent = text;
-        turn.insertBefore(notice, finalBubble);
+        turn.insertBefore(notice, finalCard);
       }
 
-      // اعلان پیدا شدن CVEها با لینک پیمایش به بخش CVEها
+      // اعلان پیدا شدن CVEها با لینک پیمایش
       function addHitsNotice(count) {
         if (hitsNoticeShown) return;
         hitsNoticeShown = true;
         const notice = document.createElement("div");
-        notice.className = "bubble notice-bubble";
+        notice.className = "notice";
         notice.innerHTML = `${count} CVE پیدا شد — <a href="#">مشاهده در بخش CVEها</a>`;
         notice.querySelector("a").addEventListener("click", (event) => {
           event.preventDefault();
           document.getElementById("panel-cves").scrollIntoView({ behavior: "smooth" });
         });
-        turn.insertBefore(notice, finalBubble);
+        turn.insertBefore(notice, finalCard);
       }
 
       // پردازش هر رویداد SSE
       function handleEvent(event) {
         if (event.type === "status") {
-          streamBubble.style.display = "block";
+          streamCard.style.display = "block";
           streamLabel.textContent = event.value;
         } else if (event.type === "step") {
           startStep(event.value);
@@ -413,33 +927,45 @@
           addNotice(event.value);
         } else if (event.type === "final") {
           const value = event.value || {};
-          finalBubble.style.display = "block";
-          finalView.textContent = value.answer || "";
+          finalCard.style.display = "block";
+          finalAnswer.textContent = value.answer || "";
           const metaParts = [];
           if (value.stop_reason) metaParts.push(`دلیل توقف: ${value.stop_reason}`);
           (value.contradictions || []).forEach((item) => {
             metaParts.push(`تناقض (${item.about}): ${item.explanation}`);
           });
           (value.notes || []).forEach((note) => metaParts.push(`یادداشت: ${note}`));
-          if ((value.next_checks || []).length) {
-            metaParts.push("دستورهای عملی پیشنهادی:");
-            value.next_checks.forEach((check) => {
-              const prefix = check.cve ? `${check.cve}: ` : "";
-              const ifTrue = check.expect_if_true ? ` | اگر درست: ${check.expect_if_true}` : "";
-              const ifFalse = check.expect_if_false ? ` | اگر غلط: ${check.expect_if_false}` : "";
-              metaParts.push(`- ${prefix}${check.action}${ifTrue}${ifFalse}`);
-            });
-          }
           finalMeta.textContent = metaParts.join("\n");
+
+          // کارت آبی بررسی‌های پیشنهادی
+          const nextChecks = value.next_checks || [];
+          if (nextChecks.length) {
+            checksCard.style.display = "block";
+            checksList.innerHTML = nextChecks.map((check) => `
+              <div class="check-card-item">
+                <div class="check-card-head">
+                  ${check.cve ? `<span class="check-card-cve">${escapeHtml(check.cve)}</span>` : ""}
+                  <span class="badge pending">بررسی خواندنی</span>
+                </div>
+                <div class="check-card-action">${escapeHtml(check.action)}</div>
+                <div class="check-card-outcomes">
+                  ${check.expect_if_true ? `<span>اگر درست بود: ${escapeHtml(check.expect_if_true)}</span>` : ""}
+                  ${check.expect_if_false ? `<span>اگر غلط بود: ${escapeHtml(check.expect_if_false)}</span>` : ""}
+                </div>
+              </div>`).join("");
+          }
+
           (value.results || []).forEach((item) => {
             decisionByCve[item.cve_id] = item;
           });
           renderCveList();
+          chatBox.scrollTop = chatBox.scrollHeight;
         } else if (event.type === "error") {
-          const errorBubble = document.createElement("div");
-          errorBubble.className = "bubble error-bubble";
-          errorBubble.textContent = `خطا: ${event.value}`;
-          turn.appendChild(errorBubble);
+          const errorCard = document.createElement("div");
+          errorCard.className = "error-card";
+          errorCard.textContent = `خطا: ${event.value}`;
+          turn.appendChild(errorCard);
+          chatBox.scrollTop = chatBox.scrollHeight;
         }
       }
 
@@ -469,21 +995,33 @@
       }
     }
 
-    // ارسال پیام با زدن دکمه
-    sendButton.addEventListener("click", async () => {
+    // ارسال پیام
+    async function submitMessage() {
+      if (isBusy) return;
       const userMessage = messageBox.value.trim();
       if (!userMessage) return;
       messageBox.value = "";
-      sendButton.disabled = true;
+      setBusy(true);
       try {
         await runAnalysis(userMessage);
       } catch (error) {
-        const bubble = document.createElement("div");
-        bubble.className = "bubble error-bubble";
-        bubble.textContent = `خطا: ${error.message}`;
-        chatBox.appendChild(bubble);
+        const errorCard = document.createElement("div");
+        errorCard.className = "error-card";
+        errorCard.textContent = `خطا: ${error.message}`;
+        chatBox.appendChild(errorCard);
+        chatBox.scrollTop = chatBox.scrollHeight;
       } finally {
-        sendButton.disabled = false;
+        setBusy(false);
+        messageBox.focus();
+      }
+    }
+
+    // ارسال با دکمه یا Ctrl + Enter
+    sendButton.addEventListener("click", submitMessage);
+    messageBox.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault();
+        submitMessage();
       }
     });
   </script>
