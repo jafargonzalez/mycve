@@ -9,8 +9,7 @@ from . import baseline, config, llm, prompts, query_builder, report, search, ver
 
 # برچسب فارسی تصمیم هر CVE
 DECISION_LABELS = {
-    "vulnerable": "آسیب‌پذیر",
-    "suspicious": "مشکوک",
+    "confirmed": "تأیید شده",
     "ruled_out": "رد شده",
     "not_related": "نامرتبط",
     "unknown": "نامشخص",
@@ -18,15 +17,14 @@ DECISION_LABELS = {
 }
 
 # مقادیر مجاز در خروجی مدل
-_DECISIONS = {"vulnerable", "suspicious", "ruled_out", "not_related", "unknown"}
+_DECISIONS = {"confirmed", "ruled_out", "not_related", "unknown"}
 _APPLICABILITY_LEVELS = {"high", "medium", "low", "unknown"}
 _PRECONDITION_STATUSES = {"satisfied", "refuted", "unknown", "not_applicable"}
 _RULED_OUT_KEYS = {"version_out_of_range", "distro_fixed", "vendor_patch_applied",
                    "precondition_refuted", "product_mismatch", "other"}
 
 # ترتیب نمایش تصمیم‌ها در نتایج نهایی
-_RESULT_ORDER = {"vulnerable": 0, "suspicious": 1, "unknown": 2,
-                 "ruled_out": 3, "not_related": 4}
+_RESULT_ORDER = {"confirmed": 0, "unknown": 1, "ruled_out": 2, "not_related": 3}
 
 
 def stream_analysis(user_message: str) -> Generator[dict, None, None]:
@@ -290,11 +288,10 @@ def _normalize_decisions(raw_decisions, batch: list[search.CveHit],
 
 
 def _apply_version_hint(decision: dict, hit: search.CveHit, asset: dict) -> dict:
-    """اگر نتیجه مقایسه قطعی «خارج از بازه» بود، تصمیم را رد شده قرار می‌دهد."""
-    hint = version_hint.version_hint(
-        asset.get("version"), hit.product_key, hit.affected_ranges)
-    decision["version_hint"] = hint
-    if hint == "out_of_range" and decision["decision"] in {"unknown", "suspicious"}:
+    """اعمال نتیجه مقایسه قطعی نسخه (upstream + بک‌پورت توزیع) روی تصمیم مدل."""
+    comparison = version_hint.compare(asset, _hit_for_compare(hit))
+    decision["version_hint"] = comparison.verdict
+    if comparison.verdict == "out_of_range" and decision["decision"] in {"unknown", "confirmed"}:
         decision["decision"] = "ruled_out"
         decision["decision_label"] = DECISION_LABELS["ruled_out"]
         decision["reason"] = (
@@ -302,7 +299,22 @@ def _apply_version_hint(decision: dict, hit: search.CveHit, asset: dict) -> dict
             "(مقایسه قطعی نسخه)."
         )
         decision["ruled_out_reason_key"] = "version_out_of_range"
+    elif comparison.verdict == "distro_fixed" and decision["decision"] in {"unknown", "confirmed"}:
+        decision["decision"] = "ruled_out"
+        decision["decision_label"] = DECISION_LABELS["ruled_out"]
+        decision["reason"] = comparison.detail
+        decision["ruled_out_reason_key"] = "distro_fixed"
     return decision
+
+
+def _hit_for_compare(hit: search.CveHit) -> dict:
+    """تبدیل CveHit به دیکشنری مورد نیاز مقایسه قطعی نسخه."""
+    return {
+        "product_key": hit.product_key,
+        "affected_ranges": hit.affected_ranges,
+        "unaffected_ranges": hit.unaffected_ranges,
+        "fixed": hit.fixed,
+    }
 
 
 def _normalize_decision(item: dict, cve_id: str) -> dict:
@@ -495,13 +507,13 @@ def _fallback_answer(asset: dict, results: list[dict], counts: dict[str, int]) -
     version = asset.get("version") or ""
     lines = [f"دارایی تشخیص‌داده‌شده: {product} {version}".strip()]
     lines.append(
-        f"بررسی {len(results)} CVE: آسیب‌پذیر {counts.get('vulnerable', 0)}، "
-        f"مشکوک {counts.get('suspicious', 0)}، نامشخص {counts.get('unknown', 0)}، "
+        f"بررسی {len(results)} CVE: تأیید شده {counts.get('confirmed', 0)}، "
+        f"نامشخص {counts.get('unknown', 0)}، "
         f"رد شده {counts.get('ruled_out', 0)}، نامرتبط {counts.get('not_related', 0)}."
     )
-    vulnerable = [item["cve_id"] for item in results if item["decision"] == "vulnerable"]
-    if vulnerable:
-        lines.append("CVEهای آسیب‌پذیر: " + ", ".join(vulnerable))
+    confirmed = [item["cve_id"] for item in results if item["decision"] == "confirmed"]
+    if confirmed:
+        lines.append("CVEهای تأیید شده: " + ", ".join(confirmed))
     return "\n".join(lines)
 
 

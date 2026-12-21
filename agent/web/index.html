@@ -496,8 +496,7 @@
       border: 1px solid transparent;
       white-space: nowrap;
     }
-    .summary-chip.vulnerable { background: rgba(127, 29, 29, 0.55); color: #fecaca; border-color: rgba(248, 113, 113, 0.3); }
-    .summary-chip.suspicious { background: rgba(120, 53, 15, 0.5); color: #fde68a; border-color: rgba(251, 191, 36, 0.3); }
+    .summary-chip.confirmed { background: rgba(127, 29, 29, 0.55); color: #fecaca; border-color: rgba(248, 113, 113, 0.3); }
     .summary-chip.ruled_out { background: rgba(6, 78, 59, 0.5); color: #bbf7d0; border-color: rgba(52, 211, 153, 0.3); }
     .summary-chip.not_related { background: rgba(49, 46, 129, 0.5); color: #c7d2fe; border-color: rgba(129, 140, 248, 0.35); }
     .summary-chip.unknown { background: rgba(51, 65, 85, 0.55); color: #e2e8f0; border-color: rgba(148, 163, 184, 0.25); }
@@ -603,8 +602,7 @@
       white-space: nowrap;
       border: 1px solid transparent;
     }
-    .badge.vulnerable { background: rgba(127, 29, 29, 0.6); color: #fecaca; border-color: rgba(248, 113, 113, 0.35); }
-    .badge.suspicious { background: rgba(120, 53, 15, 0.55); color: #fde68a; border-color: rgba(251, 191, 36, 0.3); }
+    .badge.confirmed { background: rgba(127, 29, 29, 0.6); color: #fecaca; border-color: rgba(248, 113, 113, 0.35); }
     .badge.ruled_out { background: rgba(6, 78, 59, 0.55); color: #bbf7d0; border-color: rgba(52, 211, 153, 0.3); }
     .badge.not_related { background: rgba(49, 46, 129, 0.55); color: #c7d2fe; border-color: rgba(129, 140, 248, 0.35); }
     .badge.unknown { background: rgba(51, 65, 85, 0.6); color: #e2e8f0; border-color: rgba(148, 163, 184, 0.25); }
@@ -734,17 +732,15 @@
 
     // برچسب‌ها و رنگ گروه‌ها
     const DECISION_LABELS = {
-      vulnerable: "آسیب‌پذیر",
-      suspicious: "مشکوک",
+      confirmed: "تأیید شده",
       ruled_out: "رد شده",
       not_related: "نامرتبط",
       unknown: "نامشخص",
       pending: "در حال بررسی",
     };
-    const GROUP_ORDER = ["vulnerable", "suspicious", "unknown", "ruled_out", "not_related", "pending"];
+    const GROUP_ORDER = ["confirmed", "unknown", "ruled_out", "not_related", "pending"];
     const GROUP_COLORS = {
-      vulnerable: "#fb7185",
-      suspicious: "#fbbf24",
+      confirmed: "#fb7185",
       unknown: "#94a3b8",
       ruled_out: "#34d399",
       not_related: "#a78bfa",
@@ -958,7 +954,7 @@
         </div>
         <div class="checks-card">
           <div class="msg-label">بررسی‌های پیشنهادی برای مشخص شدن وضعیت</div>
-          <div class="checks-intro">برای موارد نامشخص یا مشکوک، این بررسی‌های غیرمخرب را انجام دهید و نتیجه را همین‌جا بنویسید:</div>
+          <div class="checks-intro">برای موارد نامشخص، این بررسی‌های غیرمخرب را انجام دهید و نتیجه را همین‌جا بنویسید:</div>
           <div class="checks-list"></div>
         </div>`;
       chatBox.appendChild(turn);
@@ -1074,7 +1070,7 @@
           lastBaseline = event.value;
           baselineButton.disabled = false;
           const counts = event.value.counts || {};
-          addNotice(`بیس‌لاین قطعی: ${counts.suspicious || 0} مشکوک، ${counts.unknown || 0} نامشخص، ${counts.ruled_out || 0} رد شده، ${counts.not_related || 0} نامرتبط`);
+          addNotice(`بیس‌لاین قطعی: ${counts.confirmed || 0} تأیید شده، ${counts.unknown || 0} نامشخص، ${counts.ruled_out || 0} رد شده، ${counts.not_related || 0} نامرتبط`);
         } else if (event.type === "asset") {
           renderAsset(event.value);
         } else if (event.type === "hits") {

@@ -35,9 +35,9 @@ SEVERITY_RISK = {"critical": 9.5, "high": 8.0, "medium": 5.5, "low": 3.0, "none"
 # نتیجه‌هایی که در فهرست یافته‌ها (رتبه‌بندی‌شده) می‌مانند
 _FINDING_VERDICTS = {"in_range", "unknown", "no_range", "no_version"}
 
-# نگاشت نتیجه مقایسه به تصمیم فنی
+# نگاشت نتیجه مقایسه به تصمیم فنی (چهار حالت: تأیید شده/رد شده/نامرتبط/نامشخص)
 _DECISION_BY_VERDICT = {
-    "in_range": "suspicious",
+    "in_range": "confirmed",
     "unknown": "unknown",
     "no_range": "unknown",
     "no_version": "unknown",
@@ -136,7 +136,7 @@ def evaluate_hits(asset: dict, hits: list[search.CveHit] | list[dict]) -> dict:
         "findings": len(findings),
         "ruled_out": sum(1 for entry in ruled_out if entry["decision"] == "ruled_out"),
         "not_related": sum(1 for entry in ruled_out if entry["decision"] == "not_related"),
-        "suspicious": sum(1 for entry in findings if entry["decision"] == "suspicious"),
+        "confirmed": sum(1 for entry in findings if entry["decision"] == "confirmed"),
         "unknown": sum(1 for entry in findings if entry["decision"] == "unknown"),
     }
     return {"findings": findings, "ruled_out": ruled_out, "counts": counts}

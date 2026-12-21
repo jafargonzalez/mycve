@@ -24,9 +24,9 @@ _RULED_OUT_KEYS = {
     "version_out_of_range", "distro_fixed", "vendor_patch_applied",
     "precondition_refuted", "product_mismatch", "other",
 }
-_FINDING_DECISIONS = {"vulnerable", "suspicious", "unknown"}
-_DECISION_ORDER = {"vulnerable": 0, "suspicious": 1, "unknown": 2}
-_DEFAULT_APPLICABILITY = {"vulnerable": "high", "suspicious": "medium", "unknown": "unknown"}
+_FINDING_DECISIONS = {"confirmed", "unknown"}
+_DECISION_ORDER = {"confirmed": 0, "unknown": 1}
+_DEFAULT_APPLICABILITY = {"confirmed": "high", "unknown": "unknown"}
 
 # سقف تعداد یافته‌ها طبق قالب
 _MAX_FINDINGS = 15
