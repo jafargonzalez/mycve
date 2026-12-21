@@ -1,7 +1,7 @@
 """جستجوی هیبریدی (dense + sparse + RRF) در کالکشن Qdrant."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from qdrant_client import QdrantClient
 
@@ -28,6 +28,8 @@ class CveHit:
     affected_ranges: list[dict]
     unaffected_ranges: list[dict]
     fixed: list[dict]
+    vulnerability_type: list[str] = field(default_factory=list)
+    cwe: list[str] = field(default_factory=list)
 
 
 def search_cves(query: str, limit: int = config.SEARCH_LIMIT) -> list[CveHit]:
@@ -67,4 +69,6 @@ def _point_to_hit(payload: dict) -> CveHit:
         affected_ranges=(payload.get("affected_ranges") or [])[:8],
         unaffected_ranges=(payload.get("unaffected_ranges") or [])[:5],
         fixed=(payload.get("fixed") or [])[:10],
+        vulnerability_type=[str(item) for item in (payload.get("vulnerability_type") or []) if str(item).strip()],
+        cwe=[str(item) for item in (payload.get("cwe") or []) if str(item).strip()],
     )

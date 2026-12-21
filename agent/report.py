@@ -49,10 +49,10 @@ def build_report(asset: dict, hits: list[dict], results: list[dict], final: dict
         else:
             ruled_out.append(_build_ruled_out(item, hit))
 
-    # مرتب‌سازی و رتبه‌دهی یافته‌ها + سقف ۱۵ مورد
+    # مرتب‌سازی و رتبه‌دهی یافته‌ها بر اساس امتیاز (هم‌راستا با رتبه تحلیل) + سقف ۱۵ مورد
     findings.sort(key=lambda f: (
-        _DECISION_ORDER.get(f.get("_decision", "unknown"), 9),
-        -(f.get("risk") or 0),
+        -float(f.get("score") or 0.0),
+        -float(f.get("risk") or 0.0),
         f.get("cve") or "",
     ))
     findings = findings[:_MAX_FINDINGS]
@@ -122,11 +122,24 @@ def _build_asset(asset: dict) -> dict:
 def _build_finding(item: dict, hit: dict) -> dict:
     """ساخت یک مورد `findings` از تصمیم CVE و رکورد منبع آن."""
     decision = str(item.get("decision") or "unknown").lower()
-    applicability = str(item.get("applicability") or "").lower()
+    applicability = str(item.get("applicability_label") or item.get("applicability") or "").lower()
     if applicability not in _APPLICABILITY:
         applicability = _DEFAULT_APPLICABILITY.get(decision, "unknown")
 
-    risk = _risk_for(hit)
+    probability = item.get("applicability_score")
+    if not isinstance(probability, (int, float)):
+        probability = 0.0
+    probability = round(max(0.0, min(1.0, float(probability))), 2)
+
+    risk = item.get("risk_score")
+    if not isinstance(risk, (int, float)):
+        risk = _risk_for(hit)
+    risk = round(max(0.0, min(10.0, float(risk))), 1)
+
+    score = item.get("score")
+    if not isinstance(score, (int, float)):
+        score = round(0.65 * probability + 0.35 * (risk / 10.0), 2)
+
     preconditions = _clean_preconditions(item.get("preconditions"))
     checks = _clean_checks(item.get("checks"))
     sources = _sources_for(hit)
@@ -135,7 +148,10 @@ def _build_finding(item: dict, hit: dict) -> dict:
         "rank": 0,
         "cve": str(item.get("cve_id") or "").upper(),
         "applicability_label": applicability,
+        "applicability": probability,
+        "score": round(float(score), 2),
         "risk": risk,
+        "impact": str(item.get("impact") or "").strip(),
         "why": str(item.get("reason") or "").strip() or "دلیل ذکر نشده",
         "preconditions": preconditions,
         "checks": checks,
@@ -151,7 +167,10 @@ def _sorted_finding(finding: dict) -> dict:
         "rank": item["rank"],
         "cve": item["cve"],
         "applicability_label": item["applicability_label"],
+        "applicability": item["applicability"],
+        "score": item["score"],
         "risk": item["risk"],
+        "impact": item["impact"],
         "why": item["why"],
         "preconditions": item["preconditions"],
         "checks": item["checks"],
@@ -190,11 +209,15 @@ def _clean_preconditions(raw) -> list[dict]:
             evidence = [evidence]
         if not isinstance(evidence, list):
             evidence = []
-        cleaned.append({
+        entry = {
             "text": text,
             "status": status,
             "evidence": [str(entry) for entry in evidence],
-        })
+        }
+        category = str(item.get("category") or "").strip()
+        if category:
+            entry["category"] = category
+        cleaned.append(entry)
     return cleaned
 
 
@@ -209,12 +232,23 @@ def _clean_checks(raw) -> list[dict]:
         action = str(item.get("action") or "").strip()
         if not action:
             continue
-        cleaned.append({
+        entry = {
             "action": action,
             "expect_if_true": str(item.get("expect_if_true") or "").strip(),
             "expect_if_false": str(item.get("expect_if_false") or "").strip(),
             "destructive": False,
-        })
+        }
+        for key in ("where", "category"):
+            value = str(item.get(key) or "").strip()
+            if value:
+                entry[key] = value
+        for_list = item.get("for")
+        if isinstance(for_list, list) and for_list:
+            entry["for"] = [str(entry_item) for entry_item in for_list if str(entry_item).strip()]
+        also = item.get("also_resolves")
+        if isinstance(also, list) and also:
+            entry["also_resolves"] = [str(entry_item) for entry_item in also if str(entry_item).strip()]
+        cleaned.append(entry)
     return cleaned
 
 

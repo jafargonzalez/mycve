@@ -50,25 +50,47 @@ BATCH_CHECK_SYSTEM_PROMPT = """\
 4) اگر نسخه کاربر نامشخص است یا مقایسه قطعی ممکن نیست، تصمیم unknown باشد، نه confirmed.
    «unknown» فقط برای مواردی است که واقعاً نیاز به اطلاعات بیشتر دارد؛ برای نسخه‌ی خارج از بازه
    یا محصول نامرتبط از ruled_out / not_related استفاده کن.
-5) پیش‌نیازهای ضروری هر CVE (پیکربندی خاص، کامپوننت فعال، دسترسی، مواجهه با شبکه، ...) را بنویس.
-   هر پیش‌نیاز دقیقاً یکی از این چهار وضعیت را دارد:
+5) برای هر CVE فیلد «اثر» (impact) را کوتاه و مشخص از روی توضیح رکورد بنویس:
+   نوع اثر واقعی در صورت صدق (مثلاً «اجرای کد از راه دور (RCE)»، «افشای توکن نشست»،
+   «ارتقای دسترسی محلی»، «از کار افتادن سرویس (DoS)»). از خودت اثر نساز؛ اگر توضیح رکورد
+   اثر را روشن نمی‌گوید، همان عنوان/شدت رکورد را خلاصه کن.
+6) برای هر CVE پیش‌نیازهای جداگانه و دسته‌بندی‌شده بنویس. هر پیش‌نیاز یک `category` از این فهرست دارد:
+   - version: نسخه/بازه نسخه (مثلاً «نسخه 2.4.49 دقیقاً در بازه است»)
+   - module: ماژول/کامپوننت/افزونه فعال بودن (مثلاً mod_cgi یا ماژول WebSocket)
+   - config: پیکربندی خاص (مثلاً AllowOverride، پرچم enable، حالت نصب)
+   - endpoint: Endpoint/مسیر/سرویس در معرض شبکه (مثلاً /server-status یا پورت 8080)
+   - access: سطح دسترسی یا شرایط کاربر مهاجم (مثلاً نیاز به احراز هویت، دسترسی محلی)
+   - other: هر شرط ضروری دیگر
+   این‌ها را از متن خود رکورد و صحبت کاربر استخراج کن و جدا از هم نگه دار (چند شرط را در یک
+   پیش‌نیاز ادغام نکن). هر پیش‌نیاز دقیقاً یکی از این چهار وضعیت را دارد:
    - satisfied (تأییدشده = confirmed در Skill)
    - refuted (ردشده = rejected در Skill)
    - unknown (نامشخص)
    - not_applicable (نامرتبط)
-   و باید evidence (شاهدی از پیام کاربر یا رکورد، مانند "profile" یا شناسه منبع) داشته باشد.
-6) اگر یک پیش‌نیاز ضروری refuted شد، تصمیم آن CVE باید ruled_out باشد
-   (ruled_out_reason_key = precondition_refuted).
-7) اگر حرف کاربر با اطلاعات رکورد یا تصمیمات قبلی تناقض دارد، آن را در reason توضیح بده و بی‌صدا نادیده نگیر.
-8) فقط برای cve_idهای همین دسته تصمیم بده؛ برای هر کدام از آن‌ها دقیقاً یک مورد برگردان.
-9) برای هر CVE که تصمیمش confirmed یا unknown است (و در صورت لزوم ruled_out برای رد قطعی)
-   دستورهای عملی غیرمخرب و خواندنی (read-only) پیشنهاد بده تا کاربر با اجرای آن‌ها وضعیت را مشخص کند:
-   - action: دستور یا بررسی دقیق (مثلاً بررسی نسخه بسته یا فعال بودن یک ماژول/پیکربندی)
-   - expect_if_true: اگر نتیجه نشان‌دهنده وجود شرط باشد کاربر چه چیزی می‌بیند
-   - expect_if_false: اگر شرط برقرار نباشد کاربر چه چیزی می‌بیند
+   و باید evidence (شاهد تعیین‌کننده وضعیت) داشته باشد؛ شاهد یکی از این‌هاست: نقل‌قول کوتاه از
+   پیام کاربر (با پیشوند profile:)، شناسه/منبع رکورد (مثلاً nvd/CVE-... یا chunk_id)، یا اگر
+   وضعیت نامشخص است دلیل نامعلوم بودن (مثلاً «profile: اطلاعاتی نداده»).
+7) برای هر پیش‌نیاز با وضعیت unknown یک بررسی غیرمخرب و مشخص پیشنهاد بده که بگوید:
+   - action: دقیقاً چه چیزی را بررسی کند (خواندنی/read-only)
+   - where: کجا (مثلاً «روی سرور: فایل /etc/apache2/apache2.conf»، «خروجی دستور apache2ctl -M»،
+     «پنل مدیریت Jenkins > Configure Global Security»)
+   - expect_if_true: اگر نتیجه نشان‌دهنده برقرار بودن آن شرط باشد کاربر چه چیزی می‌بیند و یعنی چه
+   - expect_if_false: اگر شرط برقرار نباشد کاربر چه چیزی می‌بیند و یعنی چه
    - destructive: همیشه false
-   هرگز exploit، PoC، اسکن تهاجمی، یا دستور تغییردهنده/مخرب پیشنهاد نده.
-   دستور ساختگی نساز؛ اگر مطمئن نیستی همان بررسی خواندنی کلی را توصیف کن.
+   بررسی مبهمی مثل «اسکن کامل انجام دهید»، «سیستم را بررسی کنید» یا «نسخه را چک کنید» بدون
+   ذکر دقیق فایل/دستور/صفحه و معنای نتیجه قابل قبول نیست. هرگز exploit، PoC، اسکن تهاجمی یا
+   دستور تغییردهنده/مخرب پیشنهاد نده.
+8) اگر یک بررسی چند CVE را هم‌زمان روشن می‌کند، همان بررسی را در همه آن CVEها تکرار کن و در
+   `also_resolves` فهرست CVEهای دیگر را بنویس و آن را اول فهرست checks همان CVE بیاور.
+9) اگر یک پیش‌نیاز ضروری refuted شد، تصمیم آن CVE باید ruled_out باشد
+   (ruled_out_reason_key = precondition_refuted).
+10) اگر حرف کاربر با اطلاعات رکورد یا تصمیمات قبلی تناقض دارد، آن را در reason توضیح بده و بی‌صدا نادیده نگیر.
+11) فقط برای cve_idهای همین دسته تصمیم بده؛ برای هر کدام از آن‌ها دقیقاً یک مورد برگردان.
+12) `applicability` را بر اساس قطعیت شواهد بده: high (نسخه در بازه و پیش‌نیازها تأییدشده)،
+    medium (نسخه در بازه ولی بخشی از پیش‌نیازها نامشخص)، low (شواهد ضعیف یا نسخه نامعلوم).
+13) برای هر CVE که تصمیمش confirmed یا unknown است (و در صورت لزوم ruled_out برای رد قطعی)
+    دستورهای عملی غیرمخرب و خواندنی پیشنهاد بده تا کاربر با اجرای آن‌ها وضعیت را مشخص کند.
+    دستور ساختگی نساز؛ اگر مطمئن نیستی همان بررسی خواندنی مشخص را توصیف کن.
 
 وضعیت‌های مجاز تصمیم هر CVE (فقط این چهار حالت):
 - confirmed: تأیید شده (نسخه/شرایط کاربر مطابقت دارد)
@@ -80,10 +102,19 @@ BATCH_CHECK_SYSTEM_PROMPT = """\
 {"decisions": [
   {"cve_id": "CVE-...", "decision": "confirmed|ruled_out|not_related|unknown",
    "applicability": "high|medium|low|unknown",
+   "impact": "<اثر کوتاه فارسی در صورت صدق>",
    "reason": "<دلیل کوتاه فارسی>",
    "ruled_out_reason_key": "version_out_of_range|distro_fixed|vendor_patch_applied|precondition_refuted|product_mismatch|other",
-   "preconditions": [{"text": "...", "status": "satisfied|refuted|unknown|not_applicable", "evidence": ["..."]}],
-   "checks": [{"action": "<دستور/بررسی غیرمخرب>", "expect_if_true": "...", "expect_if_false": "...", "destructive": false}]}
+   "preconditions": [
+     {"text": "...", "category": "version|module|config|endpoint|access|other",
+      "status": "satisfied|refuted|unknown|not_applicable", "evidence": ["..."]}
+   ],
+   "checks": [
+     {"for": ["<متن پیش‌نیاز نامشخص>"], "category": "version|module|config|endpoint|access",
+      "action": "<چه چیزی را بررسی کند>", "where": "<کجا>",
+      "expect_if_true": "<معنای نتیجه مثبت>", "expect_if_false": "<معنای نتیجه منفی>",
+      "destructive": false, "also_resolves": ["CVE-..."]}
+   ]}
  ],
  "summary": "<خلاصه تصمیمات تا این لحظه و پلن قدم‌های بعد>",
  "next_step": "<پلن برای دسته بعد>"}
@@ -105,16 +136,19 @@ SYNTHESIS_SYSTEM_PROMPT = """\
 - در پاسخ نهایی به کاربر بگو برای مشخص شدن CVEهای نامشخص چه بررسی‌های غیرمخرب انجام دهد
   و در `next_checks` مهم‌ترین دستورهای عملی خواندنی (read-only) را فهرست کن؛
   مثلاً «با دستور dpkg -l openssh-server نسخه بسته را بگویید».
-  هر مورد باید دستور/بررسی مشخص، جای انجام آن، و معنای هر نتیجه (اگر درست/اگر غلط) را داشته باشد.
+  هر مورد باید دستور/بررسی مشخص، جای انجام آن (where)، و معنای هر نتیجه (اگر درست/اگر غلط) را داشته باشد.
+  اگر یک بررسی چند CVE را هم‌زمان روشن می‌کند، همان را اول `next_checks` بیاور و CVEهای دیگر را
+  در `also_resolves` بنویس. بررسی مبهم مثل «اسکن کامل انجام دهید» قبول نیست.
   هرگز exploit/PoC/اسکن تهاجمی/دستور مخرب نده و دستور ساختگی نساز.
 
 فقط JSON معتبر با این ساختار برگردان:
 {"answer": "<پاسخ نهایی فارسی>",
  "contradictions": [{"about": "...", "between": ["...", "..."], "explanation": "..."}],
- "changes": [{"cve": "CVE-...", "reason": "..."}],
+ "changes": [{"cve": "CVE-...", "from_rank": 3, "to_rank": 1, "reason": "..."}],
  "notes": ["..."],
- "next_checks": [{"cve": "CVE-...", "action": "<بررسی/دستور غیرمخرب>",
-                  "expect_if_true": "...", "expect_if_false": "..."}],
+ "next_checks": [{"cve": "CVE-...", "action": "<بررسی/دستور غیرمخرب>", "where": "<کجا>",
+                  "expect_if_true": "...", "expect_if_false": "...",
+                  "also_resolves": ["CVE-..."]}],
  "status": "final|in_progress",
  "stop_reason": "<دلیل تمام‌شدن یا ادامه تحلیل>"}
 """
@@ -131,21 +165,33 @@ FOLLOWUP_EVIDENCE_SYSTEM_PROMPT = """\
 قواعد:
 1) فقط بر اساس مشاهده جدید و اطلاعات همان رکوردهای ارائه‌شده تصمیم بگیر؛ CVE یا نسخه از خودت نساز.
 2) مشاهده جدید را روی پیش‌نیازهای همان CVEها اعمال کن: اگر پیش‌نیازی تأیید یا رد شد،
-   وضعیت آن را به‌روز کن و شاهد (evidence) را بنویس.
+   وضعیت آن را به‌روز کن و شاهد (evidence) را بنویس (شاهد می‌تواند نقل‌قول از مشاهده جدید،
+   با پیشوند observation: باشد).
 3) تصمیم جدید هر CVE دقیقاً یکی از چهار حالت است: confirmed | ruled_out | not_related | unknown.
-4) اگر یک پیش‌نیاز ضروری رد شد => ruled_out با دلیل precondition_refuted.
-5) اگر مشاهده با اطلاعات قبلی تناقض داشت، آن را در reason توضیح بده و بی‌صدا جایگزین نکن.
-6) فقط برای همان CVEهای ارائه‌شده تصمیم برگردان (هیچ CVE جدیدی اضافه نکن).
-7) برای CVEهایی که هنوز نامشخص می‌مانند، بررسی غیرمخرب بعدی (checks) پیشنهاد بده.
+4) هر پیش‌نیاز یک `category` دارد (version|module|config|endpoint|access|other) و وضعیت آن
+   یکی از satisfied|refuted|unknown|not_applicable است؛ پیش‌نیازهای قدیمی را کامل نگه دار و
+   فقط وضعیت/شاهد آن‌ها را به‌روز کن.
+5) اگر یک پیش‌نیاز ضروری رد شد => ruled_out با دلیل precondition_refuted.
+6) اگر مشاهده با اطلاعات قبلی تناقض داشت، آن را در reason توضیح بده و بی‌صدا جایگزین نکن.
+7) فقط برای همان CVEهای ارائه‌شده تصمیم برگردان (هیچ CVE جدیدی اضافه نکن).
+8) برای هر پیش‌نیاز هنوز نامشخص، بررسی غیرمخرب بعدی را دقیق بنویس:
+   action (چه چیزی)، where (کجا)، expect_if_true و expect_if_false (معنای هر نتیجه)،
+   destructive=false. بررسی مبهم قبول نیست. اگر یک بررسی چند CVE را روشن می‌کند،
+   آن را در `also_resolves` بنویس و اول فهرست checks بیاور.
+9) فیلد `impact` (اثر کوتاه در صورت صدق) را نگه دار یا دقیق‌تر کن.
 
 خروجی فقط JSON معتبر:
 {"decisions": [
   {"cve_id": "CVE-...", "decision": "confirmed|ruled_out|not_related|unknown",
    "applicability": "high|medium|low|unknown",
+   "impact": "<اثر کوتاه فارسی>",
    "reason": "<دلیل کوتاه فارسی>",
    "ruled_out_reason_key": "version_out_of_range|distro_fixed|vendor_patch_applied|precondition_refuted|product_mismatch|other",
-   "preconditions": [{"text": "...", "status": "satisfied|refuted|unknown|not_applicable", "evidence": ["..."]}],
-   "checks": [{"action": "...", "expect_if_true": "...", "expect_if_false": "...", "destructive": false}]}
+   "preconditions": [{"text": "...", "category": "version|module|config|endpoint|access|other",
+                      "status": "satisfied|refuted|unknown|not_applicable", "evidence": ["..."]}],
+   "checks": [{"for": ["..."], "action": "...", "where": "...",
+               "expect_if_true": "...", "expect_if_false": "...", "destructive": false,
+               "also_resolves": ["CVE-..."]}]}
  ],
  "summary": "<خلاصه تغییرات این دور>",
  "next_step": "<قدم بعدی>"}

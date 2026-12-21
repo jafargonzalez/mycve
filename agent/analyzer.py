@@ -50,6 +50,33 @@ _RULED_OUT_KEYS = {"version_out_of_range", "distro_fixed", "vendor_patch_applied
 # ترتیب نمایش تصمیم‌ها در نتایج نهایی
 _RESULT_ORDER = {"confirmed": 0, "unknown": 1, "ruled_out": 2, "not_related": 3}
 
+# ---- لایه‌های امتیازدهی (طبق DESIGN.md) ----
+# امتیاز = ۰٫۶۵ × احتمال صدق (applicability) + ۰٫۳۵ × (ریسک/۱۰)
+APPLICABILITY_BASE = {
+    "in_range": 0.55,     # نسخه در بازه است
+    "unknown": 0.35,      # مقایسه/نسخه نامعلوم
+    "no_range": 0.35,     # رکورد بازه‌ای برای محصول ندارد
+    "no_version": 0.35,   # نسخه کاربر اعلام نشده
+}
+_UNKNOWN_GATE_CAP = 0.45     # سقف احتمال وقتی پیش‌نیاز نامشخص وجود دارد
+_REFUTED_PENALTY = 0.90      # جریمه پیش‌نیاز ردشده
+_SATISFIED_BONUS = 0.30      # پاداش وقتی همه پیش‌نیازها تأییدشده‌اند
+_SEVERITY_RISK = {"critical": 9.5, "high": 8.0, "medium": 5.5, "low": 3.0, "none": 0.0}
+_DEFAULT_RISK = 5.0
+_KEV_BOOST = 0.7             # ریسک = CVSS + ۰٫۷ اگر KEV باشد (سقف ۱۰)
+# آستانه برچسب احتمال صدق
+_APPLICABILITY_THRESHOLDS = ((0.75, "high"), (0.45, "medium"), (0.15, "low"))
+
+# دسته‌های پیش‌نیاز و مترادف‌های احتمالی خروجی مدل
+_PRECONDITION_CATEGORIES = ("version", "module", "config", "endpoint", "access", "other")
+_CATEGORY_ALIASES = {
+    "version": "version", "نسخه": "version", "version_range": "version",
+    "module": "module", "ماژول": "module", "component": "module",
+    "config": "config", "configuration": "config", "پیکربندی": "config",
+    "endpoint": "endpoint", "اندپوینت": "endpoint", "exposure": "endpoint",
+    "access": "access", "دسترسی": "access", "privilege": "access",
+}
+
 
 def stream_analysis(user_message: str,
                     session_id: str | None = None) -> Generator[dict, None, None]:
@@ -114,6 +141,11 @@ def _stream_initial(user_message: str, session_id: str) -> Generator[dict, None,
         if summary_text:
             carry_summary = summary_text
 
+    # ۳.۵) امتیازدهی/رتبه‌بندی همه CVEها و ادغام بررسی‌های مشترک (یک‌جا، از روی همه)
+    hits_by_cve = {hit.cve_id.upper(): hit for hit in hits}
+    ranked_decisions = _finalize_decisions(decisions, hits_by_cve, asset)
+    yield {"type": "decisions", "value": ranked_decisions}
+
     # ۴) جمع‌بندی نهایی: پاسخ کاربر، تناقض‌ها، تغییرات، دلیل توقف
     yield {"type": "status", "value": "جمع‌بندی نهایی..."}
     synthesis_prompt = _build_synthesis_prompt(user_message, asset, decisions, carry_summary)
@@ -170,6 +202,8 @@ def _stream_followup(existing: session.AnalysisSession,
     }}
 
     hits_by_cve = {hit.cve_id.upper(): hit for hit in existing.hits}
+    old_ranks = {cve_id: decision.get("rank")
+                 for cve_id, decision in existing.decisions.items()}
     changes: list[dict] = []
 
     if not unknown_ids:
@@ -210,6 +244,18 @@ def _stream_followup(existing: session.AnalysisSession,
                 batch_updated.append(decision)
             if batch_updated:
                 yield {"type": "decisions", "value": batch_updated}
+
+    # به‌روزرسانی امتیاز/احتمال/رتبه همه CVEها بر اساس شواهد دور جدید
+    ranked_decisions = _finalize_decisions(existing.decisions, hits_by_cve, existing.asset)
+    for change in changes:
+        cve_key = str(change.get("cve") or "").upper()
+        old_rank = old_ranks.get(cve_key)
+        new_rank = (existing.decisions.get(cve_key) or {}).get("rank")
+        if isinstance(old_rank, int) and isinstance(new_rank, int) and old_rank != new_rank:
+            change["from_rank"] = old_rank
+            change["to_rank"] = new_rank
+    if ranked_decisions:
+        yield {"type": "decisions", "value": ranked_decisions}
 
     # جمع‌بندی نهایی این دور
     yield {"type": "status", "value": "جمع‌بندی نهایی..."}
@@ -479,7 +525,10 @@ def _format_full_decisions(decisions: dict[str, dict]) -> str:
             str(item.get("action") or "") for item in decision.get("checks", [])
         )
         lines.append(
-            f"- {cve_id}: {decision.get('decision')} (احتمال: {decision.get('applicability')})"
+            f"- {cve_id}: {decision.get('decision')} | رتبه: {decision.get('rank')}"
+            f" | احتمال صدق: {decision.get('applicability')} ({decision.get('applicability_score')})"
+            f" | امتیاز: {decision.get('score')} | ریسک: {decision.get('risk_score')}"
+            f" | اثر: {decision.get('impact')}"
             f" | دلیل: {decision.get('reason')}"
             f" | پیش‌نیازها: {preconditions or 'ندارد'}"
             f" | بررسی‌های پیشنهادی: {checks or 'ندارد'}"
@@ -539,6 +588,145 @@ def _hit_for_compare(hit: search.CveHit) -> dict:
     }
 
 
+# --------------------------------------------------------- امتیاز، رتبه و بررسی مشترک
+def _finalize_decisions(decisions: dict[str, dict],
+                        hits_by_cve: dict[str, search.CveHit],
+                        asset: dict) -> list[dict]:
+    """محاسبه احتمال صدق/اثر/ریسک/امتیاز/رتبه و بررسی‌های مشترک (هر دور از نو)."""
+    for cve_id, decision in decisions.items():
+        hit = hits_by_cve.get(cve_id.upper())
+        _apply_refuted_precondition(decision)
+        _score_decision(decision, hit)
+    _merge_shared_checks(decisions)
+    ordered = sorted(decisions.values(), key=_rank_key)
+    for index, decision in enumerate(ordered, start=1):
+        decision["rank"] = index
+    return ordered
+
+
+def _rank_key(decision: dict):
+    """کلید رتبه‌بندی: یافته‌ها (تأیید/نامشخص) بر اساس امتیاز، سپس بقیه."""
+    bucket = 0 if decision.get("decision") in {"confirmed", "unknown"} else 1
+    return (
+        bucket,
+        -float(decision.get("score") or 0.0),
+        -float(decision.get("risk_score") or 0.0),
+        str(decision.get("cve_id") or ""),
+    )
+
+
+def _apply_refuted_precondition(decision: dict) -> None:
+    """اگر پیش‌نیازی رد شده باشد، تصمیم قطعاً «رد شده» است."""
+    if decision.get("decision") in {"ruled_out", "not_related"}:
+        return
+    refuted = [item for item in decision.get("preconditions", [])
+               if item.get("status") == "refuted"]
+    if not refuted:
+        return
+    decision["decision"] = "ruled_out"
+    decision["decision_label"] = DECISION_LABELS["ruled_out"]
+    decision["ruled_out_reason_key"] = "precondition_refuted"
+    texts = "؛ ".join(str(item.get("text") or "")[:120] for item in refuted[:3])
+    decision["reason"] = f"پیش‌نیاز ضروری رد شد: {texts}"
+
+
+def _score_decision(decision: dict, hit: search.CveHit | None) -> None:
+    """محاسبه اثر، ریسک، احتمال صدق و امتیاز یک CVE."""
+    impact = str(decision.get("impact") or "").strip()
+    if not impact and hit is not None:
+        vuln_types = list(getattr(hit, "vulnerability_type", None) or [])
+        if vuln_types:
+            impact = "؛ ".join(vuln_types[:3])
+        elif getattr(hit, "title", ""):
+            impact = str(hit.title)[:160]
+    decision["impact"] = impact or "اثر نامشخص (رکورد اثر را صریح نگفته است)"
+
+    risk = _risk_score(hit)
+    decision["risk_score"] = risk
+
+    probability = _applicability_score(decision)
+    decision["applicability_score"] = probability
+    decision["applicability"] = _applicability_label(probability)
+    decision["applicability_label"] = decision["applicability"]
+
+    if decision.get("decision") in {"ruled_out", "not_related"}:
+        decision["score"] = 0.0
+    else:
+        # امتیاز = ۰٫۶۵ × احتمال صدق + ۰٫۳۵ × (ریسک/۱۰)
+        decision["score"] = round(0.65 * probability + 0.35 * (risk / 10.0), 2)
+
+
+def _risk_score(hit: search.CveHit | None) -> float:
+    """امتیاز ریسک ۰ تا ۱۰: CVSS (وگرنه شدت) + ۰٫۷ اگر KEV باشد (سقف ۱۰)."""
+    risk = None
+    if hit is not None:
+        cvss = getattr(hit, "cvss_score", None)
+        try:
+            if cvss is not None:
+                risk = float(cvss)
+        except (TypeError, ValueError):
+            risk = None
+        if risk is None:
+            severity = str(getattr(hit, "severity", "") or "").lower()
+            risk = _SEVERITY_RISK.get(severity, _DEFAULT_RISK)
+        if getattr(hit, "kev", False):
+            risk += _KEV_BOOST
+    if risk is None:
+        risk = _DEFAULT_RISK
+    return round(max(0.0, min(10.0, risk)), 1)
+
+
+def _applicability_score(decision: dict) -> float:
+    """احتمال صدق ۰ تا ۱ طبق DESIGN: پایه(verdict) + تعدیل پیش‌نیازها."""
+    verdict = str(decision.get("version_hint") or "unknown")
+    base = APPLICABILITY_BASE.get(verdict, 0.35)
+    if decision.get("decision") in {"ruled_out", "not_related"}:
+        return 0.0
+    statuses = [item.get("status") for item in decision.get("preconditions", [])]
+    required = [status for status in statuses if status != "not_applicable"]
+    if "refuted" in required:
+        base -= _REFUTED_PENALTY
+    elif required and all(status == "satisfied" for status in required):
+        base += _SATISFIED_BONUS
+    elif "unknown" in required:
+        base = min(base, _UNKNOWN_GATE_CAP)
+    if decision.get("decision") == "unknown":
+        base = min(base, _UNKNOWN_GATE_CAP)
+    return round(max(0.0, min(1.0, base)), 2)
+
+
+def _applicability_label(probability: float) -> str:
+    """برچسب احتمال صدق از عدد: ≥۰٫۷۵ بالا، ≥۰٫۴۵ متوسط، ≥۰٫۱۵ کم، وگرنه نامشخص."""
+    for threshold, label in _APPLICABILITY_THRESHOLDS:
+        if probability >= threshold:
+            return label
+    return "unknown"
+
+
+def _merge_shared_checks(decisions: dict[str, dict]) -> None:
+    """ادغام بررسی‌های یکسان بین CVEها (also_resolves) و آوردن بررسی مشترک به اول."""
+    by_action: dict[str, set[str]] = {}
+    for cve_id, decision in decisions.items():
+        for check in decision.get("checks", []):
+            by_action.setdefault(_check_key(check), set()).add(cve_id.upper())
+    for cve_id, decision in decisions.items():
+        checks = decision.get("checks", [])
+        for check in checks:
+            others = (by_action.get(_check_key(check)) or set()) - {cve_id.upper()}
+            merged = set(_cve_list(check.get("also_resolves"))) | others
+            merged.discard(cve_id.upper())
+            check["also_resolves"] = sorted(merged)
+        # اول بررسی‌هایی که چند CVE را هم‌زمان روشن می‌کنند
+        checks.sort(key=lambda item: -len(item.get("also_resolves") or []))
+        decision["checks"] = checks
+
+
+def _check_key(check: dict) -> str:
+    """کلید یکسان‌سازی بررسی‌ها بر اساس متن action."""
+    action = str(check.get("action") or "").strip().lower()
+    return " ".join(action.split())
+
+
 def _normalize_decision(item: dict, cve_id: str) -> dict:
     """یکسان‌سازی یک تصمیم CVE با مقادیر مجاز."""
     decision = str(item.get("decision") or "unknown").strip().lower()
@@ -555,11 +743,13 @@ def _normalize_decision(item: dict, cve_id: str) -> dict:
         reason_key = None
 
     reason = str(item.get("reason") or "").strip() or "دلیل ذکر نشده"
+    impact = str(item.get("impact") or "").strip()
     return {
         "cve_id": cve_id,
         "decision": decision,
         "decision_label": DECISION_LABELS[decision],
         "applicability": applicability,
+        "impact": impact,
         "reason": reason,
         "ruled_out_reason_key": reason_key,
         "preconditions": _normalize_preconditions(item.get("preconditions")),
@@ -568,7 +758,7 @@ def _normalize_decision(item: dict, cve_id: str) -> dict:
 
 
 def _normalize_checks(raw_checks) -> list[dict]:
-    """یکسان‌سازی دستورها/بررسی‌های غیرمخرب هر CVE (destructive همیشه false)."""
+    """یکسان‌سازی بررسی‌های غیرمخرب هر CVE (destructive همیشه false)."""
     if not isinstance(raw_checks, list):
         return []
     normalized = []
@@ -579,21 +769,28 @@ def _normalize_checks(raw_checks) -> list[dict]:
         if not action:
             continue
         normalized.append({
+            "for": _string_list(item.get("for")),
+            "category": _normalize_category(item.get("category")),
             "action": action,
+            "where": str(item.get("where") or "").strip(),
             "expect_if_true": str(item.get("expect_if_true") or "").strip(),
             "expect_if_false": str(item.get("expect_if_false") or "").strip(),
             "destructive": False,
+            "also_resolves": _cve_list(item.get("also_resolves")),
         })
     return normalized
 
 
 def _normalize_preconditions(raw_preconditions) -> list[dict]:
-    """یکسان‌سازی پیش‌نیازها با وضعیت‌های مجاز و شاهد."""
+    """یکسان‌سازی پیش‌نیازها با دسته، وضعیت مجاز و شاهد."""
     if not isinstance(raw_preconditions, list):
         return []
     normalized = []
     for item in raw_preconditions:
         if not isinstance(item, dict):
+            continue
+        text = str(item.get("text") or "").strip()
+        if not text:
             continue
         status = str(item.get("status") or "unknown").strip().lower()
         if status not in _PRECONDITION_STATUSES:
@@ -604,18 +801,48 @@ def _normalize_preconditions(raw_preconditions) -> list[dict]:
         if not isinstance(evidence, list):
             evidence = []
         normalized.append({
-            "text": str(item.get("text") or "").strip(),
+            "text": text,
+            "category": _normalize_category(item.get("category")),
             "status": status,
-            "evidence": [str(entry) for entry in evidence],
+            "evidence": [str(entry) for entry in evidence if str(entry).strip()],
         })
     return normalized
+
+
+def _normalize_category(raw) -> str:
+    """نگاشت دسته پیش‌نیاز به یکی از دسته‌های مجاز (پیش‌فرض other)."""
+    key = str(raw or "").strip().lower()
+    return _CATEGORY_ALIASES.get(key, key if key in _PRECONDITION_CATEGORIES else "other")
+
+
+def _string_list(raw) -> list[str]:
+    """تبدیل مقدار (رشته یا فهرست) به فهرست رشته‌های تمیز."""
+    if isinstance(raw, str):
+        raw = [raw]
+    if not isinstance(raw, list):
+        return []
+    return [str(item).strip() for item in raw if str(item).strip()]
+
+
+def _cve_list(raw) -> list[str]:
+    """فهرست شناسه‌های CVE یکتا و بزرگ‌شده از مقدار ورودی."""
+    seen: list[str] = []
+    for entry in _string_list(raw):
+        cve = entry.upper()
+        if cve.startswith("CVE-") and cve not in seen:
+            seen.append(cve)
+    return seen
 
 
 def _normalize_final(raw: dict, asset: dict, decisions: dict[str, dict]) -> dict:
     """یکسان‌سازی جمع‌بندی نهایی و ساخت آمار/فهرست نتایج."""
     ordered_results = sorted(
         decisions.values(),
-        key=lambda item: (_RESULT_ORDER.get(item["decision"], 9), item["cve_id"]),
+        key=lambda item: (
+            item.get("rank") if isinstance(item.get("rank"), int) else 9999,
+            _RESULT_ORDER.get(item["decision"], 9),
+            item["cve_id"],
+        ),
     )
     counts = {key: 0 for key in _DECISIONS}
     for decision in decisions.values():
@@ -641,44 +868,66 @@ def _normalize_final(raw: dict, asset: dict, decisions: dict[str, dict]) -> dict
 
 
 def _normalize_next_checks(raw_next, results: list[dict]) -> list[dict]:
-    """یکسان‌سازی بررسی‌های پیشنهادی نهایی (ادغام خروجی مدل + checks دسته‌ای)."""
-    checks: list[dict] = []
-    seen: set[str] = set()
+    """یکسان‌سازی بررسی‌های پیشنهادی نهایی؛ بررسی‌های مشترک (چند CVE) اول می‌آیند."""
+    merged: dict[str, dict] = {}
+
+    def add(entry: dict) -> None:
+        action = str(entry.get("action") or "").strip()
+        if not action:
+            return
+        key = " ".join(action.lower().split())
+        cve = str(entry.get("cve") or "").strip().upper()
+        also = set(_cve_list(entry.get("also_resolves")))
+        current = merged.get(key)
+        if current is None:
+            merged[key] = {
+                "cve": cve,
+                "action": action,
+                "where": str(entry.get("where") or "").strip(),
+                "expect_if_true": str(entry.get("expect_if_true") or "").strip(),
+                "expect_if_false": str(entry.get("expect_if_false") or "").strip(),
+                "also_resolves": sorted(also - ({cve} if cve else set())),
+            }
+            return
+        other_cves = set(current.get("also_resolves") or [])
+        if cve and cve != current.get("cve"):
+            other_cves.add(cve)
+        other_cves |= also
+        other_cves.discard(current.get("cve") or "")
+        current["also_resolves"] = sorted(other_cves)
+        for field in ("where", "expect_if_true", "expect_if_false"):
+            if not current.get(field) and entry.get(field):
+                current[field] = str(entry.get(field)).strip()
 
     # اول بررسی‌هایی که خود مدل در جمع‌بندی اولویت داده
     if isinstance(raw_next, list):
         for item in raw_next:
-            if not isinstance(item, dict):
-                continue
-            action = str(item.get("action") or "").strip()
-            if not action or action in seen:
-                continue
-            seen.add(action)
-            checks.append({
-                "cve": str(item.get("cve") or "").strip(),
-                "action": action,
-                "expect_if_true": str(item.get("expect_if_true") or "").strip(),
-                "expect_if_false": str(item.get("expect_if_false") or "").strip(),
-            })
+            if isinstance(item, dict):
+                add(item)
 
-    # سپس بررسی‌های ثبت‌شده روی نتایج دسته‌ای (بدون تکرار)
+    # سپس بررسی‌های ثبت‌شده روی نتایج دسته‌ای (ادغام بررسی‌های مشترک)
     for decision in results:
         if decision.get("decision") in {"ruled_out", "not_related"}:
             continue
         for check in decision.get("checks", []):
-            action = check["action"]
-            if action in seen:
-                continue
-            seen.add(action)
-            checks.append({
+            add({
                 "cve": decision["cve_id"],
-                "action": action,
-                "expect_if_true": check.get("expect_if_true", ""),
-                "expect_if_false": check.get("expect_if_false", ""),
+                "action": check.get("action"),
+                "where": check.get("where"),
+                "expect_if_true": check.get("expect_if_true"),
+                "expect_if_false": check.get("expect_if_false"),
+                "also_resolves": check.get("also_resolves"),
             })
-            if len(checks) >= 12:
-                return checks
-    return checks[:12]
+
+    def resolved_count(item: dict) -> int:
+        return len(item.get("also_resolves") or []) + (1 if item.get("cve") else 0)
+
+    # بررسی‌هایی که چند CVE را هم‌زمان روشن می‌کنند اول می‌آیند
+    ordered = sorted(
+        merged.values(),
+        key=lambda item: (-resolved_count(item), item.get("cve") or "", item.get("action") or ""),
+    )
+    return ordered[:12]
 
 
 def _normalize_contradictions(raw) -> list[dict]:

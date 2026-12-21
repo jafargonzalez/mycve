@@ -25,8 +25,15 @@ class ChatRequest(BaseModel):
 
 @app.get("/")
 def index() -> FileResponse:
-    """نمایش صفحه ساده UI."""
-    return FileResponse(_WEB_PAGE)
+    """نمایش صفحه ساده UI بدون کش مرورگر تا تغییرات همیشه تازه دیده شوند."""
+    return FileResponse(
+        _WEB_PAGE,
+        headers={
+            "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma": "no-cache",
+            "Expires": "0",
+        },
+    )
 
 
 @app.post("/api/analyze")
