@@ -556,10 +556,12 @@ def _apply_version_hint(decision: dict, hit: search.CveHit, asset: dict) -> dict
 
     قاعده اجباری: نسخه خارج از بازه یا وصله‌شده توسط توزیع همیشه «رد شده» است،
     حتی اگر مدل تصمیم دیگری گرفته باشد (مدل فقط می‌تواند حالت‌های دیگر را تصحیح کند).
+    پیش‌نیاز «نسخه» هم به‌صورت قطعی از همین مقایسه پر/به‌روز می‌شود.
     """
     comparison = version_hint.compare(asset, _hit_for_compare(hit))
     decision["version_hint"] = comparison.verdict
     decision["version_hint_detail"] = comparison.detail
+    _apply_version_precondition(decision, comparison, asset)
     if decision["decision"] == "ruled_out":
         return decision
     if comparison.verdict == "out_of_range":
@@ -576,6 +578,46 @@ def _apply_version_hint(decision: dict, hit: search.CveHit, asset: dict) -> dict
         decision["reason"] = comparison.detail
         decision["ruled_out_reason_key"] = "distro_fixed"
     return decision
+
+
+def _apply_version_precondition(decision: dict, comparison,
+                                asset: dict) -> None:
+    """اطمینان از وجود پیش‌نیاز «نسخه» با وضعیت قطعی از مقایسه نسخه.
+
+    وضعیت: in_range=>satisfied | out_of_range/distro_fixed=>refuted | بقیه=>unknown
+    اگر مدل قبلاً پیش‌نیاز نسخه ساخته باشد، وضعیت آن با نتیجه قطعی هم‌راستا می‌شود.
+    """
+    preconditions = decision.setdefault("preconditions", [])
+    version = str((asset or {}).get("version") or "").strip() or "نامشخص"
+    verdict = comparison.verdict
+    if verdict == "in_range":
+        status = "satisfied"
+        text = f"نسخه کاربر ({version}) در بازه آسیب‌پذیر این CVE باشد"
+    elif verdict in {"out_of_range", "distro_fixed"}:
+        status = "refuted"
+        text = f"نسخه کاربر ({version}) در بازه آسیب‌پذیر این CVE باشد"
+    else:
+        status = "unknown"
+        text = (f"نسخه کاربر ({version}) در بازه آسیب‌پذیر این CVE باشد "
+                f"(برای این محصول بازه/نسخه قطعی نیست)")
+    evidence = [f"version_hint:{verdict}"]
+    if comparison.detail:
+        evidence.append(comparison.detail)
+
+    existing = next(
+        (item for item in preconditions if item.get("category") == "version"), None)
+    if existing is not None:
+        existing["status"] = status
+        existing["evidence"] = evidence
+        if not str(existing.get("text") or "").strip():
+            existing["text"] = text
+        return
+    preconditions.insert(0, {
+        "text": text,
+        "category": "version",
+        "status": status,
+        "evidence": evidence,
+    })
 
 
 def _hit_for_compare(hit: search.CveHit) -> dict:
@@ -595,7 +637,7 @@ def _finalize_decisions(decisions: dict[str, dict],
     """محاسبه احتمال صدق/اثر/ریسک/امتیاز/رتبه و بررسی‌های مشترک (هر دور از نو)."""
     for cve_id, decision in decisions.items():
         hit = hits_by_cve.get(cve_id.upper())
-        _apply_refuted_precondition(decision)
+        _apply_precondition_rules(decision)
         _score_decision(decision, hit)
     _merge_shared_checks(decisions)
     ordered = sorted(decisions.values(), key=_rank_key)
@@ -615,19 +657,43 @@ def _rank_key(decision: dict):
     )
 
 
-def _apply_refuted_precondition(decision: dict) -> None:
-    """اگر پیش‌نیازی رد شده باشد، تصمیم قطعاً «رد شده» است."""
+def _apply_precondition_rules(decision: dict) -> None:
+    """منطق قطعی پیش‌نیازها روی تصمیم CVE:
+
+    ۱) اگر حتی یک پیش‌نیاز مرتبط «ردشده» باشد، کل CVE «رد شده» است.
+    ۲) «تأیید شده» فقط وقتی مجاز است که همه پیش‌نیازهای مرتبط «تأییدشده» باشند؛
+       اگر حتی یک پیش‌نیاز هنوز نامشخص باشد، تصمیم در حالت «نامشخص» می‌ماند.
+    پیش‌نیازهای not_applicable مانع تأیید نیستند (بی‌ربط به هدف‌اند).
+    """
     if decision.get("decision") in {"ruled_out", "not_related"}:
         return
-    refuted = [item for item in decision.get("preconditions", [])
-               if item.get("status") == "refuted"]
-    if not refuted:
+
+    relevant = [item for item in decision.get("preconditions", [])
+                if item.get("status") != "not_applicable"]
+    refuted = [item for item in relevant if item.get("status") == "refuted"]
+    if refuted:
+        decision["decision"] = "ruled_out"
+        decision["decision_label"] = DECISION_LABELS["ruled_out"]
+        decision["ruled_out_reason_key"] = "precondition_refuted"
+        texts = "؛ ".join(str(item.get("text") or "")[:120] for item in refuted[:3])
+        decision["reason"] = f"پیش‌نیاز ضروری رد شد: {texts}"
         return
-    decision["decision"] = "ruled_out"
-    decision["decision_label"] = DECISION_LABELS["ruled_out"]
-    decision["ruled_out_reason_key"] = "precondition_refuted"
-    texts = "؛ ".join(str(item.get("text") or "")[:120] for item in refuted[:3])
-    decision["reason"] = f"پیش‌نیاز ضروری رد شد: {texts}"
+
+    if decision.get("decision") != "confirmed":
+        return
+    unresolved = [item for item in relevant if item.get("status") != "satisfied"]
+    if not unresolved:
+        return
+    decision["decision"] = "unknown"
+    decision["decision_label"] = DECISION_LABELS["unknown"]
+    decision["ruled_out_reason_key"] = None
+    texts = "؛ ".join(str(item.get("text") or "")[:110] for item in unresolved[:4])
+    previous = str(decision.get("reason") or "").strip()
+    decision["reason"] = (
+        f"برای «تأیید شده» همه پیش‌نیازها باید تأیید شده باشند؛ "
+        f"{len(unresolved)} پیش‌نیاز هنوز نامشخص است: {texts}"
+        + (f" — دلیل مدل: {previous}" if previous else "")
+    )
 
 
 def _score_decision(decision: dict, hit: search.CveHit | None) -> None:
