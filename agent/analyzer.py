@@ -2,9 +2,10 @@
 from __future__ import annotations
 
 import json
+import time
 from typing import Generator
 
-from . import config, llm, prompts, query_builder, search, version_hint
+from . import config, llm, prompts, query_builder, report, search, version_hint
 
 # برچسب فارسی تصمیم هر CVE
 DECISION_LABELS = {
@@ -30,8 +31,12 @@ _RESULT_ORDER = {"vulnerable": 0, "suspicious": 1, "unknown": 2,
 
 def stream_analysis(user_message: str) -> Generator[dict, None, None]:
     """اجرای تحلیل به‌صورت استریم و yield کردن رویدادها برای UI."""
+    started_at = time.time()
+    model_calls = 0
+
     # ۱) تحلیل اولیه: تشخیص محصول/نسخه و ساخت کوئری انگلیسی جستجو
     yield {"type": "status", "value": "تحلیل اولیه ورودی..."}
+    model_calls += 1
     try:
         asset_raw = yield from _run_json_stream(
             prompts.extraction_prompt(), user_message, "تحلیل اولیه ورودی", 4000)
@@ -54,6 +59,7 @@ def stream_analysis(user_message: str) -> Generator[dict, None, None]:
         step_title = f"بررسی دسته {batch_index} از {len(batches)} ({len(batch)} مورد)"
         batch_prompt = _build_batch_prompt(user_message, asset, batch, decisions, carry_summary)
         batch_result: dict = {}
+        model_calls += 1
         try:
             batch_result = yield from _run_json_stream(
                 prompts.batch_check_prompt(), batch_prompt, step_title)
@@ -72,12 +78,22 @@ def stream_analysis(user_message: str) -> Generator[dict, None, None]:
     # ۴) جمع‌بندی نهایی: پاسخ کاربر، تناقض‌ها، تغییرات، دلیل توقف
     yield {"type": "status", "value": "جمع‌بندی نهایی..."}
     synthesis_prompt = _build_synthesis_prompt(user_message, asset, decisions, carry_summary)
+    model_calls += 1
     try:
         final_raw = yield from _run_json_stream(
             prompts.synthesis_prompt(), synthesis_prompt, "جمع‌بندی نهایی")
     except Exception:  # noqa: BLE001 - اگر جمع‌بندی ناموفق بود، خودمان پاسخ می‌سازیم
         final_raw = {}
-    yield {"type": "final", "value": _normalize_final(final_raw, asset, decisions)}
+    final_result = _normalize_final(final_raw, asset, decisions)
+
+    # ۵) ساخت گزارش مطابق قالب challenge/report.schema.json
+    usage = {"tool_calls": model_calls, "seconds": time.time() - started_at}
+    hit_dicts = [_hit_as_dict(hit) for hit in hits]
+    report_data = report.build_report(
+        asset, hit_dicts, final_result["results"], final_result, usage=usage)
+    final_result["report"] = report_data
+    final_result["report_errors"] = report.validate_report(report_data)
+    yield {"type": "final", "value": final_result}
 
 
 def analyze_user_message(user_message: str) -> dict:
@@ -106,7 +122,7 @@ def _run_json_stream(system_prompt: str, user_prompt: str, step_title: str,
             parsed = event["value"]
         else:
             yield event
-    return parsed or {}
+    return parsed if isinstance(parsed, dict) else {}
 
 
 def _unique_hits(hits: list[search.CveHit]) -> list[search.CveHit]:
@@ -461,4 +477,5 @@ def _hit_as_dict(hit: search.CveHit) -> dict:
         "source_url": hit.source_url,
         "severity": hit.severity,
         "cvss_score": hit.cvss_score,
+        "chunk_id": hit.chunk_id,
     }

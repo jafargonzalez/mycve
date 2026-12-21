@@ -22,6 +22,8 @@ class CveHit:
     severity: str
     cvss_score: float | None
     product_key: str
+    record_id: str
+    chunk_id: str
     affected_ranges: list[dict]
     unaffected_ranges: list[dict]
     fixed: list[dict]
@@ -47,6 +49,8 @@ def search_cves(query: str, limit: int = config.SEARCH_LIMIT) -> list[CveHit]:
 
 def _point_to_hit(payload: dict) -> CveHit:
     """تبدیل payload یک point در Qdrant به شیء CveHit."""
+    product_key = str(payload.get("product_key") or "")
+    record_id = str(payload.get("record_id") or "")
     return CveHit(
         cve_id=str(payload.get("cve_id") or ""),
         title=str(payload.get("document_title") or payload.get("title") or ""),
@@ -55,7 +59,9 @@ def _point_to_hit(payload: dict) -> CveHit:
         source_url=str(payload.get("source_url") or ""),
         severity=str(payload.get("severity") or ""),
         cvss_score=payload.get("cvss_score"),
-        product_key=str(payload.get("product_key") or ""),
+        product_key=product_key,
+        record_id=record_id,
+        chunk_id=f"{product_key}:{record_id}" if product_key and record_id else record_id,
         affected_ranges=(payload.get("affected_ranges") or [])[:8],
         unaffected_ranges=(payload.get("unaffected_ranges") or [])[:5],
         fixed=(payload.get("fixed") or [])[:10],
