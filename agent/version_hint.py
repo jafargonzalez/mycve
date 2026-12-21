@@ -42,7 +42,10 @@ class VersionComparison:
 
 def compare(asset: dict, hit: dict) -> VersionComparison:
     """مقایسه قطعی نسخه/بسته کاربر با رکورد CVE (upstream + backport توزیع)."""
-    product_key = str(asset.get("product_key") or hit.get("product_key") or "")
+    asset_key = str(asset.get("product_key") or "").strip()
+    if not asset_key or asset_key.lower() == "unknown":
+        asset_key = str(hit.get("product_key") or "").strip()
+    product_key = asset_key
     version = _target_version(asset)
     upstream = _upstream_verdict(version, product_key, hit.get("affected_ranges") or [])
     distro = _distro_verdict(asset, product_key, hit, upstream)

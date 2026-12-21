@@ -1,0 +1,2403 @@
+{
+ "user_message": "Apache HTTP Server 2.4.49 on my server",
+ "session_id": "ab952c3a9d39455588e99f148b44250c",
+ "resume": {},
+ "asset": {
+  "input_text": "Apache HTTP Server 2.4.49 on my server",
+  "product": "Apache HTTP Server",
+  "version": "2.4.49",
+  "distro": "",
+  "confidence": 0.98,
+  "search_query": "Apache HTTP Server 2.4.49 vulnerability CVE",
+  "keywords": [
+   "Apache HTTP Server",
+   "2.4.49",
+   "httpd",
+   "web server"
+  ],
+  "cve_ids": []
+ },
+ "hits": [
+  {
+   "cve_id": "CVE-2014-0226",
+   "title": "Apache HTTP Server 2.2 vulnerabilities - The Apache HTTP Server Project",
+   "description": "Affects CVE-2014-0226 (moderate): mod_status buffer overflow",
+   "source_name": "apache_httpd_security",
+   "source_url": "https://httpd.apache.org/security/vulnerabilities_22.html",
+   "severity": "",
+   "cvss_score": null,
+   "chunk_id": "httpd:CVE-2014-0226::apache_httpd_security::512004ec"
+  },
+  {
+   "cve_id": "CVE-2021-41524",
+   "title": "CVE-2021-41524",
+   "description": "While fuzzing the 2.4.49 httpd, a new null pointer dereference was detected during HTTP/2 request processing, allowing an external source to DoS the server. This requires a specially crafted request. The vulnerability was recently introduced in version 2.4.49. No exploit is known to the project.",
+   "source_name": "cve_program",
+   "source_url": "https://www.cve.org/CVERecord?id=CVE-2021-41524",
+   "severity": "",
+   "cvss_score": null,
+   "chunk_id": "httpd:CVE-2021-41524::cve_program::6adc349c"
+  },
+  {
+   "cve_id": "CVE-2021-33193",
+   "title": "CVE-2021-33193",
+   "description": "A crafted method sent through HTTP/2 will bypass validation and be forwarded by mod_proxy, which can lead to request splitting or cache poisoning. This issue affects Apache HTTP Server 2.4.17 to 2.4.48.",
+   "source_name": "nvd",
+   "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2021-33193",
+   "severity": "HIGH",
+   "cvss_score": 7.5,
+   "chunk_id": "httpd:CVE-2021-33193::nvd::e58cff7f"
+  },
+  {
+   "cve_id": "CVE-2021-42013",
+   "title": "CVE-2021-42013",
+   "description": "It was found that the fix for CVE-2021-41773 in Apache HTTP Server 2.4.50 was insufficient. An attacker could use a path traversal attack to map URLs to files outside the directories configured by Alias-like directives. If files outside of these directories are not protected by the usual default configuration \"require all denied\", these requests can succeed. If CGI scripts are also enabled for these aliased pathes, this could allow for remote code execution. This issue only affects Apache 2.4.49 and Apache 2.4.50 and not earlier versions.",
+   "source_name": "nvd",
+   "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2021-42013",
+   "severity": "CRITICAL",
+   "cvss_score": 9.8,
+   "chunk_id": "httpd:CVE-2021-42013::nvd::eed097eb"
+  },
+  {
+   "cve_id": "CVE-2023-38709",
+   "title": "Apache HTTP Server 2.4 vulnerabilities - The Apache HTTP Server Project",
+   "description": "This vulnerability was described as CVE-2023-38709 but the patch included in Apache HTTP Server 2.4.59 did not address the issue. Users are recommended to upgrade to version 2.4.64, which fixes this issue.",
+   "source_name": "apache_httpd_security",
+   "source_url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+   "severity": "",
+   "cvss_score": null,
+   "chunk_id": "httpd:CVE-2023-38709::apache_httpd_security::6d11c95b"
+  },
+  {
+   "cve_id": "CVE-2024-38476",
+   "title": "CVE-2024-38476",
+   "description": "Vulnerability in core of Apache HTTP Server 2.4.59 and earlier are vulnerably to information disclosure, SSRF or local script execution via backend applications whose response headers are malicious or exploitable.\n\nUsers are recommended to upgrade to version 2.4.60, which fixes this issue.",
+   "source_name": "cve_program",
+   "source_url": "https://www.cve.org/CVERecord?id=CVE-2024-38476",
+   "severity": "",
+   "cvss_score": null,
+   "chunk_id": "httpd:CVE-2024-38476::cve_program::5cfe8eae"
+  },
+  {
+   "cve_id": "CVE-2021-39275",
+   "title": "CVE-2021-39275",
+   "description": "ap_escape_quotes() may write beyond the end of a buffer when given malicious input. No included modules pass untrusted data to these functions, but third-party / external modules may. This issue affects Apache HTTP Server 2.4.48 and earlier.",
+   "source_name": "nvd",
+   "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2021-39275",
+   "severity": "CRITICAL",
+   "cvss_score": 9.8,
+   "chunk_id": "httpd:CVE-2021-39275::nvd::0748c039"
+  },
+  {
+   "cve_id": "CVE-2020-11993",
+   "title": "CVE-2020-11993",
+   "description": "Apache HTTP Server versions 2.4.20 to 2.4.43 When trace/debug was enabled for the HTTP/2 module and on certain traffic edge patterns, logging statements were made on the wrong connection, causing concurrent use of memory pools. Configuring the LogLevel of mod_http2 above \"info\" will mitigate this vulnerability for unpatched servers.",
+   "source_name": "nvd",
+   "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2020-11993",
+   "severity": "HIGH",
+   "cvss_score": 7.5,
+   "chunk_id": "httpd:CVE-2020-11993::nvd::322ad9b5"
+  },
+  {
+   "cve_id": "CVE-2021-36160",
+   "title": "CVE-2021-36160",
+   "description": "A carefully crafted request uri-path can cause mod_proxy_uwsgi to read above the allocated memory and crash (DoS). This issue affects Apache HTTP Server versions 2.4.30 to 2.4.48 (inclusive).",
+   "source_name": "nvd",
+   "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2021-36160",
+   "severity": "HIGH",
+   "cvss_score": 7.5,
+   "chunk_id": "httpd:CVE-2021-36160::nvd::2901346d"
+  },
+  {
+   "cve_id": "CVE-2026-48913",
+   "title": "Apache HTTP Server 2.4 vulnerabilities - The Apache HTTP Server Project",
+   "description": "Affects CVE-2026-48913 (low): mod_http2 memory corruption when file handles exhausted",
+   "source_name": "apache_httpd_security",
+   "source_url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+   "severity": "",
+   "cvss_score": null,
+   "chunk_id": "httpd:CVE-2026-48913::apache_httpd_security::6d11c95b"
+  },
+  {
+   "cve_id": "CVE-2026-49975",
+   "title": "Apache HTTP Server 2.4 vulnerabilities - The Apache HTTP Server Project",
+   "description": "Affects CVE-2026-49975 (moderate): mod_http2 denial of service",
+   "source_name": "apache_httpd_security",
+   "source_url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+   "severity": "",
+   "cvss_score": null,
+   "chunk_id": "httpd:CVE-2026-49975::apache_httpd_security::6d11c95b"
+  },
+  {
+   "cve_id": "CVE-2021-41773",
+   "title": "CVE-2021-41773",
+   "description": "A flaw was found in a change made to path normalization in Apache HTTP Server 2.4.49. An attacker could use a path traversal attack to map URLs to files outside the directories configured by Alias-like directives. If files outside of these directories are not protected by the usual default configuration \"require all denied\", these requests can succeed. If CGI scripts are also enabled for these aliased pathes, this could allow for remote code execution. This issue is known to be exploited in the wild. This issue only affects Apache 2.4.49 and not earlier versions. The fix in Apache HTTP Server 2.4.50 was found to be incomplete, see CVE-2021-42013.",
+   "source_name": "nvd",
+   "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2021-41773",
+   "severity": "CRITICAL",
+   "cvss_score": 9.8,
+   "chunk_id": "httpd:CVE-2021-41773::nvd::03960952"
+  },
+  {
+   "cve_id": "CVE-2021-30641",
+   "title": "CVE-2021-30641",
+   "description": "Apache HTTP Server versions 2.4.39 to 2.4.46 Unexpected matching behavior with 'MergeSlashes OFF'",
+   "source_name": "cve_program",
+   "source_url": "https://www.cve.org/CVERecord?id=CVE-2021-30641",
+   "severity": "",
+   "cvss_score": null,
+   "chunk_id": "httpd:CVE-2021-30641::cve_program::7da562cb"
+  },
+  {
+   "cve_id": "CVE-2010-0434",
+   "title": "Apache HTTP Server 2.2 vulnerabilities - The Apache HTTP Server Project",
+   "description": "Affects CVE-2010-0434 (low): Subrequest handling of request headers (mod_headers)",
+   "source_name": "apache_httpd_security",
+   "source_url": "https://httpd.apache.org/security/vulnerabilities_22.html",
+   "severity": "",
+   "cvss_score": null,
+   "chunk_id": "httpd:CVE-2010-0434::apache_httpd_security::512004ec"
+  },
+  {
+   "cve_id": "CVE-2020-13950",
+   "title": "CVE-2020-13950",
+   "description": "Apache HTTP Server versions 2.4.41 to 2.4.46 mod_proxy_http can be made to crash (NULL pointer dereference) with specially crafted requests using both Content-Length and Transfer-Encoding headers, leading to a Denial of Service",
+   "source_name": "cve_program",
+   "source_url": "https://www.cve.org/CVERecord?id=CVE-2020-13950",
+   "severity": "",
+   "cvss_score": null,
+   "chunk_id": "httpd:CVE-2020-13950::cve_program::600f5f27"
+  },
+  {
+   "cve_id": "CVE-2019-0197",
+   "title": "CVE-2019-0197",
+   "description": "A vulnerability was found in Apache HTTP Server 2.4.34 to 2.4.38. When HTTP/2 was enabled for a http: host or H2Upgrade was enabled for h2 on a https: host, an Upgrade request from http/1.1 to http/2 that was not the first request on a connection could lead to a misconfiguration and crash. Server that never enabled the h2 protocol or that only enabled it for https: and did not set \"H2Upgrade on\" are unaffected by this issue.",
+   "source_name": "nvd",
+   "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2019-0197",
+   "severity": "MEDIUM",
+   "cvss_score": 4.2,
+   "chunk_id": "httpd:CVE-2019-0197::nvd::8fd7f247"
+  },
+  {
+   "cve_id": "CVE-2024-27316",
+   "title": "Apache HTTP Server 2.4 vulnerabilities - The Apache HTTP Server Project",
+   "description": "Affects CVE-2024-27316 (moderate): Apache HTTP Server: HTTP/2 DoS by memory exhaustion on endless continuation frames",
+   "source_name": "apache_httpd_security",
+   "source_url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+   "severity": "",
+   "cvss_score": null,
+   "chunk_id": "httpd:CVE-2024-27316::apache_httpd_security::6d11c95b"
+  },
+  {
+   "cve_id": "CVE-2016-8740",
+   "title": "CVE-2016-8740",
+   "description": "The mod_http2 module in the Apache HTTP Server 2.4.17 through 2.4.23, when the Protocols configuration includes h2 or h2c, does not restrict request-header length, which allows remote attackers to cause a denial of service (memory consumption) via crafted CONTINUATION frames in an HTTP/2 request.",
+   "source_name": "cve_program",
+   "source_url": "https://www.cve.org/CVERecord?id=CVE-2016-8740",
+   "severity": "",
+   "cvss_score": null,
+   "chunk_id": "httpd:CVE-2016-8740::cve_program::0ab6eba9"
+  },
+  {
+   "cve_id": "CVE-2019-0215",
+   "title": "CVE-2019-0215",
+   "description": "In Apache HTTP Server 2.4 releases 2.4.37 and 2.4.38, a bug in mod_ssl when using per-location client certificate verification with TLSv1.3 allowed a client to bypass configured access control restrictions.",
+   "source_name": "cve_program",
+   "source_url": "https://www.cve.org/CVERecord?id=CVE-2019-0215",
+   "severity": "",
+   "cvss_score": null,
+   "chunk_id": "httpd:CVE-2019-0215::cve_program::db55e066"
+  },
+  {
+   "cve_id": "CVE-2018-1301",
+   "title": "CVE-2018-1301",
+   "description": "A specially crafted request could have crashed the Apache HTTP Server prior to version 2.4.30, due to an out of bound access after a size limit is reached by reading the HTTP header. This vulnerability is considered very hard if not impossible to trigger in non-debug mode (both log and build level), so it is classified as low risk for common server usage.",
+   "source_name": "nvd",
+   "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2018-1301",
+   "severity": "MEDIUM",
+   "cvss_score": 5.9,
+   "chunk_id": "httpd:CVE-2018-1301::nvd::aa11bb25"
+  },
+  {
+   "cve_id": "CVE-2018-17189",
+   "title": "Apache HTTP Server 2.4 vulnerabilities - The Apache HTTP Server Project",
+   "description": "Affects CVE-2018-17189 (low): DoS for HTTP/2 connections via slow request bodies",
+   "source_name": "apache_httpd_security",
+   "source_url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+   "severity": "",
+   "cvss_score": null,
+   "chunk_id": "httpd:CVE-2018-17189::apache_httpd_security::6d11c95b"
+  },
+  {
+   "cve_id": "CVE-2017-9798",
+   "title": "CVE-2017-9798",
+   "description": "Apache httpd allows remote attackers to read secret data from process memory if the Limit directive can be set in a user's .htaccess file, or if httpd.conf has certain misconfigurations, aka Optionsbleed. This affects the Apache HTTP Server through 2.2.34 and 2.4.x through 2.4.27. The attacker sends an unauthenticated OPTIONS HTTP request when attempting to read secret data. This is a use-after-free issue and thus secret data is not always sent, and the specific data depends on many factors including configuration. Exploitation with .htaccess can be blocked with a patch to the ap_limit_section function in server/core.c.",
+   "source_name": "cve_program",
+   "source_url": "https://www.cve.org/CVERecord?id=CVE-2017-9798",
+   "severity": "",
+   "cvss_score": null,
+   "chunk_id": "httpd:CVE-2017-9798::cve_program::a433822e"
+  },
+  {
+   "cve_id": "CVE-2025-66200",
+   "title": "CVE-2025-66200",
+   "description": "mod_userdir+suexec bypass via AllowOverride FileInfo vulnerability in Apache HTTP Server. Users with access to use the RequestHeader directive in htaccess can cause some CGI scripts to run under an unexpected userid.\n\nThis issue affects Apache HTTP Server: from 2.4.7 through 2.4.65.\n\nUsers are recommended to upgrade to version 2.4.66, which fixes the issue.",
+   "source_name": "cve_program",
+   "source_url": "https://www.cve.org/CVERecord?id=CVE-2025-66200",
+   "severity": "",
+   "cvss_score": null,
+   "chunk_id": "httpd:CVE-2025-66200::cve_program::27b8138f"
+  },
+  {
+   "cve_id": "CVE-2026-24072",
+   "title": "CVE-2026-24072",
+   "description": "An escalation of privilege bug in various modules in Apache HTTP 2.4.66 and earlier allows local .htaccess authors to read files with the privileges of the httpd user.\n\nUsers are recommended to upgrade to version 2.4.67, which fixes this issue.",
+   "source_name": "nvd",
+   "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2026-24072",
+   "severity": "HIGH",
+   "cvss_score": 8.8,
+   "chunk_id": "httpd:CVE-2026-24072::nvd::b7294a27"
+  },
+  {
+   "cve_id": "CVE-2017-9789",
+   "title": "CVE-2017-9789",
+   "description": "When under stress, closing many connections, the HTTP/2 handling code in Apache httpd 2.4.26 would sometimes access memory after it has been freed, resulting in potentially erratic behaviour.",
+   "source_name": "cve_program",
+   "source_url": "https://www.cve.org/CVERecord?id=CVE-2017-9789",
+   "severity": "",
+   "cvss_score": null,
+   "chunk_id": "httpd:CVE-2017-9789::cve_program::5133aa88"
+  },
+  {
+   "cve_id": "CVE-2024-39884",
+   "title": "CVE-2024-39884",
+   "description": "A regression in the core of Apache HTTP Server 2.4.60 ignores some use of the legacy content-type based configuration of handlers.   \"AddType\" and similar configuration, under some circumstances where files are requested indirectly, result in source code disclosure of local content. For example, PHP scripts may be served instead of interpreted.\n\nUsers are recommended to upgrade to version 2.4.61, which fixes this issue.",
+   "source_name": "cve_program",
+   "source_url": "https://www.cve.org/CVERecord?id=CVE-2024-39884",
+   "severity": "",
+   "cvss_score": null,
+   "chunk_id": "httpd:CVE-2024-39884::cve_program::832eab4e"
+  },
+  {
+   "cve_id": "CVE-2024-38474",
+   "title": "Apache HTTP Server 2.4 vulnerabilities - The Apache HTTP Server Project",
+   "description": "Affects CVE-2024-38474 (important): Apache HTTP Server weakness with encoded question marks in backreferences",
+   "source_name": "apache_httpd_security",
+   "source_url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+   "severity": "",
+   "cvss_score": null,
+   "chunk_id": "httpd:CVE-2024-38474::apache_httpd_security::6d11c95b"
+  },
+  {
+   "cve_id": "CVE-2025-53020",
+   "title": "Apache HTTP Server 2.4 vulnerabilities - The Apache HTTP Server Project",
+   "description": "Affects CVE-2025-53020 (moderate): Apache HTTP Server: HTTP/2 DoS by Memory Increase",
+   "source_name": "apache_httpd_security",
+   "source_url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+   "severity": "",
+   "cvss_score": null,
+   "chunk_id": "httpd:CVE-2025-53020::apache_httpd_security::6d11c95b"
+  },
+  {
+   "cve_id": "CVE-2024-47252",
+   "title": "CVE-2024-47252",
+   "description": "Insufficient escaping of user-supplied data in mod_ssl in Apache HTTP Server 2.4.63 and earlier allows an untrusted SSL/TLS client to insert escape characters into log files in some configurations.\n\nIn a logging configuration where CustomLog is used with \"%{varname}x\" or \"%{varname}c\" to log variables provided by mod_ssl such as SSL_TLS_SNI, no escaping is performed by either mod_log_config or mod_ssl and unsanitized data provided by the client may appear in log files.",
+   "source_name": "cve_program",
+   "source_url": "https://www.cve.org/CVERecord?id=CVE-2024-47252",
+   "severity": "",
+   "cvss_score": null,
+   "chunk_id": "httpd:CVE-2024-47252::cve_program::d1401121"
+  },
+  {
+   "cve_id": "CVE-2019-0220",
+   "title": "CVE-2019-0220",
+   "description": "A vulnerability was found in Apache HTTP Server 2.4.0 to 2.4.38. When the path component of a request URL contains multiple consecutive slashes ('/'), directives such as LocationMatch and RewriteRule must account for duplicates in regular expressions while other aspects of the servers processing will implicitly collapse them.",
+   "source_name": "nvd",
+   "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2019-0220",
+   "severity": "MEDIUM",
+   "cvss_score": 5.3,
+   "chunk_id": "httpd:CVE-2019-0220::nvd::dba627c9"
+  }
+ ],
+ "baseline": {
+  "mode": "baseline",
+  "round": 1,
+  "asset": {
+   "input_text": "Apache HTTP Server 2.4.49 on my server",
+   "product_key": "unknown",
+   "product": "unknown",
+   "version": null,
+   "package_version": null,
+   "distro": null,
+   "os_codename": null,
+   "confidence": 0.05
+  },
+  "search_query": "unknown",
+  "counts": {
+   "total": 30,
+   "findings": 30,
+   "ruled_out": 0,
+   "not_related": 0,
+   "confirmed": 0,
+   "unknown": 30
+  },
+  "findings": [
+   {
+    "rank": 1,
+    "cve": "CVE-2017-2599",
+    "decision": "unknown",
+    "applicability_label": "unknown",
+    "applicability_score": 0.2,
+    "risk_score": 5.4,
+    "score": 1.08,
+    "cvss": 5.4,
+    "severity": "MEDIUM",
+    "kev": false,
+    "version_applicability": "no_version",
+    "why": "نسخه کاربر مشخص نیست",
+    "sources": [
+     {
+      "source": "cve_program",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2017-2599",
+      "chunk_id": "jenkins:CVE-2017-2599::cve_program::97449fb3"
+     }
+    ]
+   },
+   {
+    "rank": 2,
+    "cve": "CVE-2017-2612",
+    "decision": "unknown",
+    "applicability_label": "unknown",
+    "applicability_score": 0.2,
+    "risk_score": 5.4,
+    "score": 1.08,
+    "cvss": 5.4,
+    "severity": "MEDIUM",
+    "kev": false,
+    "version_applicability": "no_version",
+    "why": "نسخه کاربر مشخص نیست",
+    "sources": [
+     {
+      "source": "cve_program",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2017-2612",
+      "chunk_id": "jenkins:CVE-2017-2612::cve_program::38b8601f"
+     }
+    ]
+   },
+   {
+    "rank": 3,
+    "cve": "CVE-2017-2613",
+    "decision": "unknown",
+    "applicability_label": "unknown",
+    "applicability_score": 0.2,
+    "risk_score": 5.4,
+    "score": 1.08,
+    "cvss": 5.4,
+    "severity": "MEDIUM",
+    "kev": false,
+    "version_applicability": "no_version",
+    "why": "نسخه کاربر مشخص نیست",
+    "sources": [
+     {
+      "source": "cve_program",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2017-2613",
+      "chunk_id": "jenkins:CVE-2017-2613::cve_program::982340f8"
+     }
+    ]
+   },
+   {
+    "rank": 4,
+    "cve": "CVE-2013-0422",
+    "decision": "unknown",
+    "applicability_label": "unknown",
+    "applicability_score": 0.2,
+    "risk_score": 5.0,
+    "score": 1.0,
+    "cvss": null,
+    "severity": "",
+    "kev": true,
+    "version_applicability": "no_version",
+    "why": "نسخه کاربر مشخص نیست",
+    "sources": [
+     {
+      "source": "cisa_kev",
+      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+      "chunk_id": "unmapped:CVE-2013-0422::cisa_kev::7947132c"
+     }
+    ]
+   },
+   {
+    "rank": 5,
+    "cve": "CVE-2025-5086",
+    "decision": "unknown",
+    "applicability_label": "unknown",
+    "applicability_score": 0.2,
+    "risk_score": 5.0,
+    "score": 1.0,
+    "cvss": null,
+    "severity": "",
+    "kev": true,
+    "version_applicability": "no_version",
+    "why": "نسخه کاربر مشخص نیست",
+    "sources": [
+     {
+      "source": "cisa_kev",
+      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+      "chunk_id": "unmapped:CVE-2025-5086::cisa_kev::7947132c"
+     }
+    ]
+   },
+   {
+    "rank": 6,
+    "cve": "CVE-2010-0188",
+    "decision": "unknown",
+    "applicability_label": "unknown",
+    "applicability_score": 0.2,
+    "risk_score": 5.0,
+    "score": 1.0,
+    "cvss": null,
+    "severity": "",
+    "kev": false,
+    "version_applicability": "no_version",
+    "why": "نسخه کاربر مشخص نیست",
+    "sources": [
+     {
+      "source": "cve_program",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2010-0188",
+      "chunk_id": "unmapped:CVE-2010-0188::cve_program::eaa6a038"
+     }
+    ]
+   },
+   {
+    "rank": 7,
+    "cve": "CVE-2011-3125",
+    "decision": "unknown",
+    "applicability_label": "unknown",
+    "applicability_score": 0.2,
+    "risk_score": 5.0,
+    "score": 1.0,
+    "cvss": null,
+    "severity": "",
+    "kev": false,
+    "version_applicability": "no_version",
+    "why": "نسخه کاربر مشخص نیست",
+    "sources": [
+     {
+      "source": "cve_program",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2011-3125",
+      "chunk_id": "wordpress:CVE-2011-3125::cve_program::a9c12b3a"
+     }
+    ]
+   },
+   {
+    "rank": 8,
+    "cve": "CVE-2011-3544",
+    "decision": "unknown",
+    "applicability_label": "unknown",
+    "applicability_score": 0.2,
+    "risk_score": 5.0,
+    "score": 1.0,
+    "cvss": null,
+    "severity": "",
+    "kev": false,
+    "version_applicability": "no_version",
+    "why": "نسخه کاربر مشخص نیست",
+    "sources": [
+     {
+      "source": "cve_program",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2011-3544",
+      "chunk_id": "unmapped:CVE-2011-3544::cve_program::c17b67d4"
+     }
+    ]
+   },
+   {
+    "rank": 9,
+    "cve": "CVE-2012-1710",
+    "decision": "unknown",
+    "applicability_label": "unknown",
+    "applicability_score": 0.2,
+    "risk_score": 5.0,
+    "score": 1.0,
+    "cvss": null,
+    "severity": "",
+    "kev": false,
+    "version_applicability": "no_version",
+    "why": "نسخه کاربر مشخص نیست",
+    "sources": [
+     {
+      "source": "cve_program",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2012-1710",
+      "chunk_id": "unmapped:CVE-2012-1710::cve_program::955bde22"
+     }
+    ]
+   },
+   {
+    "rank": 10,
+    "cve": "CVE-2012-1723",
+    "decision": "unknown",
+    "applicability_label": "unknown",
+    "applicability_score": 0.2,
+    "risk_score": 5.0,
+    "score": 1.0,
+    "cvss": null,
+    "severity": "",
+    "kev": false,
+    "version_applicability": "no_version",
+    "why": "نسخه کاربر مشخص نیست",
+    "sources": [
+     {
+      "source": "cve_program",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2012-1723",
+      "chunk_id": "unmapped:CVE-2012-1723::cve_program::d85d509a"
+     }
+    ]
+   },
+   {
+    "rank": 11,
+    "cve": "CVE-2013-0431",
+    "decision": "unknown",
+    "applicability_label": "unknown",
+    "applicability_score": 0.2,
+    "risk_score": 5.0,
+    "score": 1.0,
+    "cvss": null,
+    "severity": "",
+    "kev": false,
+    "version_applicability": "no_version",
+    "why": "نسخه کاربر مشخص نیست",
+    "sources": [
+     {
+      "source": "cve_program",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2013-0431",
+      "chunk_id": "unmapped:CVE-2013-0431::cve_program::30d6a4d5"
+     }
+    ]
+   },
+   {
+    "rank": 12,
+    "cve": "CVE-2013-2465",
+    "decision": "unknown",
+    "applicability_label": "unknown",
+    "applicability_score": 0.2,
+    "risk_score": 5.0,
+    "score": 1.0,
+    "cvss": null,
+    "severity": "",
+    "kev": false,
+    "version_applicability": "no_version",
+    "why": "نسخه کاربر مشخص نیست",
+    "sources": [
+     {
+      "source": "cve_program",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2013-2465",
+      "chunk_id": "unmapped:CVE-2013-2465::cve_program::0f314173"
+     }
+    ]
+   },
+   {
+    "rank": 13,
+    "cve": "CVE-2015-0311",
+    "decision": "unknown",
+    "applicability_label": "unknown",
+    "applicability_score": 0.2,
+    "risk_score": 5.0,
+    "score": 1.0,
+    "cvss": null,
+    "severity": "",
+    "kev": false,
+    "version_applicability": "no_version",
+    "why": "نسخه کاربر مشخص نیست",
+    "sources": [
+     {
+      "source": "cve_program",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2015-0311",
+      "chunk_id": "unmapped:CVE-2015-0311::cve_program::30969875"
+     }
+    ]
+   },
+   {
+    "rank": 14,
+    "cve": "CVE-2015-2590",
+    "decision": "unknown",
+    "applicability_label": "unknown",
+    "applicability_score": 0.2,
+    "risk_score": 5.0,
+    "score": 1.0,
+    "cvss": null,
+    "severity": "",
+    "kev": false,
+    "version_applicability": "no_version",
+    "why": "نسخه کاربر مشخص نیست",
+    "sources": [
+     {
+      "source": "cve_program",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2015-2590",
+      "chunk_id": "unmapped:CVE-2015-2590::cve_program::9c919ca6"
+     }
+    ]
+   },
+   {
+    "rank": 15,
+    "cve": "CVE-2015-4902",
+    "decision": "unknown",
+    "applicability_label": "unknown",
+    "applicability_score": 0.2,
+    "risk_score": 5.0,
+    "score": 1.0,
+    "cvss": null,
+    "severity": "",
+    "kev": false,
+    "version_applicability": "no_version",
+    "why": "نسخه کاربر مشخص نیست",
+    "sources": [
+     {
+      "source": "cve_program",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2015-4902",
+      "chunk_id": "unmapped:CVE-2015-4902::cve_program::ba75f9a1"
+     }
+    ]
+   },
+   {
+    "rank": 16,
+    "cve": "CVE-2016-4171",
+    "decision": "unknown",
+    "applicability_label": "unknown",
+    "applicability_score": 0.2,
+    "risk_score": 5.0,
+    "score": 1.0,
+    "cvss": null,
+    "severity": "",
+    "kev": false,
+    "version_applicability": "no_version",
+    "why": "نسخه کاربر مشخص نیست",
+    "sources": [
+     {
+      "source": "cve_program",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2016-4171",
+      "chunk_id": "unmapped:CVE-2016-4171::cve_program::49bd8117"
+     }
+    ]
+   },
+   {
+    "rank": 17,
+    "cve": "CVE-2018-0296",
+    "decision": "unknown",
+    "applicability_label": "unknown",
+    "applicability_score": 0.2,
+    "risk_score": 5.0,
+    "score": 1.0,
+    "cvss": null,
+    "severity": "",
+    "kev": false,
+    "version_applicability": "no_version",
+    "why": "نسخه کاربر مشخص نیست",
+    "sources": [
+     {
+      "source": "cve_program",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2018-0296",
+      "chunk_id": "unmapped:CVE-2018-0296::cve_program::29e60b11"
+     }
+    ]
+   },
+   {
+    "rank": 18,
+    "cve": "CVE-2022-2628",
+    "decision": "unknown",
+    "applicability_label": "unknown",
+    "applicability_score": 0.2,
+    "risk_score": 5.0,
+    "score": 1.0,
+    "cvss": null,
+    "severity": "",
+    "kev": false,
+    "version_applicability": "no_version",
+    "why": "نسخه کاربر مشخص نیست",
+    "sources": [
+     {
+      "source": "cve_program",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2022-2628",
+      "chunk_id": "wordpress:CVE-2022-2628::cve_program::1a087f67"
+     }
+    ]
+   },
+   {
+    "rank": 19,
+    "cve": "CVE-2022-2763",
+    "decision": "unknown",
+    "applicability_label": "unknown",
+    "applicability_score": 0.2,
+    "risk_score": 5.0,
+    "score": 1.0,
+    "cvss": null,
+    "severity": "",
+    "kev": false,
+    "version_applicability": "no_version",
+    "why": "نسخه کاربر مشخص نیست",
+    "sources": [
+     {
+      "source": "cve_program",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2022-2763",
+      "chunk_id": "wordpress:CVE-2022-2763::cve_program::7a7aab6a"
+     }
+    ]
+   },
+   {
+    "rank": 20,
+    "cve": "CVE-2022-2839",
+    "decision": "unknown",
+    "applicability_label": "unknown",
+    "applicability_score": 0.2,
+    "risk_score": 5.0,
+    "score": 1.0,
+    "cvss": null,
+    "severity": "",
+    "kev": false,
+    "version_applicability": "no_version",
+    "why": "نسخه کاربر مشخص نیست",
+    "sources": [
+     {
+      "source": "cve_program",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2022-2839",
+      "chunk_id": "wordpress:CVE-2022-2839::cve_program::efc6e20e"
+     }
+    ]
+   },
+   {
+    "rank": 21,
+    "cve": "CVE-2022-3124",
+    "decision": "unknown",
+    "applicability_label": "unknown",
+    "applicability_score": 0.2,
+    "risk_score": 5.0,
+    "score": 1.0,
+    "cvss": null,
+    "severity": "",
+    "kev": false,
+    "version_applicability": "no_version",
+    "why": "نسخه کاربر مشخص نیست",
+    "sources": [
+     {
+      "source": "cve_program",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2022-3124",
+      "chunk_id": "wordpress:CVE-2022-3124::cve_program::2f768828"
+     }
+    ]
+   },
+   {
+    "rank": 22,
+    "cve": "CVE-2022-3125",
+    "decision": "unknown",
+    "applicability_label": "unknown",
+    "applicability_score": 0.2,
+    "risk_score": 5.0,
+    "score": 1.0,
+    "cvss": null,
+    "severity": "",
+    "kev": false,
+    "version_applicability": "no_version",
+    "why": "نسخه کاربر مشخص نیست",
+    "sources": [
+     {
+      "source": "cve_program",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2022-3125",
+      "chunk_id": "wordpress:CVE-2022-3125::cve_program::361cc28c"
+     }
+    ]
+   },
+   {
+    "rank": 23,
+    "cve": "CVE-2022-3128",
+    "decision": "unknown",
+    "applicability_label": "unknown",
+    "applicability_score": 0.2,
+    "risk_score": 5.0,
+    "score": 1.0,
+    "cvss": null,
+    "severity": "",
+    "kev": false,
+    "version_applicability": "no_version",
+    "why": "نسخه کاربر مشخص نیست",
+    "sources": [
+     {
+      "source": "cve_program",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2022-3128",
+      "chunk_id": "wordpress:CVE-2022-3128::cve_program::d79f0f58"
+     }
+    ]
+   },
+   {
+    "rank": 24,
+    "cve": "CVE-2022-3132",
+    "decision": "unknown",
+    "applicability_label": "unknown",
+    "applicability_score": 0.2,
+    "risk_score": 5.0,
+    "score": 1.0,
+    "cvss": null,
+    "severity": "",
+    "kev": false,
+    "version_applicability": "no_version",
+    "why": "نسخه کاربر مشخص نیست",
+    "sources": [
+     {
+      "source": "cve_program",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2022-3132",
+      "chunk_id": "wordpress:CVE-2022-3132::cve_program::77795d94"
+     }
+    ]
+   },
+   {
+    "rank": 25,
+    "cve": "CVE-2026-124317",
+    "decision": "unknown",
+    "applicability_label": "unknown",
+    "applicability_score": 0.2,
+    "risk_score": 5.0,
+    "score": 1.0,
+    "cvss": null,
+    "severity": "",
+    "kev": false,
+    "version_applicability": "no_version",
+    "why": "نسخه کاربر مشخص نیست",
+    "sources": [
+     {
+      "source": "ubuntu_tracker",
+      "url": "https://ubuntu.com/security/CVE-2026-124317",
+      "chunk_id": "httpd:CVE-2026-124317::ubuntu_tracker::026a1324"
+     }
+    ]
+   },
+   {
+    "rank": 26,
+    "cve": "CVE-2017-2598",
+    "decision": "unknown",
+    "applicability_label": "unknown",
+    "applicability_score": 0.2,
+    "risk_score": 4.3,
+    "score": 0.86,
+    "cvss": 4.3,
+    "severity": "MEDIUM",
+    "kev": false,
+    "version_applicability": "no_version",
+    "why": "نسخه کاربر مشخص نیست",
+    "sources": [
+     {
+      "source": "cve_program",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2017-2598",
+      "chunk_id": "jenkins:CVE-2017-2598::cve_program::f43842fc"
+     }
+    ]
+   },
+   {
+    "rank": 27,
+    "cve": "CVE-2017-2600",
+    "decision": "unknown",
+    "applicability_label": "unknown",
+    "applicability_score": 0.2,
+    "risk_score": 4.3,
+    "score": 0.86,
+    "cvss": 4.3,
+    "severity": "MEDIUM",
+    "kev": false,
+    "version_applicability": "no_version",
+    "why": "نسخه کاربر مشخص نیست",
+    "sources": [
+     {
+      "source": "cve_program",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2017-2600",
+      "chunk_id": "jenkins:CVE-2017-2600::cve_program::bd722546"
+     }
+    ]
+   },
+   {
+    "rank": 28,
+    "cve": "CVE-2017-2604",
+    "decision": "unknown",
+    "applicability_label": "unknown",
+    "applicability_score": 0.2,
+    "risk_score": 4.3,
+    "score": 0.86,
+    "cvss": 4.3,
+    "severity": "MEDIUM",
+    "kev": false,
+    "version_applicability": "no_version",
+    "why": "نسخه کاربر مشخص نیست",
+    "sources": [
+     {
+      "source": "cve_program",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2017-2604",
+      "chunk_id": "jenkins:CVE-2017-2604::cve_program::39a2ed2b"
+     }
+    ]
+   },
+   {
+    "rank": 29,
+    "cve": "CVE-2017-2602",
+    "decision": "unknown",
+    "applicability_label": "unknown",
+    "applicability_score": 0.2,
+    "risk_score": 3.1,
+    "score": 0.62,
+    "cvss": 3.1,
+    "severity": "LOW",
+    "kev": false,
+    "version_applicability": "no_version",
+    "why": "نسخه کاربر مشخص نیست",
+    "sources": [
+     {
+      "source": "cve_program",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2017-2602",
+      "chunk_id": "jenkins:CVE-2017-2602::cve_program::4715693c"
+     }
+    ]
+   },
+   {
+    "rank": 30,
+    "cve": "CVE-2017-2603",
+    "decision": "unknown",
+    "applicability_label": "unknown",
+    "applicability_score": 0.2,
+    "risk_score": 2.6,
+    "score": 0.52,
+    "cvss": 2.6,
+    "severity": "LOW",
+    "kev": false,
+    "version_applicability": "no_version",
+    "why": "نسخه کاربر مشخص نیست",
+    "sources": [
+     {
+      "source": "cve_program",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2017-2603",
+      "chunk_id": "jenkins:CVE-2017-2603::cve_program::d242facd"
+     }
+    ]
+   }
+  ],
+  "ruled_out": [],
+  "usage": {
+   "tool_calls": 1,
+   "seconds": 2.6
+  }
+ },
+ "answer": "بر اساس نسخه اعلام‌شده Apache HTTP Server 2.4.49، این نسخه در بازه آسیب‌پذیر چند CVE قرار دارد و باید فوراً به نسخه وصله‌شده (حداقل 2.4.50 و ترجیحاً جدیدتر) ارتقا یابد. یافته‌های تأییدشده: CVE-2021-41773 و CVE-2021-42013 (هر دو با احتمال بالا؛ بهره‌برداری وابسته به پیکربندی Alias/Require و در صورت RCE فعال بودن CGI است)، CVE-2021-41524 (با احتمال بالا؛ وابسته به فعال بودن mod_http2)، CVE-2026-24072 (با احتمال متوسط؛ وابسته به امکان نوشتن .htaccess توسط کاربر محلی) و CVE-2024-38474 (با احتمال متوسط؛ وابسته به پیکربندی Alias/Proxy/backreference). موارد نامشخص: CVE-2023-38709، CVE-2026-48913، CVE-2026-49975، CVE-2024-27316، CVE-2018-17189 و CVE-2025-53020 که برای تعیین وضعیت آن‌ها باید نسخه دقیق بسته/ساخت و فعال بودن mod_http2 بررسی شود. موارد ردشده (خارج از بازه نسخه): CVE-2021-33193، CVE-2024-38476، CVE-2021-39275، CVE-2020-11993، CVE-2021-36160، CVE-2021-30641، CVE-2020-13950، CVE-2019-0197، CVE-2016-8740، CVE-2019-0215، CVE-2018-1301، CVE-2017-9798، CVE-2025-66200، CVE-2017-9789، CVE-2024-39884، CVE-2024-47252 و CVE-2019-0220. موارد نامرتبط (شاخه 2.2): CVE-2014-0226 و CVE-2010-0434. نکته مهم: تأیید CVE به معنای اثبات بهره‌برداری نیست و برخی CVEها به پیش‌نیازهای پیکربندی وابسته‌اند. برای مشخص شدن CVEهای نامشخص و پیش‌نیازهای پیکربندی، بررسی‌های غیرمخرب زیر را انجام دهید.",
+ "contradictions": [],
+ "changes": [],
+ "notes": [
+  "تأیید CVE به معنای اثبات بهره‌برداری یا آسیب‌پذیری قطعی در سرور شما نیست؛ برخی CVEها به پیش‌نیازهای پیکربندی وابسته‌اند.",
+  "برای CVE-2025-66200 و CVE-2024-47252، متن توضیح بازه گسترده‌تری را ذکر کرده اما مقایسه قطعی رکورد خارج از بازه است؛ این تناقض منبعی در تصمیمات ثبت شده و در این پاسخ بدون تغییر حفظ شده است.",
+  "توصیه کلی: ارتقای فوری httpd از 2.4.49 به نسخه وصله‌شده (حداقل 2.4.50 و ترجیحاً جدیدتر) و سپس اجرای بررسی‌های خواندنی پیشنهادی."
+ ],
+ "next_checks": [
+  {
+   "cve": "CVE-2021-41524, CVE-2026-48913, CVE-2026-49975, CVE-2024-27316, CVE-2018-17189, CVE-2025-53020",
+   "action": "روی سرور، خروجی دستور خواندنی `httpd -M | grep -i http2` (یا `apache2ctl -M | grep -i http2`) را بررسی کنید و در فایل‌های پیکربندی httpd (مثلاً httpd.conf و include ها) خط `LoadModule http2_module` و دستور `Protocols h2` را جستجو کنید.",
+   "expect_if_true": "اگر ماژول http2_module بارگذاری شده و Protocols شامل h2 باشد، پیش‌نیاز فعال بودن HTTP/2 محقق است و CVEهای وابسته به mod_http2 باید جدی‌تر بررسی شوند.",
+   "expect_if_false": "اگر ماژول http2_module بارگذاری نشده یا Protocols شامل h2 نباشد، پیش‌نیاز فعال بودن HTTP/2 رد می‌شود و CVEهای وابسته به آن قابل رد شدن هستند."
+  },
+  {
+   "cve": "CVE-2021-41773, CVE-2021-42013, CVE-2024-38474",
+   "action": "روی سرور، فایل‌های پیکربندی httpd (مثلاً `/etc/httpd/conf/httpd.conf` و `/etc/httpd/conf.d/` یا مسیر پیکربندی سرور) را با دستور خواندنی `grep -RniE 'Alias|ScriptAlias|ProxyPass|RewriteRule|Require all denied' /etc/httpd/` بررسی کنید.",
+   "expect_if_true": "اگر دستورات Alias/ScriptAlias/ProxyPass/RewriteRule وجود داشته باشند و Require all denied روی مسیرهای خارج از دایرکتوری‌های مجاز اعمال نشده باشد، پیش‌نیازهای پیکربندی CVE-2021-41773 و CVE-2021-42013 محقق است و CVE-2024-38474 نیز مرتبط می‌شود.",
+   "expect_if_false": "اگر هیچ Alias/ScriptAlias/ProxyPass/RewriteRule مرتبطی وجود نداشته باشد یا Require all denied به‌درستی اعمال شده باشد، پیش‌نیازهای پیکربندی این CVEها رد می‌شود."
+  },
+  {
+   "cve": "CVE-2021-41773, CVE-2021-42013",
+   "action": "روی سرور، فعال بودن CGI را با دستور خواندنی `grep -RniE 'ScriptAlias|AddHandler cgi-script|Options.*ExecCGI|LoadModule cgi_module' /etc/httpd/` بررسی کنید.",
+   "expect_if_true": "اگر CGI روی مسیرهای alias شده فعال باشد، امکان RCE برای CVE-2021-41773 و CVE-2021-42013 محقق است.",
+   "expect_if_false": "اگر CGI روی مسیرهای alias شده فعال نباشد، امکان RCE رد می‌شود (هرچند خواندن فایل ممکن است همچنان ممکن باشد)."
+  },
+  {
+   "cve": "CVE-2026-24072",
+   "action": "روی سرور، پیکربندی AllowOverride را در بخش‌های Directory مربوط به دایرکتوری‌های سرویس‌شده با دستور خواندنی `grep -Rni 'AllowOverride' /etc/httpd/` بررسی کنید.",
+   "expect_if_true": "اگر AllowOverride مقدار AuthConfig/FileInfo/All یا مشابه داشته باشد، امکان نوشتن .htaccess توسط کاربر محلی محقق است و پیش‌نیاز CVE-2026-24072 برقرار می‌شود.",
+   "expect_if_false": "اگر AllowOverride None باشد، پیش‌نیاز امکان نوشتن .htaccess رد می‌شود و CVE-2026-24072 قابل رد شدن است."
+  },
+  {
+   "cve": "CVE-2023-38709, CVE-2026-48913, CVE-2026-49975",
+   "action": "روی سرور، نسخه دقیق بسته/ساخت httpd نصب‌شده را با دستور خواندنی `httpd -v` (یا `apache2 -v`) و در صورت وجود بسته توزیع، با `dpkg -l apache2` یا `rpm -q httpd` بررسی کنید.",
+   "expect_if_true": "اگر نسخه دقیق بسته/ساخت با بازه آسیب‌پذیر این CVEها مطابقت داشته باشد، وضعیت آن‌ها از نامشخص به تأییدشده تغییر می‌کند.",
+   "expect_if_false": "اگر نسخه دقیق بسته/ساخت خارج از بازه آسیب‌پذیر باشد، وضعیت آن‌ها از نامشخص به ردشده تغییر می‌کند."
+  },
+  {
+   "cve": "CVE-2021-41524",
+   "action": "بررسی فعال بودن mod_http2 و پیکربندی HTTP/2 (مثلاً grep -i http2 در فایل‌های پیکربندی httpd و بررسی خروجی httpd -M | grep http2)",
+   "expect_if_true": "ماژول http2 در فهرست ماژول‌های بارگذاری‌شده دیده می‌شود و/یا Protocols شامل h2 است",
+   "expect_if_false": "ماژول http2 بارگذاری نشده یا Protocols فقط http/1.1 است"
+  },
+  {
+   "cve": "CVE-2021-41773",
+   "action": "بررسی پیکربندی Alias و Require در فایل‌های httpd.conf و include ها (مثلاً grep -RniE 'Alias|Require all denied|ScriptAlias' /etc/httpd/ یا مسیر پیکربندی سرور)",
+   "expect_if_true": "خطوط Alias/ScriptAlias به مسیرهایی خارج از DocumentRoot دیده می‌شود و در بلوک‌های مربوطه «Require all denied» وجود ندارد",
+   "expect_if_false": "هیچ Alias-like directive وجود ندارد یا همه بلوک‌های مربوطه «Require all denied» دارند"
+  },
+  {
+   "cve": "CVE-2021-41773",
+   "action": "بررسی فعال بودن CGI (مثلاً grep -RniE 'ScriptAlias|AddHandler cgi-script|Options.*ExecCGI' در پیکربندی httpd)",
+   "expect_if_true": "خطوطی مانند ScriptAlias یا AddHandler cgi-script یا Options ... ExecCGI دیده می‌شود",
+   "expect_if_false": "هیچ خطی مربوط به CGI در پیکربندی وجود ندارد"
+  },
+  {
+   "cve": "CVE-2021-42013",
+   "action": "بررسی پیکربندی Alias/ScriptAlias و دستورهای Require در فایل‌های پیکربندی httpd (خواندن فایل‌های conf و conf.d/extra)",
+   "expect_if_true": "بلوک‌های Alias یا ScriptAlias وجود دارند و برای مسیرهای مربوطه Require all denied اعمال نشده است",
+   "expect_if_false": "هیچ Alias/ScriptAlias تعریف نشده یا همه مسیرها با Require all denied محافظت شده‌اند"
+  },
+  {
+   "cve": "CVE-2021-42013",
+   "action": "بررسی فعال بودن CGI (مثلاً وجود LoadModule cgi_module و ScriptAlias در پیکربندی)",
+   "expect_if_true": "ماژول CGI بارگذاری شده و ScriptAlias فعال است",
+   "expect_if_false": "ماژول CGI بارگذاری نشده یا ScriptAlias تعریف نشده است"
+  },
+  {
+   "cve": "CVE-2024-38474",
+   "action": "بررسی وجود دستورات Alias، ScriptAlias، ProxyPass یا RewriteRule در پیکربندی httpd (جستجو در httpd.conf و فایل‌های include)",
+   "expect_if_true": "خطوط فعال Alias/ProxyPass/RewriteRule دیده می‌شود",
+   "expect_if_false": "هیچ‌کدام از این دستورات فعال نیست"
+  },
+  {
+   "cve": "CVE-2026-24072",
+   "action": "بررسی پیکربندی AllowOverride در بخش‌های Directory مربوط به دایرکتوری‌های سرویس‌شده (جستجوی AllowOverride در httpd.conf و فایل‌های include)",
+   "expect_if_true": "AllowOverride با مقداری غیر از None (مثلاً All یا FileInfo) دیده می‌شود که اجازه استفاده از .htaccess را می‌دهد",
+   "expect_if_false": "AllowOverride None است یا هیچ .htaccess مجاز نیست"
+  }
+ ],
+ "status": "in_progress",
+ "stop_reason": "پیش‌نیازهای پیکربندی (فعال بودن mod_http2، AllowOverride، Alias/Proxy/Require، CGI) و بازه نسخه‌ای چند CVE نامشخص باقی مانده‌اند و با بررسی‌های خواندنی پیشنهادی قابل کاهش هستند؛ بنابراین تحلیل هنوز کامل نیست.",
+ "counts": {
+  "not_related": 2,
+  "confirmed": 5,
+  "ruled_out": 17,
+  "unknown": 6
+ },
+ "results": [
+  {
+   "cve_id": "CVE-2021-41524",
+   "decision": "confirmed",
+   "decision_label": "تأیید شده",
+   "applicability": "high",
+   "reason": "نسخه کاربر 2.4.49 دقیقاً در بازه آسیب‌پذیر 2.4.49 (in_range) قرار دارد و آسیب‌پذیری در 2.4.49 معرفی شده است.",
+   "ruled_out_reason_key": null,
+   "preconditions": [
+    {
+     "text": "نسخه Apache HTTP Server برابر 2.4.49 باشد",
+     "status": "satisfied",
+     "evidence": [
+      "پیام کاربر: Apache HTTP Server 2.4.49",
+      "نشانه مقایسه قطعی: in_range"
+     ]
+    },
+    {
+     "text": "ماژول HTTP/2 (mod_http2) فعال باشد و درخواست HTTP/2 پردازش شود",
+     "status": "unknown",
+     "evidence": [
+      "رکورد: null pointer dereference during HTTP/2 request processing"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "بررسی فعال بودن mod_http2 و پیکربندی HTTP/2 (مثلاً grep -i http2 در فایل‌های پیکربندی httpd و بررسی خروجی httpd -M | grep http2)",
+     "expect_if_true": "ماژول http2 در فهرست ماژول‌های بارگذاری‌شده دیده می‌شود و/یا Protocols شامل h2 است",
+     "expect_if_false": "ماژول http2 بارگذاری نشده یا Protocols فقط http/1.1 است",
+     "destructive": false
+    }
+   ],
+   "version_hint": "in_range"
+  },
+  {
+   "cve_id": "CVE-2021-41773",
+   "decision": "confirmed",
+   "decision_label": "تأیید شده",
+   "applicability": "high",
+   "reason": "نسخه کاربر 2.4.49 دقیقاً در بازه آسیب‌پذیر 2.4.49 (in_range) قرار دارد و رکورد صریحاً می‌گوید فقط 2.4.49 را تحت تأثیر قرار می‌دهد. با این حال بهره‌برداری نیازمند پیش‌نیازهای پیکربندی (Alias و نبود Require all denied و در صورت RCE فعال بودن CGI) است که وضعیت آن‌ها نامشخص است.",
+   "ruled_out_reason_key": null,
+   "preconditions": [
+    {
+     "text": "وجود دستورالعمل‌های Alias-like که مسیرهایی خارج از دایرکتوری‌های مجاز را نگاشت می‌کنند",
+     "status": "unknown",
+     "evidence": [
+      "توضیح رکورد: map URLs to files outside the directories configured by Alias-like directives"
+     ]
+    },
+    {
+     "text": "عدم اعمال پیکربندی پیش‌فرض «require all denied» روی فایل‌های خارج از دایرکتوری‌های Alias",
+     "status": "unknown",
+     "evidence": [
+      "توضیح رکورد: If files outside of these directories are not protected by the usual default configuration \"require all denied\""
+     ]
+    },
+    {
+     "text": "فعال بودن CGI scripts روی مسیرهای alias شده (برای امکان RCE)",
+     "status": "unknown",
+     "evidence": [
+      "توضیح رکورد: If CGI scripts are also enabled for these aliased pathes, this could allow for remote code execution"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "بررسی پیکربندی Alias و Require در فایل‌های httpd.conf و include ها (مثلاً grep -RniE 'Alias|Require all denied|ScriptAlias' /etc/httpd/ یا مسیر پیکربندی سرور)",
+     "expect_if_true": "خطوط Alias/ScriptAlias به مسیرهایی خارج از DocumentRoot دیده می‌شود و در بلوک‌های مربوطه «Require all denied» وجود ندارد",
+     "expect_if_false": "هیچ Alias-like directive وجود ندارد یا همه بلوک‌های مربوطه «Require all denied» دارند",
+     "destructive": false
+    },
+    {
+     "action": "بررسی فعال بودن CGI (مثلاً grep -RniE 'ScriptAlias|AddHandler cgi-script|Options.*ExecCGI' در پیکربندی httpd)",
+     "expect_if_true": "خطوطی مانند ScriptAlias یا AddHandler cgi-script یا Options ... ExecCGI دیده می‌شود",
+     "expect_if_false": "هیچ خطی مربوط به CGI در پیکربندی وجود ندارد",
+     "destructive": false
+    }
+   ],
+   "version_hint": "in_range"
+  },
+  {
+   "cve_id": "CVE-2021-42013",
+   "decision": "confirmed",
+   "decision_label": "تأیید شده",
+   "applicability": "high",
+   "reason": "نسخه کاربر 2.4.49 در بازه آسیب‌پذیر 2.4.49 (in_range) است و رکورد صریحاً می‌گوید فقط 2.4.49 و 2.4.50 را تحت تأثیر قرار می‌دهد.",
+   "ruled_out_reason_key": null,
+   "preconditions": [
+    {
+     "text": "نسخه Apache HTTP Server برابر 2.4.49 یا 2.4.50 باشد",
+     "status": "satisfied",
+     "evidence": [
+      "پیام کاربر: Apache HTTP Server 2.4.49",
+      "نشانه مقایسه قطعی: in_range"
+     ]
+    },
+    {
+     "text": "پیکربندی Alias-like وجود داشته باشد و فایل‌های خارج از دایرکتوری‌های مجاز با «require all denied» محافظت نشده باشند",
+     "status": "unknown",
+     "evidence": [
+      "رکورد: If files outside of these directories are not protected by the usual default configuration \"require all denied\", these requests can succeed"
+     ]
+    },
+    {
+     "text": "برای امکان اجرای کد از راه دور، CGI روی مسیرهای alias فعال باشد",
+     "status": "unknown",
+     "evidence": [
+      "رکورد: If CGI scripts are also enabled for these aliased pathes, this could allow for remote code execution"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "بررسی پیکربندی Alias/ScriptAlias و دستورهای Require در فایل‌های پیکربندی httpd (خواندن فایل‌های conf و conf.d/extra)",
+     "expect_if_true": "بلوک‌های Alias یا ScriptAlias وجود دارند و برای مسیرهای مربوطه Require all denied اعمال نشده است",
+     "expect_if_false": "هیچ Alias/ScriptAlias تعریف نشده یا همه مسیرها با Require all denied محافظت شده‌اند",
+     "destructive": false
+    },
+    {
+     "action": "بررسی فعال بودن CGI (مثلاً وجود LoadModule cgi_module و ScriptAlias در پیکربندی)",
+     "expect_if_true": "ماژول CGI بارگذاری شده و ScriptAlias فعال است",
+     "expect_if_false": "ماژول CGI بارگذاری نشده یا ScriptAlias تعریف نشده است",
+     "destructive": false
+    }
+   ],
+   "version_hint": "in_range"
+  },
+  {
+   "cve_id": "CVE-2024-38474",
+   "decision": "confirmed",
+   "decision_label": "تأیید شده",
+   "applicability": "medium",
+   "reason": "نسخه کاربر 2.4.49 در بازه آسیب‌پذیر (کمتر یا مساوی 2.4.59) قرار دارد (in_range)؛ بهره‌برداری معمولاً نیازمند پیکربندی خاص (Alias/Proxy/backreference) است.",
+   "ruled_out_reason_key": null,
+   "preconditions": [
+    {
+     "text": "نسخه httpd در بازه آسیب‌پذیر (تا 2.4.59) باشد",
+     "status": "satisfied",
+     "evidence": [
+      "نشانه مقایسه قطعی نسخه: in_range (نسخه کاربر: 2.4.49)",
+      "بازه آسیب‌پذیر: version_end 2.4.59 (شامل)"
+     ]
+    },
+    {
+     "text": "پیکربندی دارای Alias/Proxy یا قواعد backreference مرتبط باشد",
+     "status": "unknown",
+     "evidence": [
+      "توضیح رکورد: weakness with encoded question marks in backreferences"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "بررسی وجود دستورات Alias، ScriptAlias، ProxyPass یا RewriteRule در پیکربندی httpd (جستجو در httpd.conf و فایل‌های include)",
+     "expect_if_true": "خطوط فعال Alias/ProxyPass/RewriteRule دیده می‌شود",
+     "expect_if_false": "هیچ‌کدام از این دستورات فعال نیست",
+     "destructive": false
+    }
+   ],
+   "version_hint": "in_range"
+  },
+  {
+   "cve_id": "CVE-2026-24072",
+   "decision": "confirmed",
+   "decision_label": "تأیید شده",
+   "applicability": "medium",
+   "reason": "نسخه کاربر 2.4.49 در بازه آسیب‌پذیر (کمتر از 2.4.67) قرار دارد (in_range)؛ با این حال بهره‌برداری نیازمند امکان نوشتن .htaccess توسط کاربر محلی است.",
+   "ruled_out_reason_key": null,
+   "preconditions": [
+    {
+     "text": "نسخه httpd کمتر از 2.4.67 باشد",
+     "status": "satisfied",
+     "evidence": [
+      "نشانه مقایسه قطعی نسخه: in_range (نسخه کاربر: 2.4.49)",
+      "بازه آسیب‌پذیر: version_end 2.4.67 (غیرشامل)"
+     ]
+    },
+    {
+     "text": "امکان نوشتن .htaccess توسط کاربر محلی (local .htaccess authors) وجود داشته باشد",
+     "status": "unknown",
+     "evidence": [
+      "توضیح رکورد: allows local .htaccess authors to read files with the privileges of the httpd user"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "بررسی پیکربندی AllowOverride در بخش‌های Directory مربوط به دایرکتوری‌های سرویس‌شده (جستجوی AllowOverride در httpd.conf و فایل‌های include)",
+     "expect_if_true": "AllowOverride با مقداری غیر از None (مثلاً All یا FileInfo) دیده می‌شود که اجازه استفاده از .htaccess را می‌دهد",
+     "expect_if_false": "AllowOverride None است یا هیچ .htaccess مجاز نیست",
+     "destructive": false
+    }
+   ],
+   "version_hint": "in_range"
+  },
+  {
+   "cve_id": "CVE-2018-17189",
+   "decision": "unknown",
+   "decision_label": "نامشخص",
+   "applicability": "unknown",
+   "reason": "رکورد هیچ بازه نسخه‌ای برای محصول کاربر ندارد (no_range) و فقط به DoS روی اتصالات HTTP/2 اشاره می‌کند؛ فعال بودن mod_http2 و نسخه وصله‌شده مشخص نیست.",
+   "ruled_out_reason_key": null,
+   "preconditions": [
+    {
+     "text": "ماژول mod_http2 فعال و HTTP/2 در حال سرویس‌دهی باشد",
+     "status": "unknown",
+     "evidence": [
+      "توضیح رکورد: DoS for HTTP/2 connections via slow request bodies",
+      "پیام کاربر: Apache HTTP Server 2.4.49 on my server"
+     ]
+    },
+    {
+     "text": "نسخه 2.4.49 در بازه آسیب‌پذیر این CVE باشد",
+     "status": "unknown",
+     "evidence": [
+      "نشانه مقایسه قطعی نسخه: no_range",
+      "بازه‌های آسیب‌پذیر: []"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "بررسی فعال بودن ماژول HTTP/2 در پیکربندی httpd (مثلاً جستجوی LoadModule http2_module و Protocols h2 در httpd.conf و فایل‌های include)",
+     "expect_if_true": "خط LoadModule http2_module فعال و/یا Protocols شامل h2/h2c دیده می‌شود",
+     "expect_if_false": "هیچ خط فعالی برای http2_module یا Protocols h2 وجود ندارد",
+     "destructive": false
+    }
+   ],
+   "version_hint": "no_range"
+  },
+  {
+   "cve_id": "CVE-2023-38709",
+   "decision": "unknown",
+   "decision_label": "نامشخص",
+   "applicability": "unknown",
+   "reason": "رکورد هیچ بازه نسخه‌ای برای محصول کاربر ندارد (no_range) و فقط اشاره می‌کند وصله 2.4.59 کافی نبوده و 2.4.64 رفع می‌کند؛ با اطلاعات موجود نمی‌توان قطعی گفت 2.4.49 آسیب‌پذیر است یا نه.",
+   "ruled_out_reason_key": null,
+   "preconditions": [
+    {
+     "text": "نسخه در بازه آسیب‌پذیر این CVE باشد",
+     "status": "unknown",
+     "evidence": [
+      "نشانه مقایسه قطعی: no_range",
+      "رکورد: Users are recommended to upgrade to version 2.4.64"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "بررسی نسخه دقیق بسته/ساخت httpd نصب‌شده (مثلاً httpd -v یا apache2 -v و در صورت وجود بسته توزیع، نسخه بسته)",
+     "expect_if_true": "نسخه نمایش‌داده‌شده 2.4.49 است و هیچ backport امنیتی مرتبط با این CVE در بسته وجود ندارد",
+     "expect_if_false": "نسخه یا بسته شامل وصله/backport مرتبط است",
+     "destructive": false
+    }
+   ],
+   "version_hint": "no_range"
+  },
+  {
+   "cve_id": "CVE-2024-27316",
+   "decision": "unknown",
+   "decision_label": "نامشخص",
+   "applicability": "unknown",
+   "reason": "رکورد هیچ بازه نسخه‌ای برای محصول کاربر ندارد (no_range) و نسخه وصله‌شده‌ای هم ثبت نشده است؛ با اطلاعات موجود نمی‌توان قطعی گفت 2.4.49 آسیب‌پذیر است یا نه. پیش‌نیاز فعال بودن HTTP/2 (mod_http2) نیز نامشخص است.",
+   "ruled_out_reason_key": null,
+   "preconditions": [
+    {
+     "text": "فعال بودن HTTP/2 (mod_http2) در سرور",
+     "status": "unknown",
+     "evidence": [
+      "توضیح رکورد: HTTP/2 DoS by memory exhaustion on endless continuation frames",
+      "پیام کاربر: Apache HTTP Server 2.4.49 on my server"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "بررسی فعال بودن mod_http2 با اجرای دستور خواندنی: httpd -M | grep -i http2 (یا بررسی خط LoadModule http2_module در فایل‌های پیکربندی httpd)",
+     "expect_if_true": "خطی مانند http2_module (shared) یا LoadModule http2_module ... دیده می‌شود",
+     "expect_if_false": "هیچ خطی مربوط به http2_module در خروجی وجود ندارد",
+     "destructive": false
+    }
+   ],
+   "version_hint": "no_range"
+  },
+  {
+   "cve_id": "CVE-2025-53020",
+   "decision": "unknown",
+   "decision_label": "نامشخص",
+   "applicability": "unknown",
+   "reason": "رکورد هیچ بازه نسخه‌ای برای محصول کاربر ندارد (no_range) و فقط به DoS روی HTTP/2 اشاره می‌کند؛ فعال بودن mod_http2 و نسخه وصله‌شده مشخص نیست.",
+   "ruled_out_reason_key": null,
+   "preconditions": [
+    {
+     "text": "ماژول mod_http2 فعال و HTTP/2 در حال سرویس‌دهی باشد",
+     "status": "unknown",
+     "evidence": [
+      "توضیح رکورد: HTTP/2 DoS by Memory Increase",
+      "پیام کاربر: Apache HTTP Server 2.4.49 on my server"
+     ]
+    },
+    {
+     "text": "نسخه 2.4.49 در بازه آسیب‌پذیر این CVE باشد",
+     "status": "unknown",
+     "evidence": [
+      "نشانه مقایسه قطعی نسخه: no_range",
+      "بازه‌های آسیب‌پذیر: []"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "بررسی فعال بودن ماژول HTTP/2 در پیکربندی httpd (جستجوی LoadModule http2_module و Protocols h2 در httpd.conf و فایل‌های include)",
+     "expect_if_true": "خط LoadModule http2_module فعال و/یا Protocols شامل h2/h2c دیده می‌شود",
+     "expect_if_false": "هیچ خط فعالی برای http2_module یا Protocols h2 وجود ندارد",
+     "destructive": false
+    }
+   ],
+   "version_hint": "no_range"
+  },
+  {
+   "cve_id": "CVE-2026-48913",
+   "decision": "unknown",
+   "decision_label": "نامشخص",
+   "applicability": "unknown",
+   "reason": "رکورد هیچ بازه آسیب‌پذیری برای محصول کاربر ندارد (no_range) و فقط یک نسخه وصله‌شده 2.4 با اطمینان بالا ثبت شده؛ با اطلاعات موجود نمی‌توان قطعی گفت 2.4.49 آسیب‌پذیر است یا نه.",
+   "ruled_out_reason_key": null,
+   "preconditions": [
+    {
+     "text": "نسخه در بازه آسیب‌پذیر این CVE باشد",
+     "status": "unknown",
+     "evidence": [
+      "نشانه مقایسه قطعی: no_range",
+      "نسخه وصله‌شده ثبت‌شده: 2.4"
+     ]
+    },
+    {
+     "text": "ماژول mod_http2 فعال باشد و شرایط اتمام file handle رخ دهد",
+     "status": "unknown",
+     "evidence": [
+      "رکورد: mod_http2 memory corruption when file handles exhausted"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "بررسی فعال بودن mod_http2 و نسخه دقیق httpd (httpd -v و httpd -M | grep http2)",
+     "expect_if_true": "ماژول http2 بارگذاری شده و نسخه 2.4.49 است",
+     "expect_if_false": "ماژول http2 بارگذاری نشده یا نسخه متفاوت است",
+     "destructive": false
+    }
+   ],
+   "version_hint": "no_range"
+  },
+  {
+   "cve_id": "CVE-2026-49975",
+   "decision": "unknown",
+   "decision_label": "نامشخص",
+   "applicability": "unknown",
+   "reason": "رکورد هیچ بازه نسخه‌ای برای محصول کاربر ندارد (no_range) و فقط یک نسخه وصله‌شده مبهم «2.4» ثبت شده است؛ با اطلاعات موجود نمی‌توان قطعی گفت 2.4.49 آسیب‌پذیر است یا نه. همچنین پیش‌نیاز فعال بودن mod_http2 نامشخص است.",
+   "ruled_out_reason_key": null,
+   "preconditions": [
+    {
+     "text": "فعال بودن ماژول mod_http2 در سرور",
+     "status": "unknown",
+     "evidence": [
+      "توضیح رکورد: mod_http2 denial of service",
+      "پیام کاربر: Apache HTTP Server 2.4.49 on my server"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "action": "بررسی فعال بودن mod_http2 با اجرای دستور خواندنی: httpd -M | grep -i http2 (یا بررسی خط LoadModule http2_module در فایل‌های پیکربندی httpd)",
+     "expect_if_true": "خطی مانند http2_module (shared) یا LoadModule http2_module ... دیده می‌شود",
+     "expect_if_false": "هیچ خطی مربوط به http2_module در خروجی وجود ندارد",
+     "destructive": false
+    }
+   ],
+   "version_hint": "no_range"
+  },
+  {
+   "cve_id": "CVE-2016-8740",
+   "decision": "ruled_out",
+   "decision_label": "رد شده",
+   "applicability": "low",
+   "reason": "بازه آسیب‌پذیر رکورد برای http_server نسخه‌های 2.4.17 تا 2.4.23 است؛ نسخه کاربر 2.4.49 خارج از بازه است (out_of_range).",
+   "ruled_out_reason_key": "version_out_of_range",
+   "preconditions": [],
+   "checks": [],
+   "version_hint": "out_of_range"
+  },
+  {
+   "cve_id": "CVE-2017-9789",
+   "decision": "ruled_out",
+   "decision_label": "رد شده",
+   "applicability": "low",
+   "reason": "بازه آسیب‌پذیر رکورد فقط نسخه 2.4.26 است؛ نسخه کاربر 2.4.49 خارج از بازه است (out_of_range).",
+   "ruled_out_reason_key": "version_out_of_range",
+   "preconditions": [
+    {
+     "text": "نسخه httpd دقیقاً 2.4.26 باشد",
+     "status": "refuted",
+     "evidence": [
+      "نشانه مقایسه قطعی نسخه: out_of_range (نسخه کاربر: 2.4.49)",
+      "بازه آسیب‌پذیر: 2.4.26"
+     ]
+    }
+   ],
+   "checks": [],
+   "version_hint": "out_of_range"
+  },
+  {
+   "cve_id": "CVE-2017-9798",
+   "decision": "ruled_out",
+   "decision_label": "رد شده",
+   "applicability": "low",
+   "reason": "بازه آسیب‌پذیر رکورد 2.4.x تا 2.4.27 است؛ نسخه کاربر 2.4.49 خارج از بازه است (out_of_range).",
+   "ruled_out_reason_key": "version_out_of_range",
+   "preconditions": [
+    {
+     "text": "نسخه httpd در بازه 2.4.x تا 2.4.27 باشد",
+     "status": "refuted",
+     "evidence": [
+      "نشانه مقایسه قطعی نسخه: out_of_range (نسخه کاربر: 2.4.49)",
+      "بازه آسیب‌پذیر: 2.4.x تا 2.4.27"
+     ]
+    }
+   ],
+   "checks": [],
+   "version_hint": "out_of_range"
+  },
+  {
+   "cve_id": "CVE-2018-1301",
+   "decision": "ruled_out",
+   "decision_label": "رد شده",
+   "applicability": "low",
+   "reason": "بازه آسیب‌پذیر رکورد برای http_server تا نسخه 2.4.29 است (prior to 2.4.30)؛ نسخه کاربر 2.4.49 خارج از بازه است (out_of_range).",
+   "ruled_out_reason_key": "version_out_of_range",
+   "preconditions": [],
+   "checks": [],
+   "version_hint": "out_of_range"
+  },
+  {
+   "cve_id": "CVE-2019-0197",
+   "decision": "ruled_out",
+   "decision_label": "رد شده",
+   "applicability": "low",
+   "reason": "بازه آسیب‌پذیر رکورد برای http_server نسخه‌های 2.4.34 تا 2.4.38 است؛ نسخه کاربر 2.4.49 خارج از بازه است (out_of_range).",
+   "ruled_out_reason_key": "version_out_of_range",
+   "preconditions": [],
+   "checks": [],
+   "version_hint": "out_of_range"
+  },
+  {
+   "cve_id": "CVE-2019-0215",
+   "decision": "ruled_out",
+   "decision_label": "رد شده",
+   "applicability": "low",
+   "reason": "بازه آسیب‌پذیر رکورد فقط نسخه‌های 2.4.37 و 2.4.38 را پوشش می‌دهد؛ نسخه کاربر 2.4.49 خارج از بازه است (out_of_range).",
+   "ruled_out_reason_key": "version_out_of_range",
+   "preconditions": [],
+   "checks": [],
+   "version_hint": "out_of_range"
+  },
+  {
+   "cve_id": "CVE-2019-0220",
+   "decision": "ruled_out",
+   "decision_label": "رد شده",
+   "applicability": "low",
+   "reason": "بازه آسیب‌پذیر http_server از 2.4.0 تا 2.4.38 است؛ نسخه کاربر 2.4.49 خارج از بازه است (out_of_range).",
+   "ruled_out_reason_key": "version_out_of_range",
+   "preconditions": [
+    {
+     "text": "نسخه httpd در بازه 2.4.0 تا 2.4.38 باشد",
+     "status": "refuted",
+     "evidence": [
+      "نشانه مقایسه قطعی نسخه: out_of_range (نسخه کاربر: 2.4.49)",
+      "بازه آسیب‌پذیر: 2.4.0 تا 2.4.38"
+     ]
+    }
+   ],
+   "checks": [],
+   "version_hint": "out_of_range"
+  },
+  {
+   "cve_id": "CVE-2020-11993",
+   "decision": "ruled_out",
+   "decision_label": "رد شده",
+   "applicability": "low",
+   "reason": "بازه آسیب‌پذیر http_server از 2.4.20 تا کمتر از 2.4.44 است؛ نسخه کاربر 2.4.49 خارج از بازه است (out_of_range).",
+   "ruled_out_reason_key": "version_out_of_range",
+   "preconditions": [
+    {
+     "text": "نسخه در بازه 2.4.20 تا 2.4.43 باشد",
+     "status": "refuted",
+     "evidence": [
+      "نشانه مقایسه قطعی: out_of_range برای نسخه 2.4.49"
+     ]
+    }
+   ],
+   "checks": [],
+   "version_hint": "out_of_range"
+  },
+  {
+   "cve_id": "CVE-2020-13950",
+   "decision": "ruled_out",
+   "decision_label": "رد شده",
+   "applicability": "low",
+   "reason": "بازه آسیب‌پذیر رکورد فقط نسخه‌های 2.4.41 تا 2.4.46 را پوشش می‌دهد؛ نسخه کاربر 2.4.49 خارج از بازه است (out_of_range).",
+   "ruled_out_reason_key": "version_out_of_range",
+   "preconditions": [],
+   "checks": [],
+   "version_hint": "out_of_range"
+  },
+  {
+   "cve_id": "CVE-2021-30641",
+   "decision": "ruled_out",
+   "decision_label": "رد شده",
+   "applicability": "low",
+   "reason": "بازه آسیب‌پذیر رکورد فقط نسخه‌های 2.4.39 تا 2.4.46 را پوشش می‌دهد؛ نسخه کاربر 2.4.49 خارج از بازه است (out_of_range).",
+   "ruled_out_reason_key": "version_out_of_range",
+   "preconditions": [],
+   "checks": [],
+   "version_hint": "out_of_range"
+  },
+  {
+   "cve_id": "CVE-2021-33193",
+   "decision": "ruled_out",
+   "decision_label": "رد شده",
+   "applicability": "low",
+   "reason": "بازه آسیب‌پذیر http_server از 2.4.17 تا کمتر از 2.4.49 است؛ نسخه کاربر 2.4.49 خارج از بازه است (out_of_range).",
+   "ruled_out_reason_key": "version_out_of_range",
+   "preconditions": [
+    {
+     "text": "نسخه در بازه 2.4.17 تا 2.4.48 باشد",
+     "status": "refuted",
+     "evidence": [
+      "نشانه مقایسه قطعی: out_of_range برای نسخه 2.4.49"
+     ]
+    }
+   ],
+   "checks": [],
+   "version_hint": "out_of_range"
+  },
+  {
+   "cve_id": "CVE-2021-36160",
+   "decision": "ruled_out",
+   "decision_label": "رد شده",
+   "applicability": "low",
+   "reason": "بازه آسیب‌پذیر http_server از 2.4.30 تا کمتر از 2.4.49 است؛ نسخه کاربر 2.4.49 خارج از بازه است (out_of_range).",
+   "ruled_out_reason_key": "version_out_of_range",
+   "preconditions": [
+    {
+     "text": "نسخه در بازه 2.4.30 تا 2.4.48 باشد",
+     "status": "refuted",
+     "evidence": [
+      "نشانه مقایسه قطعی: out_of_range برای نسخه 2.4.49"
+     ]
+    }
+   ],
+   "checks": [],
+   "version_hint": "out_of_range"
+  },
+  {
+   "cve_id": "CVE-2021-39275",
+   "decision": "ruled_out",
+   "decision_label": "رد شده",
+   "applicability": "low",
+   "reason": "بازه آسیب‌پذیر http_server تا کمتر از 2.4.49 است (2.4.48 و قبل‌تر)؛ نسخه کاربر 2.4.49 خارج از بازه است (out_of_range).",
+   "ruled_out_reason_key": "version_out_of_range",
+   "preconditions": [
+    {
+     "text": "نسخه 2.4.48 یا قبل‌تر باشد",
+     "status": "refuted",
+     "evidence": [
+      "نشانه مقایسه قطعی: out_of_range برای نسخه 2.4.49"
+     ]
+    }
+   ],
+   "checks": [],
+   "version_hint": "out_of_range"
+  },
+  {
+   "cve_id": "CVE-2024-38476",
+   "decision": "ruled_out",
+   "decision_label": "رد شده",
+   "applicability": "low",
+   "reason": "نشانه مقایسه قطعی out_of_range برای نسخه 2.4.49 است؛ بازه ثبت‌شده در رکورد فقط 2.4.0 را پوشش می‌دهد و نسخه کاربر خارج از آن است.",
+   "ruled_out_reason_key": "version_out_of_range",
+   "preconditions": [
+    {
+     "text": "نسخه در بازه آسیب‌پذیر ثبت‌شده (2.4.0) باشد",
+     "status": "refuted",
+     "evidence": [
+      "نشانه مقایسه قطعی: out_of_range برای نسخه 2.4.49"
+     ]
+    }
+   ],
+   "checks": [],
+   "version_hint": "out_of_range"
+  },
+  {
+   "cve_id": "CVE-2024-39884",
+   "decision": "ruled_out",
+   "decision_label": "رد شده",
+   "applicability": "low",
+   "reason": "بازه آسیب‌پذیر رکورد فقط نسخه 2.4.60 است؛ نسخه کاربر 2.4.49 خارج از بازه است (out_of_range).",
+   "ruled_out_reason_key": "version_out_of_range",
+   "preconditions": [
+    {
+     "text": "نسخه httpd دقیقاً 2.4.60 باشد",
+     "status": "refuted",
+     "evidence": [
+      "نشانه مقایسه قطعی نسخه: out_of_range (نسخه کاربر: 2.4.49)",
+      "بازه آسیب‌پذیر: 2.4.60"
+     ]
+    }
+   ],
+   "checks": [],
+   "version_hint": "out_of_range"
+  },
+  {
+   "cve_id": "CVE-2024-47252",
+   "decision": "ruled_out",
+   "decision_label": "رد شده",
+   "applicability": "low",
+   "reason": "نشانه مقایسه قطعی نسخه out_of_range برای 2.4.49 است؛ بازه ثبت‌شده در رکورد فقط 2.4 را پوشش می‌دهد (هرچند متن توضیح 2.4.63 و قبل‌تر را ذکر کرده، مقایسه قطعی رکورد خارج از بازه است).",
+   "ruled_out_reason_key": "version_out_of_range",
+   "preconditions": [
+    {
+     "text": "نسخه httpd در بازه آسیب‌پذیر رکورد باشد",
+     "status": "refuted",
+     "evidence": [
+      "نشانه مقایسه قطعی نسخه: out_of_range (نسخه کاربر: 2.4.49)",
+      "بازه آسیب‌پذیر ثبت‌شده: 2.4"
+     ]
+    }
+   ],
+   "checks": [],
+   "version_hint": "out_of_range"
+  },
+  {
+   "cve_id": "CVE-2025-66200",
+   "decision": "ruled_out",
+   "decision_label": "رد شده",
+   "applicability": "low",
+   "reason": "نشانه مقایسه قطعی نسخه out_of_range برای 2.4.49 است؛ بازه ثبت‌شده در رکورد فقط 2.4.7 را پوشش می‌دهد (هرچند متن توضیح بازه 2.4.7 تا 2.4.65 را ذکر کرده، مقایسه قطعی رکورد خارج از بازه است).",
+   "ruled_out_reason_key": "version_out_of_range",
+   "preconditions": [
+    {
+     "text": "نسخه httpd در بازه آسیب‌پذیر رکورد باشد",
+     "status": "refuted",
+     "evidence": [
+      "نشانه مقایسه قطعی نسخه: out_of_range (نسخه کاربر: 2.4.49)",
+      "بازه آسیب‌پذیر ثبت‌شده: 2.4.7"
+     ]
+    }
+   ],
+   "checks": [],
+   "version_hint": "out_of_range"
+  },
+  {
+   "cve_id": "CVE-2010-0434",
+   "decision": "not_related",
+   "decision_label": "نامرتبط",
+   "applicability": "low",
+   "reason": "این رکورد از منبع vulnerabilities_22 (شاخه Apache HTTP Server 2.2) است و هیچ بازه‌ای برای 2.4.49 ندارد؛ نسخه کاربر 2.4.49 است و به شاخه 2.2 مربوط نیست.",
+   "ruled_out_reason_key": "product_mismatch",
+   "preconditions": [],
+   "checks": [],
+   "version_hint": "no_range"
+  },
+  {
+   "cve_id": "CVE-2014-0226",
+   "decision": "not_related",
+   "decision_label": "نامرتبط",
+   "applicability": "low",
+   "reason": "این رکورد مربوط به شاخه Apache HTTP Server 2.2 است (منبع vulnerabilities_22) و هیچ بازه‌ای برای 2.4.49 ندارد؛ نسخه کاربر 2.4.49 است.",
+   "ruled_out_reason_key": "product_mismatch",
+   "preconditions": [
+    {
+     "text": "محصول/شاخه باید Apache HTTP Server 2.2 باشد",
+     "status": "refuted",
+     "evidence": [
+      "پیام کاربر: Apache HTTP Server 2.4.49",
+      "منبع رکورد: vulnerabilities_22.html"
+     ]
+    }
+   ],
+   "checks": [],
+   "version_hint": "no_range"
+  }
+ ],
+ "round": 1,
+ "report": {
+  "scenario": "chat",
+  "round": 1,
+  "status": "in_progress",
+  "stop_reason": "پیش‌نیازهای پیکربندی (فعال بودن mod_http2، AllowOverride، Alias/Proxy/Require، CGI) و بازه نسخه‌ای چند CVE نامشخص باقی مانده‌اند و با بررسی‌های خواندنی پیشنهادی قابل کاهش هستند؛ بنابراین تحلیل هنوز کامل نیست.",
+  "assets": [
+   {
+    "input": "Apache HTTP Server 2.4.49 on my server",
+    "product": "Apache HTTP Server",
+    "version": "2.4.49",
+    "confidence": 0.98
+   }
+  ],
+  "findings": [
+   {
+    "rank": 1,
+    "cve": "CVE-2021-41773",
+    "applicability_label": "high",
+    "risk": 9.8,
+    "why": "نسخه کاربر 2.4.49 دقیقاً در بازه آسیب‌پذیر 2.4.49 (in_range) قرار دارد و رکورد صریحاً می‌گوید فقط 2.4.49 را تحت تأثیر قرار می‌دهد. با این حال بهره‌برداری نیازمند پیش‌نیازهای پیکربندی (Alias و نبود Require all denied و در صورت RCE فعال بودن CGI) است که وضعیت آن‌ها نامشخص است.",
+    "preconditions": [
+     {
+      "text": "وجود دستورالعمل‌های Alias-like که مسیرهایی خارج از دایرکتوری‌های مجاز را نگاشت می‌کنند",
+      "status": "unknown",
+      "evidence": [
+       "توضیح رکورد: map URLs to files outside the directories configured by Alias-like directives"
+      ]
+     },
+     {
+      "text": "عدم اعمال پیکربندی پیش‌فرض «require all denied» روی فایل‌های خارج از دایرکتوری‌های Alias",
+      "status": "unknown",
+      "evidence": [
+       "توضیح رکورد: If files outside of these directories are not protected by the usual default configuration \"require all denied\""
+      ]
+     },
+     {
+      "text": "فعال بودن CGI scripts روی مسیرهای alias شده (برای امکان RCE)",
+      "status": "unknown",
+      "evidence": [
+       "توضیح رکورد: If CGI scripts are also enabled for these aliased pathes, this could allow for remote code execution"
+      ]
+     }
+    ],
+    "checks": [
+     {
+      "action": "بررسی پیکربندی Alias و Require در فایل‌های httpd.conf و include ها (مثلاً grep -RniE 'Alias|Require all denied|ScriptAlias' /etc/httpd/ یا مسیر پیکربندی سرور)",
+      "expect_if_true": "خطوط Alias/ScriptAlias به مسیرهایی خارج از DocumentRoot دیده می‌شود و در بلوک‌های مربوطه «Require all denied» وجود ندارد",
+      "expect_if_false": "هیچ Alias-like directive وجود ندارد یا همه بلوک‌های مربوطه «Require all denied» دارند",
+      "destructive": false
+     },
+     {
+      "action": "بررسی فعال بودن CGI (مثلاً grep -RniE 'ScriptAlias|AddHandler cgi-script|Options.*ExecCGI' در پیکربندی httpd)",
+      "expect_if_true": "خطوطی مانند ScriptAlias یا AddHandler cgi-script یا Options ... ExecCGI دیده می‌شود",
+      "expect_if_false": "هیچ خطی مربوط به CGI در پیکربندی وجود ندارد",
+      "destructive": false
+     }
+    ],
+    "sources": [
+     {
+      "source": "nvd",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-41773",
+      "chunk_id": "httpd:CVE-2021-41773::nvd::03960952"
+     }
+    ]
+   },
+   {
+    "rank": 2,
+    "cve": "CVE-2021-42013",
+    "applicability_label": "high",
+    "risk": 9.8,
+    "why": "نسخه کاربر 2.4.49 در بازه آسیب‌پذیر 2.4.49 (in_range) است و رکورد صریحاً می‌گوید فقط 2.4.49 و 2.4.50 را تحت تأثیر قرار می‌دهد.",
+    "preconditions": [
+     {
+      "text": "نسخه Apache HTTP Server برابر 2.4.49 یا 2.4.50 باشد",
+      "status": "satisfied",
+      "evidence": [
+       "پیام کاربر: Apache HTTP Server 2.4.49",
+       "نشانه مقایسه قطعی: in_range"
+      ]
+     },
+     {
+      "text": "پیکربندی Alias-like وجود داشته باشد و فایل‌های خارج از دایرکتوری‌های مجاز با «require all denied» محافظت نشده باشند",
+      "status": "unknown",
+      "evidence": [
+       "رکورد: If files outside of these directories are not protected by the usual default configuration \"require all denied\", these requests can succeed"
+      ]
+     },
+     {
+      "text": "برای امکان اجرای کد از راه دور، CGI روی مسیرهای alias فعال باشد",
+      "status": "unknown",
+      "evidence": [
+       "رکورد: If CGI scripts are also enabled for these aliased pathes, this could allow for remote code execution"
+      ]
+     }
+    ],
+    "checks": [
+     {
+      "action": "بررسی پیکربندی Alias/ScriptAlias و دستورهای Require در فایل‌های پیکربندی httpd (خواندن فایل‌های conf و conf.d/extra)",
+      "expect_if_true": "بلوک‌های Alias یا ScriptAlias وجود دارند و برای مسیرهای مربوطه Require all denied اعمال نشده است",
+      "expect_if_false": "هیچ Alias/ScriptAlias تعریف نشده یا همه مسیرها با Require all denied محافظت شده‌اند",
+      "destructive": false
+     },
+     {
+      "action": "بررسی فعال بودن CGI (مثلاً وجود LoadModule cgi_module و ScriptAlias در پیکربندی)",
+      "expect_if_true": "ماژول CGI بارگذاری شده و ScriptAlias فعال است",
+      "expect_if_false": "ماژول CGI بارگذاری نشده یا ScriptAlias تعریف نشده است",
+      "destructive": false
+     }
+    ],
+    "sources": [
+     {
+      "source": "nvd",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-42013",
+      "chunk_id": "httpd:CVE-2021-42013::nvd::eed097eb"
+     }
+    ]
+   },
+   {
+    "rank": 3,
+    "cve": "CVE-2026-24072",
+    "applicability_label": "medium",
+    "risk": 8.8,
+    "why": "نسخه کاربر 2.4.49 در بازه آسیب‌پذیر (کمتر از 2.4.67) قرار دارد (in_range)؛ با این حال بهره‌برداری نیازمند امکان نوشتن .htaccess توسط کاربر محلی است.",
+    "preconditions": [
+     {
+      "text": "نسخه httpd کمتر از 2.4.67 باشد",
+      "status": "satisfied",
+      "evidence": [
+       "نشانه مقایسه قطعی نسخه: in_range (نسخه کاربر: 2.4.49)",
+       "بازه آسیب‌پذیر: version_end 2.4.67 (غیرشامل)"
+      ]
+     },
+     {
+      "text": "امکان نوشتن .htaccess توسط کاربر محلی (local .htaccess authors) وجود داشته باشد",
+      "status": "unknown",
+      "evidence": [
+       "توضیح رکورد: allows local .htaccess authors to read files with the privileges of the httpd user"
+      ]
+     }
+    ],
+    "checks": [
+     {
+      "action": "بررسی پیکربندی AllowOverride در بخش‌های Directory مربوط به دایرکتوری‌های سرویس‌شده (جستجوی AllowOverride در httpd.conf و فایل‌های include)",
+      "expect_if_true": "AllowOverride با مقداری غیر از None (مثلاً All یا FileInfo) دیده می‌شود که اجازه استفاده از .htaccess را می‌دهد",
+      "expect_if_false": "AllowOverride None است یا هیچ .htaccess مجاز نیست",
+      "destructive": false
+     }
+    ],
+    "sources": [
+     {
+      "source": "nvd",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-24072",
+      "chunk_id": "httpd:CVE-2026-24072::nvd::b7294a27"
+     }
+    ]
+   },
+   {
+    "rank": 4,
+    "cve": "CVE-2021-41524",
+    "applicability_label": "high",
+    "risk": 5.0,
+    "why": "نسخه کاربر 2.4.49 دقیقاً در بازه آسیب‌پذیر 2.4.49 (in_range) قرار دارد و آسیب‌پذیری در 2.4.49 معرفی شده است.",
+    "preconditions": [
+     {
+      "text": "نسخه Apache HTTP Server برابر 2.4.49 باشد",
+      "status": "satisfied",
+      "evidence": [
+       "پیام کاربر: Apache HTTP Server 2.4.49",
+       "نشانه مقایسه قطعی: in_range"
+      ]
+     },
+     {
+      "text": "ماژول HTTP/2 (mod_http2) فعال باشد و درخواست HTTP/2 پردازش شود",
+      "status": "unknown",
+      "evidence": [
+       "رکورد: null pointer dereference during HTTP/2 request processing"
+      ]
+     }
+    ],
+    "checks": [
+     {
+      "action": "بررسی فعال بودن mod_http2 و پیکربندی HTTP/2 (مثلاً grep -i http2 در فایل‌های پیکربندی httpd و بررسی خروجی httpd -M | grep http2)",
+      "expect_if_true": "ماژول http2 در فهرست ماژول‌های بارگذاری‌شده دیده می‌شود و/یا Protocols شامل h2 است",
+      "expect_if_false": "ماژول http2 بارگذاری نشده یا Protocols فقط http/1.1 است",
+      "destructive": false
+     }
+    ],
+    "sources": [
+     {
+      "source": "cve_program",
+      "url": "https://www.cve.org/CVERecord?id=CVE-2021-41524",
+      "chunk_id": "httpd:CVE-2021-41524::cve_program::6adc349c"
+     }
+    ]
+   },
+   {
+    "rank": 5,
+    "cve": "CVE-2024-38474",
+    "applicability_label": "medium",
+    "risk": 5.0,
+    "why": "نسخه کاربر 2.4.49 در بازه آسیب‌پذیر (کمتر یا مساوی 2.4.59) قرار دارد (in_range)؛ بهره‌برداری معمولاً نیازمند پیکربندی خاص (Alias/Proxy/backreference) است.",
+    "preconditions": [
+     {
+      "text": "نسخه httpd در بازه آسیب‌پذیر (تا 2.4.59) باشد",
+      "status": "satisfied",
+      "evidence": [
+       "نشانه مقایسه قطعی نسخه: in_range (نسخه کاربر: 2.4.49)",
+       "بازه آسیب‌پذیر: version_end 2.4.59 (شامل)"
+      ]
+     },
+     {
+      "text": "پیکربندی دارای Alias/Proxy یا قواعد backreference مرتبط باشد",
+      "status": "unknown",
+      "evidence": [
+       "توضیح رکورد: weakness with encoded question marks in backreferences"
+      ]
+     }
+    ],
+    "checks": [
+     {
+      "action": "بررسی وجود دستورات Alias، ScriptAlias، ProxyPass یا RewriteRule در پیکربندی httpd (جستجو در httpd.conf و فایل‌های include)",
+      "expect_if_true": "خطوط فعال Alias/ProxyPass/RewriteRule دیده می‌شود",
+      "expect_if_false": "هیچ‌کدام از این دستورات فعال نیست",
+      "destructive": false
+     }
+    ],
+    "sources": [
+     {
+      "source": "apache_httpd_security",
+      "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+      "chunk_id": "httpd:CVE-2024-38474::apache_httpd_security::6d11c95b"
+     }
+    ]
+   },
+   {
+    "rank": 6,
+    "cve": "CVE-2018-17189",
+    "applicability_label": "unknown",
+    "risk": 5.0,
+    "why": "رکورد هیچ بازه نسخه‌ای برای محصول کاربر ندارد (no_range) و فقط به DoS روی اتصالات HTTP/2 اشاره می‌کند؛ فعال بودن mod_http2 و نسخه وصله‌شده مشخص نیست.",
+    "preconditions": [
+     {
+      "text": "ماژول mod_http2 فعال و HTTP/2 در حال سرویس‌دهی باشد",
+      "status": "unknown",
+      "evidence": [
+       "توضیح رکورد: DoS for HTTP/2 connections via slow request bodies",
+       "پیام کاربر: Apache HTTP Server 2.4.49 on my server"
+      ]
+     },
+     {
+      "text": "نسخه 2.4.49 در بازه آسیب‌پذیر این CVE باشد",
+      "status": "unknown",
+      "evidence": [
+       "نشانه مقایسه قطعی نسخه: no_range",
+       "بازه‌های آسیب‌پذیر: []"
+      ]
+     }
+    ],
+    "checks": [
+     {
+      "action": "بررسی فعال بودن ماژول HTTP/2 در پیکربندی httpd (مثلاً جستجوی LoadModule http2_module و Protocols h2 در httpd.conf و فایل‌های include)",
+      "expect_if_true": "خط LoadModule http2_module فعال و/یا Protocols شامل h2/h2c دیده می‌شود",
+      "expect_if_false": "هیچ خط فعالی برای http2_module یا Protocols h2 وجود ندارد",
+      "destructive": false
+     }
+    ],
+    "sources": [
+     {
+      "source": "apache_httpd_security",
+      "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+      "chunk_id": "httpd:CVE-2018-17189::apache_httpd_security::6d11c95b"
+     }
+    ]
+   },
+   {
+    "rank": 7,
+    "cve": "CVE-2023-38709",
+    "applicability_label": "unknown",
+    "risk": 5.0,
+    "why": "رکورد هیچ بازه نسخه‌ای برای محصول کاربر ندارد (no_range) و فقط اشاره می‌کند وصله 2.4.59 کافی نبوده و 2.4.64 رفع می‌کند؛ با اطلاعات موجود نمی‌توان قطعی گفت 2.4.49 آسیب‌پذیر است یا نه.",
+    "preconditions": [
+     {
+      "text": "نسخه در بازه آسیب‌پذیر این CVE باشد",
+      "status": "unknown",
+      "evidence": [
+       "نشانه مقایسه قطعی: no_range",
+       "رکورد: Users are recommended to upgrade to version 2.4.64"
+      ]
+     }
+    ],
+    "checks": [
+     {
+      "action": "بررسی نسخه دقیق بسته/ساخت httpd نصب‌شده (مثلاً httpd -v یا apache2 -v و در صورت وجود بسته توزیع، نسخه بسته)",
+      "expect_if_true": "نسخه نمایش‌داده‌شده 2.4.49 است و هیچ backport امنیتی مرتبط با این CVE در بسته وجود ندارد",
+      "expect_if_false": "نسخه یا بسته شامل وصله/backport مرتبط است",
+      "destructive": false
+     }
+    ],
+    "sources": [
+     {
+      "source": "apache_httpd_security",
+      "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+      "chunk_id": "httpd:CVE-2023-38709::apache_httpd_security::6d11c95b"
+     }
+    ]
+   },
+   {
+    "rank": 8,
+    "cve": "CVE-2024-27316",
+    "applicability_label": "unknown",
+    "risk": 5.0,
+    "why": "رکورد هیچ بازه نسخه‌ای برای محصول کاربر ندارد (no_range) و نسخه وصله‌شده‌ای هم ثبت نشده است؛ با اطلاعات موجود نمی‌توان قطعی گفت 2.4.49 آسیب‌پذیر است یا نه. پیش‌نیاز فعال بودن HTTP/2 (mod_http2) نیز نامشخص است.",
+    "preconditions": [
+     {
+      "text": "فعال بودن HTTP/2 (mod_http2) در سرور",
+      "status": "unknown",
+      "evidence": [
+       "توضیح رکورد: HTTP/2 DoS by memory exhaustion on endless continuation frames",
+       "پیام کاربر: Apache HTTP Server 2.4.49 on my server"
+      ]
+     }
+    ],
+    "checks": [
+     {
+      "action": "بررسی فعال بودن mod_http2 با اجرای دستور خواندنی: httpd -M | grep -i http2 (یا بررسی خط LoadModule http2_module در فایل‌های پیکربندی httpd)",
+      "expect_if_true": "خطی مانند http2_module (shared) یا LoadModule http2_module ... دیده می‌شود",
+      "expect_if_false": "هیچ خطی مربوط به http2_module در خروجی وجود ندارد",
+      "destructive": false
+     }
+    ],
+    "sources": [
+     {
+      "source": "apache_httpd_security",
+      "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+      "chunk_id": "httpd:CVE-2024-27316::apache_httpd_security::6d11c95b"
+     }
+    ]
+   },
+   {
+    "rank": 9,
+    "cve": "CVE-2025-53020",
+    "applicability_label": "unknown",
+    "risk": 5.0,
+    "why": "رکورد هیچ بازه نسخه‌ای برای محصول کاربر ندارد (no_range) و فقط به DoS روی HTTP/2 اشاره می‌کند؛ فعال بودن mod_http2 و نسخه وصله‌شده مشخص نیست.",
+    "preconditions": [
+     {
+      "text": "ماژول mod_http2 فعال و HTTP/2 در حال سرویس‌دهی باشد",
+      "status": "unknown",
+      "evidence": [
+       "توضیح رکورد: HTTP/2 DoS by Memory Increase",
+       "پیام کاربر: Apache HTTP Server 2.4.49 on my server"
+      ]
+     },
+     {
+      "text": "نسخه 2.4.49 در بازه آسیب‌پذیر این CVE باشد",
+      "status": "unknown",
+      "evidence": [
+       "نشانه مقایسه قطعی نسخه: no_range",
+       "بازه‌های آسیب‌پذیر: []"
+      ]
+     }
+    ],
+    "checks": [
+     {
+      "action": "بررسی فعال بودن ماژول HTTP/2 در پیکربندی httpd (جستجوی LoadModule http2_module و Protocols h2 در httpd.conf و فایل‌های include)",
+      "expect_if_true": "خط LoadModule http2_module فعال و/یا Protocols شامل h2/h2c دیده می‌شود",
+      "expect_if_false": "هیچ خط فعالی برای http2_module یا Protocols h2 وجود ندارد",
+      "destructive": false
+     }
+    ],
+    "sources": [
+     {
+      "source": "apache_httpd_security",
+      "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+      "chunk_id": "httpd:CVE-2025-53020::apache_httpd_security::6d11c95b"
+     }
+    ]
+   },
+   {
+    "rank": 10,
+    "cve": "CVE-2026-48913",
+    "applicability_label": "unknown",
+    "risk": 5.0,
+    "why": "رکورد هیچ بازه آسیب‌پذیری برای محصول کاربر ندارد (no_range) و فقط یک نسخه وصله‌شده 2.4 با اطمینان بالا ثبت شده؛ با اطلاعات موجود نمی‌توان قطعی گفت 2.4.49 آسیب‌پذیر است یا نه.",
+    "preconditions": [
+     {
+      "text": "نسخه در بازه آسیب‌پذیر این CVE باشد",
+      "status": "unknown",
+      "evidence": [
+       "نشانه مقایسه قطعی: no_range",
+       "نسخه وصله‌شده ثبت‌شده: 2.4"
+      ]
+     },
+     {
+      "text": "ماژول mod_http2 فعال باشد و شرایط اتمام file handle رخ دهد",
+      "status": "unknown",
+      "evidence": [
+       "رکورد: mod_http2 memory corruption when file handles exhausted"
+      ]
+     }
+    ],
+    "checks": [
+     {
+      "action": "بررسی فعال بودن mod_http2 و نسخه دقیق httpd (httpd -v و httpd -M | grep http2)",
+      "expect_if_true": "ماژول http2 بارگذاری شده و نسخه 2.4.49 است",
+      "expect_if_false": "ماژول http2 بارگذاری نشده یا نسخه متفاوت است",
+      "destructive": false
+     }
+    ],
+    "sources": [
+     {
+      "source": "apache_httpd_security",
+      "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+      "chunk_id": "httpd:CVE-2026-48913::apache_httpd_security::6d11c95b"
+     }
+    ]
+   },
+   {
+    "rank": 11,
+    "cve": "CVE-2026-49975",
+    "applicability_label": "unknown",
+    "risk": 5.0,
+    "why": "رکورد هیچ بازه نسخه‌ای برای محصول کاربر ندارد (no_range) و فقط یک نسخه وصله‌شده مبهم «2.4» ثبت شده است؛ با اطلاعات موجود نمی‌توان قطعی گفت 2.4.49 آسیب‌پذیر است یا نه. همچنین پیش‌نیاز فعال بودن mod_http2 نامشخص است.",
+    "preconditions": [
+     {
+      "text": "فعال بودن ماژول mod_http2 در سرور",
+      "status": "unknown",
+      "evidence": [
+       "توضیح رکورد: mod_http2 denial of service",
+       "پیام کاربر: Apache HTTP Server 2.4.49 on my server"
+      ]
+     }
+    ],
+    "checks": [
+     {
+      "action": "بررسی فعال بودن mod_http2 با اجرای دستور خواندنی: httpd -M | grep -i http2 (یا بررسی خط LoadModule http2_module در فایل‌های پیکربندی httpd)",
+      "expect_if_true": "خطی مانند http2_module (shared) یا LoadModule http2_module ... دیده می‌شود",
+      "expect_if_false": "هیچ خطی مربوط به http2_module در خروجی وجود ندارد",
+      "destructive": false
+     }
+    ],
+    "sources": [
+     {
+      "source": "apache_httpd_security",
+      "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+      "chunk_id": "httpd:CVE-2026-49975::apache_httpd_security::6d11c95b"
+     }
+    ]
+   }
+  ],
+  "ruled_out": [
+   {
+    "cve": "CVE-2016-8740",
+    "reason": "بازه آسیب‌پذیر رکورد برای http_server نسخه‌های 2.4.17 تا 2.4.23 است؛ نسخه کاربر 2.4.49 خارج از بازه است (out_of_range).",
+    "reason_key": "version_out_of_range",
+    "evidence": [
+     "version_hint:out_of_range",
+     "https://www.cve.org/CVERecord?id=CVE-2016-8740"
+    ]
+   },
+   {
+    "cve": "CVE-2017-9789",
+    "reason": "بازه آسیب‌پذیر رکورد فقط نسخه 2.4.26 است؛ نسخه کاربر 2.4.49 خارج از بازه است (out_of_range).",
+    "reason_key": "version_out_of_range",
+    "evidence": [
+     "version_hint:out_of_range",
+     "https://www.cve.org/CVERecord?id=CVE-2017-9789"
+    ]
+   },
+   {
+    "cve": "CVE-2017-9798",
+    "reason": "بازه آسیب‌پذیر رکورد 2.4.x تا 2.4.27 است؛ نسخه کاربر 2.4.49 خارج از بازه است (out_of_range).",
+    "reason_key": "version_out_of_range",
+    "evidence": [
+     "version_hint:out_of_range",
+     "https://www.cve.org/CVERecord?id=CVE-2017-9798"
+    ]
+   },
+   {
+    "cve": "CVE-2018-1301",
+    "reason": "بازه آسیب‌پذیر رکورد برای http_server تا نسخه 2.4.29 است (prior to 2.4.30)؛ نسخه کاربر 2.4.49 خارج از بازه است (out_of_range).",
+    "reason_key": "version_out_of_range",
+    "evidence": [
+     "version_hint:out_of_range",
+     "https://nvd.nist.gov/vuln/detail/CVE-2018-1301"
+    ]
+   },
+   {
+    "cve": "CVE-2019-0197",
+    "reason": "بازه آسیب‌پذیر رکورد برای http_server نسخه‌های 2.4.34 تا 2.4.38 است؛ نسخه کاربر 2.4.49 خارج از بازه است (out_of_range).",
+    "reason_key": "version_out_of_range",
+    "evidence": [
+     "version_hint:out_of_range",
+     "https://nvd.nist.gov/vuln/detail/CVE-2019-0197"
+    ]
+   },
+   {
+    "cve": "CVE-2019-0215",
+    "reason": "بازه آسیب‌پذیر رکورد فقط نسخه‌های 2.4.37 و 2.4.38 را پوشش می‌دهد؛ نسخه کاربر 2.4.49 خارج از بازه است (out_of_range).",
+    "reason_key": "version_out_of_range",
+    "evidence": [
+     "version_hint:out_of_range",
+     "https://www.cve.org/CVERecord?id=CVE-2019-0215"
+    ]
+   },
+   {
+    "cve": "CVE-2019-0220",
+    "reason": "بازه آسیب‌پذیر http_server از 2.4.0 تا 2.4.38 است؛ نسخه کاربر 2.4.49 خارج از بازه است (out_of_range).",
+    "reason_key": "version_out_of_range",
+    "evidence": [
+     "version_hint:out_of_range",
+     "https://nvd.nist.gov/vuln/detail/CVE-2019-0220"
+    ]
+   },
+   {
+    "cve": "CVE-2020-11993",
+    "reason": "بازه آسیب‌پذیر http_server از 2.4.20 تا کمتر از 2.4.44 است؛ نسخه کاربر 2.4.49 خارج از بازه است (out_of_range).",
+    "reason_key": "version_out_of_range",
+    "evidence": [
+     "version_hint:out_of_range",
+     "https://nvd.nist.gov/vuln/detail/CVE-2020-11993"
+    ]
+   },
+   {
+    "cve": "CVE-2020-13950",
+    "reason": "بازه آسیب‌پذیر رکورد فقط نسخه‌های 2.4.41 تا 2.4.46 را پوشش می‌دهد؛ نسخه کاربر 2.4.49 خارج از بازه است (out_of_range).",
+    "reason_key": "version_out_of_range",
+    "evidence": [
+     "version_hint:out_of_range",
+     "https://www.cve.org/CVERecord?id=CVE-2020-13950"
+    ]
+   },
+   {
+    "cve": "CVE-2021-30641",
+    "reason": "بازه آسیب‌پذیر رکورد فقط نسخه‌های 2.4.39 تا 2.4.46 را پوشش می‌دهد؛ نسخه کاربر 2.4.49 خارج از بازه است (out_of_range).",
+    "reason_key": "version_out_of_range",
+    "evidence": [
+     "version_hint:out_of_range",
+     "https://www.cve.org/CVERecord?id=CVE-2021-30641"
+    ]
+   },
+   {
+    "cve": "CVE-2021-33193",
+    "reason": "بازه آسیب‌پذیر http_server از 2.4.17 تا کمتر از 2.4.49 است؛ نسخه کاربر 2.4.49 خارج از بازه است (out_of_range).",
+    "reason_key": "version_out_of_range",
+    "evidence": [
+     "version_hint:out_of_range",
+     "https://nvd.nist.gov/vuln/detail/CVE-2021-33193"
+    ]
+   },
+   {
+    "cve": "CVE-2021-36160",
+    "reason": "بازه آسیب‌پذیر http_server از 2.4.30 تا کمتر از 2.4.49 است؛ نسخه کاربر 2.4.49 خارج از بازه است (out_of_range).",
+    "reason_key": "version_out_of_range",
+    "evidence": [
+     "version_hint:out_of_range",
+     "https://nvd.nist.gov/vuln/detail/CVE-2021-36160"
+    ]
+   },
+   {
+    "cve": "CVE-2021-39275",
+    "reason": "بازه آسیب‌پذیر http_server تا کمتر از 2.4.49 است (2.4.48 و قبل‌تر)؛ نسخه کاربر 2.4.49 خارج از بازه است (out_of_range).",
+    "reason_key": "version_out_of_range",
+    "evidence": [
+     "version_hint:out_of_range",
+     "https://nvd.nist.gov/vuln/detail/CVE-2021-39275"
+    ]
+   },
+   {
+    "cve": "CVE-2024-38476",
+    "reason": "نشانه مقایسه قطعی out_of_range برای نسخه 2.4.49 است؛ بازه ثبت‌شده در رکورد فقط 2.4.0 را پوشش می‌دهد و نسخه کاربر خارج از آن است.",
+    "reason_key": "version_out_of_range",
+    "evidence": [
+     "version_hint:out_of_range",
+     "https://www.cve.org/CVERecord?id=CVE-2024-38476"
+    ]
+   },
+   {
+    "cve": "CVE-2024-39884",
+    "reason": "بازه آسیب‌پذیر رکورد فقط نسخه 2.4.60 است؛ نسخه کاربر 2.4.49 خارج از بازه است (out_of_range).",
+    "reason_key": "version_out_of_range",
+    "evidence": [
+     "version_hint:out_of_range",
+     "https://www.cve.org/CVERecord?id=CVE-2024-39884"
+    ]
+   },
+   {
+    "cve": "CVE-2024-47252",
+    "reason": "نشانه مقایسه قطعی نسخه out_of_range برای 2.4.49 است؛ بازه ثبت‌شده در رکورد فقط 2.4 را پوشش می‌دهد (هرچند متن توضیح 2.4.63 و قبل‌تر را ذکر کرده، مقایسه قطعی رکورد خارج از بازه است).",
+    "reason_key": "version_out_of_range",
+    "evidence": [
+     "version_hint:out_of_range",
+     "https://www.cve.org/CVERecord?id=CVE-2024-47252"
+    ]
+   },
+   {
+    "cve": "CVE-2025-66200",
+    "reason": "نشانه مقایسه قطعی نسخه out_of_range برای 2.4.49 است؛ بازه ثبت‌شده در رکورد فقط 2.4.7 را پوشش می‌دهد (هرچند متن توضیح بازه 2.4.7 تا 2.4.65 را ذکر کرده، مقایسه قطعی رکورد خارج از بازه است).",
+    "reason_key": "version_out_of_range",
+    "evidence": [
+     "version_hint:out_of_range",
+     "https://www.cve.org/CVERecord?id=CVE-2025-66200"
+    ]
+   },
+   {
+    "cve": "CVE-2010-0434",
+    "reason": "این رکورد از منبع vulnerabilities_22 (شاخه Apache HTTP Server 2.2) است و هیچ بازه‌ای برای 2.4.49 ندارد؛ نسخه کاربر 2.4.49 است و به شاخه 2.2 مربوط نیست.",
+    "reason_key": "product_mismatch",
+    "evidence": [
+     "version_hint:no_range",
+     "https://httpd.apache.org/security/vulnerabilities_22.html"
+    ]
+   },
+   {
+    "cve": "CVE-2014-0226",
+    "reason": "این رکورد مربوط به شاخه Apache HTTP Server 2.2 است (منبع vulnerabilities_22) و هیچ بازه‌ای برای 2.4.49 ندارد؛ نسخه کاربر 2.4.49 است.",
+    "reason_key": "product_mismatch",
+    "evidence": [
+     "version_hint:no_range",
+     "https://httpd.apache.org/security/vulnerabilities_22.html"
+    ]
+   }
+  ],
+  "changes": [],
+  "contradictions": [],
+  "notes": [
+   "تأیید CVE به معنای اثبات بهره‌برداری یا آسیب‌پذیری قطعی در سرور شما نیست؛ برخی CVEها به پیش‌نیازهای پیکربندی وابسته‌اند.",
+   "برای CVE-2025-66200 و CVE-2024-47252، متن توضیح بازه گسترده‌تری را ذکر کرده اما مقایسه قطعی رکورد خارج از بازه است؛ این تناقض منبعی در تصمیمات ثبت شده و در این پاسخ بدون تغییر حفظ شده است.",
+   "توصیه کلی: ارتقای فوری httpd از 2.4.49 به نسخه وصله‌شده (حداقل 2.4.50 و ترجیحاً جدیدتر) و سپس اجرای بررسی‌های خواندنی پیشنهادی."
+  ],
+  "usage": {
+   "tool_calls": 5,
+   "seconds": 46.9
+  }
+ },
+ "report_errors": []
+}

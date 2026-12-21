@@ -656,6 +656,7 @@
       <div class="panel-head">
         <h2>چت <span class="hint">مشخصات هدف یا مشاهده‌ها</span></h2>
         <div class="panel-actions">
+          <button class="report-btn" id="new-chat-btn" title="شروع تحلیل جدید و پاک کردن گفتگو">گفتگوی جدید</button>
           <button class="report-btn" id="baseline-btn" disabled title="نمایش و دانلود خروجی اولیه بیس‌لاین قطعی (بدون LLM)">بیس‌لاین JSON</button>
           <button class="report-btn" id="report-btn" disabled title="نمایش و دانلود گزارش JSON مطابق قالب">گزارش JSON</button>
         </div>
@@ -724,6 +725,7 @@
     const appStatusText = document.getElementById("app-status-text");
     const reportButton = document.getElementById("report-btn");
     const baselineButton = document.getElementById("baseline-btn");
+    const newChatButton = document.getElementById("new-chat-btn");
     const reportModal = document.getElementById("report-modal");
     const reportModalTitle = document.getElementById("report-modal-title");
     const reportJson = document.getElementById("report-json");
@@ -760,6 +762,33 @@
     let lastReport = null;
     let lastBaseline = null;
     let modalFileName = "report.json";
+    let sessionId = null;   // شناسه نشست برای دورهای بعدی (پیام دوم به بعد)
+
+    // شروع گفتگوی جدید: پاک کردن نشست، گفتگو و فهرست CVEها
+    function startNewConversation() {
+      sessionId = null;
+      foundHits = [];
+      decisionByCve = {};
+      lastReport = null;
+      lastBaseline = null;
+      reportButton.disabled = true;
+      baselineButton.disabled = true;
+      cveCount.textContent = "0";
+      cveSummary.innerHTML = "";
+      cveList.innerHTML = `
+        <div class="empty-state">
+          <div class="icon">📚</div>
+          <div>هنوز CVEای پیدا نشده است. یک پیام در بخش چت بفرستید.</div>
+        </div>`;
+      chatBox.innerHTML = `
+        <div class="empty-state" id="chat-empty">
+          <div class="icon">🛡️</div>
+          <div>مثلاً بنویسید: «روی سرور من Apache HTTP Server 2.4.49 نصب است»</div>
+        </div>`;
+      closeReportModal();
+      messageBox.focus();
+    }
+    newChatButton.addEventListener("click", startNewConversation);
 
     // نمایش مودال JSON (مشترک برای گزارش و بیس‌لاین)
     function openJsonModal(title, data, fileName) {
@@ -929,7 +958,8 @@
 
     // پردازش رویدادهای استریم و نمایش زنده آن‌ها
     async function runAnalysis(userMessage) {
-      if (chatEmpty) chatEmpty.style.display = "none";
+      const emptyState = chatBox.querySelector("#chat-empty");
+      if (emptyState) emptyState.remove();
 
       // ساخت بلوک‌های این پرسش
       const turn = document.createElement("div");
@@ -1043,7 +1073,12 @@
 
       // پردازش هر رویداد SSE
       function handleEvent(event) {
-        if (event.type === "status") {
+        if (event.type === "session") {
+          sessionId = event.value || null;
+        } else if (event.type === "resume") {
+          const info = event.value || {};
+          addNotice(`دور ${info.round || 2}: فهرست CVEها ثابت ماند؛ فقط ${info.unknown || 0} مورد نامشخص بازبینی می‌شود (${info.unchanged || 0} مورد بدون تغییر).`);
+        } else if (event.type === "status") {
           streamCard.style.display = "block";
           streamLabel.textContent = event.value;
         } else if (event.type === "step") {
@@ -1069,8 +1104,6 @@
         } else if (event.type === "baseline") {
           lastBaseline = event.value;
           baselineButton.disabled = false;
-          const counts = event.value.counts || {};
-          addNotice(`بیس‌لاین قطعی: ${counts.confirmed || 0} تأیید شده، ${counts.unknown || 0} نامشخص، ${counts.ruled_out || 0} رد شده، ${counts.not_related || 0} نامرتبط`);
         } else if (event.type === "asset") {
           renderAsset(event.value);
         } else if (event.type === "hits") {
@@ -1143,7 +1176,7 @@
       const response = await fetch("/api/analyze/stream", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: userMessage }),
+        body: JSON.stringify({ message: userMessage, session_id: sessionId }),
       });
       if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`);
 

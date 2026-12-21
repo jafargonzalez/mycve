@@ -12,11 +12,73 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 
 from src import assets as asset_detection
+from src.products import BY_KEY
 
 from . import config, search, version_hint
+
+# ---- کمک‌های تشخیص قطعی دارایی از متن آزاد (بدون LLM، فقط برای بیس‌لاین) ----
+# الگوهای بنر در `src.assets` برای ورودی انسانیِ ساده (مثل «Apache HTTP Server 2.4.49»)
+# کافی نیستند؛ این جدول فقط نام‌های رایج محصول را به کلید محصول نگاشت می‌کند.
+_PRODUCT_ALIASES: dict[str, tuple[str, ...]] = {
+    "openssh": ("openssh", "ssh-2.0-openssh", "sshd"),
+    "httpd": ("apache http server", "apache2", "httpd", "apache"),
+    "nginx": ("nginx",),
+    "tomcat": ("apache tomcat", "apache-coyote", "catalina", "tomcat"),
+    "confluence": ("atlassian confluence", "confluence"),
+    "jira": ("atlassian jira", "jira service management", "jira software", "jira"),
+    "jenkins": ("x-jenkins", "jenkins", "hudson"),
+    "gitlab": ("gitlab",),
+    "teamcity": ("teamcity",),
+    "grafana": ("grafana",),
+    "activemq": ("apache activemq", "activemq", "active mq"),
+    "fortios": ("fortinet fortios", "fortios", "fortigate"),
+    "netscaler": ("citrix netscaler", "netscaler adc", "netscaler gateway",
+                  "netscaler", "citrix adc", "citrix gateway"),
+    "ivanti-ics": ("ivanti connect secure", "pulse connect secure", "connect secure"),
+    "panos": ("pan-os", "panos", "globalprotect", "global-protect"),
+    "bigip": ("f5 big-ip", "big-ip", "bigip", "f5 networks"),
+    "wordpress": ("wordpress",),
+    "drupal": ("drupal",),
+    "joomla": ("joomla",),
+    "exchange": ("microsoft exchange", "exchange server"),
+}
+
+# الگوی نسخه مخصوص هر محصول (اول این‌ها، سپس الگوی عمومی)
+_VERSION_RES: dict[str, tuple[re.Pattern, ...]] = {
+    "openssh": (re.compile(r"openssh[_\s/ v-]*?(\d+\.\d+p\d+[a-z]?)", re.I),
+                re.compile(r"\b(\d+\.\d+p\d+[a-z]?)\b", re.I)),
+    "httpd": (re.compile(r"apache(?:\s+http\s+server)?[/ _v-]*(\d+\.\d+\.\d+)", re.I),
+              re.compile(r"httpd[/ _v-]*(\d+\.\d+\.\d+)", re.I)),
+    "nginx": (re.compile(r"nginx[/ _v-]*(\d+\.\d+(?:\.\d+)?)", re.I),),
+    "tomcat": (re.compile(r"tomcat[/ _v-]*(\d+\.\d+\.\d+)", re.I),),
+    "confluence": (re.compile(r"confluence[ a-z]*?(\d+\.\d+(?:\.\d+)?)", re.I),),
+    "jira": (re.compile(r"jira[ a-z]*?(\d+\.\d+(?:\.\d+)?)", re.I),),
+    "jenkins": (re.compile(r"(?:x-jenkins|jenkins)[/: ]+(\d+\.\d+(?:\.\d+)?)", re.I),),
+    "gitlab": (re.compile(r"gitlab(?:\s+(?:community edition|enterprise edition|ultimate))?\s*(\d+\.\d+(?:\.\d+)?)", re.I),),
+    "teamcity": (re.compile(r"teamcity[ ,]*?(?:version)?\s*(20\d\d\.\d+(?:\.\d+)?)", re.I),),
+    "grafana": (re.compile(r"grafana[/ _v-]*(\d+\.\d+(?:\.\d+)?)", re.I),),
+    "activemq": (re.compile(r"activemq[/ _v-]*(\d+\.\d+\.\d+)", re.I),),
+    "fortios": (re.compile(r"fortios[ v-]*(\d+\.\d+(?:\.\d+)?)", re.I),),
+    "netscaler": (re.compile(r"ns\s*(\d+\.\d+)\s*build\s*([\d.]+)", re.I),
+                  re.compile(r"(?:netscaler|citrix adc|citrix gateway)[ a-z-]*(\d+\.\d+(?:-[\d.]+)?)", re.I)),
+    "ivanti-ics": (re.compile(r"(?:ivanti\s+connect\s+secure|pulse\s+connect\s+secure|pulse secure|connect secure)[ v-]*(\d+\.\d+(?:\.\d+)?)", re.I),),
+    "panos": (re.compile(r"(?:pan-?os)[ v-]*(\d+\.\d+(?:\.\d+)?(?:-h\d+)?)", re.I),),
+    "bigip": (re.compile(r"(?:f5\s+)?big[- ]?ip[\s/ v-]*(\d+\.\d+(?:\.\d+)?)", re.I),),
+    "wordpress": (re.compile(r"wordpress[/ _v-]*(\d+\.\d+(?:\.\d+)?)", re.I),),
+    "drupal": (re.compile(r"drupal[ v-]*(\d+\.\d+(?:\.\d+)?)", re.I),),
+    "joomla": (re.compile(r"joomla[! v-]*(\d+\.\d+(?:\.\d+)?)", re.I),),
+    "exchange": (re.compile(r"exchange(?:\s+server)?[ v-]*(?:20)?(\d{2,4}(?:\.\d+){0,2})", re.I),),
+}
+_GENERIC_VER_RE = re.compile(r"\b(\d+\.\d+(?:\.\d+){1,3}(?:p\d+[a-z]?)?)\b", re.I)
+_PKG_VER_RE = re.compile(
+    r"\b((?:\d+:)?\d[\w.+~]*-(?:\d+:)?[\w.+~]*(?:ubuntu|deb\d|el\d|ds\d|\+esm|~)[\w.+~]*)",
+    re.I)
+_UBUNTU_RE = re.compile(r"ubuntu\s*(\d\d\.\d\d)", re.I)
+_UBUNTU_CODENAMES = asset_detection.UBUNTU_CODENAMES
 
 # لایه ۳: جدول امتیاز احتمال صدق (applicability_score) — ثابت و قابل توضیح
 APPLICABILITY_SCORES = {
@@ -80,16 +142,73 @@ def run_baseline(user_message: str,
 def detect_asset(user_message: str) -> dict:
     """تشخیص قطعی محصول/نسخه/توزیع از متن نامرتب + میزان اطمینان."""
     detected = asset_detection.recognize(user_message)
+    product_key = detected.product_key or "unknown"
+    product = detected.product or ""
+    version = detected.version
+    package_version = detected.package_version
+    os_name = detected.os_name
+    os_codename = detected.os_codename
+    confidence = float(detected.confidence or 0.0)
+
+    text = user_message or ""
+    if product_key in {"", "unknown"}:
+        fallback_key = _match_product_alias(text.lower())
+        if fallback_key:
+            product_key = fallback_key
+            product = BY_KEY[fallback_key].name
+            confidence = max(confidence, 0.35)
+
+    if product_key not in {"", "unknown"} and not version:
+        version = _extract_version(product_key, text)
+        if version:
+            confidence = max(confidence, 0.6)
+
+    if not package_version:
+        pkg_match = _PKG_VER_RE.search(text)
+        if pkg_match:
+            package_version = pkg_match.group(1)
+            confidence = max(confidence, 0.65)
+
+    if not os_name:
+        ubuntu_match = _UBUNTU_RE.search(text)
+        if ubuntu_match:
+            os_name = "Ubuntu " + ubuntu_match.group(1)
+            os_codename = _UBUNTU_CODENAMES.get(ubuntu_match.group(1))
+
     return {
         "input_text": user_message,
-        "product_key": detected.product_key,
-        "product": detected.product,
-        "version": detected.version,
-        "package_version": detected.package_version,
-        "distro": detected.os_name,
-        "os_codename": detected.os_codename,
-        "confidence": round(float(detected.confidence), 2),
+        "product_key": product_key,
+        "product": product,
+        "version": version,
+        "package_version": package_version,
+        "distro": os_name,
+        "os_codename": os_codename,
+        "confidence": round(min(confidence, 0.98), 2),
     }
+
+
+def _match_product_alias(text: str) -> str:
+    """طولانی‌ترین نام/نام مستعار محصول موجود در متن را به کلید محصول نگاشت می‌کند."""
+    best_key = ""
+    best_len = 0
+    for key, aliases in _PRODUCT_ALIASES.items():
+        for alias in aliases:
+            if alias in text and len(alias) > best_len:
+                best_key, best_len = key, len(alias)
+    return best_key
+
+
+def _extract_version(product_key: str, text: str) -> str | None:
+    """استخراج نسخه upstream با الگوی همان محصول؛ در نهایت الگوی عمومی."""
+    for rx in _VERSION_RES.get(product_key, ()):
+        match = rx.search(text)
+        if not match:
+            continue
+        if product_key == "netscaler" and match.lastindex == 2:
+            return f"{match.group(1)}-{match.group(2)}"
+        return match.group(1)
+    generic = _GENERIC_VER_RE.search(text)
+    return generic.group(1) if generic else None
 
 
 def build_search_query(asset: dict) -> str:

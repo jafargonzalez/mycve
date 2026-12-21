@@ -38,7 +38,9 @@ BATCH_CHECK_SYSTEM_PROMPT = """\
 2) بازه نسخه را دقیق مقایسه کن (affected_ranges / unaffected_ranges / fixed) و به فیلد
    «نشانه مقایسه قطعی نسخه» که کنار هر رکورد آمده تکیه کن:
    - اگر نسخه کاربر در بازه آسیب‌پذیر باشد (in_range) => confirmed (در صورت نبود پیش‌نیاز ردشده).
-   - اگر خارج از بازه باشد (out_of_range) => حتماً ruled_out با دلیل version_out_of_range.
+   - اگر خارج از بازه باشد (out_of_range) => حتماً ruled_out با دلیل version_out_of_range
+     (حتی اگر از توضیح رکورد چیز دیگری برداشت شود؛ این قاعده اجباری است).
+   - اگر مقایسه distro_fixed بود => حتماً ruled_out با دلیل distro_fixed.
    - اگر محصول/کامپوننت رکورد با محصول کاربر فرق دارد (CVE برای محصول دیگری است) =>
      not_related (نامرتبط) با دلیل product_mismatch.
    - اگر رکورد هیچ بازه‌ای برای محصول کاربر ندارد (no_range) و ربط محصول هم معلوم نیست =>
@@ -118,6 +120,38 @@ SYNTHESIS_SYSTEM_PROMPT = """\
 """
 
 
+# ---------------------------------------------------------------------------
+# مرحله ۴: بازبینی CVEهای نامشخص با مشاهده جدید کاربر (دورهای بعد)
+# ---------------------------------------------------------------------------
+FOLLOWUP_EVIDENCE_SYSTEM_PROMPT = """\
+تو یک دستیار امنیتی هستی. همه CVEهای مرتبط در دور اول پیدا شده‌اند.
+الان کاربر یک مشاهده/نتیجه بررسی جدید داده است. فقط CVEهایی که وضعیت فعلی‌شان «unknown»
+(نامشخص) است باید بازبینی شوند؛ CVEهای confirmed / ruled_out / not_related دیگر تغییر نمی‌کنند.
+
+قواعد:
+1) فقط بر اساس مشاهده جدید و اطلاعات همان رکوردهای ارائه‌شده تصمیم بگیر؛ CVE یا نسخه از خودت نساز.
+2) مشاهده جدید را روی پیش‌نیازهای همان CVEها اعمال کن: اگر پیش‌نیازی تأیید یا رد شد،
+   وضعیت آن را به‌روز کن و شاهد (evidence) را بنویس.
+3) تصمیم جدید هر CVE دقیقاً یکی از چهار حالت است: confirmed | ruled_out | not_related | unknown.
+4) اگر یک پیش‌نیاز ضروری رد شد => ruled_out با دلیل precondition_refuted.
+5) اگر مشاهده با اطلاعات قبلی تناقض داشت، آن را در reason توضیح بده و بی‌صدا جایگزین نکن.
+6) فقط برای همان CVEهای ارائه‌شده تصمیم برگردان (هیچ CVE جدیدی اضافه نکن).
+7) برای CVEهایی که هنوز نامشخص می‌مانند، بررسی غیرمخرب بعدی (checks) پیشنهاد بده.
+
+خروجی فقط JSON معتبر:
+{"decisions": [
+  {"cve_id": "CVE-...", "decision": "confirmed|ruled_out|not_related|unknown",
+   "applicability": "high|medium|low|unknown",
+   "reason": "<دلیل کوتاه فارسی>",
+   "ruled_out_reason_key": "version_out_of_range|distro_fixed|vendor_patch_applied|precondition_refuted|product_mismatch|other",
+   "preconditions": [{"text": "...", "status": "satisfied|refuted|unknown|not_applicable", "evidence": ["..."]}],
+   "checks": [{"action": "...", "expect_if_true": "...", "expect_if_false": "...", "destructive": false}]}
+ ],
+ "summary": "<خلاصه تغییرات این دور>",
+ "next_step": "<قدم بعدی>"}
+"""
+
+
 def _with_skills(base_prompt: str, skill_names: tuple[str, ...]) -> str:
     """افزودن متن Skillهای مشخص به انتهای پرامپت پایه."""
     block = skills.skills_block(skill_names)
@@ -152,4 +186,14 @@ def synthesis_prompt() -> str:
     return _with_skills(
         SYNTHESIS_SYSTEM_PROMPT,
         ("investigation-planning", "conflict-resolution", "evidence-evaluation"),
+    )
+
+
+@lru_cache(maxsize=None)
+def followup_evidence_prompt() -> str:
+    """پرامپت بازبینی CVEهای نامشخص در دورهای بعد."""
+    return _with_skills(
+        FOLLOWUP_EVIDENCE_SYSTEM_PROMPT,
+        ("evidence-evaluation", "cve-investigation", "conflict-resolution",
+         "investigation-planning"),
     )
