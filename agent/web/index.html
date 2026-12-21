@@ -128,6 +128,7 @@
       gap: 8px;
     }
     .panel-head .hint { font-size: 11px; color: var(--dim); font-weight: 400; }
+    .panel-actions { display: flex; flex-wrap: wrap; gap: 6px; }
     .count-pill {
       font-size: 12px;
       padding: 2px 10px;
@@ -656,7 +657,10 @@
     <section class="panel" id="panel-chat" aria-label="چت">
       <div class="panel-head">
         <h2>چت <span class="hint">مشخصات هدف یا مشاهده‌ها</span></h2>
-        <button class="report-btn" id="report-btn" disabled title="نمایش و دانلود گزارش JSON مطابق قالب">گزارش JSON</button>
+        <div class="panel-actions">
+          <button class="report-btn" id="baseline-btn" disabled title="نمایش و دانلود خروجی اولیه بیس‌لاین قطعی (بدون LLM)">بیس‌لاین JSON</button>
+          <button class="report-btn" id="report-btn" disabled title="نمایش و دانلود گزارش JSON مطابق قالب">گزارش JSON</button>
+        </div>
       </div>
 
       <div class="chat-scroll" id="chat-box">
@@ -698,7 +702,7 @@
   <div class="modal-backdrop" id="report-modal" role="dialog" aria-modal="true" aria-label="گزارش JSON">
     <div class="modal">
       <div class="modal-head">
-        <h3>گزارش JSON (مطابق report.schema.json)</h3>
+        <h3 id="report-modal-title">گزارش JSON (مطابق report.schema.json)</h3>
         <div class="modal-actions">
           <button class="modal-btn primary" id="report-download">دانلود JSON</button>
           <button class="modal-btn" id="report-close">بستن</button>
@@ -721,7 +725,9 @@
     const appStatus = document.getElementById("app-status");
     const appStatusText = document.getElementById("app-status-text");
     const reportButton = document.getElementById("report-btn");
+    const baselineButton = document.getElementById("baseline-btn");
     const reportModal = document.getElementById("report-modal");
+    const reportModalTitle = document.getElementById("report-modal-title");
     const reportJson = document.getElementById("report-json");
     const reportDownload = document.getElementById("report-download");
     const reportClose = document.getElementById("report-close");
@@ -756,35 +762,48 @@
     let decisionByCve = {};
     let isBusy = false;
     let lastReport = null;
+    let lastBaseline = null;
+    let modalFileName = "report.json";
 
-    // نمایش مودال گزارش JSON
-    function openReportModal() {
-      if (!lastReport) return;
-      reportJson.textContent = JSON.stringify(lastReport, null, 2);
+    // نمایش مودال JSON (مشترک برای گزارش و بیس‌لاین)
+    function openJsonModal(title, data, fileName) {
+      if (!data) return;
+      reportModalTitle.textContent = title;
+      reportJson.textContent = JSON.stringify(data, null, 2);
+      modalFileName = fileName;
       reportModal.classList.add("open");
     }
 
-    // بستن مودال گزارش
+    // بستن مودال JSON
     function closeReportModal() {
       reportModal.classList.remove("open");
     }
 
-    // دانلود گزارش به صورت فایل JSON
+    // دانلود محتوای JSON نمایش‌داده‌شده
     function downloadReport() {
-      if (!lastReport) return;
-      const roundNo = lastReport.round || 1;
-      const scenario = lastReport.scenario || "chat";
-      const blob = new Blob([JSON.stringify(lastReport, null, 2)], { type: "application/json" });
+      const text = reportJson.textContent;
+      if (!text) return;
+      const blob = new Blob([text], { type: "application/json" });
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
-      link.download = `${scenario}_round_${roundNo}.json`;
+      link.download = modalFileName;
       document.body.appendChild(link);
       link.click();
       link.remove();
       URL.revokeObjectURL(link.href);
     }
 
-    reportButton.addEventListener("click", openReportModal);
+    reportButton.addEventListener("click", () => {
+      if (!lastReport) return;
+      const roundNo = lastReport.round || 1;
+      const scenario = lastReport.scenario || "chat";
+      openJsonModal("گزارش JSON (مطابق report.schema.json)", lastReport,
+        `${scenario}_round_${roundNo}.json`);
+    });
+    baselineButton.addEventListener("click", () => {
+      if (!lastBaseline) return;
+      openJsonModal("خروجی بیس‌لاین قطعی (بدون LLM)", lastBaseline, "baseline.json");
+    });
     reportClose.addEventListener("click", closeReportModal);
     reportDownload.addEventListener("click", downloadReport);
     reportModal.addEventListener("click", (event) => {
@@ -1051,6 +1070,11 @@
           phase = "content";
           streamLabel.textContent = `${currentStep} — تلاش مجدد (JSON نامعتبر بود)`;
           appendLive("\n\n");
+        } else if (event.type === "baseline") {
+          lastBaseline = event.value;
+          baselineButton.disabled = false;
+          const counts = event.value.counts || {};
+          addNotice(`بیس‌لاین قطعی: ${counts.suspicious || 0} مشکوک، ${counts.unknown || 0} نامشخص، ${counts.ruled_out || 0} رد شده، ${counts.not_related || 0} نامرتبط`);
         } else if (event.type === "asset") {
           renderAsset(event.value);
         } else if (event.type === "hits") {

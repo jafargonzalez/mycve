@@ -1,49 +1,201 @@
-"""مقایسه قطعی نسخه کاربر با بازه‌های آسیب‌پذیر یک رکورد CVE.
+"""مقایسه قطعی نسخه کاربر با یک رکورد CVE (لایه ۱ معماری امتیازدهی).
 
-نتیجه این مقایسه به مدل و کد کمک می‌کند تا CVEهای خارج از بازه را سریع رد کند.
-مقادیر بازگشتی: no_version | no_range | in_range | out_of_range | uncertain
+ترتیب تصمیم:
+۱) بازه‌های آسیب‌پذیر upstream (فقط بازه‌های متعلق به همان محصول/کامپوننت)
+۲) Backport توزیع (Ubuntu): ردیف‌های `unaffected` و `fixed` با platform کدنام
+
+نتیجه مقایسه: no_version | no_range | in_range | out_of_range | distro_fixed | unknown
 """
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 
-from src.versions import vercmp
+from src.versions import dpkg_vercmp, parse_version_string, vercmp
+
+# توکن‌های محصول از موتور matching موجود (فقط خواندن ثابت‌ها، بدون تغییر)
+try:  # pragma: no cover - در صورت نبودن وابستگی، به مقایسه متنی برمی‌گردیم
+    from src.kbmatch import APT_PKGS, CPE_TOKENS, PKG_TOKENS
+except Exception:  # noqa: BLE001
+    APT_PKGS, CPE_TOKENS, PKG_TOKENS = {}, {}, {}
+
+# نگاشت نسخه Ubuntu به کدنام توزیع
+_UBUNTU_CODENAMES = {
+    "18.04": "bionic", "20.04": "focal", "22.04": "jammy", "22.10": "kinetic",
+    "23.04": "lunar", "23.10": "mantic", "24.04": "noble", "24.10": "oracular",
+    "25.04": "plucky", "25.10": "questing",
+}
+_UBUNTU_RE = re.compile(r"ubuntu\s*(\d{2}\.\d{2})", re.IGNORECASE)
 
 # نسخه‌های بی‌معنی/جایگزین که نباید مبنای مقایسه باشند
 _JUNK_VERSIONS = {"0", "-", "", "n/a", "all", "*", "?"}
 
 
+@dataclass(frozen=True)
+class VersionComparison:
+    """نتیجه مقایسه قطعی نسخه با یک رکورد CVE."""
+
+    verdict: str
+    detail: str
+    fixed_version: str | None = None
+
+
+def compare(asset: dict, hit: dict) -> VersionComparison:
+    """مقایسه قطعی نسخه/بسته کاربر با رکورد CVE (upstream + backport توزیع)."""
+    product_key = str(asset.get("product_key") or hit.get("product_key") or "")
+    version = _target_version(asset)
+    upstream = _upstream_verdict(version, product_key, hit.get("affected_ranges") or [])
+    distro = _distro_verdict(asset, product_key, hit, upstream)
+    return distro or upstream
+
+
 def version_hint(version: str | None, product_key: str, affected_ranges: list[dict]) -> str:
-    """نتیجه مقایسه نسخه کاربر با بازه‌های آسیب‌پذیر مرتبط با محصول."""
+    """رابط قدیمی: فقط مقایسه upstream (بدون توزیع) — رشته verdict."""
+    return _upstream_verdict(version or "", product_key, affected_ranges).verdict
+
+
+# ------------------------------------------------------------------ upstream
+def _upstream_verdict(version: str, product_key: str,
+                      affected_ranges: list[dict]) -> VersionComparison:
+    """نتیجه قرارگیری نسخه در بازه‌های آسیب‌پذیر upstream."""
     if not version:
-        return "no_version"
+        return VersionComparison("no_version", "نسخه کاربر مشخص نیست")
 
-    owned = [r for r in affected_ranges if _owned_by_product(product_key, r)]
-    usable = [r for r in owned if _usable(r) and not _is_junk_singleton(r)]
+    owned = [item for item in affected_ranges if _owned_by_product(product_key, item)]
+    usable = [item for item in owned if _usable(item) and not _is_junk_singleton(item)]
     if not usable:
-        if any(r.get("match_all") for r in owned):
-            return "uncertain"
-        return "no_range"
+        if any(item.get("match_all") for item in owned):
+            return VersionComparison("unknown", "بازه نسخه مشخص نیست (match_all)")
+        return VersionComparison("no_range", "بازه نسخه‌ای برای این محصول ثبت نشده است")
 
-    if any(_contains(r, version) for r in usable):
-        return "in_range"
+    for item in usable:
+        if _contains(item, version):
+            return VersionComparison("in_range", f"نسخه {version} در بازه {_range_text(item)} است")
 
     # رکورد مدعی «همه نسخه‌ها» است => خارج از بازه قطعی نیست
-    if any(r.get("match_all") and str(r.get("confidence")) != "low" for r in owned):
-        return "uncertain"
-    return "out_of_range"
+    if any(item.get("match_all") and str(item.get("confidence")) != "low" for item in owned):
+        return VersionComparison("unknown", "بازه دقیق وجود ندارد؛ منبع مدعی همه نسخه‌هاست")
+    return VersionComparison("out_of_range", f"نسخه {version} خارج از همه بازه‌های این محصول است")
+
+
+# -------------------------------------------------------------------- distro
+def _distro_verdict(asset: dict, product_key: str, hit: dict,
+                    upstream: VersionComparison) -> VersionComparison | None:
+    """اعمال Backport توزیع Ubuntu روی نتیجه upstream."""
+    codename = _codename(asset)
+    if not codename:
+        return None
+
+    unaffected = [
+        item for item in (hit.get("unaffected_ranges") or [])
+        if str(item.get("platform") or "").lower() == codename
+        and _pkg_matches(item.get("package"), product_key)
+    ]
+    if unaffected:
+        return VersionComparison(
+            "distro_fixed", f"Ubuntu tracker: این CVE روی {codename} موثر نیست")
+
+    fixed_rows = [
+        row for row in (hit.get("fixed") or [])
+        if str(row.get("platform") or "").lower() == codename
+        and _pkg_matches(row.get("package"), product_key)
+    ]
+    if not fixed_rows:
+        return None
+
+    fixed_version = str(fixed_rows[-1].get("version") or "").strip()
+    package_version = str(asset.get("package_version") or "").strip()
+    if not fixed_version:
+        return VersionComparison("unknown", f"Ubuntu {codename}: ردیف وصله بدون نسخه ثبت شده")
+
+    if not package_version:
+        # نسخه بسته مشخص نیست؛ عدد نسخه upstream به‌تنهایی نمی‌تواند وصله‌شدن را ثابت کند
+        return VersionComparison(
+            "unknown",
+            f"Ubuntu {codename} وصله را در بسته {fixed_version} قرار داده؛ نسخه بسته نصب‌شده نامشخص است",
+            fixed_version,
+        )
+
+    try:
+        compare_result = dpkg_vercmp(package_version, fixed_version)
+    except Exception:  # noqa: BLE001 - مقایسه ناموفق => نامشخص
+        return VersionComparison(
+            "unknown", f"مقایسه نسخه بسته {package_version} با {fixed_version} ممکن نشد",
+            fixed_version)
+
+    if compare_result >= 0:
+        return VersionComparison(
+            "distro_fixed",
+            f"بسته نصب‌شده {package_version} >= وصله Ubuntu {codename} ({fixed_version})",
+            fixed_version,
+        )
+    return VersionComparison(
+        "in_range",
+        f"بسته نصب‌شده {package_version} < وصله Ubuntu {codename} ({fixed_version})",
+        fixed_version,
+    )
+
+
+def _codename(asset: dict) -> str:
+    """کدنام Ubuntu را از فیلدهای دارایی استخراج می‌کند (رشته خالی = نامعلوم)."""
+    code = str(asset.get("os_codename") or "").strip().lower()
+    if code:
+        return code
+    text = f"{asset.get('os_name') or ''} {asset.get('distro') or ''}"
+    match = _UBUNTU_RE.search(text)
+    if match:
+        return _UBUNTU_CODENAMES.get(match.group(1), "")
+    return ""
+
+
+# ------------------------------------------------------------------- helpers
+def _target_version(asset: dict) -> str:
+    """نسخه هدف: نسخه upstream، یا استخراج upstream از نسخه بسته توزیع."""
+    version = str(asset.get("version") or "").strip()
+    if version:
+        return version
+    package_version = str(asset.get("package_version") or "").strip()
+    if package_version:
+        upstream, _ = parse_version_string(package_version)
+        return upstream.strip()
+    return ""
 
 
 def _owned_by_product(product_key: str, item: dict) -> bool:
     """آیا این بازه به محصول نقطه‌یابی‌شده تعلق دارد (نه محصولات دیگر رکورد)؟"""
-    tokens = [tok for tok in re.split(r"[^a-z0-9]+", product_key.lower()) if tok]
     cpe = str(item.get("cpe_product") or "").lower()
     if cpe:
-        return any(tok in cpe or cpe in tok for tok in tokens)
+        known = CPE_TOKENS.get(product_key)
+        if known:
+            return cpe in known
+        return any(token in cpe or cpe in token for token in _key_tokens(product_key))
+
     package = str(item.get("package") or "").lower()
     if package:
-        return any(tok in package for tok in tokens)
+        known = PKG_TOKENS.get(product_key)
+        if known:
+            return any(token in package for token in known)
+        return any(token in package for token in _key_tokens(product_key))
     return True
+
+
+def _key_tokens(product_key: str) -> list[str]:
+    """تجزیه product_key به توکن‌های ساده برای مقایسه متنی."""
+    return [token for token in re.split(r"[^a-z0-9]+", product_key.lower()) if token]
+
+
+def _pkg_matches(package: str | None, product_key: str) -> bool:
+    """آیا نام بسته با بسته‌های شناخته‌شده این محصول هم‌خوانی دارد؟"""
+    packages = APT_PKGS.get(product_key) or [product_key]
+    name = str(package or "").lower()
+    if not name:
+        return False
+    return any(
+        name == candidate.lower()
+        or name.startswith(candidate.lower() + "-")
+        or candidate.lower() in name
+        for candidate in packages
+    )
 
 
 def _usable(item: dict) -> bool:
@@ -63,11 +215,25 @@ def _contains(item: dict, version: str) -> bool:
     start = item.get("version_start")
     end = item.get("version_end")
     if start is not None:
-        compare = vercmp(version, str(start))
-        if compare < 0 or (compare == 0 and not item.get("version_start_inclusive", True)):
+        compare_result = vercmp(version, str(start))
+        if compare_result < 0 or (compare_result == 0 and not item.get("version_start_inclusive", True)):
             return False
     if end is not None:
-        compare = vercmp(version, str(end))
-        if compare > 0 or (compare == 0 and not item.get("version_end_inclusive", True)):
+        compare_result = vercmp(version, str(end))
+        if compare_result > 0 or (compare_result == 0 and not item.get("version_end_inclusive", True)):
             return False
     return start is not None or end is not None
+
+
+def _range_text(item: dict) -> str:
+    """نمایش متنی بازه برای دلیل/توضیح."""
+    start = item.get("version_start")
+    end = item.get("version_end")
+    if start is not None and end is not None and start == end:
+        return f"= {start}"
+    parts = []
+    if start is not None:
+        parts.append((">=" if item.get("version_start_inclusive", True) else ">") + str(start))
+    if end is not None:
+        parts.append(("<=" if item.get("version_end_inclusive", True) else "<") + str(end))
+    return " ".join(parts) or "?"

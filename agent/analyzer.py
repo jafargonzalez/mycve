@@ -5,7 +5,7 @@ import json
 import time
 from typing import Generator
 
-from . import config, llm, prompts, query_builder, report, search, version_hint
+from . import baseline, config, llm, prompts, query_builder, report, search, version_hint
 
 # برچسب فارسی تصمیم هر CVE
 DECISION_LABELS = {
@@ -34,6 +34,12 @@ def stream_analysis(user_message: str) -> Generator[dict, None, None]:
     started_at = time.time()
     model_calls = 0
 
+    # ۰) بیس‌لاین قطعی (بدون LLM): تشخیص دارایی -> جستجو -> مقایسه نسخه -> امتیاز -> رتبه
+    yield {"type": "status", "value": "بیس‌لاین قطعی: تشخیص دارایی و مقایسه نسخه..."}
+    baseline_result = baseline.run_baseline(user_message)
+    yield {"type": "baseline", "value": baseline_result}
+    baseline_by_cve = _baseline_index(baseline_result)
+
     # ۱) تحلیل اولیه: تشخیص محصول/نسخه و ساخت کوئری انگلیسی جستجو
     yield {"type": "status", "value": "تحلیل اولیه ورودی..."}
     model_calls += 1
@@ -57,7 +63,8 @@ def stream_analysis(user_message: str) -> Generator[dict, None, None]:
 
     for batch_index, batch in enumerate(batches, start=1):
         step_title = f"بررسی دسته {batch_index} از {len(batches)} ({len(batch)} مورد)"
-        batch_prompt = _build_batch_prompt(user_message, asset, batch, decisions, carry_summary)
+        batch_prompt = _build_batch_prompt(
+            user_message, asset, batch, decisions, carry_summary, baseline_by_cve)
         batch_result: dict = {}
         model_calls += 1
         try:
@@ -101,14 +108,18 @@ def analyze_user_message(user_message: str) -> dict:
     asset: dict = {}
     hits: list[dict] = []
     final: dict = {}
+    baseline_result: dict = {}
     for event in stream_analysis(user_message):
         if event["type"] == "asset":
             asset = event["value"]
         elif event["type"] == "hits":
             hits = event["value"]
+        elif event["type"] == "baseline":
+            baseline_result = event["value"]
         elif event["type"] == "final":
             final = event["value"]
-    return {"user_message": user_message, "asset": asset, "hits": hits, **final}
+    return {"user_message": user_message, "asset": asset, "hits": hits,
+            "baseline": baseline_result, **final}
 
 
 def _run_json_stream(system_prompt: str, user_prompt: str, step_title: str,
@@ -138,8 +149,9 @@ def _unique_hits(hits: list[search.CveHit]) -> list[search.CveHit]:
 
 
 def _build_batch_prompt(user_message: str, asset: dict, batch: list[search.CveHit],
-                        decisions: dict[str, dict], carry_summary: str) -> str:
-    """ساخت ورودی مدل برای بررسی یک دسته CVE."""
+                        decisions: dict[str, dict], carry_summary: str,
+                        baseline_by_cve: dict[str, dict] | None = None) -> str:
+    """ساخت ورودی مدل برای بررسی یک دسته CVE (به‌همراه نتیجه بیس‌لاین)."""
     lines = [
         "پیام کاربر:",
         user_message,
@@ -160,7 +172,8 @@ def _build_batch_prompt(user_message: str, asset: dict, batch: list[search.CveHi
         "دسته فعلی برای بررسی:",
     ]
     for index, hit in enumerate(batch, start=1):
-        lines.append(_format_hit_for_model(index, hit, asset.get("version")))
+        lines.append(_format_hit_for_model(
+            index, hit, asset.get("version"), (baseline_by_cve or {}).get(hit.cve_id.upper())))
     return "\n".join(lines)
 
 
@@ -175,21 +188,46 @@ def _format_decisions_digest(decisions: dict[str, dict]) -> str:
     return "\n".join(lines)
 
 
-def _format_hit_for_model(index: int, hit: search.CveHit, version: str | None) -> str:
-    """نمایش خلاصه یک رکورد CVE برای پرامپت مدل (همراه با نتیجه مقایسه نسخه)."""
+def _format_hit_for_model(index: int, hit: search.CveHit, version: str | None,
+                          baseline_entry: dict | None = None) -> str:
+    """نمایش خلاصه یک رکورد CVE برای پرامپت مدل (نسخه + بیس‌لاین)."""
     ranges_text = json.dumps(hit.affected_ranges, ensure_ascii=False)
     unaffected_text = json.dumps(hit.unaffected_ranges, ensure_ascii=False)
     fixed_text = json.dumps(hit.fixed, ensure_ascii=False)
     hint = version_hint.version_hint(version, hit.product_key, hit.affected_ranges)
+    baseline_line = _format_baseline_line(baseline_entry)
     return (
         f"\n[{index}] {hit.cve_id} | {hit.title}\n"
         f"توضیح: {hit.description}\n"
-        f"شدت: {hit.severity or 'نامشخص'} | CVSS: {hit.cvss_score}\n"
+        f"شدت: {hit.severity or 'نامشخص'} | CVSS: {hit.cvss_score} | KEV: {hit.kev}\n"
         f"نشانه مقایسه قطعی نسخه: {hint} (نسخه کاربر: {version or 'نامشخص'})\n"
+        f"{baseline_line}\n"
         f"بازه‌های آسیب‌پذیر: {ranges_text}\n"
         f"بازه‌های غیرآسیب‌پذیر: {unaffected_text}\n"
         f"نسخه‌های وصله‌شده: {fixed_text}\n"
         f"منبع: {hit.source_name} - {hit.source_url}"
+    )
+
+
+def _baseline_index(baseline_result: dict) -> dict[str, dict]:
+    """نمایه CVEها از خروجی بیس‌لاین برای ارجاع سریع در پرامپت."""
+    index: dict[str, dict] = {}
+    for entry in baseline_result.get("findings") or []:
+        index[str(entry.get("cve") or "").upper()] = entry
+    for entry in baseline_result.get("ruled_out") or []:
+        index[str(entry.get("cve") or "").upper()] = entry
+    return index
+
+
+def _format_baseline_line(entry: dict | None) -> str:
+    """خط خلاصه نتیجه بیس‌لاین قطعی برای یک CVE در پرامپت."""
+    if not entry:
+        return "نتیجه بیس‌لاین قطعی: ثبت نشده"
+    return (
+        f"نتیجه بیس‌لاین قطعی: تصمیم={entry.get('decision')} | "
+        f"version_applicability={entry.get('version_applicability')} | "
+        f"applicability_score={entry.get('applicability_score')} | "
+        f"risk_score={entry.get('risk_score')} | score={entry.get('score')}"
     )
 
 

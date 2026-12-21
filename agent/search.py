@@ -21,6 +21,7 @@ class CveHit:
     source_url: str
     severity: str
     cvss_score: float | None
+    kev: bool
     product_key: str
     record_id: str
     chunk_id: str
@@ -59,6 +60,7 @@ def _point_to_hit(payload: dict) -> CveHit:
         source_url=str(payload.get("source_url") or ""),
         severity=str(payload.get("severity") or ""),
         cvss_score=payload.get("cvss_score"),
+        kev=bool(payload.get("cisa_kev") or payload.get("known_exploited")),
         product_key=product_key,
         record_id=record_id,
         chunk_id=f"{product_key}:{record_id}" if product_key and record_id else record_id,
