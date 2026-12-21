@@ -21,6 +21,7 @@ class CveHit:
     source_url: str
     severity: str
     cvss_score: float | None
+    product_key: str
     affected_ranges: list[dict]
     unaffected_ranges: list[dict]
     fixed: list[dict]
@@ -54,6 +55,7 @@ def _point_to_hit(payload: dict) -> CveHit:
         source_url=str(payload.get("source_url") or ""),
         severity=str(payload.get("severity") or ""),
         cvss_score=payload.get("cvss_score"),
+        product_key=str(payload.get("product_key") or ""),
         affected_ranges=(payload.get("affected_ranges") or [])[:8],
         unaffected_ranges=(payload.get("unaffected_ranges") or [])[:5],
         fixed=(payload.get("fixed") or [])[:10],

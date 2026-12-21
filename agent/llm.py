@@ -31,6 +31,8 @@ def ask_llm(system_prompt: str, user_prompt: str, max_tokens: int = 3000) -> str
             ],
             "temperature": 0,
             "max_tokens": max_tokens,
+            # خاموش کردن فکر کردن مدل برای پاسخ سریع‌تر و جلوگیری از قطع‌شدن JSON
+            "chat_template_kwargs": {"enable_thinking": False},
         },
         timeout=120,
     )
@@ -52,6 +54,8 @@ def stream_llm(system_prompt: str, user_prompt: str, max_tokens: int = 3000):
         "temperature": 0,
         "max_tokens": max_tokens,
         "stream": True,
+        # خاموش کردن فکر کردن مدل برای پاسخ سریع‌تر و جلوگیری از قطع‌شدن JSON
+        "chat_template_kwargs": {"enable_thinking": False},
     }
     with requests.post(_CHAT_ENDPOINT, headers=_headers(), json=payload,
                        stream=True, timeout=180) as response:

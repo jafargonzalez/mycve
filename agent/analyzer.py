@@ -4,26 +4,28 @@ from __future__ import annotations
 import json
 from typing import Generator
 
-from . import config, llm, prompts, query_builder, search
+from . import config, llm, prompts, query_builder, search, version_hint
 
 # برچسب فارسی تصمیم هر CVE
 DECISION_LABELS = {
     "vulnerable": "آسیب‌پذیر",
     "suspicious": "مشکوک",
-    "ruled_out": "کنارگذاشته‌شده",
+    "ruled_out": "رد شده",
+    "not_related": "نامرتبط",
     "unknown": "نامشخص",
     "pending": "در حال بررسی",
 }
 
 # مقادیر مجاز در خروجی مدل
-_DECISIONS = {"vulnerable", "suspicious", "ruled_out", "unknown"}
+_DECISIONS = {"vulnerable", "suspicious", "ruled_out", "not_related", "unknown"}
 _APPLICABILITY_LEVELS = {"high", "medium", "low", "unknown"}
 _PRECONDITION_STATUSES = {"satisfied", "refuted", "unknown", "not_applicable"}
 _RULED_OUT_KEYS = {"version_out_of_range", "distro_fixed", "vendor_patch_applied",
                    "precondition_refuted", "product_mismatch", "other"}
 
 # ترتیب نمایش تصمیم‌ها در نتایج نهایی
-_RESULT_ORDER = {"vulnerable": 0, "suspicious": 1, "unknown": 2, "ruled_out": 3}
+_RESULT_ORDER = {"vulnerable": 0, "suspicious": 1, "unknown": 2,
+                 "ruled_out": 3, "not_related": 4}
 
 
 def stream_analysis(user_message: str) -> Generator[dict, None, None]:
@@ -32,7 +34,7 @@ def stream_analysis(user_message: str) -> Generator[dict, None, None]:
     yield {"type": "status", "value": "تحلیل اولیه ورودی..."}
     try:
         asset_raw = yield from _run_json_stream(
-            prompts.EXTRACTION_SYSTEM_PROMPT, user_message, "تحلیل اولیه ورودی", 4000)
+            prompts.extraction_prompt(), user_message, "تحلیل اولیه ورودی", 4000)
     except Exception:  # noqa: BLE001 - در صورت خطای مدل با متن خام ادامه می‌دهیم
         asset_raw = {}
     asset = query_builder.normalize_asset(asset_raw, user_message)
@@ -54,8 +56,8 @@ def stream_analysis(user_message: str) -> Generator[dict, None, None]:
         batch_result: dict = {}
         try:
             batch_result = yield from _run_json_stream(
-                prompts.BATCH_CHECK_SYSTEM_PROMPT, batch_prompt, step_title)
-            batch_decisions = _normalize_decisions(batch_result.get("decisions"), batch)
+                prompts.batch_check_prompt(), batch_prompt, step_title)
+            batch_decisions = _normalize_decisions(batch_result.get("decisions"), batch, asset)
         except Exception as exc:  # noqa: BLE001 - خطای یک دسته، کل تحلیل را متوقف نکند
             yield {"type": "notice", "value": f"خطا در {step_title}: {exc}"}
             batch_decisions = [_normalize_decision({}, hit.cve_id) for hit in batch]
@@ -72,7 +74,7 @@ def stream_analysis(user_message: str) -> Generator[dict, None, None]:
     synthesis_prompt = _build_synthesis_prompt(user_message, asset, decisions, carry_summary)
     try:
         final_raw = yield from _run_json_stream(
-            prompts.SYNTHESIS_SYSTEM_PROMPT, synthesis_prompt, "جمع‌بندی نهایی")
+            prompts.synthesis_prompt(), synthesis_prompt, "جمع‌بندی نهایی")
     except Exception:  # noqa: BLE001 - اگر جمع‌بندی ناموفق بود، خودمان پاسخ می‌سازیم
         final_raw = {}
     yield {"type": "final", "value": _normalize_final(final_raw, asset, decisions)}
@@ -142,7 +144,7 @@ def _build_batch_prompt(user_message: str, asset: dict, batch: list[search.CveHi
         "دسته فعلی برای بررسی:",
     ]
     for index, hit in enumerate(batch, start=1):
-        lines.append(_format_hit_for_model(index, hit))
+        lines.append(_format_hit_for_model(index, hit, asset.get("version")))
     return "\n".join(lines)
 
 
@@ -157,15 +159,17 @@ def _format_decisions_digest(decisions: dict[str, dict]) -> str:
     return "\n".join(lines)
 
 
-def _format_hit_for_model(index: int, hit: search.CveHit) -> str:
-    """نمایش خلاصه یک رکورد CVE برای پرامپت مدل."""
+def _format_hit_for_model(index: int, hit: search.CveHit, version: str | None) -> str:
+    """نمایش خلاصه یک رکورد CVE برای پرامپت مدل (همراه با نتیجه مقایسه نسخه)."""
     ranges_text = json.dumps(hit.affected_ranges, ensure_ascii=False)
     unaffected_text = json.dumps(hit.unaffected_ranges, ensure_ascii=False)
     fixed_text = json.dumps(hit.fixed, ensure_ascii=False)
+    hint = version_hint.version_hint(version, hit.product_key, hit.affected_ranges)
     return (
         f"\n[{index}] {hit.cve_id} | {hit.title}\n"
         f"توضیح: {hit.description}\n"
         f"شدت: {hit.severity or 'نامشخص'} | CVSS: {hit.cvss_score}\n"
+        f"نشانه مقایسه قطعی نسخه: {hint} (نسخه کاربر: {version or 'نامشخص'})\n"
         f"بازه‌های آسیب‌پذیر: {ranges_text}\n"
         f"بازه‌های غیرآسیب‌پذیر: {unaffected_text}\n"
         f"نسخه‌های وصله‌شده: {fixed_text}\n"
@@ -204,22 +208,47 @@ def _format_full_decisions(decisions: dict[str, dict]) -> str:
         preconditions = "; ".join(
             f"{item['text']} [{item['status']}]" for item in decision.get("preconditions", [])
         )
+        checks = "; ".join(
+            str(item.get("action") or "") for item in decision.get("checks", [])
+        )
         lines.append(
             f"- {cve_id}: {decision.get('decision')} (احتمال: {decision.get('applicability')})"
             f" | دلیل: {decision.get('reason')}"
             f" | پیش‌نیازها: {preconditions or 'ندارد'}"
+            f" | بررسی‌های پیشنهادی: {checks or 'ندارد'}"
         )
     return "\n".join(lines)
 
 
-def _normalize_decisions(raw_decisions, batch: list[search.CveHit]) -> list[dict]:
-    """یکسان‌سازی تصمیم‌های یک دسته و تضمین تصمیم برای همه CVEهای دسته."""
+def _normalize_decisions(raw_decisions, batch: list[search.CveHit],
+                         asset: dict) -> list[dict]:
+    """یکسان‌سازی تصمیم‌های یک دسته و اعمال مقایسه قطعی نسخه."""
     by_id: dict[str, dict] = {}
     if isinstance(raw_decisions, list):
         for item in raw_decisions:
             if isinstance(item, dict):
                 by_id[str(item.get("cve_id") or "").upper()] = item
-    return [_normalize_decision(by_id.get(hit.cve_id.upper()) or {}, hit.cve_id) for hit in batch]
+    normalized = []
+    for hit in batch:
+        decision = _normalize_decision(by_id.get(hit.cve_id.upper()) or {}, hit.cve_id)
+        normalized.append(_apply_version_hint(decision, hit, asset))
+    return normalized
+
+
+def _apply_version_hint(decision: dict, hit: search.CveHit, asset: dict) -> dict:
+    """اگر نتیجه مقایسه قطعی «خارج از بازه» بود، تصمیم را رد شده قرار می‌دهد."""
+    hint = version_hint.version_hint(
+        asset.get("version"), hit.product_key, hit.affected_ranges)
+    decision["version_hint"] = hint
+    if hint == "out_of_range" and decision["decision"] in {"unknown", "suspicious"}:
+        decision["decision"] = "ruled_out"
+        decision["decision_label"] = DECISION_LABELS["ruled_out"]
+        decision["reason"] = (
+            f"نسخه {asset.get('version')} خارج از بازه آسیب‌پذیر این CVE است "
+            "(مقایسه قطعی نسخه)."
+        )
+        decision["ruled_out_reason_key"] = "version_out_of_range"
+    return decision
 
 
 def _normalize_decision(item: dict, cve_id: str) -> dict:
@@ -245,7 +274,28 @@ def _normalize_decision(item: dict, cve_id: str) -> dict:
         "reason": reason,
         "ruled_out_reason_key": reason_key,
         "preconditions": _normalize_preconditions(item.get("preconditions")),
+        "checks": _normalize_checks(item.get("checks")),
     }
+
+
+def _normalize_checks(raw_checks) -> list[dict]:
+    """یکسان‌سازی دستورها/بررسی‌های غیرمخرب هر CVE (destructive همیشه false)."""
+    if not isinstance(raw_checks, list):
+        return []
+    normalized = []
+    for item in raw_checks:
+        if not isinstance(item, dict):
+            continue
+        action = str(item.get("action") or "").strip()
+        if not action:
+            continue
+        normalized.append({
+            "action": action,
+            "expect_if_true": str(item.get("expect_if_true") or "").strip(),
+            "expect_if_false": str(item.get("expect_if_false") or "").strip(),
+            "destructive": False,
+        })
+    return normalized
 
 
 def _normalize_preconditions(raw_preconditions) -> list[dict]:
@@ -293,11 +343,50 @@ def _normalize_final(raw: dict, asset: dict, decisions: dict[str, dict]) -> dict
         "contradictions": _normalize_contradictions(raw.get("contradictions")),
         "changes": _normalize_changes(raw.get("changes")),
         "notes": _normalize_notes(raw.get("notes")),
+        "next_checks": _normalize_next_checks(raw.get("next_checks"), ordered_results),
         "status": status,
         "stop_reason": stop_reason,
         "counts": counts,
         "results": ordered_results,
     }
+
+
+def _normalize_next_checks(raw_next, results: list[dict]) -> list[dict]:
+    """یکسان‌سازی دستورهای عملی نهایی؛ اگر مدل نداده بود، از checks نتایج برمی‌داریم."""
+    checks: list[dict] = []
+    if isinstance(raw_next, list):
+        for item in raw_next:
+            if not isinstance(item, dict):
+                continue
+            action = str(item.get("action") or "").strip()
+            if not action:
+                continue
+            checks.append({
+                "cve": str(item.get("cve") or "").strip(),
+                "action": action,
+                "expect_if_true": str(item.get("expect_if_true") or "").strip(),
+                "expect_if_false": str(item.get("expect_if_false") or "").strip(),
+            })
+    if checks:
+        return checks[:10]
+
+    # جایگزین: جمع‌آوری بررسی‌های ثبت‌شده روی نتایج دسته‌ای (بدون تکرار)
+    seen: set[str] = set()
+    for decision in results:
+        for check in decision.get("checks", []):
+            action = check["action"]
+            if action in seen:
+                continue
+            seen.add(action)
+            checks.append({
+                "cve": decision["cve_id"],
+                "action": action,
+                "expect_if_true": check.get("expect_if_true", ""),
+                "expect_if_false": check.get("expect_if_false", ""),
+            })
+            if len(checks) >= 10:
+                return checks
+    return checks
 
 
 def _normalize_contradictions(raw) -> list[dict]:

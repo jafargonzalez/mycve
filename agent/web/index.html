@@ -9,27 +9,32 @@
       font-family: Tahoma, sans-serif;
       background: #0f172a;
       color: #e2e8f0;
-      max-width: 880px;
-      margin: 24px auto;
+      max-width: 1400px;
+      margin: 20px auto;
       padding: 0 16px;
       line-height: 1.8;
     }
-    h1 { font-size: 20px; margin-bottom: 8px; }
+    h1 { font-size: 20px; margin-bottom: 12px; }
 
-    /* تب‌ها */
-    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
-    .tab {
-      padding: 6px 18px;
-      border-radius: 8px;
-      background: #1e293b;
-      border: 1px solid #334155;
-      color: #cbd5e1;
-      cursor: pointer;
-      font-family: inherit;
+    /* چیدمان دو بخشی: چت و CVEها کنار هم */
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
     }
-    .tab.active { background: #2563eb; border-color: #2563eb; color: #fff; }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
+    .panel {
+      background: #0b1220;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .panel h2 { font-size: 15px; margin: 0 0 10px; color: #cbd5e1; }
+    .cve-panel { max-height: calc(100vh - 110px); overflow-y: auto; }
+    @media (max-width: 1000px) {
+      .layout { grid-template-columns: 1fr; }
+      .cve-panel { max-height: none; }
+    }
 
     /* ورودی چت */
     textarea {
@@ -140,28 +145,29 @@
     }
     .precond { font-size: 11px; color: #94a3b8; margin-top: 2px; }
     .precond-status { color: #93c5fd; }
+    .check-item { font-size: 11px; color: #a7f3d0; margin-top: 3px; }
     .final-meta { color: #86efac; font-size: 12px; margin-top: 8px; }
+    .notice-bubble a { color: #fde68a; }
   </style>
 </head>
 <body>
   <h1>تحلیل CVE</h1>
 
-  <!-- تب‌ها: چت کاربر و لیست CVEها -->
-  <div class="tabs">
-    <button class="tab active" id="tab-btn-chat" data-tab="chat">چت</button>
-    <button class="tab" id="tab-btn-cves" data-tab="cves">CVEها (<span id="cve-count">0</span>)</button>
-  </div>
+  <!-- دو بخش کنار هم: چت (راست) و CVEها (چپ) -->
+  <div class="layout">
+    <!-- بخش چت -->
+    <section class="panel" id="panel-chat">
+      <h2>چت</h2>
+      <textarea id="message" placeholder="مثلاً: روی سرور من Apache HTTP Server 2.4.49 نصب است"></textarea>
+      <button class="send" id="send">تحلیل</button>
+      <div id="chat-box"></div>
+    </section>
 
-  <!-- تب چت -->
-  <div class="tab-panel active" id="panel-chat">
-    <textarea id="message" placeholder="مثلاً: روی سرور من Apache HTTP Server 2.4.49 نصب است"></textarea>
-    <button class="send" id="send">تحلیل</button>
-    <div id="chat-box"></div>
-  </div>
-
-  <!-- تب CVEها -->
-  <div class="tab-panel" id="panel-cves">
-    <div id="cve-list">هنوز CVEای پیدا نشده است.</div>
+    <!-- بخش CVEها — همیشه جلوی چشم کاربر -->
+    <section class="panel cve-panel" id="panel-cves">
+      <h2>CVEها (<span id="cve-count">0</span>)</h2>
+      <div id="cve-list">هنوز CVEای پیدا نشده است.</div>
+    </section>
   </div>
 
   <script>
@@ -200,16 +206,6 @@
         .replaceAll(">", "&gt;");
     }
 
-    // جابه‌جایی بین تب‌ها
-    document.querySelectorAll(".tab").forEach((button) => {
-      button.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
-        button.classList.add("active");
-        document.getElementById(`panel-${button.dataset.tab}`).classList.add("active");
-      });
-    });
-
     // ساخت HTML پیش‌نیازهای یک CVE
     function renderPreconditions(preconditions) {
       if (!preconditions || !preconditions.length) return "";
@@ -218,6 +214,16 @@
         const evidence = (item.evidence || []).length
           ? ` — شاهد: ${escapeHtml(item.evidence.join(", "))}` : "";
         return `<div class="precond">${escapeHtml(item.text)} <span class="precond-status">[${status}]</span>${evidence}</div>`;
+      }).join("");
+    }
+
+    // ساخت HTML دستورهای بررسی غیرمخرب یک CVE
+    function renderChecks(checks) {
+      if (!checks || !checks.length) return "";
+      return checks.map((item) => {
+        const ifTrue = item.expect_if_true ? ` | اگر درست: ${escapeHtml(item.expect_if_true)}` : "";
+        const ifFalse = item.expect_if_false ? ` | اگر غلط: ${escapeHtml(item.expect_if_false)}` : "";
+        return `<div class="check-item">بررسی: ${escapeHtml(item.action)}${ifTrue}${ifFalse}</div>`;
       }).join("");
     }
 
@@ -239,6 +245,7 @@
           </div>
           ${reason ? `<div class="cve-reason">دلیل: ${escapeHtml(reason)}</div>` : ""}
           ${renderPreconditions(info.preconditions)}
+          ${renderChecks(info.checks)}
           <div class="cve-desc">${escapeHtml(hit.description)}</div>
           <div class="cve-source">
             ${escapeHtml(hit.source_name)} ${score}
@@ -298,6 +305,7 @@
 
       let currentStep = "";
       let phase = "";
+      let hitsNoticeShown = false;
 
       // نمایش زنده متن و پایین رفتن خودکار بلوک استریم
       function appendLive(text) {
@@ -335,6 +343,20 @@
         turn.insertBefore(notice, finalBubble);
       }
 
+      // اعلان پیدا شدن CVEها با لینک پیمایش به بخش CVEها
+      function addHitsNotice(count) {
+        if (hitsNoticeShown) return;
+        hitsNoticeShown = true;
+        const notice = document.createElement("div");
+        notice.className = "bubble notice-bubble";
+        notice.innerHTML = `${count} CVE پیدا شد — <a href="#">مشاهده در بخش CVEها</a>`;
+        notice.querySelector("a").addEventListener("click", (event) => {
+          event.preventDefault();
+          document.getElementById("panel-cves").scrollIntoView({ behavior: "smooth" });
+        });
+        turn.insertBefore(notice, finalBubble);
+      }
+
       // پردازش هر رویداد SSE
       function handleEvent(event) {
         if (event.type === "status") {
@@ -366,6 +388,7 @@
           foundHits = event.value || [];
           decisionByCve = {};
           renderCveList();
+          addHitsNotice(foundHits.length);
         } else if (event.type === "decisions") {
           (event.value || []).forEach((item) => {
             decisionByCve[item.cve_id] = item;
@@ -383,6 +406,15 @@
             metaParts.push(`تناقض (${item.about}): ${item.explanation}`);
           });
           (value.notes || []).forEach((note) => metaParts.push(`یادداشت: ${note}`));
+          if ((value.next_checks || []).length) {
+            metaParts.push("دستورهای عملی پیشنهادی:");
+            value.next_checks.forEach((check) => {
+              const prefix = check.cve ? `${check.cve}: ` : "";
+              const ifTrue = check.expect_if_true ? ` | اگر درست: ${check.expect_if_true}` : "";
+              const ifFalse = check.expect_if_false ? ` | اگر غلط: ${check.expect_if_false}` : "";
+              metaParts.push(`- ${prefix}${check.action}${ifTrue}${ifFalse}`);
+            });
+          }
           finalMeta.textContent = metaParts.join("\n");
           (value.results || []).forEach((item) => {
             decisionByCve[item.cve_id] = item;

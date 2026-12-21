@@ -19,7 +19,7 @@ LLM_MODEL = os.getenv("llm_model", "DeepSeek-V4.1-Flash")
 QDRANT_URL = os.getenv("qdrant_url", "http://localhost:6333")
 
 # ---- رفتار جستجو ----
-SEARCH_LIMIT = int(os.getenv("search_limit", "50"))  # تعداد نتایج برداشته‌شده
+SEARCH_LIMIT = int(os.getenv("search_limit", "30"))  # تعداد نتایج برداشته‌شده
 
 # ---- رفتار بررسی دسته‌ای CVEها ----
 BATCH_SIZE = int(os.getenv("batch_size", "10"))  # تعداد CVE در هر کال مدل
