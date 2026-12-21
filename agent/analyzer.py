@@ -60,7 +60,7 @@ def stream_analysis(user_message: str) -> Generator[dict, None, None]:
             batch_decisions = _normalize_decisions(batch_result.get("decisions"), batch, asset)
         except Exception as exc:  # noqa: BLE001 - خطای یک دسته، کل تحلیل را متوقف نکند
             yield {"type": "notice", "value": f"خطا در {step_title}: {exc}"}
-            batch_decisions = [_normalize_decision({}, hit.cve_id) for hit in batch]
+            batch_decisions = _normalize_decisions([], batch, asset)
         for decision in batch_decisions:
             decisions[decision["cve_id"]] = decision
         yield {"type": "decisions", "value": batch_decisions}
@@ -440,7 +440,7 @@ def _fallback_answer(asset: dict, results: list[dict], counts: dict[str, int]) -
     lines.append(
         f"بررسی {len(results)} CVE: آسیب‌پذیر {counts.get('vulnerable', 0)}، "
         f"مشکوک {counts.get('suspicious', 0)}، نامشخص {counts.get('unknown', 0)}، "
-        f"کنارگذاشته‌شده {counts.get('ruled_out', 0)}."
+        f"رد شده {counts.get('ruled_out', 0)}، نامرتبط {counts.get('not_related', 0)}."
     )
     vulnerable = [item["cve_id"] for item in results if item["decision"] == "vulnerable"]
     if vulnerable:

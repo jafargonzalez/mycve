@@ -117,6 +117,7 @@
     .vulnerable { background: #7f1d1d; color: #fecaca; }
     .suspicious { background: #78350f; color: #fde68a; }
     .ruled_out { background: #14532d; color: #bbf7d0; }
+    .not_related { background: #312e81; color: #c7d2fe; }
     .unknown { background: #374151; color: #e5e7eb; }
     .pending { background: #1e3a8a; color: #bfdbfe; }
 
@@ -182,11 +183,12 @@
     const DECISION_LABELS = {
       vulnerable: "آسیب‌پذیر",
       suspicious: "مشکوک",
+      ruled_out: "رد شده",
+      not_related: "نامرتبط",
       unknown: "نامشخص",
-      ruled_out: "کنارگذاشته‌شده",
       pending: "در حال بررسی",
     };
-    const GROUP_ORDER = ["vulnerable", "suspicious", "unknown", "ruled_out", "pending"];
+    const GROUP_ORDER = ["vulnerable", "suspicious", "unknown", "ruled_out", "not_related", "pending"];
     const PRECONDITION_LABELS = {
       satisfied: "تأییدشده",
       refuted: "ردشده",
@@ -307,17 +309,30 @@
       let phase = "";
       let hitsNoticeShown = false;
 
-      // نمایش زنده متن و پایین رفتن خودکار بلوک استریم
+      // بافر کردن متن استریم و نوشتن در DOM حداکثر یک‌بار در هر فریم (روان‌تر)
+      let pendingText = "";
+      let flushScheduled = false;
+      function flushLive() {
+        flushScheduled = false;
+        if (!pendingText) return;
+        streamView.textContent += pendingText;
+        pendingText = "";
+        streamBubble.scrollTop = streamBubble.scrollHeight;
+      }
       function appendLive(text) {
         streamBubble.style.display = "block";
-        streamView.textContent += text;
-        streamBubble.scrollTop = streamBubble.scrollHeight;
+        pendingText += text;
+        if (!flushScheduled) {
+          flushScheduled = true;
+          requestAnimationFrame(flushLive);
+        }
       }
 
       // نمایش عنوان مرحله در بلوک استریم
       function startStep(title) {
         currentStep = title;
         phase = "";
+        flushLive();
         streamBubble.style.display = "block";
         streamLabel.textContent = title;
         streamView.textContent += `\n\n── ${title} ──\n`;
@@ -332,7 +347,7 @@
             نسخه: ${escapeHtml(asset.version || "نامشخص")} |
             توزیع: ${escapeHtml(asset.distro || "نامشخص")} |
             اطمینان: ${escapeHtml(asset.confidence)}</div>
-          <div>کوئری جستجو: ${escapeHtml(asset.search_query)}</div>`;
+          <div>کوئری گسترش‌یافته جستجو: ${escapeHtml(asset.search_query)}</div>`;
       }
 
       // افزودن اعلان کوتاه به گفتگو
