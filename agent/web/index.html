@@ -496,8 +496,8 @@
       border: 1px solid transparent;
       white-space: nowrap;
     }
-    .summary-chip.confirmed { background: rgba(127, 29, 29, 0.55); color: #fecaca; border-color: rgba(248, 113, 113, 0.3); }
-    .summary-chip.ruled_out { background: rgba(6, 78, 59, 0.5); color: #bbf7d0; border-color: rgba(52, 211, 153, 0.3); }
+    .summary-chip.confirmed { background: rgba(6, 78, 59, 0.5); color: #bbf7d0; border-color: rgba(52, 211, 153, 0.3); }
+    .summary-chip.ruled_out { background: rgba(127, 29, 29, 0.55); color: #fecaca; border-color: rgba(248, 113, 113, 0.3); }
     .summary-chip.not_related { background: rgba(49, 46, 129, 0.5); color: #c7d2fe; border-color: rgba(129, 140, 248, 0.35); }
     .summary-chip.unknown { background: rgba(51, 65, 85, 0.55); color: #e2e8f0; border-color: rgba(148, 163, 184, 0.25); }
     .summary-chip.pending { background: rgba(30, 58, 138, 0.5); color: #bfdbfe; border-color: rgba(96, 165, 250, 0.3); }
@@ -602,8 +602,8 @@
       white-space: nowrap;
       border: 1px solid transparent;
     }
-    .badge.confirmed { background: rgba(127, 29, 29, 0.6); color: #fecaca; border-color: rgba(248, 113, 113, 0.35); }
-    .badge.ruled_out { background: rgba(6, 78, 59, 0.55); color: #bbf7d0; border-color: rgba(52, 211, 153, 0.3); }
+    .badge.confirmed { background: rgba(6, 78, 59, 0.55); color: #bbf7d0; border-color: rgba(52, 211, 153, 0.3); }
+    .badge.ruled_out { background: rgba(127, 29, 29, 0.6); color: #fecaca; border-color: rgba(248, 113, 113, 0.35); }
     .badge.not_related { background: rgba(49, 46, 129, 0.55); color: #c7d2fe; border-color: rgba(129, 140, 248, 0.35); }
     .badge.unknown { background: rgba(51, 65, 85, 0.6); color: #e2e8f0; border-color: rgba(148, 163, 184, 0.25); }
     .badge.pending { background: rgba(30, 58, 138, 0.55); color: #bfdbfe; border-color: rgba(96, 165, 250, 0.3); }
@@ -672,7 +672,7 @@
       <div class="composer">
         <textarea id="message" placeholder="مشخصات هدف یا مشاهده‌ها را بنویسید…"></textarea>
         <div class="composer-row">
-          <span class="composer-tip">Ctrl + Enter برای ارسال</span>
+          <span class="composer-tip">Enter برای ارسال — Shift + Enter خط جدید</span>
           <button class="send-btn" id="send">
             <span class="spinner"></span>
             <span id="send-label">تحلیل</span>
@@ -742,9 +742,9 @@
     };
     const GROUP_ORDER = ["confirmed", "unknown", "ruled_out", "not_related", "pending"];
     const GROUP_COLORS = {
-      confirmed: "#fb7185",
+      confirmed: "#34d399",
       unknown: "#94a3b8",
-      ruled_out: "#34d399",
+      ruled_out: "#fb7185",
       not_related: "#a78bfa",
       pending: "#60a5fa",
     };
@@ -1219,13 +1219,13 @@
       }
     }
 
-    // ارسال با دکمه یا Ctrl + Enter
+    // ارسال با دکمه یا Enter (و Shift+Enter برای خط جدید)
     sendButton.addEventListener("click", submitMessage);
     messageBox.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
-        event.preventDefault();
-        submitMessage();
-      }
+      if (event.key !== "Enter" || event.isComposing) return;
+      if (event.shiftKey) return;   // Shift+Enter = خط جدید
+      event.preventDefault();
+      submitMessage();
     });
   </script>
 </body>
