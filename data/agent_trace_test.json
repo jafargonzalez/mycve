@@ -1,0 +1,334 @@
+{
+ "seconds": 126.7,
+ "counts": {
+  "ruled_out": 13,
+  "confirmed": 0,
+  "not_related": 4,
+  "unknown": 13
+ },
+ "has_report": true,
+ "report_errors": [],
+ "agent": {
+  "done": true,
+  "steps": 36,
+  "tools_used": [
+   "baseline",
+   "extract_asset",
+   "kb_search",
+   "analyze_batch",
+   "investigate_conflicts",
+   "finalize",
+   "synthesize",
+   "report"
+  ],
+  "tools_used_labels": [
+   "بیس‌لاین قطعی",
+   "تحلیل ورودی",
+   "جستجوی پایگاه دانش",
+   "بررسی CVE با مدل",
+   "بررسی تناقض منابع",
+   "امتیازدهی و رتبه‌بندی",
+   "جمع‌بندی پاسخ",
+   "ساخت گزارش"
+  ],
+  "summary": "تمام شد — بررسی 30 CVE کامل شد (تأییدشده: 0، نامشخص: 13، ردشده: 13، نامرتبط: 4)؛ تناقض منابع برای 25 مورد بررسی و ثبت شد",
+  "requery_attempts": 0,
+  "conflict_reviews": 25,
+  "round": 1
+ },
+ "trace_titles": [
+  {
+   "seq": 1,
+   "kind": "tool",
+   "tool": "baseline",
+   "status": "done",
+   "title": "مقایسه قطعی نسخه (بدون مدل)",
+   "result": "دارایی تشخیصی: Apache HTTP Server 2.4.49 | تأییدشده 7، نامشخص 12، ردشده 11، نامرتبط 0"
+  },
+  {
+   "seq": 2,
+   "kind": "tool",
+   "tool": "extract_asset",
+   "status": "done",
+   "title": "تحلیل ورودی و تشخیص محصول/نسخه",
+   "result": "محصول: Apache HTTP Server | نسخه: 2.4.49 | توزیع: نامشخص | کوئری: Apache HTTP Server 2.4.49 vulnerability CVE"
+  },
+  {
+   "seq": 3,
+   "kind": "tool",
+   "tool": "kb_search",
+   "status": "done",
+   "title": "کوئری زدن در پایگاه دانش: Apache HTTP Server 2.4.49 vulnerability CVE",
+   "result": "30 CVE یکتا یافت شد"
+  },
+  {
+   "seq": 4,
+   "kind": "tool",
+   "tool": "analyze_batch",
+   "status": "done",
+   "title": "بررسی CVE-2014-0226 و 9 مورد دیگر با مدل",
+   "result": "تصمیم‌ها: unknown=3، ruled_out=7"
+  },
+  {
+   "seq": 5,
+   "kind": "tool",
+   "tool": "analyze_batch",
+   "status": "done",
+   "title": "بررسی CVE-2026-49975 و 9 مورد دیگر با مدل",
+   "result": "تصمیم‌ها: unknown=2، ruled_out=4، not_related=4"
+  },
+  {
+   "seq": 6,
+   "kind": "tool",
+   "tool": "analyze_batch",
+   "status": "done",
+   "title": "بررسی CVE-2003-0020 و 9 مورد دیگر با مدل",
+   "result": "تصمیم‌ها: unknown=8، ruled_out=2"
+  },
+  {
+   "seq": 7,
+   "kind": "tool",
+   "tool": "investigate_conflicts",
+   "status": "done",
+   "title": "بررسی تناقض منابع: CVE-2005-3357 (شدت)",
+   "result": "شدت: شدت در منابع متفاوت است (suse_security=MEDIUM، redhat_security=LOW)؛ مقدار مبنا: MEDIUM از منبع suse_security."
+  },
+  {
+   "seq": 8,
+   "kind": "tool",
+   "tool": "investigate_conflicts",
+   "status": "done",
+   "title": "بررسی تناقض منابع: CVE-2007-4465 (شدت)",
+   "result": "شدت: شدت در منابع متفاوت است (suse=MEDIUM، redhat=LOW)؛ مقدار مبنا MEDIUM."
+  },
+  {
+   "seq": 9,
+   "kind": "tool",
+   "tool": "investigate_conflicts",
+   "status": "done",
+   "title": "بررسی تناقض منابع: CVE-2007-5000 (شدت)",
+   "result": "شدت: شدت در منابع متفاوت است (suse=MEDIUM، redhat=LOW)؛ مقدار مبنا MEDIUM."
+  },
+  {
+   "seq": 10,
+   "kind": "tool",
+   "tool": "investigate_conflicts",
+   "status": "done",
+   "title": "بررسی تناقض منابع: CVE-2008-2939 (شدت)",
+   "result": "شدت: شدت در منابع متفاوت است (suse=MEDIUM، redhat=LOW)؛ مقدار مبنا MEDIUM."
+  },
+  {
+   "seq": 11,
+   "kind": "tool",
+   "tool": "investigate_conflicts",
+   "status": "done",
+   "title": "بررسی تناقض منابع: CVE-2014-0226 (شدت، بازه نسخه)",
+   "result": "شدت: suse_security شدت را MEDIUM و redhat_security آن را HIGH گزارش کرده‌اند؛ مقدار مبنا MEDIUM است. بازه نسخه: ارزیابی "
+  },
+  {
+   "seq": 12,
+   "kind": "tool",
+   "tool": "investigate_conflicts",
+   "status": "done",
+   "title": "بررسی تناقض منابع: CVE-2016-8740 (CVSS، شدت)",
+   "result": "CVSS: CVSS در منابع متفاوت است (redhat=5.9، suse=4.3)؛ مقدار مبنا 5.9. شدت: شدت در منابع متفاوت است (redhat=LOW، suse=ME"
+  },
+  {
+   "seq": 13,
+   "kind": "tool",
+   "tool": "investigate_conflicts",
+   "status": "done",
+   "title": "بررسی تناقض منابع: CVE-2018-1301 (CVSS، شدت، CWE)",
+   "result": "CVSS: CVSS در منابع متفاوت است (nvd=5.9، suse_security=4.3، redhat_security=3.7)، شدت متفاوت است (nvd=MEDIUM، suse_secur"
+  },
+  {
+   "seq": 14,
+   "kind": "tool",
+   "tool": "investigate_conflicts",
+   "status": "done",
+   "title": "بررسی تناقض منابع: CVE-2018-17189 (CVSS، شدت)",
+   "result": "CVSS: CVSS در منابع متفاوت است (nvd=5.3، redhat_security=4.3) و شدت نیز متفاوت است (nvd=MEDIUM، redhat_security=LOW). شد"
+  },
+  {
+   "seq": 15,
+   "kind": "tool",
+   "tool": "investigate_conflicts",
+   "status": "done",
+   "title": "بررسی تناقض منابع: CVE-2019-0197 (CVSS، شدت)",
+   "result": "CVSS: CVSS در منابع متفاوت است (nvd=4.2، redhat_security=4.2، suse_security=4.9) و شدت نیز متفاوت است (nvd=MEDIUM، redha"
+  },
+  {
+   "seq": 16,
+   "kind": "tool",
+   "tool": "investigate_conflicts",
+   "status": "done",
+   "title": "بررسی تناقض منابع: CVE-2019-0220 (CVSS، شدت، CWE)",
+   "result": "CVSS: CVSS در منابع متفاوت است (nvd=5.3، redhat=3.3، suse=5.0)؛ مقدار مبنا 5.3. شدت: شدت در منابع متفاوت است (MEDIUM در "
+  },
+  {
+   "seq": 17,
+   "kind": "tool",
+   "tool": "investigate_conflicts",
+   "status": "done",
+   "title": "بررسی تناقض منابع: CVE-2020-11993 (CVSS، شدت، CWE)",
+   "result": "CVSS: nvd و redhat_security مقدار 7.5 و suse_security مقدار 4.3 گزارش کرده‌اند؛ مقدار مبنا 7.5 است. شدت: nvd و amazon_li"
+  },
+  {
+   "seq": 18,
+   "kind": "tool",
+   "tool": "investigate_conflicts",
+   "status": "done",
+   "title": "بررسی تناقض منابع: CVE-2021-33193 (CVSS، شدت)",
+   "result": "CVSS: CVSS در منابع متفاوت است (nvd=7.5، redhat_security=7.5، suse_security=5.0) و شدت نیز متفاوت است (nvd=HIGH، redhat_"
+  },
+  {
+   "seq": 19,
+   "kind": "tool",
+   "tool": "investigate_conflicts",
+   "status": "done",
+   "title": "بررسی تناقض منابع: CVE-2021-34798 (CVSS، شدت)",
+   "result": "CVSS: nvd و redhat_security مقدار 7.5 و suse_security مقدار 5.0 گزارش کرده‌اند؛ مقدار مبنا 7.5 است. شدت: nvd، amazon_lin"
+  },
+  {
+   "seq": 20,
+   "kind": "tool",
+   "tool": "investigate_conflicts",
+   "status": "done",
+   "title": "بررسی تناقض منابع: CVE-2021-36160 (CVSS، شدت)",
+   "result": "CVSS: nvd و redhat_security مقدار 7.5 و suse_security مقدار 5.0 گزارش کرده‌اند؛ مقدار مبنا 7.5 است. شدت: nvd، suse_secur"
+  },
+  {
+   "seq": 21,
+   "kind": "tool",
+   "tool": "investigate_conflicts",
+   "status": "done",
+   "title": "بررسی تناقض منابع: CVE-2021-39275 (CVSS، شدت)",
+   "result": "CVSS: nvd مقدار 9.8، suse_security مقدار 7.5 و redhat_security مقدار 8.1 گزارش کرده‌اند؛ مقدار مبنا 9.8 است. شدت: nvd شد"
+  },
+  {
+   "seq": 22,
+   "kind": "tool",
+   "tool": "investigate_conflicts",
+   "status": "done",
+   "title": "بررسی تناقض منابع: CVE-2021-40438 (شدت)",
+   "result": "شدت: nvd شدت CRITICAL و redhat_security و amazon_linux شدت HIGH گزارش کرده‌اند؛ مقدار مبنا CRITICAL است."
+  },
+  {
+   "seq": 23,
+   "kind": "tool",
+   "tool": "investigate_conflicts",
+   "status": "done",
+   "title": "بررسی تناقض منابع: CVE-2021-41524 (CVSS، شدت)",
+   "result": "CVSS: nvd و redhat_security مقدار 7.5 و suse_security مقدار 5.0 گزارش کرده‌اند؛ مقدار مبنا 7.5 است. شدت: nvd، amazon_lin"
+  },
+  {
+   "seq": 24,
+   "kind": "tool",
+   "tool": "investigate_conflicts",
+   "status": "done",
+   "title": "بررسی تناقض منابع: CVE-2023-38709 (بازه نسخه، CVSS، شدت، CWE)",
+   "result": "بازه نسخه: ارزیابی قطعی روی اجتماع بازه‌های همه منابع و با اولویت منبع مبنا (apache_httpd_security) انجام شد؛ نظر منابع "
+  },
+  {
+   "seq": 25,
+   "kind": "tool",
+   "tool": "investigate_conflicts",
+   "status": "done",
+   "title": "بررسی تناقض منابع: CVE-2024-27316 (بازه نسخه، CWE، شدت)",
+   "result": "بازه نسخه: ارزیابی قطعی روی اجتماع بازه‌های همه منابع و با اولویت منبع مبنا (apache_httpd_security) انجام شد؛ نظر منابع "
+  },
+  {
+   "seq": 26,
+   "kind": "tool",
+   "tool": "investigate_conflicts",
+   "status": "done",
+   "title": "بررسی تناقض منابع: CVE-2024-38474 (CVSS، شدت، بازه نسخه)",
+   "result": "CVSS: CVSS در منابع متفاوت است (nvd=9.8، redhat=9.8، suse=8.2)؛ مقدار مبنا 9.8. شدت: شدت در منابع متفاوت است (CRITICAL د"
+  },
+  {
+   "seq": 27,
+   "kind": "tool",
+   "tool": "investigate_conflicts",
+   "status": "done",
+   "title": "بررسی تناقض منابع: CVE-2024-38476 (بازه نسخه، CVSS، شدت)",
+   "result": "بازه نسخه: ارزیابی قطعی روی اجتماع بازه‌های همه منابع و با اولویت منبع مبنا (apache_httpd_security) انجام شد؛ نظر منابع "
+  },
+  {
+   "seq": 28,
+   "kind": "tool",
+   "tool": "investigate_conflicts",
+   "status": "done",
+   "title": "بررسی تناقض منابع: CVE-2025-53020 (CVSS، شدت، بازه نسخه)",
+   "result": "CVSS: CVSS در منابع متفاوت است (nvd=7.5، redhat=5.3)؛ مقدار مبنا 7.5. شدت: شدت در منابع متفاوت است (HIGH در nvd/alma/ama"
+  },
+  {
+   "seq": 29,
+   "kind": "tool",
+   "tool": "investigate_conflicts",
+   "status": "done",
+   "title": "بررسی تناقض منابع: CVE-2026-24072 (CVSS، شدت، CWE)",
+   "result": "CVSS: CVSS در منابع متفاوت است (nvd=8.8، suse=7.3، redhat=5.5)؛ مقدار مبنا 8.8 از nvd. شدت: شدت در منابع متفاوت است (HIG"
+  },
+  {
+   "seq": 30,
+   "kind": "tool",
+   "tool": "investigate_conflicts",
+   "status": "done",
+   "title": "بررسی تناقض منابع: CVE-2026-48913 (CVSS، شدت، CWE)",
+   "result": "CVSS: nvd و redhat_security مقدار 7.3 و suse_security مقدار 5.9 گزارش کرده‌اند؛ مقدار مبنا 7.3 است. شدت: nvd شدت HIGH و "
+  },
+  {
+   "seq": 31,
+   "kind": "tool",
+   "tool": "investigate_conflicts",
+   "status": "done",
+   "title": "بررسی تناقض منابع: CVE-2026-49975 (بازه نسخه، CWE)",
+   "result": "بازه نسخه: ارزیابی قطعی روی اجتماع بازه‌های همه منابع و با اولویت منبع مبنا (apache_httpd_security) انجام شد؛ نظر منابع "
+  },
+  {
+   "seq": 32,
+   "kind": "tool",
+   "tool": "finalize",
+   "status": "done",
+   "title": "امتیازدهی، رتبه‌بندی و اعمال قواعد پیش‌نیاز",
+   "result": "رتبه‌بندی 30 مورد انجام شد؛ تأییدشده 0، نامشخص 13، ردشده 13، نامرتبط 4"
+  },
+  {
+   "seq": 33,
+   "kind": "think",
+   "tool": "plan",
+   "status": "done",
+   "title": "تصمیم‌گیری: قدم بعدی چیست؟",
+   "result": "همه موارد بررسی شد؛ می‌روم به جمع‌بندی نهایی"
+  },
+  {
+   "seq": 34,
+   "kind": "tool",
+   "tool": "synthesize",
+   "status": "done",
+   "title": "جمع‌بندی نهایی پاسخ",
+   "result": "چند پیش‌نیاز کلیدی (فعال بودن mod_http2، mod_rewrite، mod_status، mod_autoindex، mod_proxy_ftp، mod_imap و نقش reverse p"
+  },
+  {
+   "seq": 35,
+   "kind": "tool",
+   "tool": "report",
+   "status": "done",
+   "title": "ساخت گزارش JSON و اعتبارسنجی قالب",
+   "result": "گزارش ساخته شد: 13 یافته، 17 ردشده، 56 تناقض، خطای قالب: 0"
+  },
+  {
+   "seq": 36,
+   "kind": "done",
+   "tool": "finish",
+   "status": "done",
+   "title": "تمام شد — بررسی 30 CVE کامل شد (تأییدشده: 0، نامشخص: 13، ردشده: 13، نامرتبط: 4)؛ تناقض منابع برای 25 مورد بررسی و ثبت شد",
+   "result": "تمام شد — بررسی 30 CVE کامل شد (تأییدشده: 0، نامشخص: 13، ردشده: 13، نامرتبط: 4)؛ تناقض منابع برای 25 مورد بررسی و ثبت شد"
+  }
+ ],
+ "conflict_reviews": 25,
+ "contradictions": 56,
+ "answer_len": 3427,
+ "hits": 30,
+ "results": 30
+}

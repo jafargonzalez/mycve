@@ -81,210 +81,19 @@ _CATEGORY_ALIASES = {
 
 def stream_analysis(user_message: str,
                     session_id: str | None = None) -> Generator[dict, None, None]:
-    """انتخاب مسیر تحلیل: دور اول (جستجو و تحلیل کامل) یا دور بعدی (فقط بازبینی نامشخص‌ها)."""
+    """اجرای ایجنت داده‌محور (توالی ابزارها + وضعیت جاری + پایان صریح).
+
+    حلقه واقعی در `agent.agent_loop` است: در هر گام بر اساس وضعیت فعلی
+    (کاندیدهای بررسی‌نشده، تناقض‌های بررسی‌نشده، نسبت ردشده‌ها و ...) ابزار
+    بعدی انتخاب می‌شود و رویدادهای `trace`/`state` برای UI منتشر می‌شوند.
+    """
+    from . import agent_loop  # واردکردن تنبل برای جلوگیری از import چرخه‌ای
+
     existing = session.get(session_id)
     if existing is not None:
-        yield from _stream_followup(existing, user_message)
+        yield from agent_loop.stream_followup(existing, user_message)
         return
-    yield from _stream_initial(user_message, session_id or uuid.uuid4().hex)
-
-
-def _stream_initial(user_message: str, session_id: str) -> Generator[dict, None, None]:
-    """دور اول: بیس‌لاین قطعی -> تحلیل اولیه -> جستجوی CVEها -> بررسی دسته‌ای -> جمع‌بندی."""
-    started_at = time.time()
-    model_calls = 0
-    yield {"type": "session", "value": session_id}
-
-    # ۰) بیس‌لاین قطعی (بدون LLM): فقط برای گزارش/نمایش؛ به تصمیم مدل تحمیل نمی‌شود
-    yield {"type": "status", "value": "مقایسه قطعی نسخه..."}
-    baseline_result = baseline.run_baseline(user_message)
-    yield {"type": "baseline", "value": baseline_result}
-
-    # ۱) تحلیل اولیه: تشخیص محصول/نسخه و ساخت کوئری انگلیسی جستجو
-    yield {"type": "status", "value": "تحلیل اولیه ورودی..."}
-    model_calls += 1
-    try:
-        asset_raw = yield from _run_json_stream(
-            prompts.extraction_prompt(), user_message, "تحلیل اولیه ورودی", 4000)
-    except Exception:  # noqa: BLE001 - در صورت خطای مدل با متن خام ادامه می‌دهیم
-        asset_raw = {}
-    asset = query_builder.normalize_asset(asset_raw, user_message)
-    yield {"type": "asset", "value": asset}
-
-    # ۲) جستجوی هیبریدی: رکوردهای CVE برتر (یکتا بر اساس شناسه)
-    yield {"type": "status", "value": "جستجوی هیبریدی در پایگاه دانش..."}
-    hits = _unique_hits(search.search_cves(asset["search_query"], asset=asset))
-    yield {"type": "hits", "value": [_hit_as_dict(hit) for hit in hits]}
-
-    # ۳) بررسی دسته‌ای: هر بار چند CVE همراه با خلاصه تصمیمات قبلی
-    decisions: dict[str, dict] = {}
-    carry_summary = ""
-    batches = [hits[i:i + config.BATCH_SIZE] for i in range(0, len(hits), config.BATCH_SIZE)]
-
-    for batch_index, batch in enumerate(batches, start=1):
-        step_title = f"بررسی دسته {batch_index} از {len(batches)} ({len(batch)} مورد)"
-        batch_prompt = _build_batch_prompt(
-            user_message, asset, batch, decisions, carry_summary)
-        batch_result: dict = {}
-        model_calls += 1
-        try:
-            batch_result = yield from _run_json_stream(
-                prompts.batch_check_prompt(), batch_prompt, step_title)
-            batch_decisions = _normalize_decisions(batch_result.get("decisions"), batch, asset)
-        except Exception as exc:  # noqa: BLE001 - خطای یک دسته، کل تحلیل را متوقف نکند
-            yield {"type": "notice", "value": f"خطا در {step_title}: {exc}"}
-            batch_decisions = _normalize_decisions([], batch, asset)
-        for decision in batch_decisions:
-            decisions[decision["cve_id"]] = decision
-        yield {"type": "decisions", "value": batch_decisions}
-
-        summary_text = str(batch_result.get("summary") or "").strip()
-        if summary_text:
-            carry_summary = summary_text
-
-    # ۳.۵) امتیازدهی/رتبه‌بندی همه CVEها و ادغام بررسی‌های مشترک (یک‌جا، از روی همه)
-    hits_by_cve = {hit.cve_id.upper(): hit for hit in hits}
-    ranked_decisions = _finalize_decisions(decisions, hits_by_cve, asset)
-    yield {"type": "decisions", "value": ranked_decisions}
-
-    # ۴) جمع‌بندی نهایی: پاسخ کاربر، تناقض‌ها، تغییرات، دلیل توقف
-    yield {"type": "status", "value": "جمع‌بندی نهایی..."}
-    synthesis_prompt = _build_synthesis_prompt(user_message, asset, decisions, carry_summary)
-    model_calls += 1
-    try:
-        final_raw = yield from _run_json_stream(
-            prompts.synthesis_prompt(), synthesis_prompt, "جمع‌بندی نهایی")
-    except Exception:  # noqa: BLE001 - اگر جمع‌بندی ناموفق بود، خودمان پاسخ می‌سازیم
-        final_raw = {}
-    final_result = _normalize_final(final_raw, asset, decisions)
-    final_result["round"] = 1
-
-    # ۵) ساخت گزارش مطابق قالب challenge/report.schema.json
-    usage = {"tool_calls": model_calls, "seconds": time.time() - started_at}
-    hit_dicts = [_hit_as_dict(hit) for hit in hits]
-    report_data = report.build_report(
-        asset, hit_dicts, final_result["results"], final_result, usage=usage, round_no=1)
-    final_result["report"] = report_data
-    final_result["report_errors"] = report.validate_report(report_data)
-
-    # ذخیره نشست برای دورهای بعد
-    session.save(session.AnalysisSession(
-        session_id=session_id,
-        asset=asset,
-        hits=hits,
-        decisions=decisions,
-        baseline=baseline_result,
-        round_no=1,
-        last_answer=final_result["answer"],
-        history=[user_message],
-    ))
-    yield {"type": "final", "value": final_result}
-
-
-def _stream_followup(existing: session.AnalysisSession,
-                     observation: str) -> Generator[dict, None, None]:
-    """دورهای بعد: جستجو انجام نمی‌شود؛ فقط CVEهای «نامشخص» با مشاهده جدید بازبینی می‌شوند."""
-    started_at = time.time()
-    model_calls = 0
-    round_no = existing.round_no + 1
-
-    yield {"type": "session", "value": existing.session_id}
-    yield {"type": "asset", "value": existing.asset}
-
-    unknown_ids = [
-        cve_id for cve_id, decision in existing.decisions.items()
-        if str(decision.get("decision") or "") == "unknown"
-    ]
-    yield {"type": "resume", "value": {
-        "round": round_no,
-        "total": len(existing.decisions),
-        "unknown": len(unknown_ids),
-        "unchanged": len(existing.decisions) - len(unknown_ids),
-    }}
-
-    hits_by_cve = {hit.cve_id.upper(): hit for hit in existing.hits}
-    old_ranks = {cve_id: decision.get("rank")
-                 for cve_id, decision in existing.decisions.items()}
-    changes: list[dict] = []
-
-    if not unknown_ids:
-        yield {"type": "status", "value":
-               "همه CVEها قبلاً تعیین وضعیت شده‌اند؛ موردی برای بازبینی نیست."}
-    else:
-        yield {"type": "status", "value":
-               f"دور {round_no}: بازبینی {len(unknown_ids)} مورد نامشخص..."}
-        batches = [unknown_ids[i:i + config.BATCH_SIZE]
-                   for i in range(0, len(unknown_ids), config.BATCH_SIZE)]
-        for batch_index, batch_ids in enumerate(batches, start=1):
-            step_title = f"بازبینی دسته {batch_index} از {len(batches)} ({len(batch_ids)} نامشخص)"
-            batch_hits = [hits_by_cve[cve_id] for cve_id in batch_ids if cve_id in hits_by_cve]
-            prompt = _build_followup_prompt(
-                existing, observation, batch_ids, hits_by_cve)
-            model_calls += 1
-            try:
-                result_raw = yield from _run_json_stream(
-                    prompts.followup_evidence_prompt(), prompt, step_title)
-                normalized = _normalize_decisions(
-                    result_raw.get("decisions"), batch_hits, existing.asset)
-            except Exception as exc:  # noqa: BLE001 - خطای یک دسته، تحلیل را متوقف نکند
-                yield {"type": "notice", "value": f"خطا در {step_title}: {exc}"}
-                normalized = []
-
-            batch_updated = []
-            for decision in normalized:
-                cve_id = decision["cve_id"]
-                if cve_id not in unknown_ids:
-                    continue
-                previous = existing.decisions.get(cve_id) or {}
-                if previous.get("decision") != decision["decision"]:
-                    changes.append({
-                        "cve": cve_id,
-                        "reason": decision.get("reason") or "بر اساس مشاهده جدید",
-                    })
-                existing.decisions[cve_id] = decision
-                batch_updated.append(decision)
-            if batch_updated:
-                yield {"type": "decisions", "value": batch_updated}
-
-    # به‌روزرسانی امتیاز/احتمال/رتبه همه CVEها بر اساس شواهد دور جدید
-    ranked_decisions = _finalize_decisions(existing.decisions, hits_by_cve, existing.asset)
-    for change in changes:
-        cve_key = str(change.get("cve") or "").upper()
-        old_rank = old_ranks.get(cve_key)
-        new_rank = (existing.decisions.get(cve_key) or {}).get("rank")
-        if isinstance(old_rank, int) and isinstance(new_rank, int) and old_rank != new_rank:
-            change["from_rank"] = old_rank
-            change["to_rank"] = new_rank
-    if ranked_decisions:
-        yield {"type": "decisions", "value": ranked_decisions}
-
-    # جمع‌بندی نهایی این دور
-    yield {"type": "status", "value": "جمع‌بندی نهایی..."}
-    synthesis_text = _build_followup_synthesis_prompt(existing, observation, changes)
-    model_calls += 1
-    try:
-        final_raw = yield from _run_json_stream(
-            prompts.synthesis_prompt(), synthesis_text, "جمع‌بندی نهایی")
-    except Exception:  # noqa: BLE001 - اگر جمع‌بندی ناموفق بود، خودمان پاسخ می‌سازیم
-        final_raw = {}
-    final_result = _normalize_final(final_raw, existing.asset, existing.decisions)
-    final_result["changes"] = _merge_changes(final_result.get("changes"), changes)
-    final_result["round"] = round_no
-
-    existing.round_no = round_no
-    existing.last_answer = final_result["answer"]
-    existing.history.append(observation)
-
-    usage = {"tool_calls": model_calls, "seconds": time.time() - started_at}
-    hit_dicts = [_hit_as_dict(hit) for hit in existing.hits]
-    report_data = report.build_report(
-        existing.asset, hit_dicts, final_result["results"], final_result,
-        usage=usage, round_no=round_no)
-    final_result["report"] = report_data
-    final_result["report_errors"] = report.validate_report(report_data)
-
-    session.save(existing)
-    yield {"type": "final", "value": final_result}
+    yield from agent_loop.stream_initial(user_message, session_id or uuid.uuid4().hex)
 
 
 def analyze_user_message(user_message: str, session_id: str | None = None) -> dict:
@@ -304,6 +113,8 @@ def analyze_user_message(user_message: str, session_id: str | None = None) -> di
             asset = event["value"]
         elif event["type"] == "hits":
             hits = event["value"]
+        elif event["type"] == "hits_added":
+            hits = list(hits) + list(event["value"] or [])
         elif event["type"] == "baseline":
             baseline_result = event["value"]
         elif event["type"] == "final":

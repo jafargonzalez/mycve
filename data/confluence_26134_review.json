@@ -1,0 +1,30 @@
+{
+ "cve": "CVE-2022-26134",
+ "basis_source": "atlassian_security",
+ "basis_authority": 0,
+ "fields": [
+  "version_range"
+ ],
+ "field_labels": [
+  "بازه نسخه"
+ ],
+ "sources": [
+  "nvd",
+  "cve_program",
+  "atlassian_security"
+ ],
+ "count": 1,
+ "summary": "بازه نسخه: ارزیابی قطعی روی اجتماع بازه‌های همه منابع و با اولویت منبع مبنا (atlassian_security) انجام شد؛ نظر منابع بین nvd، cve_program، atlassian_security متفاوت بود.",
+ "conflicts": [
+  {
+   "about": "بازه نسخه CVE-2022-26134",
+   "between": [
+    "nvd",
+    "cve_program",
+    "atlassian_security"
+   ],
+   "field": "version_range",
+   "explanation": "منابع درباره بازه نسخه CVE-2022-26134 برای نسخه 7.10.2 هم‌داستان نیستند: nvd نسخه کاربر را خارج از بازه می‌داند، اما cve_program مدعی آسیب‌پذیری همه نسخه‌هاست؛ atlassian_security (7 نسخه وصله) فقط نسخه‌های وصله‌شده را اعلام کرده‌اند؛ ارزیابی قطعی روی اجتماع بازه‌های همه منابع انجام می‌شود."
+  }
+ ]
+}

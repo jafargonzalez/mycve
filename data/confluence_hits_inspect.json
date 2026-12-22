@@ -1,0 +1,2621 @@
+[
+ {
+  "cve": "CVE-2021-26085",
+  "title": "Affected versions of Atlassian Confluence Server allow remote attackers to view restricted resources via a Pre-Authoriza",
+  "basis": "cve_program",
+  "source_name": "cve_program",
+  "severity": "MEDIUM",
+  "cvss": 5.3,
+  "kev": true,
+  "sources": [
+   "cve_program",
+   "nvd",
+   "cisa_kev"
+  ],
+  "source_conflicts": [],
+  "affected": 4,
+  "unaffected": 0,
+  "fixed": 0,
+  "fixed_sample": [],
+  "affected_sample": [
+   {
+    "version_start_inclusive": false,
+    "version_end_inclusive": false,
+    "match_all": true,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "N3.r0_match_all",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2021-26085::cve_program::e3fd7ea8"
+   },
+   {
+    "version_start": "7.5.0",
+    "version_start_inclusive": true,
+    "version_end": "7.5.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2021-26085::cve_program::e3fd7ea8"
+   },
+   {
+    "version_start_inclusive": false,
+    "version_end": "7.4.10",
+    "version_end_inclusive": false,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r0_absent|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2021-26085::nvd::fdf8f741"
+   },
+   {
+    "version_start": "7.5.0",
+    "version_start_inclusive": true,
+    "version_end": "7.12.3",
+    "version_end_inclusive": false,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2021-26085::nvd::fdf8f741"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2019-15006",
+  "title": "There was a man-in-the-middle (MITM) vulnerability present in the Confluence Previews plugin in Confluence Server and Co",
+  "basis": "cve_program",
+  "source_name": "cve_program",
+  "severity": "MEDIUM",
+  "cvss": 6.5,
+  "kev": false,
+  "sources": [
+   "cve_program",
+   "nvd",
+   "atlassian_security"
+  ],
+  "source_conflicts": [],
+  "affected": 10,
+  "unaffected": 0,
+  "fixed": 0,
+  "fixed_sample": [],
+  "affected_sample": [
+   {
+    "version_start": "6.11.0",
+    "version_start_inclusive": true,
+    "version_end": "6.11.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2019-15006::cve_program::fdea238c"
+   },
+   {
+    "version_start_inclusive": false,
+    "version_end_inclusive": false,
+    "match_all": true,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "N3.r0_match_all",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2019-15006::cve_program::fdea238c"
+   },
+   {
+    "version_start": "6.14.0",
+    "version_start_inclusive": true,
+    "version_end": "6.14.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2019-15006::cve_program::fdea238c"
+   },
+   {
+    "version_start": "7.0.1",
+    "version_start_inclusive": true,
+    "version_end": "7.0.1",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2019-15006::cve_program::fdea238c"
+   },
+   {
+    "version_start": "7.1.0",
+    "version_start_inclusive": true,
+    "version_end": "7.1.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2019-15006::cve_program::fdea238c"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2023-22515",
+  "title": "CVE-2023-22515 - Broken Access Control Vulnerability in Confluence Data Center and Server",
+  "basis": "atlassian_security",
+  "source_name": "atlassian_security",
+  "severity": "CRITICAL",
+  "cvss": 10.0,
+  "kev": true,
+  "sources": [
+   "atlassian_security",
+   "cve_program",
+   "nvd",
+   "cert_eu",
+   "cisa_kev"
+  ],
+  "source_conflicts": [
+   {
+    "cve": "CVE-2023-22515",
+    "field": "cvss",
+    "about": "CVSS CVE-2023-22515",
+    "between": [
+     "cve_program",
+     "nvd"
+    ],
+    "explanation": "CVSS در منابع متفاوت است (cve_program=10.0، nvd=9.8)؛ مقدار مبنا: 10.0 از منبع cve_program.",
+    "values": {
+     "cve_program": "10.0",
+     "nvd": "9.8"
+    }
+   }
+  ],
+  "affected": 21,
+  "unaffected": 2,
+  "fixed": 0,
+  "fixed_sample": [],
+  "affected_sample": [
+   {
+    "version_start": "8.0.0",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2023-22515::cve_program::f7f646c9"
+   },
+   {
+    "version_start": "8.0.1",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2023-22515::cve_program::f7f646c9"
+   },
+   {
+    "version_start": "8.0.2",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2023-22515::cve_program::f7f646c9"
+   },
+   {
+    "version_start": "8.0.3",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2023-22515::cve_program::f7f646c9"
+   },
+   {
+    "version_start": "8.1.3",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2023-22515::cve_program::f7f646c9"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2019-15005",
+  "title": "The Atlassian Troubleshooting and Support Tools plugin prior to version 1.17.2 allows an unprivileged user to initiate p",
+  "basis": "cve_program",
+  "source_name": "cve_program",
+  "severity": "MEDIUM",
+  "cvss": 4.3,
+  "kev": false,
+  "sources": [
+   "cve_program",
+   "nvd"
+  ],
+  "source_conflicts": [],
+  "affected": 15,
+  "unaffected": 0,
+  "fixed": 0,
+  "fixed_sample": [],
+  "affected_sample": [
+   {
+    "version_start_inclusive": false,
+    "version_end_inclusive": false,
+    "match_all": true,
+    "package": "Atlassian:Bitbucket Server",
+    "status": "affected",
+    "rule": "N3.r0_match_all",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2019-15005::cve_program::92527e3b"
+   },
+   {
+    "version_start_inclusive": false,
+    "version_end_inclusive": false,
+    "match_all": true,
+    "package": "Atlassian:Jira Server",
+    "status": "affected",
+    "rule": "N3.r0_match_all",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2019-15005::cve_program::92527e3b"
+   },
+   {
+    "version_start_inclusive": false,
+    "version_end_inclusive": false,
+    "match_all": true,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "N3.r0_match_all",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2019-15005::cve_program::92527e3b"
+   },
+   {
+    "version_start_inclusive": false,
+    "version_end_inclusive": false,
+    "match_all": true,
+    "package": "Atlassian:Crowd",
+    "status": "affected",
+    "rule": "N3.r0_match_all",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2019-15005::cve_program::92527e3b"
+   },
+   {
+    "version_start_inclusive": false,
+    "version_end_inclusive": false,
+    "match_all": true,
+    "package": "Atlassian:Fisheye",
+    "status": "affected",
+    "rule": "N3.r0_match_all",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2019-15005::cve_program::92527e3b"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2022-26137",
+  "title": "Servlet Filter Dispatcher Vulnerabilities in Multiple Products",
+  "basis": "atlassian_security",
+  "source_name": "atlassian_security",
+  "severity": "",
+  "cvss": null,
+  "kev": false,
+  "sources": [
+   "atlassian_security",
+   "cve_program"
+  ],
+  "source_conflicts": [],
+  "affected": 31,
+  "unaffected": 0,
+  "fixed": 0,
+  "fixed_sample": [],
+  "affected_sample": [
+   {
+    "version_start_inclusive": false,
+    "version_end_inclusive": false,
+    "match_all": true,
+    "package": "Atlassian:Bamboo Server",
+    "status": "affected",
+    "rule": "N3.r0_match_all",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2022-26137::cve_program::cde87d4a"
+   },
+   {
+    "version_start": "8.1.0",
+    "version_start_inclusive": true,
+    "version_end": "8.1.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Bamboo Server",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2022-26137::cve_program::cde87d4a"
+   },
+   {
+    "version_start": "8.2.0",
+    "version_start_inclusive": true,
+    "version_end": "8.2.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Bamboo Server",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2022-26137::cve_program::cde87d4a"
+   },
+   {
+    "version_start_inclusive": false,
+    "version_end_inclusive": false,
+    "match_all": true,
+    "package": "Atlassian:Bamboo Data Center",
+    "status": "affected",
+    "rule": "N3.r0_match_all",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2022-26137::cve_program::cde87d4a"
+   },
+   {
+    "version_start": "8.1.0",
+    "version_start_inclusive": true,
+    "version_end": "8.1.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Bamboo Data Center",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2022-26137::cve_program::cde87d4a"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2022-26138",
+  "title": "Confluence account with hardcoded credentials created by Questions for Confluence",
+  "basis": "atlassian_security",
+  "source_name": "atlassian_security",
+  "severity": "CRITICAL",
+  "cvss": 9.8,
+  "kev": true,
+  "sources": [
+   "atlassian_security",
+   "cve_program",
+   "nvd",
+   "cisa_kev"
+  ],
+  "source_conflicts": [],
+  "affected": 6,
+  "unaffected": 0,
+  "fixed": 0,
+  "fixed_sample": [],
+  "affected_sample": [
+   {
+    "version_start": "2.7.34",
+    "version_start_inclusive": true,
+    "version_end": "2.7.34",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Questions For Confluence",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2022-26138::cve_program::577050ac"
+   },
+   {
+    "version_start": "2.7.35",
+    "version_start_inclusive": true,
+    "version_end": "2.7.35",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Questions For Confluence",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2022-26138::cve_program::577050ac"
+   },
+   {
+    "version_start": "3.0.2",
+    "version_start_inclusive": true,
+    "version_end": "3.0.2",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Questions For Confluence",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2022-26138::cve_program::577050ac"
+   },
+   {
+    "version_start": "2.7.34",
+    "version_start_inclusive": true,
+    "version_end": "2.7.34",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "cpe_product": "questions_for_confluence",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2022-26138::nvd::1ee35ae8"
+   },
+   {
+    "version_start": "2.7.35",
+    "version_start_inclusive": true,
+    "version_end": "2.7.35",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "cpe_product": "questions_for_confluence",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2022-26138::nvd::1ee35ae8"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2023-22512",
+  "title": "This High severity DoS (Denial of Service) vulnerability was introduced in version 5.6.0 of Confluence Data Center and S",
+  "basis": "cve_program",
+  "source_name": "cve_program",
+  "severity": "HIGH",
+  "cvss": 7.5,
+  "kev": false,
+  "sources": [
+   "cve_program",
+   "nvd"
+  ],
+  "source_conflicts": [],
+  "affected": 3,
+  "unaffected": 2,
+  "fixed": 0,
+  "fixed_sample": [],
+  "affected_sample": [
+   {
+    "version_start": "5.6.0",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2023-22512::cve_program::11352070"
+   },
+   {
+    "version_start": "5.6",
+    "version_start_inclusive": true,
+    "version_end": "7.19.14",
+    "version_end_inclusive": false,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2023-22512::nvd::599b89e0"
+   },
+   {
+    "version_start": "8.0.0",
+    "version_start_inclusive": true,
+    "version_end": "8.5.1",
+    "version_end_inclusive": false,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2023-22512::nvd::599b89e0"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2023-22527",
+  "title": "CVE-2023-22527 - RCE (Remote Code Execution) Vulnerability in Out-of-Date Versions of Confluence Data Center and Server",
+  "basis": "atlassian_security",
+  "source_name": "atlassian_security",
+  "severity": "CRITICAL",
+  "cvss": 10.0,
+  "kev": true,
+  "sources": [
+   "atlassian_security",
+   "cve_program",
+   "nvd",
+   "cisa_kev"
+  ],
+  "source_conflicts": [
+   {
+    "cve": "CVE-2023-22527",
+    "field": "cvss",
+    "about": "CVSS CVE-2023-22527",
+    "between": [
+     "cve_program",
+     "nvd"
+    ],
+    "explanation": "CVSS در منابع متفاوت است (cve_program=10.0، nvd=9.8)؛ مقدار مبنا: 10.0 از منبع cve_program.",
+    "values": {
+     "cve_program": "10.0",
+     "nvd": "9.8"
+    }
+   }
+  ],
+  "affected": 11,
+  "unaffected": 2,
+  "fixed": 0,
+  "fixed_sample": [],
+  "affected_sample": [
+   {
+    "version_start": "8.0.0",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2023-22527::cve_program::702534d4"
+   },
+   {
+    "version_start": "8.1.0",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2023-22527::cve_program::702534d4"
+   },
+   {
+    "version_start": "8.2.0",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2023-22527::cve_program::702534d4"
+   },
+   {
+    "version_start": "8.3.0",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2023-22527::cve_program::702534d4"
+   },
+   {
+    "version_start": "8.4.0",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2023-22527::cve_program::702534d4"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2022-26136",
+  "title": "Servlet Filter Dispatcher Vulnerabilities in Multiple Products",
+  "basis": "atlassian_security",
+  "source_name": "atlassian_security",
+  "severity": "CRITICAL",
+  "cvss": 9.8,
+  "kev": false,
+  "sources": [
+   "atlassian_security",
+   "cve_program",
+   "nvd"
+  ],
+  "source_conflicts": [],
+  "affected": 62,
+  "unaffected": 0,
+  "fixed": 0,
+  "fixed_sample": [],
+  "affected_sample": [
+   {
+    "version_start_inclusive": false,
+    "version_end_inclusive": false,
+    "match_all": true,
+    "package": "Atlassian:Bamboo Server",
+    "status": "affected",
+    "rule": "N3.r0_match_all",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2022-26136::cve_program::f3a2d669"
+   },
+   {
+    "version_start": "8.1.0",
+    "version_start_inclusive": true,
+    "version_end": "8.1.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Bamboo Server",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2022-26136::cve_program::f3a2d669"
+   },
+   {
+    "version_start": "8.2.0",
+    "version_start_inclusive": true,
+    "version_end": "8.2.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Bamboo Server",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2022-26136::cve_program::f3a2d669"
+   },
+   {
+    "version_start_inclusive": false,
+    "version_end_inclusive": false,
+    "match_all": true,
+    "package": "Atlassian:Bamboo Data Center",
+    "status": "affected",
+    "rule": "N3.r0_match_all",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2022-26136::cve_program::f3a2d669"
+   },
+   {
+    "version_start": "8.1.0",
+    "version_start_inclusive": true,
+    "version_end": "8.1.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Bamboo Data Center",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2022-26136::cve_program::f3a2d669"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2026-21577",
+  "title": "This High severity DoS (Denial of Service) vulnerability was introduced in versions 9.0.1, 9.1.0, 9.2.0, 9.3.1, 9.4.0, 9",
+  "basis": "cve_program",
+  "source_name": "cve_program",
+  "severity": "HIGH",
+  "cvss": 7.1,
+  "kev": false,
+  "sources": [
+   "cve_program",
+   "nvd"
+  ],
+  "source_conflicts": [
+   {
+    "cve": "CVE-2026-21577",
+    "field": "severity",
+    "about": "شدت CVE-2026-21577",
+    "between": [
+     "cve_program",
+     "nvd"
+    ],
+    "explanation": "شدت در منابع متفاوت است (cve_program=HIGH، nvd=MEDIUM)؛ مقدار مبنا: HIGH از منبع cve_program.",
+    "values": {
+     "cve_program": "HIGH",
+     "nvd": "MEDIUM"
+    }
+   }
+  ],
+  "affected": 10,
+  "unaffected": 1,
+  "fixed": 0,
+  "fixed_sample": [],
+  "affected_sample": [
+   {
+    "version_start_inclusive": false,
+    "version_end_inclusive": false,
+    "match_all": true,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "start:N3.r13_unparsed|end:N3.r13_unparsed",
+    "confidence": "low",
+    "source": "cve_program",
+    "record_id": "CVE-2026-21577::cve_program::2ae488d6"
+   },
+   {
+    "version_start": "9.0.1",
+    "version_start_inclusive": true,
+    "version_end": "9.0.3",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2026-21577::nvd::30210181"
+   },
+   {
+    "version_start": "9.1.0",
+    "version_start_inclusive": true,
+    "version_end": "9.1.1",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2026-21577::nvd::30210181"
+   },
+   {
+    "version_start": "9.2.0",
+    "version_start_inclusive": true,
+    "version_end": "9.2.15",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2026-21577::nvd::30210181"
+   },
+   {
+    "version_start": "9.3.1",
+    "version_start_inclusive": true,
+    "version_end": "9.3.2",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2026-21577::nvd::30210181"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2023-22526",
+  "title": "This High severity RCE (Remote Code Execution) vulnerability was introduced in version 7.19.0 of Confluence Data Center.",
+  "basis": "cve_program",
+  "source_name": "cve_program",
+  "severity": "HIGH",
+  "cvss": 7.2,
+  "kev": false,
+  "sources": [
+   "cve_program",
+   "nvd"
+  ],
+  "source_conflicts": [
+   {
+    "cve": "CVE-2023-22526",
+    "field": "cvss",
+    "about": "CVSS CVE-2023-22526",
+    "between": [
+     "cve_program",
+     "nvd"
+    ],
+    "explanation": "CVSS در منابع متفاوت است (cve_program=7.2، nvd=8.8)؛ مقدار مبنا: 7.2 از منبع cve_program.",
+    "values": {
+     "cve_program": "7.2",
+     "nvd": "8.8"
+    }
+   }
+  ],
+  "affected": 15,
+  "unaffected": 1,
+  "fixed": 0,
+  "fixed_sample": [],
+  "affected_sample": [
+   {
+    "version_start": "7.13.0",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2023-22526::cve_program::f69599b8"
+   },
+   {
+    "version_start": "7.19.0",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2023-22526::cve_program::f69599b8"
+   },
+   {
+    "version_start": "8.0.0",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2023-22526::cve_program::f69599b8"
+   },
+   {
+    "version_start": "8.1.0",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2023-22526::cve_program::f69599b8"
+   },
+   {
+    "version_start": "8.2.0",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2023-22526::cve_program::f69599b8"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2024-21673",
+  "title": "This High severity Remote Code Execution (RCE) vulnerability was introduced in versions 7.13.0 of Confluence Data Center",
+  "basis": "cve_program",
+  "source_name": "cve_program",
+  "severity": "HIGH",
+  "cvss": 8.0,
+  "kev": false,
+  "sources": [
+   "cve_program",
+   "nvd"
+  ],
+  "source_conflicts": [
+   {
+    "cve": "CVE-2024-21673",
+    "field": "cvss",
+    "about": "CVSS CVE-2024-21673",
+    "between": [
+     "cve_program",
+     "nvd"
+    ],
+    "explanation": "CVSS در منابع متفاوت است (cve_program=8.0، nvd=8.8)؛ مقدار مبنا: 8.0 از منبع cve_program.",
+    "values": {
+     "cve_program": "8.0",
+     "nvd": "8.8"
+    }
+   }
+  ],
+  "affected": 15,
+  "unaffected": 2,
+  "fixed": 0,
+  "fixed_sample": [],
+  "affected_sample": [
+   {
+    "version_start": "7.13.0",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2024-21673::cve_program::7aed6eb7"
+   },
+   {
+    "version_start": "7.19.0",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2024-21673::cve_program::7aed6eb7"
+   },
+   {
+    "version_start": "8.0.0",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2024-21673::cve_program::7aed6eb7"
+   },
+   {
+    "version_start": "8.1.0",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2024-21673::cve_program::7aed6eb7"
+   },
+   {
+    "version_start": "8.2.0",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2024-21673::cve_program::7aed6eb7"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2024-21674",
+  "title": "This High severity Remote Code Execution (RCE) vulnerability was introduced in version 7.13.0 of Confluence Data Center ",
+  "basis": "cve_program",
+  "source_name": "cve_program",
+  "severity": "HIGH",
+  "cvss": 8.6,
+  "kev": false,
+  "sources": [
+   "cve_program",
+   "nvd"
+  ],
+  "source_conflicts": [
+   {
+    "cve": "CVE-2024-21674",
+    "field": "cvss",
+    "about": "CVSS CVE-2024-21674",
+    "between": [
+     "cve_program",
+     "nvd"
+    ],
+    "explanation": "CVSS در منابع متفاوت است (cve_program=8.6، nvd=7.5)؛ مقدار مبنا: 8.6 از منبع cve_program.",
+    "values": {
+     "cve_program": "8.6",
+     "nvd": "7.5"
+    }
+   }
+  ],
+  "affected": 14,
+  "unaffected": 2,
+  "fixed": 0,
+  "fixed_sample": [],
+  "affected_sample": [
+   {
+    "version_start": "7.19.0",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2024-21674::cve_program::34e25158"
+   },
+   {
+    "version_start": "8.0.0",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2024-21674::cve_program::34e25158"
+   },
+   {
+    "version_start": "8.1.0",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2024-21674::cve_program::34e25158"
+   },
+   {
+    "version_start": "8.2.0",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2024-21674::cve_program::34e25158"
+   },
+   {
+    "version_start": "8.3.0",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2024-21674::cve_program::34e25158"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2021-43940",
+  "title": "Affected versions of Atlassian Confluence Server and Data Center allow authenticated local attackers to achieve elevated",
+  "basis": "cve_program",
+  "source_name": "cve_program",
+  "severity": "HIGH",
+  "cvss": 7.8,
+  "kev": false,
+  "sources": [
+   "cve_program",
+   "nvd"
+  ],
+  "source_conflicts": [],
+  "affected": 4,
+  "unaffected": 0,
+  "fixed": 0,
+  "fixed_sample": [],
+  "affected_sample": [
+   {
+    "version_start_inclusive": false,
+    "version_end_inclusive": false,
+    "match_all": true,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "N3.r0_match_all",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2021-43940::cve_program::f61c7478"
+   },
+   {
+    "version_start": "7.5.0",
+    "version_start_inclusive": true,
+    "version_end": "7.5.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2021-43940::cve_program::f61c7478"
+   },
+   {
+    "version_start_inclusive": false,
+    "version_end": "7.4.10",
+    "version_end_inclusive": false,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r0_absent|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2021-43940::nvd::7d21b544"
+   },
+   {
+    "version_start": "7.5.0",
+    "version_start_inclusive": true,
+    "version_end": "7.12.3",
+    "version_end_inclusive": false,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2021-43940::nvd::7d21b544"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2024-21672",
+  "title": "This High severity Remote Code Execution (RCE) vulnerability was introduced in version 2.1.0 of Confluence Data Center a",
+  "basis": "cve_program",
+  "source_name": "cve_program",
+  "severity": "HIGH",
+  "cvss": 8.3,
+  "kev": false,
+  "sources": [
+   "cve_program",
+   "nvd"
+  ],
+  "source_conflicts": [
+   {
+    "cve": "CVE-2024-21672",
+    "field": "cvss",
+    "about": "CVSS CVE-2024-21672",
+    "between": [
+     "cve_program",
+     "nvd"
+    ],
+    "explanation": "CVSS در منابع متفاوت است (cve_program=8.3، nvd=8.8)؛ مقدار مبنا: 8.3 از منبع cve_program.",
+    "values": {
+     "cve_program": "8.3",
+     "nvd": "8.8"
+    }
+   }
+  ],
+  "affected": 14,
+  "unaffected": 2,
+  "fixed": 0,
+  "fixed_sample": [],
+  "affected_sample": [
+   {
+    "version_start": "7.19.0",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2024-21672::cve_program::a23fe8ba"
+   },
+   {
+    "version_start": "8.0.0",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2024-21672::cve_program::a23fe8ba"
+   },
+   {
+    "version_start": "8.1.0",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2024-21672::cve_program::a23fe8ba"
+   },
+   {
+    "version_start": "8.2.0",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2024-21672::cve_program::a23fe8ba"
+   },
+   {
+    "version_start": "8.3.0",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2024-21672::cve_program::a23fe8ba"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2022-26134",
+  "title": "CVE-2022-26134 - Critical severity unauthenticated remote code execution vulnerability in Confluence Server and Data Cen",
+  "basis": "atlassian_security",
+  "source_name": "atlassian_security",
+  "severity": "CRITICAL",
+  "cvss": 9.8,
+  "kev": true,
+  "sources": [
+   "atlassian_security",
+   "cve_program",
+   "nvd",
+   "cert_eu",
+   "cisa_kev"
+  ],
+  "source_conflicts": [],
+  "affected": 14,
+  "unaffected": 0,
+  "fixed": 7,
+  "fixed_sample": [
+   {
+    "version": "7.4.17",
+    "platform": "Confluence Confluence Server Confluence Data Center",
+    "rule": "N3.r11_bare",
+    "confidence": "high",
+    "source": "atlassian_security",
+    "record_id": "CVE-2022-26134::atlassian_security::dfd66ef2"
+   },
+   {
+    "version": "7.13.7",
+    "platform": "Confluence Confluence Server Confluence Data Center",
+    "rule": "N3.r11_bare",
+    "confidence": "high",
+    "source": "atlassian_security",
+    "record_id": "CVE-2022-26134::atlassian_security::dfd66ef2"
+   },
+   {
+    "version": "7.14.3",
+    "platform": "Confluence Confluence Server Confluence Data Center",
+    "rule": "N3.r11_bare",
+    "confidence": "high",
+    "source": "atlassian_security",
+    "record_id": "CVE-2022-26134::atlassian_security::dfd66ef2"
+   },
+   {
+    "version": "7.15.2",
+    "platform": "Confluence Confluence Server Confluence Data Center",
+    "rule": "N3.r11_bare",
+    "confidence": "high",
+    "source": "atlassian_security",
+    "record_id": "CVE-2022-26134::atlassian_security::dfd66ef2"
+   },
+   {
+    "version": "7.16.4",
+    "platform": "Confluence Confluence Server Confluence Data Center",
+    "rule": "N3.r11_bare",
+    "confidence": "high",
+    "source": "atlassian_security",
+    "record_id": "CVE-2022-26134::atlassian_security::dfd66ef2"
+   }
+  ],
+  "affected_sample": [
+   {
+    "version_start_inclusive": false,
+    "version_end_inclusive": false,
+    "match_all": true,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "start:N3.r12_unparsed_prose|end:N3.r12_unparsed_prose",
+    "confidence": "low",
+    "source": "cve_program",
+    "record_id": "CVE-2022-26134::cve_program::3645ca78"
+   },
+   {
+    "version_start_inclusive": false,
+    "version_end_inclusive": false,
+    "match_all": true,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r0_match_all",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2022-26134::cve_program::3645ca78"
+   },
+   {
+    "version_start": "7.13.0",
+    "version_start_inclusive": true,
+    "version_end": "7.13.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2022-26134::cve_program::3645ca78"
+   },
+   {
+    "version_start": "7.14.0",
+    "version_start_inclusive": true,
+    "version_end": "7.14.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2022-26134::cve_program::3645ca78"
+   },
+   {
+    "version_start": "7.15.0",
+    "version_start_inclusive": true,
+    "version_end": "7.15.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2022-26134::cve_program::3645ca78"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2020-36290",
+  "title": "The Livesearch macro in Confluence Server and Data Center before version 7.4.5, from version 7.5.0 before 7.6.3, and fro",
+  "basis": "cve_program",
+  "source_name": "cve_program",
+  "severity": "MEDIUM",
+  "cvss": 5.4,
+  "kev": false,
+  "sources": [
+   "cve_program",
+   "nvd"
+  ],
+  "source_conflicts": [],
+  "affected": 6,
+  "unaffected": 0,
+  "fixed": 0,
+  "fixed_sample": [],
+  "affected_sample": [
+   {
+    "version_start_inclusive": false,
+    "version_end_inclusive": false,
+    "match_all": true,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "N3.r0_match_all",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2020-36290::cve_program::30ae4c13"
+   },
+   {
+    "version_start": "7.5.0",
+    "version_start_inclusive": true,
+    "version_end": "7.5.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2020-36290::cve_program::30ae4c13"
+   },
+   {
+    "version_start": "7.7.0",
+    "version_start_inclusive": true,
+    "version_end": "7.7.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2020-36290::cve_program::30ae4c13"
+   },
+   {
+    "version_start_inclusive": false,
+    "version_end": "7.4.5",
+    "version_end_inclusive": false,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r0_absent|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2020-36290::nvd::3dd2d7b3"
+   },
+   {
+    "version_start": "7.5.0",
+    "version_start_inclusive": true,
+    "version_end": "7.6.3",
+    "version_end_inclusive": false,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2020-36290::nvd::3dd2d7b3"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2023-22518",
+  "title": "CVE-2023-22518 - Improper Authorization Vulnerability in Confluence Data Center and Server",
+  "basis": "atlassian_security",
+  "source_name": "atlassian_security",
+  "severity": "CRITICAL",
+  "cvss": 10.0,
+  "kev": true,
+  "sources": [
+   "atlassian_security",
+   "cve_program",
+   "nvd",
+   "cert_eu",
+   "cisa_kev"
+  ],
+  "source_conflicts": [
+   {
+    "cve": "CVE-2023-22518",
+    "field": "cvss",
+    "about": "CVSS CVE-2023-22518",
+    "between": [
+     "cve_program",
+     "nvd"
+    ],
+    "explanation": "CVSS در منابع متفاوت است (cve_program=10.0، nvd=9.8)؛ مقدار مبنا: 10.0 از منبع cve_program.",
+    "values": {
+     "cve_program": "10.0",
+     "nvd": "9.8"
+    }
+   }
+  ],
+  "affected": 6,
+  "unaffected": 2,
+  "fixed": 0,
+  "fixed_sample": [],
+  "affected_sample": [
+   {
+    "version_start": "1.0.0",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2023-22518::cve_program::2d5fbaf3"
+   },
+   {
+    "version_start": "1.0",
+    "version_start_inclusive": true,
+    "version_end": "7.19.16",
+    "version_end_inclusive": false,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2023-22518::nvd::c9e7b172"
+   },
+   {
+    "version_start": "7.20.0",
+    "version_start_inclusive": true,
+    "version_end": "8.3.4",
+    "version_end_inclusive": false,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2023-22518::nvd::c9e7b172"
+   },
+   {
+    "version_start": "8.4.0",
+    "version_start_inclusive": true,
+    "version_end": "8.4.4",
+    "version_end_inclusive": false,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2023-22518::nvd::c9e7b172"
+   },
+   {
+    "version_start": "8.5.0",
+    "version_start_inclusive": true,
+    "version_end": "8.5.3",
+    "version_end_inclusive": false,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2023-22518::nvd::c9e7b172"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2020-29450",
+  "title": "Affected versions of Atlassian Confluence Server and Data Center allow remote attackers to impact the application's avai",
+  "basis": "cve_program",
+  "source_name": "cve_program",
+  "severity": "MEDIUM",
+  "cvss": 6.5,
+  "kev": false,
+  "sources": [
+   "cve_program",
+   "nvd"
+  ],
+  "source_conflicts": [],
+  "affected": 2,
+  "unaffected": 0,
+  "fixed": 0,
+  "fixed_sample": [],
+  "affected_sample": [
+   {
+    "version_start_inclusive": false,
+    "version_end_inclusive": false,
+    "match_all": true,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "N3.r0_match_all",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2020-29450::cve_program::a0fedc58"
+   },
+   {
+    "version_start_inclusive": false,
+    "version_end": "7.2.0",
+    "version_end_inclusive": false,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r0_absent|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2020-29450::nvd::bf162332"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2020-14175",
+  "title": "Affected versions of Atlassian Confluence Server and Data Center allow remote attackers to inject arbitrary HTML or Java",
+  "basis": "cve_program",
+  "source_name": "cve_program",
+  "severity": "MEDIUM",
+  "cvss": 5.4,
+  "kev": false,
+  "sources": [
+   "cve_program",
+   "nvd"
+  ],
+  "source_conflicts": [],
+  "affected": 4,
+  "unaffected": 0,
+  "fixed": 0,
+  "fixed_sample": [],
+  "affected_sample": [
+   {
+    "version_start_inclusive": false,
+    "version_end_inclusive": false,
+    "match_all": true,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "N3.r0_match_all",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2020-14175::cve_program::0c6b72d0"
+   },
+   {
+    "version_start": "7.5.0",
+    "version_start_inclusive": true,
+    "version_end": "7.5.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2020-14175::cve_program::0c6b72d0"
+   },
+   {
+    "version_start_inclusive": false,
+    "version_end": "7.4.2",
+    "version_end_inclusive": false,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r0_absent|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2020-14175::nvd::bc9d74b3"
+   },
+   {
+    "version_start": "7.5.0",
+    "version_start_inclusive": true,
+    "version_end": "7.5.2",
+    "version_end_inclusive": false,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2020-14175::nvd::bc9d74b3"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2023-22522",
+  "title": "CVE-2023-22522 - RCE Vulnerability in Confluence Data Center and Server",
+  "basis": "atlassian_security",
+  "source_name": "atlassian_security",
+  "severity": "CRITICAL",
+  "cvss": 9.0,
+  "kev": false,
+  "sources": [
+   "atlassian_security",
+   "cve_program",
+   "nvd"
+  ],
+  "source_conflicts": [
+   {
+    "cve": "CVE-2023-22522",
+    "field": "cvss",
+    "about": "CVSS CVE-2023-22522",
+    "between": [
+     "cve_program",
+     "nvd"
+    ],
+    "explanation": "CVSS در منابع متفاوت است (cve_program=9.0، nvd=8.8)؛ مقدار مبنا: 9.0 از منبع cve_program.",
+    "values": {
+     "cve_program": "9.0",
+     "nvd": "8.8"
+    }
+   },
+   {
+    "cve": "CVE-2023-22522",
+    "field": "severity",
+    "about": "شدت CVE-2023-22522",
+    "between": [
+     "cve_program",
+     "nvd"
+    ],
+    "explanation": "شدت در منابع متفاوت است (cve_program=CRITICAL، nvd=HIGH)؛ مقدار مبنا: CRITICAL از منبع cve_program.",
+    "values": {
+     "cve_program": "CRITICAL",
+     "nvd": "HIGH"
+    }
+   }
+  ],
+  "affected": 9,
+  "unaffected": 2,
+  "fixed": 0,
+  "fixed_sample": [],
+  "affected_sample": [
+   {
+    "version_start": "4.0.0",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2023-22522::cve_program::898d83b0"
+   },
+   {
+    "version_start": "7.20.0",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2023-22522::cve_program::898d83b0"
+   },
+   {
+    "version_start": "8.0.0",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2023-22522::cve_program::898d83b0"
+   },
+   {
+    "version_start": "8.6.0",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2023-22522::cve_program::898d83b0"
+   },
+   {
+    "version_start": "4.0",
+    "version_start_inclusive": true,
+    "version_end": "7.19.17",
+    "version_end_inclusive": false,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2023-22522::nvd::cd12388a"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2023-22503",
+  "title": "Affected versions of Atlassian Confluence Server and Data Center allow anonymous remote attackers to view the names of a",
+  "basis": "cve_program",
+  "source_name": "cve_program",
+  "severity": "MEDIUM",
+  "cvss": 5.3,
+  "kev": false,
+  "sources": [
+   "cve_program",
+   "nvd"
+  ],
+  "source_conflicts": [
+   {
+    "cve": "CVE-2023-22503",
+    "field": "version_range",
+    "about": "بازه نسخه CVE-2023-22503",
+    "between": [
+     "cve_program",
+     "nvd"
+    ],
+    "explanation": "منابع در بازه آسیب‌پذیر اختلاف دارند (cve_program=out_of_range، nvd=in_range)؛ منبع مبنا (cve_program) حکم out_of_range دارد و ارزیابی قطعی روی اجتماع بازه‌ها انجام می‌شود.",
+    "values": {
+     "cve_program": "out_of_range",
+     "nvd": "in_range"
+    }
+   }
+  ],
+  "affected": 4,
+  "unaffected": 2,
+  "fixed": 0,
+  "fixed_sample": [],
+  "affected_sample": [
+   {
+    "version_start": "7.20.2",
+    "version_start_inclusive": true,
+    "version_end_inclusive": false,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "N3.r8_ge",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2023-22503::cve_program::bfa1e816"
+   },
+   {
+    "version_start_inclusive": false,
+    "version_end": "7.13.15",
+    "version_end_inclusive": false,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r0_absent|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2023-22503::nvd::bd8f1c30"
+   },
+   {
+    "version_start": "7.14.0",
+    "version_start_inclusive": true,
+    "version_end": "7.19.7",
+    "version_end_inclusive": false,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2023-22503::nvd::bd8f1c30"
+   },
+   {
+    "version_start": "7.20.0",
+    "version_start_inclusive": true,
+    "version_end": "8.2.0",
+    "version_end_inclusive": false,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2023-22503::nvd::bd8f1c30"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2021-26084",
+  "title": "CVE-2021-26084 - Confluence Server Webwork OGNL injection",
+  "basis": "atlassian_security",
+  "source_name": "atlassian_security",
+  "severity": "CRITICAL",
+  "cvss": 9.8,
+  "kev": true,
+  "sources": [
+   "atlassian_security",
+   "cve_program",
+   "nvd",
+   "cisa_kev"
+  ],
+  "source_conflicts": [],
+  "affected": 8,
+  "unaffected": 0,
+  "fixed": 5,
+  "fixed_sample": [
+   {
+    "version": "6.13.23",
+    "platform": "Atlassian Confluence",
+    "rule": "N3.r11_bare",
+    "confidence": "high",
+    "source": "atlassian_security",
+    "record_id": "CVE-2021-26084::atlassian_security::06518608"
+   },
+   {
+    "version": "7.4.11",
+    "platform": "Atlassian Confluence",
+    "rule": "N3.r11_bare",
+    "confidence": "high",
+    "source": "atlassian_security",
+    "record_id": "CVE-2021-26084::atlassian_security::06518608"
+   },
+   {
+    "version": "7.11.6",
+    "platform": "Atlassian Confluence",
+    "rule": "N3.r11_bare",
+    "confidence": "high",
+    "source": "atlassian_security",
+    "record_id": "CVE-2021-26084::atlassian_security::06518608"
+   },
+   {
+    "version": "7.12.5",
+    "platform": "Atlassian Confluence",
+    "rule": "N3.r11_bare",
+    "confidence": "high",
+    "source": "atlassian_security",
+    "record_id": "CVE-2021-26084::atlassian_security::06518608"
+   },
+   {
+    "version": "7.13.0",
+    "platform": "Atlassian Confluence",
+    "rule": "N3.r11_bare",
+    "confidence": "high",
+    "source": "atlassian_security",
+    "record_id": "CVE-2021-26084::atlassian_security::06518608"
+   }
+  ],
+  "affected_sample": [
+   {
+    "version_start_inclusive": false,
+    "version_end_inclusive": false,
+    "match_all": true,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "N3.r0_match_all",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2021-26084::cve_program::6a06f215"
+   },
+   {
+    "version_start": "6.14.0",
+    "version_start_inclusive": true,
+    "version_end": "6.14.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2021-26084::cve_program::6a06f215"
+   },
+   {
+    "version_start": "7.5.0",
+    "version_start_inclusive": true,
+    "version_end": "7.5.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2021-26084::cve_program::6a06f215"
+   },
+   {
+    "version_start": "7.12.0",
+    "version_start_inclusive": true,
+    "version_end": "7.12.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2021-26084::cve_program::6a06f215"
+   },
+   {
+    "version_start_inclusive": false,
+    "version_end": "6.13.23",
+    "version_end_inclusive": false,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r0_absent|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2021-26084::nvd::7660295d"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2024-21683",
+  "title": "This High severity RCE (Remote Code Execution) vulnerability was introduced in version 5.2 of Confluence Data Center and",
+  "basis": "cve_program",
+  "source_name": "cve_program",
+  "severity": "HIGH",
+  "cvss": 7.2,
+  "kev": false,
+  "sources": [
+   "cve_program",
+   "nvd",
+   "cert_eu"
+  ],
+  "source_conflicts": [
+   {
+    "cve": "CVE-2024-21683",
+    "field": "cvss",
+    "about": "CVSS CVE-2024-21683",
+    "between": [
+     "cve_program",
+     "nvd"
+    ],
+    "explanation": "CVSS در منابع متفاوت است (cve_program=7.2، nvd=8.8)؛ مقدار مبنا: 7.2 از منبع cve_program.",
+    "values": {
+     "cve_program": "7.2",
+     "nvd": "8.8"
+    }
+   }
+  ],
+  "affected": 27,
+  "unaffected": 1,
+  "fixed": 0,
+  "fixed_sample": [],
+  "affected_sample": [
+   {
+    "version_start": "8.9.0",
+    "version_start_inclusive": true,
+    "version_end": "8.9.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2024-21683::cve_program::0c0b4a81"
+   },
+   {
+    "version_start_inclusive": false,
+    "version_end_inclusive": false,
+    "match_all": true,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "start:N3.r13_unparsed|end:N3.r13_unparsed",
+    "confidence": "low",
+    "source": "cve_program",
+    "record_id": "CVE-2024-21683::cve_program::0c0b4a81"
+   },
+   {
+    "version_start": "7.19.0",
+    "version_start_inclusive": true,
+    "version_end": "7.19.24",
+    "version_end_inclusive": false,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2024-21683::nvd::b9616b38"
+   },
+   {
+    "version_start": "7.20.0",
+    "version_start_inclusive": true,
+    "version_end": "7.20.3",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2024-21683::nvd::b9616b38"
+   },
+   {
+    "version_start": "8.0.0",
+    "version_start_inclusive": true,
+    "version_end": "8.0.4",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2024-21683::nvd::b9616b38"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2021-39114",
+  "title": "Affected versions of Atlassian Confluence Server and Data Center allow users with a valid account on a Confluence Data C",
+  "basis": "cve_program",
+  "source_name": "cve_program",
+  "severity": "HIGH",
+  "cvss": 8.8,
+  "kev": false,
+  "sources": [
+   "cve_program",
+   "nvd"
+  ],
+  "source_conflicts": [],
+  "affected": 8,
+  "unaffected": 0,
+  "fixed": 0,
+  "fixed_sample": [],
+  "affected_sample": [
+   {
+    "version_start_inclusive": false,
+    "version_end_inclusive": false,
+    "match_all": true,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "N3.r0_match_all",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2021-39114::cve_program::e65b5362"
+   },
+   {
+    "version_start": "6.14.0",
+    "version_start_inclusive": true,
+    "version_end": "6.14.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2021-39114::cve_program::e65b5362"
+   },
+   {
+    "version_start": "7.5.0",
+    "version_start_inclusive": true,
+    "version_end": "7.5.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2021-39114::cve_program::e65b5362"
+   },
+   {
+    "version_start": "7.12.0",
+    "version_start_inclusive": true,
+    "version_end": "7.12.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2021-39114::cve_program::e65b5362"
+   },
+   {
+    "version_start_inclusive": false,
+    "version_end": "6.13.23",
+    "version_end_inclusive": false,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r0_absent|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2021-39114::nvd::37846867"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2024-21703",
+  "title": "This Medium severity Security Misconfiguration vulnerability was introduced in version 8.8.1 of Confluence Data Center a",
+  "basis": "cve_program",
+  "source_name": "cve_program",
+  "severity": "MEDIUM",
+  "cvss": 6.4,
+  "kev": false,
+  "sources": [
+   "cve_program",
+   "nvd"
+  ],
+  "source_conflicts": [
+   {
+    "cve": "CVE-2024-21703",
+    "field": "version_range",
+    "about": "بازه نسخه CVE-2024-21703",
+    "between": [
+     "cve_program",
+     "nvd"
+    ],
+    "explanation": "منابع در بازه آسیب‌پذیر اختلاف دارند (cve_program=out_of_range، nvd=in_range)؛ منبع مبنا (cve_program) حکم out_of_range دارد و ارزیابی قطعی روی اجتماع بازه‌ها انجام می‌شود.",
+    "values": {
+     "cve_program": "out_of_range",
+     "nvd": "in_range"
+    }
+   }
+  ],
+  "affected": 5,
+  "unaffected": 2,
+  "fixed": 0,
+  "fixed_sample": [],
+  "affected_sample": [
+   {
+    "version_start": "8.7.1",
+    "version_start_inclusive": true,
+    "version_end": "8.7.1",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Confluence Data Center",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2024-21703::cve_program::22e291d2"
+   },
+   {
+    "version_start_inclusive": false,
+    "version_end": "7.19.18",
+    "version_end_inclusive": false,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r0_absent|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2024-21703::nvd::b8de0266"
+   },
+   {
+    "version_start": "8.5",
+    "version_start_inclusive": true,
+    "version_end": "8.5.5",
+    "version_end_inclusive": false,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2024-21703::nvd::b8de0266"
+   },
+   {
+    "version_start": "8.7",
+    "version_start_inclusive": true,
+    "version_end": "8.7.2",
+    "version_end_inclusive": false,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2024-21703::nvd::b8de0266"
+   },
+   {
+    "version_start": "8.0.0",
+    "version_start_inclusive": true,
+    "version_end": "8.5.5",
+    "version_end_inclusive": false,
+    "match_all": false,
+    "cpe_product": "confluence_server",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2024-21703::nvd::b8de0266"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2020-29448",
+  "title": "The ConfluenceResourceDownloadRewriteRule class in Confluence Server and Confluence Data Center before version 6.13.18, ",
+  "basis": "cve_program",
+  "source_name": "cve_program",
+  "severity": "MEDIUM",
+  "cvss": 5.3,
+  "kev": false,
+  "sources": [
+   "cve_program",
+   "nvd"
+  ],
+  "source_conflicts": [],
+  "affected": 6,
+  "unaffected": 0,
+  "fixed": 0,
+  "fixed_sample": [],
+  "affected_sample": [
+   {
+    "version_start_inclusive": false,
+    "version_end_inclusive": false,
+    "match_all": true,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "N3.r0_match_all",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2020-29448::cve_program::62d45548"
+   },
+   {
+    "version_start": "6.14.0",
+    "version_start_inclusive": true,
+    "version_end": "6.14.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2020-29448::cve_program::62d45548"
+   },
+   {
+    "version_start": "7.5.0",
+    "version_start_inclusive": true,
+    "version_end": "7.5.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2020-29448::cve_program::62d45548"
+   },
+   {
+    "version_start_inclusive": false,
+    "version_end": "6.13.18",
+    "version_end_inclusive": false,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r0_absent|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2020-29448::nvd::884ac788"
+   },
+   {
+    "version_start": "6.14.0",
+    "version_start_inclusive": true,
+    "version_end": "7.4.6",
+    "version_end_inclusive": false,
+    "match_all": false,
+    "cpe_product": "confluence_data_center",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2020-29448::nvd::884ac788"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2020-4027",
+  "title": "Affected versions of Atlassian Confluence Server and Data Center allowed remote attackers with system administration per",
+  "basis": "cve_program",
+  "source_name": "cve_program",
+  "severity": "MEDIUM",
+  "cvss": 4.7,
+  "kev": false,
+  "sources": [
+   "cve_program",
+   "nvd"
+  ],
+  "source_conflicts": [],
+  "affected": 4,
+  "unaffected": 0,
+  "fixed": 0,
+  "fixed_sample": [],
+  "affected_sample": [
+   {
+    "version_start_inclusive": false,
+    "version_end_inclusive": false,
+    "match_all": true,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "N3.r0_match_all",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2020-4027::cve_program::6547afc1"
+   },
+   {
+    "version_start": "7.5.0",
+    "version_start_inclusive": true,
+    "version_end": "7.5.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2020-4027::cve_program::6547afc1"
+   },
+   {
+    "version_start_inclusive": false,
+    "version_end": "7.4.5",
+    "version_end_inclusive": false,
+    "match_all": false,
+    "cpe_product": "confluence",
+    "status": "affected",
+    "rule": "start:N3.r0_absent|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2020-4027::nvd::a6a07941"
+   },
+   {
+    "version_start": "7.5.0",
+    "version_start_inclusive": true,
+    "version_end": "7.5.1",
+    "version_end_inclusive": false,
+    "match_all": false,
+    "cpe_product": "confluence_server",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2020-4027::nvd::a6a07941"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2019-3394",
+  "title": "There was a local file disclosure vulnerability in Confluence Server and Confluence Data Center via page exporting. An a",
+  "basis": "cve_program",
+  "source_name": "cve_program",
+  "severity": "HIGH",
+  "cvss": 8.8,
+  "kev": false,
+  "sources": [
+   "cve_program",
+   "nvd",
+   "atlassian_security"
+  ],
+  "source_conflicts": [],
+  "affected": 7,
+  "unaffected": 0,
+  "fixed": 0,
+  "fixed_sample": [],
+  "affected_sample": [
+   {
+    "version_start": "6.1.0",
+    "version_start_inclusive": true,
+    "version_end": "6.1.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2019-3394::cve_program::b6d45130"
+   },
+   {
+    "version_start_inclusive": false,
+    "version_end_inclusive": false,
+    "match_all": true,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "N3.r0_match_all",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2019-3394::cve_program::b6d45130"
+   },
+   {
+    "version_start": "6.7.0",
+    "version_start_inclusive": true,
+    "version_end": "6.7.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2019-3394::cve_program::b6d45130"
+   },
+   {
+    "version_start": "6.14.0",
+    "version_start_inclusive": true,
+    "version_end": "6.14.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Confluence Server",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2019-3394::cve_program::b6d45130"
+   },
+   {
+    "version_start": "6.1.0",
+    "version_start_inclusive": true,
+    "version_end": "6.6.16",
+    "version_end_inclusive": false,
+    "match_all": false,
+    "cpe_product": "confluence",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "nvd",
+    "record_id": "CVE-2019-3394::nvd::0806336e"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2018-20239",
+  "title": "Application Links before version 5.0.11, from version 5.1.0 before 5.2.10, from version 5.3.0 before 5.3.6, from version",
+  "basis": "cve_program",
+  "source_name": "cve_program",
+  "severity": "MEDIUM",
+  "cvss": 5.4,
+  "kev": false,
+  "sources": [
+   "cve_program",
+   "nvd"
+  ],
+  "source_conflicts": [],
+  "affected": 18,
+  "unaffected": 0,
+  "fixed": 0,
+  "fixed_sample": [],
+  "affected_sample": [
+   {
+    "version_start_inclusive": false,
+    "version_end_inclusive": false,
+    "match_all": true,
+    "package": "Atlassian:Atlassian Application Links",
+    "status": "affected",
+    "rule": "N3.r0_match_all",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2018-20239::cve_program::1214b1b0"
+   },
+   {
+    "version_start": "5.1.0",
+    "version_start_inclusive": true,
+    "version_end": "5.1.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Atlassian Application Links",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2018-20239::cve_program::1214b1b0"
+   },
+   {
+    "version_start": "5.3.0",
+    "version_start_inclusive": true,
+    "version_end": "5.3.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Atlassian Application Links",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2018-20239::cve_program::1214b1b0"
+   },
+   {
+    "version_start": "5.4.0",
+    "version_start_inclusive": true,
+    "version_end": "5.4.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Atlassian Application Links",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2018-20239::cve_program::1214b1b0"
+   },
+   {
+    "version_start": "6.0.0",
+    "version_start_inclusive": true,
+    "version_end": "6.0.0",
+    "version_end_inclusive": true,
+    "match_all": false,
+    "package": "Atlassian:Atlassian Application Links",
+    "status": "affected",
+    "rule": "start:N3.r11_bare|end:N3.r11_bare",
+    "confidence": "high",
+    "source": "cve_program",
+    "record_id": "CVE-2018-20239::cve_program::1214b1b0"
+   }
+  ]
+ }
+]

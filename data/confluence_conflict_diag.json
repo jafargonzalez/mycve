@@ -1,0 +1,1374 @@
+[
+ {
+  "cve": "CVE-2021-26085",
+  "basis": "cve_program",
+  "hit_conflicts": 0,
+  "concrete_verdicts": [
+   "in_range",
+   "unknown"
+  ],
+  "all_vs_range": true,
+  "sources": [
+   {
+    "source": "cve_program",
+    "verdict": "unknown",
+    "affected_n": 6,
+    "match_all": true,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   },
+   {
+    "source": "nvd",
+    "verdict": "in_range",
+    "affected_n": 4,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": 5.3,
+    "severity": "MEDIUM"
+   },
+   {
+    "source": "cisa_kev",
+    "verdict": null,
+    "affected_n": 0,
+    "match_all": false,
+    "conf": [],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2019-15006",
+  "basis": "cve_program",
+  "hit_conflicts": 0,
+  "concrete_verdicts": [
+   "out_of_range",
+   "unknown"
+  ],
+  "all_vs_range": true,
+  "sources": [
+   {
+    "source": "cve_program",
+    "verdict": "unknown",
+    "affected_n": 10,
+    "match_all": true,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   },
+   {
+    "source": "nvd",
+    "verdict": "out_of_range",
+    "affected_n": 4,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": 6.5,
+    "severity": "MEDIUM"
+   },
+   {
+    "source": "atlassian_security",
+    "verdict": null,
+    "affected_n": 0,
+    "match_all": false,
+    "conf": [],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2023-22515",
+  "basis": "atlassian_security",
+  "hit_conflicts": 1,
+  "concrete_verdicts": [
+   "out_of_range"
+  ],
+  "all_vs_range": false,
+  "sources": [
+   {
+    "source": "atlassian_security",
+    "verdict": null,
+    "affected_n": 0,
+    "match_all": false,
+    "conf": [],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   },
+   {
+    "source": "cisa_kev",
+    "verdict": null,
+    "affected_n": 0,
+    "match_all": false,
+    "conf": [],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   },
+   {
+    "source": "cert_eu",
+    "verdict": null,
+    "affected_n": 0,
+    "match_all": false,
+    "conf": [],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   },
+   {
+    "source": "cve_program",
+    "verdict": "out_of_range",
+    "affected_n": 36,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 8,
+    "cvss": 10,
+    "severity": "CRITICAL"
+   },
+   {
+    "source": "nvd",
+    "verdict": "out_of_range",
+    "affected_n": 6,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": 9.8,
+    "severity": "CRITICAL"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2019-15005",
+  "basis": "cve_program",
+  "hit_conflicts": 0,
+  "concrete_verdicts": [
+   "out_of_range",
+   "unknown"
+  ],
+  "all_vs_range": true,
+  "sources": [
+   {
+    "source": "cve_program",
+    "verdict": "unknown",
+    "affected_n": 7,
+    "match_all": true,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   },
+   {
+    "source": "nvd",
+    "verdict": "out_of_range",
+    "affected_n": 8,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": 4.3,
+    "severity": "MEDIUM"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2022-26137",
+  "basis": "atlassian_security",
+  "hit_conflicts": 0,
+  "concrete_verdicts": [
+   "in_range",
+   "unknown"
+  ],
+  "all_vs_range": true,
+  "sources": [
+   {
+    "source": "atlassian_security",
+    "verdict": null,
+    "affected_n": 0,
+    "match_all": false,
+    "conf": [],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   },
+   {
+    "source": "nvd",
+    "verdict": "in_range",
+    "affected_n": 42,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": 8.8,
+    "severity": "HIGH"
+   },
+   {
+    "source": "cve_program",
+    "verdict": "unknown",
+    "affected_n": 60,
+    "match_all": true,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2022-26138",
+  "basis": "atlassian_security",
+  "hit_conflicts": 0,
+  "concrete_verdicts": [
+   "out_of_range"
+  ],
+  "all_vs_range": false,
+  "sources": [
+   {
+    "source": "atlassian_security",
+    "verdict": null,
+    "affected_n": 0,
+    "match_all": false,
+    "conf": [],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   },
+   {
+    "source": "cve_program",
+    "verdict": "out_of_range",
+    "affected_n": 3,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   },
+   {
+    "source": "cisa_kev",
+    "verdict": null,
+    "affected_n": 0,
+    "match_all": false,
+    "conf": [],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   },
+   {
+    "source": "nvd",
+    "verdict": null,
+    "affected_n": 3,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": 9.8,
+    "severity": "CRITICAL"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2023-22512",
+  "basis": "cve_program",
+  "hit_conflicts": 0,
+  "concrete_verdicts": [
+   "in_range"
+  ],
+  "all_vs_range": false,
+  "sources": [
+   {
+    "source": "nvd",
+    "verdict": "in_range",
+    "affected_n": 4,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": 7.5,
+    "severity": "HIGH"
+   },
+   {
+    "source": "cve_program",
+    "verdict": "in_range",
+    "affected_n": 2,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 10,
+    "cvss": 7.5,
+    "severity": "HIGH"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2023-22527",
+  "basis": "atlassian_security",
+  "hit_conflicts": 1,
+  "concrete_verdicts": [
+   "out_of_range"
+  ],
+  "all_vs_range": false,
+  "sources": [
+   {
+    "source": "atlassian_security",
+    "verdict": null,
+    "affected_n": 0,
+    "match_all": false,
+    "conf": [],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   },
+   {
+    "source": "cisa_kev",
+    "verdict": null,
+    "affected_n": 0,
+    "match_all": false,
+    "conf": [],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   },
+   {
+    "source": "nvd",
+    "verdict": "out_of_range",
+    "affected_n": 3,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": 9.8,
+    "severity": "CRITICAL"
+   },
+   {
+    "source": "cve_program",
+    "verdict": "out_of_range",
+    "affected_n": 18,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 7,
+    "cvss": 10,
+    "severity": "CRITICAL"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2022-26136",
+  "basis": "atlassian_security",
+  "hit_conflicts": 0,
+  "concrete_verdicts": [
+   "in_range",
+   "unknown"
+  ],
+  "all_vs_range": true,
+  "sources": [
+   {
+    "source": "atlassian_security",
+    "verdict": null,
+    "affected_n": 0,
+    "match_all": false,
+    "conf": [],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   },
+   {
+    "source": "nvd",
+    "verdict": "in_range",
+    "affected_n": 42,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": 9.8,
+    "severity": "CRITICAL"
+   },
+   {
+    "source": "cve_program",
+    "verdict": "unknown",
+    "affected_n": 60,
+    "match_all": true,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2026-21577",
+  "basis": "cve_program",
+  "hit_conflicts": 1,
+  "concrete_verdicts": [
+   "out_of_range",
+   "unknown"
+  ],
+  "all_vs_range": true,
+  "sources": [
+   {
+    "source": "nvd",
+    "verdict": "out_of_range",
+    "affected_n": 9,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": 7.1,
+    "severity": "MEDIUM"
+   },
+   {
+    "source": "cve_program",
+    "verdict": "unknown",
+    "affected_n": 9,
+    "match_all": true,
+    "conf": [
+     "low"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 2,
+    "cvss": 7.1,
+    "severity": "HIGH"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2023-22526",
+  "basis": "cve_program",
+  "hit_conflicts": 1,
+  "concrete_verdicts": [
+   "out_of_range"
+  ],
+  "all_vs_range": false,
+  "sources": [
+   {
+    "source": "cve_program",
+    "verdict": "out_of_range",
+    "affected_n": 10,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 4,
+    "cvss": 7.2,
+    "severity": "HIGH"
+   },
+   {
+    "source": "nvd",
+    "verdict": "out_of_range",
+    "affected_n": 6,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": 8.8,
+    "severity": "HIGH"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2024-21673",
+  "basis": "cve_program",
+  "hit_conflicts": 1,
+  "concrete_verdicts": [
+   "out_of_range"
+  ],
+  "all_vs_range": false,
+  "sources": [
+   {
+    "source": "nvd",
+    "verdict": "out_of_range",
+    "affected_n": 6,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": 8.8,
+    "severity": "HIGH"
+   },
+   {
+    "source": "cve_program",
+    "verdict": "out_of_range",
+    "affected_n": 20,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 7,
+    "cvss": 8,
+    "severity": "HIGH"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2024-21674",
+  "basis": "cve_program",
+  "hit_conflicts": 1,
+  "concrete_verdicts": [
+   "out_of_range"
+  ],
+  "all_vs_range": false,
+  "sources": [
+   {
+    "source": "nvd",
+    "verdict": "out_of_range",
+    "affected_n": 6,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": 7.5,
+    "severity": "HIGH"
+   },
+   {
+    "source": "cve_program",
+    "verdict": "out_of_range",
+    "affected_n": 18,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 7,
+    "cvss": 8.6,
+    "severity": "HIGH"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2021-43940",
+  "basis": "cve_program",
+  "hit_conflicts": 0,
+  "concrete_verdicts": [
+   "in_range",
+   "unknown"
+  ],
+  "all_vs_range": true,
+  "sources": [
+   {
+    "source": "cve_program",
+    "verdict": "unknown",
+    "affected_n": 6,
+    "match_all": true,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   },
+   {
+    "source": "nvd",
+    "verdict": "in_range",
+    "affected_n": 4,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": 7.8,
+    "severity": "HIGH"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2024-21672",
+  "basis": "cve_program",
+  "hit_conflicts": 1,
+  "concrete_verdicts": [
+   "out_of_range"
+  ],
+  "all_vs_range": false,
+  "sources": [
+   {
+    "source": "nvd",
+    "verdict": "out_of_range",
+    "affected_n": 6,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": 8.8,
+    "severity": "HIGH"
+   },
+   {
+    "source": "cve_program",
+    "verdict": "out_of_range",
+    "affected_n": 18,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 7,
+    "cvss": 8.3,
+    "severity": "HIGH"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2022-26134",
+  "basis": "atlassian_security",
+  "hit_conflicts": 0,
+  "concrete_verdicts": [
+   "out_of_range",
+   "unknown"
+  ],
+  "all_vs_range": true,
+  "sources": [
+   {
+    "source": "cert_eu",
+    "verdict": null,
+    "affected_n": 0,
+    "match_all": false,
+    "conf": [],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   },
+   {
+    "source": "cve_program",
+    "verdict": "unknown",
+    "affected_n": 28,
+    "match_all": true,
+    "conf": [
+     "high",
+     "low"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   },
+   {
+    "source": "atlassian_security",
+    "verdict": null,
+    "affected_n": 0,
+    "match_all": false,
+    "conf": [],
+    "fixed_n": 7,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": "CRITICAL"
+   },
+   {
+    "source": "cisa_kev",
+    "verdict": null,
+    "affected_n": 0,
+    "match_all": false,
+    "conf": [],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   },
+   {
+    "source": "nvd",
+    "verdict": "out_of_range",
+    "affected_n": 14,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": 9.8,
+    "severity": "CRITICAL"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2020-36290",
+  "basis": "cve_program",
+  "hit_conflicts": 0,
+  "concrete_verdicts": [
+   "out_of_range",
+   "unknown"
+  ],
+  "all_vs_range": true,
+  "sources": [
+   {
+    "source": "cve_program",
+    "verdict": "unknown",
+    "affected_n": 10,
+    "match_all": true,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   },
+   {
+    "source": "nvd",
+    "verdict": "out_of_range",
+    "affected_n": 6,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": 5.4,
+    "severity": "MEDIUM"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2023-22518",
+  "basis": "atlassian_security",
+  "hit_conflicts": 1,
+  "concrete_verdicts": [
+   "in_range"
+  ],
+  "all_vs_range": false,
+  "sources": [
+   {
+    "source": "atlassian_security",
+    "verdict": null,
+    "affected_n": 0,
+    "match_all": false,
+    "conf": [],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   },
+   {
+    "source": "nvd",
+    "verdict": "in_range",
+    "affected_n": 10,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": 9.8,
+    "severity": "CRITICAL"
+   },
+   {
+    "source": "cert_eu",
+    "verdict": null,
+    "affected_n": 0,
+    "match_all": false,
+    "conf": [],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   },
+   {
+    "source": "cve_program",
+    "verdict": "in_range",
+    "affected_n": 2,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 12,
+    "cvss": 10,
+    "severity": "CRITICAL"
+   },
+   {
+    "source": "cisa_kev",
+    "verdict": null,
+    "affected_n": 0,
+    "match_all": false,
+    "conf": [],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2020-29450",
+  "basis": "cve_program",
+  "hit_conflicts": 0,
+  "concrete_verdicts": [
+   "out_of_range",
+   "unknown"
+  ],
+  "all_vs_range": true,
+  "sources": [
+   {
+    "source": "cve_program",
+    "verdict": "unknown",
+    "affected_n": 1,
+    "match_all": true,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   },
+   {
+    "source": "nvd",
+    "verdict": "out_of_range",
+    "affected_n": 2,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": 6.5,
+    "severity": "MEDIUM"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2020-14175",
+  "basis": "cve_program",
+  "hit_conflicts": 0,
+  "concrete_verdicts": [
+   "out_of_range",
+   "unknown"
+  ],
+  "all_vs_range": true,
+  "sources": [
+   {
+    "source": "nvd",
+    "verdict": "out_of_range",
+    "affected_n": 4,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": 5.4,
+    "severity": "MEDIUM"
+   },
+   {
+    "source": "cve_program",
+    "verdict": "unknown",
+    "affected_n": 3,
+    "match_all": true,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2023-22522",
+  "basis": "atlassian_security",
+  "hit_conflicts": 2,
+  "concrete_verdicts": [
+   "in_range"
+  ],
+  "all_vs_range": false,
+  "sources": [
+   {
+    "source": "atlassian_security",
+    "verdict": null,
+    "affected_n": 0,
+    "match_all": false,
+    "conf": [],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   },
+   {
+    "source": "nvd",
+    "verdict": "in_range",
+    "affected_n": 8,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": 8.8,
+    "severity": "HIGH"
+   },
+   {
+    "source": "cve_program",
+    "verdict": "in_range",
+    "affected_n": 8,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 12,
+    "cvss": 9,
+    "severity": "CRITICAL"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2023-22503",
+  "basis": "cve_program",
+  "hit_conflicts": 1,
+  "concrete_verdicts": [
+   "in_range",
+   "out_of_range"
+  ],
+  "all_vs_range": false,
+  "sources": [
+   {
+    "source": "nvd",
+    "verdict": "in_range",
+    "affected_n": 6,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": 5.3,
+    "severity": "MEDIUM"
+   },
+   {
+    "source": "cve_program",
+    "verdict": "out_of_range",
+    "affected_n": 2,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 8,
+    "cvss": 5.3,
+    "severity": "MEDIUM"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2024-21683",
+  "basis": "cve_program",
+  "hit_conflicts": 1,
+  "concrete_verdicts": [
+   "out_of_range"
+  ],
+  "all_vs_range": true,
+  "sources": [
+   {
+    "source": "cert_eu",
+    "verdict": null,
+    "affected_n": 0,
+    "match_all": false,
+    "conf": [],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   },
+   {
+    "source": "nvd",
+    "verdict": "out_of_range",
+    "affected_n": 40,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": 8.8,
+    "severity": "HIGH"
+   },
+   {
+    "source": "cve_program",
+    "verdict": "out_of_range",
+    "affected_n": 12,
+    "match_all": true,
+    "conf": [
+     "high",
+     "low"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 3,
+    "cvss": 7.2,
+    "severity": "HIGH"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2021-26084",
+  "basis": "atlassian_security",
+  "hit_conflicts": 0,
+  "concrete_verdicts": [
+   "in_range",
+   "unknown"
+  ],
+  "all_vs_range": true,
+  "sources": [
+   {
+    "source": "cve_program",
+    "verdict": "unknown",
+    "affected_n": 14,
+    "match_all": true,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   },
+   {
+    "source": "cisa_kev",
+    "verdict": null,
+    "affected_n": 0,
+    "match_all": false,
+    "conf": [],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   },
+   {
+    "source": "nvd",
+    "verdict": "in_range",
+    "affected_n": 8,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": 9.8,
+    "severity": "CRITICAL"
+   },
+   {
+    "source": "atlassian_security",
+    "verdict": null,
+    "affected_n": 0,
+    "match_all": false,
+    "conf": [],
+    "fixed_n": 5,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2021-39114",
+  "basis": "cve_program",
+  "hit_conflicts": 0,
+  "concrete_verdicts": [
+   "in_range",
+   "unknown"
+  ],
+  "all_vs_range": true,
+  "sources": [
+   {
+    "source": "nvd",
+    "verdict": "in_range",
+    "affected_n": 8,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": 8.8,
+    "severity": "HIGH"
+   },
+   {
+    "source": "cve_program",
+    "verdict": "unknown",
+    "affected_n": 14,
+    "match_all": true,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2024-21703",
+  "basis": "cve_program",
+  "hit_conflicts": 1,
+  "concrete_verdicts": [
+   "in_range",
+   "out_of_range"
+  ],
+  "all_vs_range": false,
+  "sources": [
+   {
+    "source": "cve_program",
+    "verdict": "out_of_range",
+    "affected_n": 1,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 6,
+    "cvss": null,
+    "severity": null
+   },
+   {
+    "source": "nvd",
+    "verdict": "in_range",
+    "affected_n": 5,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": 6.4,
+    "severity": "MEDIUM"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2020-29448",
+  "basis": "cve_program",
+  "hit_conflicts": 0,
+  "concrete_verdicts": [
+   "out_of_range",
+   "unknown"
+  ],
+  "all_vs_range": true,
+  "sources": [
+   {
+    "source": "cve_program",
+    "verdict": "unknown",
+    "affected_n": 10,
+    "match_all": true,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   },
+   {
+    "source": "nvd",
+    "verdict": "out_of_range",
+    "affected_n": 6,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": 5.3,
+    "severity": "MEDIUM"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2020-4027",
+  "basis": "cve_program",
+  "hit_conflicts": 0,
+  "concrete_verdicts": [
+   "out_of_range",
+   "unknown"
+  ],
+  "all_vs_range": true,
+  "sources": [
+   {
+    "source": "cve_program",
+    "verdict": "unknown",
+    "affected_n": 6,
+    "match_all": true,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   },
+   {
+    "source": "nvd",
+    "verdict": "out_of_range",
+    "affected_n": 2,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": 4.7,
+    "severity": "MEDIUM"
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2019-3394",
+  "basis": "cve_program",
+  "hit_conflicts": 0,
+  "concrete_verdicts": [
+   "out_of_range",
+   "unknown"
+  ],
+  "all_vs_range": true,
+  "sources": [
+   {
+    "source": "cve_program",
+    "verdict": "unknown",
+    "affected_n": 6,
+    "match_all": true,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   },
+   {
+    "source": "nvd",
+    "verdict": "out_of_range",
+    "affected_n": 3,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": 8.8,
+    "severity": "HIGH"
+   },
+   {
+    "source": "atlassian_security",
+    "verdict": null,
+    "affected_n": 0,
+    "match_all": false,
+    "conf": [],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   }
+  ]
+ },
+ {
+  "cve": "CVE-2018-20239",
+  "basis": "cve_program",
+  "hit_conflicts": 0,
+  "concrete_verdicts": [
+   "out_of_range"
+  ],
+  "all_vs_range": true,
+  "sources": [
+   {
+    "source": "cve_program",
+    "verdict": null,
+    "affected_n": 9,
+    "match_all": true,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": null,
+    "severity": null
+   },
+   {
+    "source": "nvd",
+    "verdict": "out_of_range",
+    "affected_n": 14,
+    "match_all": false,
+    "conf": [
+     "high"
+    ],
+    "fixed_n": 0,
+    "unaffected_n": 0,
+    "cvss": 5.4,
+    "severity": "MEDIUM"
+   }
+  ]
+ }
+]

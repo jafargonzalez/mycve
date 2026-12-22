@@ -516,15 +516,29 @@ def _detect_conflicts(cve_id: str, ordered_payloads: list[dict],
                 "CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد.")
 
     # ۴) اختلاف نظر منابع در قرارگیری نسخه کاربر در بازه آسیب‌پذیر
-    # فقط وقتی واقعاً دو حکم متضاد (in_range و out_of_range) وجود دارد سر و صدا می‌کنیم؛
-    # حکم unknown یعنی آن منبع بازه دقیق نداشته، نه تناقض.
+    # ۴a) وقتی دو منبع حکم متضاد قطعی دارند (in_range و out_of_range)
+    # ۴b) وقتی یک منبع حکم قطعی out_of_range دارد ولی منبع دیگری مدعی
+    #     «همه نسخه‌ها آسیب‌پذیرند» (match_all با اطمینان high/medium) است؛
+    #     یا منبع سوم فقط نسخه‌های وصله‌شده را اعلام کرده است.
+    # حکم unknown بدون ادعای همه‌نسخه‌ها خودش تناقض نیست.
     if asset:
         verdicts: list[tuple[str, str]] = []
+        all_claims: list[str] = []
+        fixed_only: list[tuple[str, int]] = []
         for payload in ordered_payloads:
+            name = str(payload.get("source_name") or "").strip() or "knowledge_base"
             verdict = _source_version_verdict(payload, product_key, asset)
             if verdict:
-                name = str(payload.get("source_name") or "").strip() or "knowledge_base"
                 verdicts.append((name, verdict))
+            affected = payload.get("affected_ranges") or []
+            claims_all = any(
+                isinstance(item, dict) and item.get("match_all")
+                and str(item.get("confidence") or "").lower() in {"high", "medium"}
+                for item in affected)
+            if claims_all:
+                all_claims.append(name)
+            elif payload.get("fixed") and not affected:
+                fixed_only.append((name, len(payload.get("fixed") or [])))
         concrete = {verdict for _, verdict in verdicts}
         if "in_range" in concrete and "out_of_range" in concrete:
             basis_name = str(ordered_payloads[0].get("source_name") or "").strip()
@@ -540,6 +554,33 @@ def _detect_conflicts(cve_id: str, ordered_payloads: list[dict],
                 f"منابع در بازه آسیب‌پذیر اختلاف دارند "
                 f"({ '، '.join(f'{n}={v}' for n, v in verdicts)})؛ "
                 f"{basis_part} و ارزیابی قطعی روی اجتماع بازه‌ها انجام می‌شود.")
+        elif "out_of_range" in concrete and all_claims:
+            out_names = [name for name, verdict in verdicts if verdict == "out_of_range"]
+            if out_names:
+                pairs: list[tuple[str, str]] = []
+                for name, verdict in verdicts:
+                    if name in out_names and name not in [n for n, _ in pairs]:
+                        pairs.append((name, "خارج از بازه"))
+                for name in all_claims:
+                    if name not in [n for n, _ in pairs]:
+                        pairs.append((name, "همه نسخه‌ها"))
+                for name, count in fixed_only:
+                    if name not in [n for n, _ in pairs]:
+                        pairs.append((name, f"{count} نسخه وصله"))
+                if len([n for n, _ in pairs]) >= 2:
+                    version = asset.get("version") or "کاربر"
+                    fixed_part = ""
+                    if fixed_only:
+                        fixed_part = (
+                            "؛ " + "، ".join(f"{name} ({count} نسخه وصله)"
+                                             for name, count in fixed_only)
+                            + " فقط نسخه‌های وصله‌شده را اعلام کرده‌اند")
+                    add("version_range", f"بازه نسخه {cve_id}", pairs,
+                        f"منابع درباره بازه نسخه {cve_id} برای نسخه {version} هم‌داستان نیستند: "
+                        f"{'، '.join(out_names)} نسخه کاربر را خارج از بازه می‌داند، اما "
+                        f"{'، '.join(all_claims)} مدعی آسیب‌پذیری همه نسخه‌هاست"
+                        f"{fixed_part}؛ ارزیابی قطعی روی اجتماع بازه‌های همه منابع "
+                        "انجام می‌شود.")
     return conflicts
 
 
