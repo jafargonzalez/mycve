@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 
 from src import config
 from src.http import Http
@@ -58,12 +59,18 @@ def parse_cna_version(ver: str, item: dict) -> None:
     v = ver.strip()
     if not v or v.lower() in ("n/a", "unspecified", "unknown", "not specified", "*", "-"):
         item["match_all"] = True
+        item["confidence"] = "low"
         return
     if v.startswith("<="):
         item.update(version_end=v[2:].strip(), version_end_inclusive=True)
         return
     if v.startswith("<"):
         item.update(version_end=v[1:].strip(), version_end_inclusive=False)
+        return
+    # CNA style "next of 1.3.0" = versions after 1.3.0 (exclusive start)
+    m = re.match(r"next of\s+(\d[\w.\-]*)", v, re.I)
+    if m:
+        item.update(version_start=m.group(1), version_start_inclusive=False)
         return
     if VERSION_LIKE.match(v):          # clean version like 9.4.8 or 2.4.49
         item.update(version_start=v, version_end=v,
@@ -79,6 +86,66 @@ def parse_cna_version(ver: str, item: dict) -> None:
         item["source_note"] = f"parsed from CNA text: {v[:120]}"
         return
     item["match_all"] = True           # nothing numeric at all -> unknown
+    item["confidence"] = "low"
+
+
+def _is_junk_version(value: str) -> bool:
+    """آیا مقدار version در داده CNA توکن بی‌معنی/جایگزین است؟"""
+    return str(value or "").strip().lower() in JUNK
+
+
+def _clean_bound(value) -> str:
+    """مقدار کران lessThan/lessThanOrEqual؛ مقدار junk مثل unspecified خالی میشود."""
+    text = str(value or "").strip()
+    return "" if _is_junk_version(text) else text
+
+
+def merge_cna_versions(entries: list[dict]) -> list[tuple[dict, str, str, bool, bool]]:
+    """جفتکردن ردیفهای CNA (CVE 5.x) به بازههای start/end.
+
+    داده CNA اغلب بازه را در دو ردیف میدهد:
+        {"version": "7.13.0"}  +  {"version": "unspecified", "lessThan": "7.13.7"}
+    یا با «next of 1.3.0» بهجای شروع. خروجی: فهرست
+    (entry, start, end, start_inclusive, end_inclusive)؛ start/end می‌توانند خالی باشند.
+    """
+    merged: list[tuple[dict, str, str, bool, bool]] = []
+    i, n = 0, len(entries)
+    while i < n:
+        ent = entries[i]
+        ver = str(ent.get("version") or "").strip()
+        lt = _clean_bound(ent.get("lessThan"))
+        lte = _clean_bound(ent.get("lessThanOrEqual"))
+        end_value = lt or lte
+        end_incl = bool(lte) and not lt
+        # ردیف پایانی تنها (بدون شروع): "prior to X" / "< X"
+        if end_value and _is_junk_version(ver):
+            merged.append((dict(ent), "", end_value, False, end_incl))
+            i += 1
+            continue
+        # آیا ردیف بعدی یک ردیف پایانی است؟ (جفت بازه)
+        next_end = ("", False)
+        if i + 1 < n:
+            nxt = entries[i + 1]
+            n_lt = _clean_bound(nxt.get("lessThan"))
+            n_lte = _clean_bound(nxt.get("lessThanOrEqual"))
+            if (n_lt or n_lte) and _is_junk_version(nxt.get("version") or ""):
+                next_end = (n_lt or n_lte, bool(n_lte) and not n_lt)
+        if next_end[0] and not end_value:
+            # این ردیف شروع بازه است
+            m = re.match(r"next of\s+(\d[\w.\-]*)", ver, re.I)
+            if _is_junk_version(ver):
+                start, start_incl = "", False
+            elif m:
+                start, start_incl = m.group(1), False
+            else:
+                start, start_incl = ver, True
+            merged.append((dict(ent), start, next_end[0], start_incl, next_end[1]))
+            i += 2
+            continue
+        # ردیف ساده (تک‌نسخه یا متن CNA)
+        merged.append((dict(ent), "", "", False, False))
+        i += 1
+    return merged
 
 
 def build(cve_doc: dict, cid: str, product_key: str) -> dict:
@@ -142,7 +209,8 @@ def build(cve_doc: dict, cid: str, product_key: str) -> dict:
         fam = aff.get("collectionURL")
         if product and product.lower() not in JUNK:
             rec["versions"]["package_names"].append(product)
-        for ent in aff.get("versions", []) or []:
+        for ent, start, end, start_incl, end_incl in merge_cna_versions(
+                aff.get("versions", []) or []):
             status = ent.get("status") or aff.get("defaultStatus") or "affected"
             ver = (ent.get("version") or "").strip()
             item = {"version_start": None, "version_start_inclusive": None,
@@ -155,11 +223,20 @@ def build(cve_doc: dict, cid: str, product_key: str) -> dict:
                                       product.lower() not in JUNK else None)),
                     "ecosystem": fam,
                     "source_note": ver[:120]}
-            if status == "affected":
+            if start or end:
+                # بازه ساخته‌شده از جفت ردیف‌های CNA (یا lessThan/lessThanOrEqual)
+                item["version_start"] = start or None
+                item["version_start_inclusive"] = bool(start) and start_incl
+                item["version_end"] = end or None
+                item["version_end_inclusive"] = bool(end) and end_incl
+                item["source_note"] = f"cna-range: {start or '*'} .. {end or '*'}"
+            elif status == "affected":
                 parse_cna_version(ver, item)
-                rec["versions"]["affected"].append(item)
             elif status == "unaffected":
                 parse_cna_version(ver, item)
+            if status == "affected":
+                rec["versions"]["affected"].append(item)
+            elif status == "unaffected":
                 rec["versions"]["unaffected"].append(item)
         for rp in aff.get("cpes", []) or []:
             rec["versions"]["affected_configurations"].append(rp)

@@ -31,6 +31,10 @@ _UBUNTU_RE = re.compile(r"ubuntu\s*(\d{2}\.\d{2})", re.IGNORECASE)
 _JUNK_VERSIONS = {"0", "-", "", "n/a", "all", "*", "?"}
 
 
+# حکمهای قطعی که میتوانند مبنای تصمیم باشند
+_CONCRETE_VERDICTS = {"in_range", "out_of_range", "distro_fixed"}
+
+
 @dataclass(frozen=True)
 class VersionComparison:
     """نتیجه مقایسه قطعی نسخه با یک رکورد CVE."""
@@ -40,14 +44,45 @@ class VersionComparison:
     fixed_version: str | None = None
 
 
+def _basis_verdict(verdicts: list[dict] | None) -> tuple[str, str, str] | None:
+    """انتخاب حکم مبنا از میان حکمهای منابع (به ترتیب اولویت: منبع مبنا اول).
+
+    خروجی: (نام منبع، حکم، توضیح) یا None اگر هیچ منبعی حکم قطعی نداشته باشد.
+    """
+    for item in verdicts or []:
+        if not isinstance(item, dict):
+            continue
+        verdict = str(item.get("verdict") or "")
+        if verdict in _CONCRETE_VERDICTS:
+            return (str(item.get("source") or ""), verdict,
+                    str(item.get("detail") or ""))
+    return None
+
+
 def compare(asset: dict, hit: dict) -> VersionComparison:
-    """مقایسه قطعی نسخه/بسته کاربر با رکورد CVE (upstream + backport توزیع)."""
+    """مقایسه قطعی نسخه/بسته کاربر با رکورد CVE (upstream + backport توزیع).
+
+    اگر حکمهای هر منبع (`version_verdicts` به ترتیب اولویت) در دسترس باشد، اول
+    حکم «منبع مبنا» ملاک است (و در نبود حکم قطعی برای آن، معتبرترین منبع دارای
+    حکم قطعی). فقط اگر هیچ منبعی حکم قطعی ندهد، مقایسه روی اجتماع بازهها انجام
+    میشود.
+    """
     asset_key = str(asset.get("product_key") or "").strip()
     if not asset_key or asset_key.lower() == "unknown":
         asset_key = str(hit.get("product_key") or "").strip()
     product_key = asset_key
     version = _target_version(asset)
-    upstream = _upstream_verdict(version, product_key, hit.get("affected_ranges") or [])
+    chosen = _basis_verdict(hit.get("version_verdicts") or [])
+    if chosen is not None:
+        source, verdict, detail = chosen
+        basis = str(hit.get("basis_source") or "").strip()
+        if source and source == basis:
+            text = detail or f"حکم منبع مبنا ({source}): {verdict}"
+        else:
+            text = f"معتبرترین منبع دارای حکم ({source}): {detail or verdict}"
+        upstream = VersionComparison(verdict, text)
+    else:
+        upstream = _upstream_verdict(version, product_key, hit.get("affected_ranges") or [])
     distro = _distro_verdict(asset, product_key, hit, upstream)
     return distro or upstream
 

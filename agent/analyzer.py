@@ -60,6 +60,7 @@ APPLICABILITY_BASE = {
     "no_version": 0.35,   # نسخه کاربر اعلام نشده
 }
 _UNKNOWN_GATE_CAP = 0.45     # سقف احتمال وقتی پیش‌نیاز نامشخص وجود دارد
+_WEAK_VERSION_CAP = 0.55     # سقف احتمال وقتی نسخه فقط از پاورقی/بنر (شاهد ضعیف) آمده
 _REFUTED_PENALTY = 0.90      # جریمه پیش‌نیاز ردشده
 _SATISFIED_BONUS = 0.30      # پاداش وقتی همه پیش‌نیازها تأییدشده‌اند
 _SEVERITY_RISK = {"critical": 9.5, "high": 8.0, "medium": 5.5, "low": 3.0, "none": 0.0}
@@ -150,6 +151,17 @@ def _unique_hits(hits: list[search.CveHit]) -> list[search.CveHit]:
     return unique
 
 
+def _version_evidence_text(asset: dict) -> str:
+    """توضیح کوتاه کیفیت شاهد نسخه (ضعیف/قوی/نامشخص) برای پرامپت مدل."""
+    evidence = str((asset or {}).get("version_evidence") or "unknown").strip().lower()
+    hint = str((asset or {}).get("version_evidence_hint") or "").strip()
+    if evidence == "weak":
+        return f"ضعیف — فقط از {hint or 'پاورقی/بنر'} (قابل تغییر)"
+    if evidence == "strong":
+        return f"قوی — از {hint or 'منبع معتبر (پنل مدیریت/خروجی بسته)'}"
+    return "نامشخص (منبع نسخه مشخص نیست)"
+
+
 def _build_batch_prompt(user_message: str, asset: dict, batch: list[search.CveHit],
                         decisions: dict[str, dict], carry_summary: str) -> str:
     """ساخت ورودی مدل برای بررسی یک دسته CVE (با نشانه مقایسه قطعی نسخه)."""
@@ -159,7 +171,7 @@ def _build_batch_prompt(user_message: str, asset: dict, batch: list[search.CveHi
         "",
         "تحلیل اولیه دارایی:",
         f"- محصول: {asset.get('product') or 'نامشخص'}",
-        f"- نسخه: {asset.get('version') or 'نامشخص'}",
+        f"- نسخه: {asset.get('version') or 'نامشخص'} | کیفیت شاهد: {_version_evidence_text(asset)}",
         f"- توزیع: {asset.get('distro') or 'نامشخص'}",
         f"- اطمینان تشخیص: {asset.get('confidence')}",
         f"- CVEهای ذکرشده کاربر: {', '.join(asset.get('cve_ids') or []) or 'ندارد'}",
@@ -305,12 +317,19 @@ def _format_hit_for_model(index: int, hit: search.CveHit, asset: dict) -> str:
     source_lines = "\n".join(
         _format_source_for_model(entry, hit.description) for entry in sources)
     cwe_text = "، ".join(hit.cwe) if getattr(hit, "cwe", None) else "نامشخص"
+    verdicts_text = "، ".join(
+        f"{item.get('source')}={item.get('verdict') or 'بدون حکم'}"
+        + (" (مبنا)" if item.get("basis") else "")
+        for item in (getattr(hit, "version_verdicts", None) or [])
+    ) or "ندارد"
     return (
         f"\n[{index}] {hit.cve_id} | {hit.title}\n"
         f"توضیح (کامل‌ترین منبع؛ منبع مبنا برای تحلیل: {basis_name}): {hit.description}\n"
         f"مقدارهای مبنا: شدت={hit.severity or 'نامشخص'} | CVSS={hit.cvss_score} | "
         f"KEV(اگر هر منبعی)={hit.kev} | CWE={cwe_text}\n"
-        f"نشانه مقایسه قطعی نسخه: {hint_line} (نسخه کاربر: {version or 'نامشخص'})\n"
+        f"نشانه مقایسه قطعی نسخه (بر اساس منبع مبنا): {hint_line} "
+        f"(نسخه کاربر: {version or 'نامشخص'} | کیفیت شاهد نسخه: {_version_evidence_text(asset)})\n"
+        f"حکم هر منبع درباره نسخه کاربر (به ترتیب اولویت، اولی=منبع مبنا): {verdicts_text}\n"
         f"بازه‌های آسیب‌پذیر ادغام‌شده: {_ranges_brief(hit.affected_ranges)}\n"
         f"بازه‌های غیرآسیب‌پذیر ادغام‌شده: {_ranges_brief(hit.unaffected_ranges)}\n"
         f"نسخه‌های وصله‌شده ادغام‌شده: {_ranges_brief(hit.fixed)}\n"
@@ -333,7 +352,7 @@ def _build_followup_prompt(existing: session.AnalysisSession, observation: str,
         "",
         "تحلیل اولیه دارایی:",
         f"- محصول: {asset.get('product') or 'نامشخص'}",
-        f"- نسخه: {asset.get('version') or 'نامشخص'}",
+        f"- نسخه: {asset.get('version') or 'نامشخص'} | کیفیت شاهد: {_version_evidence_text(asset)}",
         f"- توزیع: {asset.get('distro') or 'نامشخص'}",
         f"- اطمینان تشخیص: {asset.get('confidence')}",
         "",
@@ -370,7 +389,7 @@ def _build_followup_synthesis_prompt(existing: session.AnalysisSession, observat
         "",
         "دارایی:",
         f"- محصول: {asset.get('product') or 'نامشخص'}",
-        f"- نسخه: {asset.get('version') or 'نامشخص'}",
+        f"- نسخه: {asset.get('version') or 'نامشخص'} | کیفیت شاهد: {_version_evidence_text(asset)}",
         f"- توزیع: {asset.get('distro') or 'نامشخص'}",
         "",
         "مشاهده/نتیجه بررسی جدید کاربر (دور فعلی):",
@@ -425,7 +444,7 @@ def _build_synthesis_prompt(user_message: str, asset: dict,
         "",
         "تحلیل اولیه دارایی:",
         f"- محصول: {asset.get('product') or 'نامشخص'}",
-        f"- نسخه: {asset.get('version') or 'نامشخص'}",
+        f"- نسخه: {asset.get('version') or 'نامشخص'} | کیفیت شاهد: {_version_evidence_text(asset)}",
         f"- توزیع: {asset.get('distro') or 'نامشخص'}",
         f"- اطمینان تشخیص: {asset.get('confidence')}",
         "",
@@ -493,19 +512,34 @@ def _normalize_decisions(raw_decisions, batch: list[search.CveHit],
     return normalized
 
 
+def _is_weak_version_evidence(asset: dict | None) -> bool:
+    """آیا نسخه فقط از شاهد ضعیف (پاورقی/بنر/هدر) آمده و قابل تغییر است؟"""
+    return str((asset or {}).get("version_evidence") or "").strip().lower() == "weak"
+
+
 def _apply_version_hint(decision: dict, hit: search.CveHit, asset: dict) -> dict:
     """اعمال نتیجه مقایسه قطعی نسخه (upstream + بک‌پورت توزیع) روی تصمیم مدل.
 
     قاعده اجباری: نسخه خارج از بازه یا وصله‌شده توسط توزیع همیشه «رد شده» است،
     حتی اگر مدل تصمیم دیگری گرفته باشد (مدل فقط می‌تواند حالت‌های دیگر را تصحیح کند).
-    پیش‌نیاز «نسخه» هم به‌صورت قطعی از همین مقایسه پر/به‌روز می‌شود.
+    حکم مبنا از «منبع مبنا» (مثلاً مشاوره سازنده) می‌آید؛ اگر نسخه در بازه مبنا باشد
+    ولی فقط از پاورقی/بنر (شاهد قابل تغییر) آمده باشد، پیش‌نیاز نسخه نامشخص و
+    تصمیم نامشخص می‌ماند و احتمال صدق «متوسط» می‌شود تا از پنل مدیریت تأیید شود.
     """
     comparison = version_hint.compare(asset, _hit_for_compare(hit))
     decision["version_hint"] = comparison.verdict
     decision["version_hint_detail"] = comparison.detail
+    decision["version_evidence"] = str((asset or {}).get("version_evidence") or "unknown")
+    decision["version_evidence_weak"] = _is_weak_version_evidence(asset)
     _apply_version_precondition(decision, comparison, asset)
     if decision["decision"] == "ruled_out":
-        return decision
+        if (comparison.verdict == "in_range"
+                and decision.get("ruled_out_reason_key") == "version_out_of_range"):
+            decision["decision"] = "unknown"
+            decision["decision_label"] = DECISION_LABELS["unknown"]
+            decision["ruled_out_reason_key"] = None
+        else:
+            return decision
     if comparison.verdict == "out_of_range":
         decision["decision"] = "ruled_out"
         decision["decision_label"] = DECISION_LABELS["ruled_out"]
@@ -519,20 +553,73 @@ def _apply_version_hint(decision: dict, hit: search.CveHit, asset: dict) -> dict
         decision["decision_label"] = DECISION_LABELS["ruled_out"]
         decision["reason"] = comparison.detail
         decision["ruled_out_reason_key"] = "distro_fixed"
+    elif comparison.verdict == "in_range" and _is_weak_version_evidence(asset):
+        version = str((asset or {}).get("version") or "").strip() or "نامشخص"
+        hint = str((asset or {}).get("version_evidence_hint") or "پاورقی/بنر")
+        decision["decision"] = "unknown"
+        decision["decision_label"] = DECISION_LABELS["unknown"]
+        decision["ruled_out_reason_key"] = None
+        basis = str(decision.get("basis_source") or getattr(hit, "basis_source", "") or "").strip()
+        previous = str(decision.get("reason") or "").strip()
+        decision["reason"] = (
+            f"نسخه {version} طبق منبع مبنا ({basis or 'نامشخص'}) در بازه آسیب‌پذیر است "
+            f"({comparison.detail})، اما نسخه فقط از {hint} (شاهد قابل تغییر) آمده است؛ "
+            "تا تأیید از پنل مدیریت یا خروجی بسته/دستور، پیش‌نیاز نسخه نامشخص و تصمیم نامشخص می‌ماند."
+            + (f" — دلیل مدل: {previous}" if previous else "")
+        )
+        _ensure_version_verification_check(decision, asset)
     return decision
+
+
+def _ensure_version_verification_check(decision: dict, asset: dict | None) -> None:
+    """افزودن بررسی غیرمخرب تأیید نسخه از پنل مدیریت/خروجی بسته (اگر وجود ندارد)."""
+    checks = decision.setdefault("checks", [])
+    product = str((asset or {}).get("product") or "محصول").strip() or "محصول"
+    version = str((asset or {}).get("version") or "").strip() or "نسخه فعلی"
+    for check in checks:
+        if (check.get("category") == "version"
+                or "system information" in str(check.get("action") or "").lower()
+                or "پنل مدیریت" in str(check.get("where") or "")):
+            return
+    checks.insert(0, {
+        "for": ["تأیید نسخه از منبع معتبر"],
+        "category": "version",
+        "action": (
+            f"نسخه دقیق {product} را از System Information/About در پنل مدیریت یا "
+            f"خروجی بسته/دستور نصب‌شده تأیید کنید"
+        ),
+        "where": ("پنل مدیریت/داشبورد محصول (بخش About یا System Information) یا "
+                  "خروجی نسخه بسته/دستور روی سرور"),
+        "expect_if_true": (
+            f"اگر همان {version} آنجا ثبت شده باشد، نسخه تأیید می‌شود و پیش‌نیاز نسخه "
+            "«تأییدشده» و احتمال صدق بالا می‌رود"
+        ),
+        "expect_if_false": (
+            "اگر نسخه دیگری ثبت شده باشد یا وصله اعمال شده باشد، پیش‌نیاز نسخه رد و "
+            "CVE «ردشده» می‌شود"
+        ),
+        "destructive": False,
+        "also_resolves": [decision.get("cve_id")] if decision.get("cve_id") else [],
+    })
 
 
 def _apply_version_precondition(decision: dict, comparison,
                                 asset: dict) -> None:
     """اطمینان از وجود پیش‌نیاز «نسخه» با وضعیت قطعی از مقایسه نسخه.
 
-    وضعیت: in_range=>satisfied | out_of_range/distro_fixed=>refuted | بقیه=>unknown
+    وضعیت: in_range=>satisfied | in_range با شاهد ضعیف (پاورقی)=>unknown |
+    out_of_range/distro_fixed=>refuted | بقیه=>unknown
     اگر مدل قبلاً پیش‌نیاز نسخه ساخته باشد، وضعیت آن با نتیجه قطعی هم‌راستا می‌شود.
     """
     preconditions = decision.setdefault("preconditions", [])
     version = str((asset or {}).get("version") or "").strip() or "نامشخص"
     verdict = comparison.verdict
-    if verdict == "in_range":
+    weak = _is_weak_version_evidence(asset)
+    if verdict == "in_range" and weak:
+        status = "unknown"
+        text = (f"نسخه واقعاً {version} است (شاهد: فقط پاورقی/بنر — قابل تغییر؛ "
+                "نیاز به تأیید از پنل مدیریت/خروجی بسته)")
+    elif verdict == "in_range":
         status = "satisfied"
         text = f"نسخه کاربر ({version}) در بازه آسیب‌پذیر این CVE باشد"
     elif verdict in {"out_of_range", "distro_fixed"}:
@@ -545,13 +632,18 @@ def _apply_version_precondition(decision: dict, comparison,
     evidence = [f"version_hint:{verdict}"]
     if comparison.detail:
         evidence.append(comparison.detail)
+    if weak:
+        hint = str((asset or {}).get("version_evidence_hint") or "پاورقی/بنر")
+        evidence.append(f"version_source:weak ({hint})")
 
     existing = next(
         (item for item in preconditions if item.get("category") == "version"), None)
     if existing is not None:
         existing["status"] = status
         existing["evidence"] = evidence
-        if not str(existing.get("text") or "").strip():
+        if verdict == "in_range" and weak:
+            existing["text"] = text
+        elif not str(existing.get("text") or "").strip():
             existing["text"] = text
         return
     preconditions.insert(0, {
@@ -569,6 +661,8 @@ def _hit_for_compare(hit: search.CveHit) -> dict:
         "affected_ranges": hit.affected_ranges,
         "unaffected_ranges": hit.unaffected_ranges,
         "fixed": hit.fixed,
+        "basis_source": hit.basis_source,
+        "version_verdicts": getattr(hit, "version_verdicts", None) or [],
     }
 
 
@@ -621,6 +715,22 @@ def _apply_precondition_rules(decision: dict) -> None:
         decision["reason"] = f"پیش‌نیاز ضروری رد شد: {texts}"
         return
 
+    if decision.get("decision") == "unknown":
+        unresolved = [item for item in relevant if item.get("status") != "satisfied"]
+        if (relevant and not unresolved
+                and decision.get("version_hint") == "in_range"
+                and not decision.get("version_evidence_weak")):
+            # همه پیش‌نیازها تأییدشده و نسخه با شاهد قوی در بازه منبع مبنا است
+            decision["decision"] = "confirmed"
+            decision["decision_label"] = DECISION_LABELS["confirmed"]
+            decision["ruled_out_reason_key"] = None
+            previous = str(decision.get("reason") or "").strip()
+            decision["reason"] = (
+                "همه پیش‌نیازهای مرتبط تأییدشده‌اند و نسخه با شاهد قوی در بازه "
+                "منبع مبنا است؛ تصمیم «تأیید شده»."
+                + (f" — {previous}" if previous else "")
+            )
+            return
     if decision.get("decision") != "confirmed":
         return
     unresolved = [item for item in relevant if item.get("status") != "satisfied"]
@@ -685,11 +795,17 @@ def _risk_score(hit: search.CveHit | None) -> float:
 
 
 def _applicability_score(decision: dict) -> float:
-    """احتمال صدق ۰ تا ۱ طبق DESIGN: پایه(verdict) + تعدیل پیش‌نیازها."""
+    """احتمال صدق ۰ تا ۱ طبق DESIGN: پایه(verdict) + تعدیل پیش‌نیازها.
+
+    اگر نسخه فقط از پاورقی/بنر (شاهد ضعیف) آمده باشد، سقف «متوسط» است
+    (_WEAK_VERSION_CAP) تا کاربر نسخه را از پنل مدیریت تأیید کند.
+    """
     verdict = str(decision.get("version_hint") or "unknown")
     base = APPLICABILITY_BASE.get(verdict, 0.35)
     if decision.get("decision") in {"ruled_out", "not_related"}:
         return 0.0
+    weak_version = bool(decision.get("version_evidence_weak"))
+    gate_cap = _WEAK_VERSION_CAP if weak_version else _UNKNOWN_GATE_CAP
     statuses = [item.get("status") for item in decision.get("preconditions", [])]
     required = [status for status in statuses if status != "not_applicable"]
     if "refuted" in required:
@@ -697,9 +813,9 @@ def _applicability_score(decision: dict) -> float:
     elif required and all(status == "satisfied" for status in required):
         base += _SATISFIED_BONUS
     elif "unknown" in required:
-        base = min(base, _UNKNOWN_GATE_CAP)
+        base = min(base, gate_cap)
     if decision.get("decision") == "unknown":
-        base = min(base, _UNKNOWN_GATE_CAP)
+        base = min(base, gate_cap)
     return round(max(0.0, min(1.0, base)), 2)
 
 

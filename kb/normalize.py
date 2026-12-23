@@ -245,6 +245,8 @@ def norm_ranges(entries):
         if not structured:
             raw = e.get("source_note") or e.get("criteria")
             p = parse_version(raw, e.get("platform"), pkg, match_all=True)
+            if str(e.get("confidence") or "").lower() == "low":
+                p["confidence"] = "low"
             p["status"] = e.get("status")
             p["cpe_product"] = e.get("cpe_product")
             out.append(p)

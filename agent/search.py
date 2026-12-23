@@ -6,16 +6,24 @@
 """
 from __future__ import annotations
 
+import functools
 import json
 from dataclasses import dataclass, field
 
 from qdrant_client import QdrantClient, models
+from src.versions import vercmp as _vercmp
 
 from kb import qdrant_store
 
 from . import config, version_hint
 
-# رتبه اعتبار منبع برای انتخاب «منبع مبنا» (عدد کمتر = معتبرتر)
+# سیاست اولویت منابع برای انتخاب «منبع مبنا» (عدد کمتر = معتبرتر):
+# ۱) مشاوره رسمی صاحب محصول (vendor_advisory) — برای بازه نسخه محصول خودش مقدم است
+# ۲) CNA / CVE Program (identifier_authority) — صادرکننده رکورد CVE
+# ۳) پایگاه‌های مشاوره (advisory_database) — GHSA / GitLab
+# ۴) NVD (aggregator) — جمع‌کننده و غنی‌کننده رکورد
+# ۵) توزیع‌های لینوکس (linux_distribution) — مخصوص backport بسته‌های خودشان
+# ۶) CERT و ۷) کاتالوگ بهره‌برداری (CISA KEV — فقط برای ریسک)
 _TYPE_AUTHORITY = {
     "vendor_advisory": 0,          # advisory رسمی خود محصول
     "identifier_authority": 1,     # CNA / CVE Program
@@ -58,6 +66,7 @@ class CveHit:
     sources: list[dict] = field(default_factory=list)
     basis_source: str = ""
     source_conflicts: list[dict] = field(default_factory=list)
+    version_verdicts: list[dict] = field(default_factory=list)
 
 
 def search_cves(query: str, limit: int = config.SEARCH_LIMIT,
@@ -207,6 +216,8 @@ def _merge_payloads(cve_id: str, payloads: list[dict],
     basis_types = _unique_strings([basis], "vulnerability_type")
 
     sources = _build_sources(ordered, product_key, basis=basis, asset=asset)
+    version_verdicts = _source_version_verdicts(ordered, product_key, asset,
+                                                basis_name=basis_name)
     record_id = str(basis.get("record_id") or "")
     return CveHit(
         cve_id=cve_id,
@@ -227,7 +238,9 @@ def _merge_payloads(cve_id: str, payloads: list[dict],
         cwe=basis_cwe or _unique_strings(ordered, "cwe"),
         sources=sources,
         basis_source=basis_name,
-        source_conflicts=_detect_conflicts(cve_id, ordered, product_key, asset),
+        source_conflicts=_detect_conflicts(cve_id, ordered, product_key, asset,
+                                           version_verdicts=version_verdicts),
+        version_verdicts=version_verdicts,
     )
 
 
@@ -418,30 +431,120 @@ def _source_entry(payload: dict, product_key: str, basis: dict | None = None,
     return entry
 
 
+def _is_vendor_payload(payload: dict) -> bool:
+    """آیا رکورد مشاوره رسمی صاحب محصول است (مبنای اول برای بازه نسخه)؟"""
+    source_type = str(payload.get("source_type") or "").strip().lower()
+    if source_type == "vendor_advisory":
+        return True
+    name = str(payload.get("source_name") or "").strip().lower()
+    return any(token in name for token in ("security", "psirt", "releasenotes"))
+
+
+def _branch(version: str) -> str:
+    """شاخه نسخه (major.minor) برای منطق وصله‌های مشاوره vendor."""
+    parts = str(version or "").split(".")
+    return ".".join(parts[:2]) if len(parts) >= 2 else str(version or "")
+
+
+def _fixed_only_verdict(payload: dict, product_key: str,
+                        asset: dict | None) -> tuple[str, str] | None:
+    """حکم نسخه برای منبع vendor که فقط «نسخه‌های وصله» دارد (بدون بازه آسیب‌پذیر).
+
+    منطق شاخه‌ای: نسخه پایین‌تر از وصله شاخه خودش => در بازه؛ برابر/بالاتر از وصله
+    شاخه => وصله‌شده (خارج از بازه)؛ شاخه بدون وصله و پایین‌تر از بالاترین وصله =>
+    طبق مشاوره (همه نسخه‌های قبل از وصله‌ها) آسیب‌پذیر است.
+    """
+    if not asset:
+        return None
+    version = str(asset.get("version") or asset.get("package_version") or "").strip()
+    if not version:
+        return None
+    fixed = [str(item.get("version")).strip()
+             for item in (payload.get("fixed") or [])
+             if isinstance(item, dict) and str(item.get("version") or "").strip()]
+    if not fixed:
+        return None
+    name = str(payload.get("source_name") or "").strip() or "vendor"
+    try:
+        same_branch = [item for item in fixed if _branch(item) == _branch(version)]
+        if same_branch:
+            if any(_vercmp(version, item) >= 0 for item in same_branch):
+                return ("out_of_range",
+                        f"طبق مشاوره {name}: نسخه {version} برابر/بالاتر از نسخه وصله "
+                        f"{min(same_branch, key=functools.cmp_to_key(_vercmp))} "
+                        f"در شاخه {_branch(version)} است")
+            return ("in_range",
+                    f"طبق مشاوره {name}: نسخه {version} پایین‌تر از نسخه وصله "
+                    f"{min(same_branch, key=functools.cmp_to_key(_vercmp))} "
+                    f"در شاخه {_branch(version)} است")
+        max_fixed = max(fixed, key=functools.cmp_to_key(_vercmp))
+        if _vercmp(version, max_fixed) >= 0:
+            return ("out_of_range",
+                    f"طبق مشاوره {name}: نسخه {version} برابر/بالاتر از بالاترین "
+                    f"نسخه وصله اعلام‌شده ({max_fixed}) است")
+        return ("in_range",
+                f"طبق مشاوره {name}: نسخه {version} پایین‌تر از بالاترین نسخه وصله "
+                f"اعلام‌شده ({max_fixed}) است و شاخه {_branch(version)} وصله‌ای ندارد؛ "
+                "طبق مشاوره آسیب‌پذیر است")
+    except Exception:  # noqa: BLE001 - مقایسه ناموفق => بدون حکم
+        return None
+
+
+def _source_version_verdict_detail(payload: dict, product_key: str,
+                                   asset: dict | None) -> tuple[str | None, str]:
+    """حکم این منبع درباره نسخه کاربر + توضیح متنی (verdict، detail)."""
+    if not asset or not str(asset.get("version") or asset.get("package_version") or "").strip():
+        return None, ""
+    ranges = payload.get("affected_ranges") or []
+    if ranges:
+        comparison = version_hint.compare(
+            asset,
+            {
+                "product_key": product_key,
+                "affected_ranges": ranges,
+                "unaffected_ranges": payload.get("unaffected_ranges") or [],
+                "fixed": payload.get("fixed") or [],
+            },
+        )
+        if comparison.verdict in {"no_range", "no_version"}:
+            return None, ""
+        return comparison.verdict, comparison.detail
+    if _is_vendor_payload(payload):
+        derived = _fixed_only_verdict(payload, product_key, asset)
+        if derived:
+            return derived
+    return None, ""
+
+
 def _source_version_verdict(payload: dict, product_key: str,
                             asset: dict | None) -> str | None:
     """نظر این منبع درباره قرارگیری نسخه کاربر در بازه آسیب‌پذیر (یا None)."""
-    if not asset or not str(asset.get("version") or asset.get("package_version") or "").strip():
-        return None
-    ranges = payload.get("affected_ranges") or []
-    if not ranges:
-        return None
-    comparison = version_hint.compare(
-        asset,
-        {
-            "product_key": product_key,
-            "affected_ranges": ranges,
-            "unaffected_ranges": payload.get("unaffected_ranges") or [],
-            "fixed": payload.get("fixed") or [],
-        },
-    )
-    if comparison.verdict in {"no_range", "no_version"}:
-        return None
-    return comparison.verdict
+    verdict, _detail = _source_version_verdict_detail(payload, product_key, asset)
+    return verdict
+
+
+def _source_version_verdicts(ordered_payloads: list[dict], product_key: str,
+                             asset: dict | None, *, basis_name: str = "") -> list[dict]:
+    """حکم نسخه هر منبع به ترتیب اولویت (اولین مورد = معتبرترین/منبع مبنا)."""
+    if not asset:
+        return []
+    out: list[dict] = []
+    for payload in ordered_payloads:
+        name = str(payload.get("source_name") or "").strip() or "knowledge_base"
+        verdict, detail = _source_version_verdict_detail(payload, product_key, asset)
+        out.append({
+            "source": name,
+            "authority": _payload_authority(payload),
+            "basis": bool(basis_name and name == basis_name),
+            "verdict": verdict,
+            "detail": detail,
+        })
+    return out
 
 
 def _detect_conflicts(cve_id: str, ordered_payloads: list[dict],
-                      product_key: str, asset: dict | None) -> list[dict]:
+                      product_key: str, asset: dict | None,
+                      version_verdicts: list[dict] | None = None) -> list[dict]:
     """تشخیص قطعی تناقض‌های بین منابع (CVSS، شدت، CWE و نتیجه مقایسه نسخه)."""
     if len(ordered_payloads) < 2:
         return []
@@ -522,14 +625,28 @@ def _detect_conflicts(cve_id: str, ordered_payloads: list[dict],
     #     یا منبع سوم فقط نسخه‌های وصله‌شده را اعلام کرده است.
     # حکم unknown بدون ادعای همه‌نسخه‌ها خودش تناقض نیست.
     if asset:
+        if version_verdicts is None:
+            version_verdicts = _source_version_verdicts(
+                ordered_payloads, product_key, asset,
+                basis_name=str(ordered_payloads[0].get("source_name") or "").strip())
         verdicts: list[tuple[str, str]] = []
         all_claims: list[str] = []
         fixed_only: list[tuple[str, int]] = []
+        basis_name = str(ordered_payloads[0].get("source_name") or "").strip()
+        basis_verdict = next(
+            (str(item.get("verdict")) for item in version_verdicts
+             if item.get("basis") and item.get("verdict")), None)
+        if not basis_verdict:
+            basis_verdict = next(
+                (str(item.get("verdict")) for item in version_verdicts
+                 if item.get("source") == basis_name and item.get("verdict")), None)
+        for item in version_verdicts:
+            name = str(item.get("source") or "").strip() or "knowledge_base"
+            verdict = item.get("verdict")
+            if verdict and name not in [n for n, _ in verdicts]:
+                verdicts.append((name, str(verdict)))
         for payload in ordered_payloads:
             name = str(payload.get("source_name") or "").strip() or "knowledge_base"
-            verdict = _source_version_verdict(payload, product_key, asset)
-            if verdict:
-                verdicts.append((name, verdict))
             affected = payload.get("affected_ranges") or []
             claims_all = any(
                 isinstance(item, dict) and item.get("match_all")
@@ -540,20 +657,19 @@ def _detect_conflicts(cve_id: str, ordered_payloads: list[dict],
             elif payload.get("fixed") and not affected:
                 fixed_only.append((name, len(payload.get("fixed") or [])))
         concrete = {verdict for _, verdict in verdicts}
+        basis_note = ""
+        if basis_verdict:
+            basis_note = (f"منبع مبنا ({basis_name}) مبنا قرار گرفت و حکم «{basis_verdict}» دارد")
+        else:
+            top_name, top_verdict = verdicts[0] if verdicts else ("", "")
+            if top_name:
+                basis_note = (f"منبع مبنا ({basis_name or 'نامشخص'}) درباره نسخه حکمی ندارد؛ "
+                              f"معتبرترین منبع دارای حکم ({top_name}) حکم «{top_verdict}» دارد")
         if "in_range" in concrete and "out_of_range" in concrete:
-            basis_name = str(ordered_payloads[0].get("source_name") or "").strip()
-            basis_verdict = next(
-                (verdict for name, verdict in verdicts if name == basis_name), None)
-            if basis_verdict:
-                basis_part = f"منبع مبنا ({basis_name}) حکم {basis_verdict} دارد"
-            else:
-                top_name, top_verdict = verdicts[0]
-                basis_part = (f"منبع مبنا ({basis_name or 'نامشخص'}) خودش بازه‌ای اعلام نکرده؛ "
-                              f"معتبرترین منبع دارای بازه ({top_name}) حکم {top_verdict} دارد")
             add("version_range", f"بازه نسخه {cve_id}", verdicts,
-                f"منابع در بازه آسیب‌پذیر اختلاف دارند "
-                f"({ '، '.join(f'{n}={v}' for n, v in verdicts)})؛ "
-                f"{basis_part} و ارزیابی قطعی روی اجتماع بازه‌ها انجام می‌شود.")
+                f"منابع در بازه آسیب‌پذیر برای نسخه {asset.get('version') or 'کاربر'} "
+                f"اختلاف دارند ("
+                f"{ '، '.join(f'{n}={v}' for n, v in verdicts)})؛ {basis_note}" + ".")
         elif "out_of_range" in concrete and all_claims:
             out_names = [name for name, verdict in verdicts if verdict == "out_of_range"]
             if out_names:
@@ -579,8 +695,7 @@ def _detect_conflicts(cve_id: str, ordered_payloads: list[dict],
                         f"منابع درباره بازه نسخه {cve_id} برای نسخه {version} هم‌داستان نیستند: "
                         f"{'، '.join(out_names)} نسخه کاربر را خارج از بازه می‌داند، اما "
                         f"{'، '.join(all_claims)} مدعی آسیب‌پذیری همه نسخه‌هاست"
-                        f"{fixed_part}؛ ارزیابی قطعی روی اجتماع بازه‌های همه منابع "
-                        "انجام می‌شود.")
+                        f"{fixed_part}؛ {basis_note or 'ارزیابی قطعی روی اجتماع بازه‌ها انجام می‌شود'}.")
     return conflicts
 
 

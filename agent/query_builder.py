@@ -7,6 +7,36 @@ import re
 _CVE_PATTERN = re.compile(r"CVE-\d{4}-\d{4,}", re.IGNORECASE)
 _VERSION_PATTERN = re.compile(r"\b\d+(?:\.\d+){1,3}[a-z]?\b", re.IGNORECASE)
 
+# نشانه‌های «شاهد قوی» نسخه: پنل مدیریت/System Information، خروجی بسته/دستور، فایل نسخه
+_STRONG_VERSION_MARKERS = (
+    "system information", "about", "درباره", "دربارهٔ", "نسخه بسته", "نسخه‌ی بسته",
+    "package", "dpkg", "rpm", "apk", "خروجی دستور", "command output",
+    "version file", "فایل نسخه", "web-inf", "build number", "admin", "پنل مدیریت",
+    "administration", "console", "cli", "لاگ", "log", "manifest",
+)
+# نشانه‌های «شاهد ضعیف» نسخه: پاورقی/بنر/هدر HTTP/متن صفحه — قابل تغییر توسط مدیر یا مهاجم
+_WEAK_VERSION_MARKERS = (
+    "پاورقی", "footer", "banner", "بنر", "هدر", "header", "صفحه‌ی ورود", "صفحه ورود",
+    "login page", "powered by", "server:", "x-powered-by", "x-jenkins", "http header",
+)
+
+
+def detect_version_evidence(text: str) -> tuple[str, str]:
+    """کیفیت شاهد نسخه در متن کاربر: «weak» (پاورقی/بنر/هدر)، «strong» یا «unknown».
+
+    پاورقی/بنر/هدر HTTP قابل تغییر توسط مدیر یا مهاجم است؛ اگر نسخه فقط از آن‌ها
+    آمده باشد، پیش‌نیاز نسخه «نامشخص» می‌ماند و احتمال صدق «متوسط» می‌شود تا
+    کاربر آن را از پنل مدیریت/خروجی بسته تأیید کند.
+    """
+    low = str(text or "").lower()
+    for marker in _STRONG_VERSION_MARKERS:
+        if marker in low:
+            return "strong", marker
+    for marker in _WEAK_VERSION_MARKERS:
+        if marker in low:
+            return "weak", marker
+    return "unknown", ""
+
 
 def normalize_asset(raw: dict, user_message: str) -> dict:
     """یکسان‌سازی خروجی تحلیل اولیه مدل + مقدار جایگزین از متن خام."""
@@ -18,6 +48,7 @@ def normalize_asset(raw: dict, user_message: str) -> dict:
     search_query = _clean_text(raw.get("search_query")) or _fallback_query(
         product, version, keywords, user_message)
     confidence = _to_confidence(raw.get("confidence"), bool(product or version))
+    evidence, hint = detect_version_evidence(user_message)
 
     return {
         "input_text": user_message,
@@ -28,6 +59,8 @@ def normalize_asset(raw: dict, user_message: str) -> dict:
         "search_query": search_query,
         "keywords": keywords,
         "cve_ids": cve_ids,
+        "version_evidence": evidence,
+        "version_evidence_hint": hint,
     }
 
 

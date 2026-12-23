@@ -118,6 +118,8 @@ def stream_followup(existing: session.AnalysisSession,
     round_no = existing.round_no + 1
 
     yield {"type": "session", "value": existing.session_id}
+    # اگر مشاهده جدید نسخه را از منبع معتبر تأیید کند، شاهد نسخه «قوی» میشود
+    observe.upgrade_asset_evidence(existing.asset, observation)
     yield {"type": "asset", "value": existing.asset}
 
     decisions = existing.decisions

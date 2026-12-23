@@ -3,10 +3,22 @@ from __future__ import annotations
 
 from collections import Counter
 
-from agent import analyzer, config, prompts, session
+from agent import analyzer, config, prompts, query_builder, session
 
 from . import common
 from .policy import CVE_ID_RE
+
+
+def upgrade_asset_evidence(asset: dict, observation: str) -> dict:
+    """اگر مشاهده جدید نسخه را از منبع معتبر (System Information/بسته) تأیید کند،
+    کیفیت شاهد نسخه را «قوی» میکند تا پیش‌نیاز نسخه از unknown به satisfied برود.
+    """
+    evidence, hint = query_builder.detect_version_evidence(observation)
+    if evidence == "strong" and asset:
+        asset["version_evidence"] = "strong"
+        asset["version_evidence_hint"] = hint
+        asset["version_confirmed_by"] = str(observation or "")[:200]
+    return asset
 
 
 def select_scope(decisions: dict, observation: str) -> tuple[list[str], list[str], list[str]]:

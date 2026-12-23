@@ -49,9 +49,8 @@ def review_conflicts(cve_id: str, decision: dict, hit) -> dict:
         elif field == "severity" and chosen is not None:
             note = f"{label} مبنا «{chosen}» از {basis} است؛ اختلاف بین {between} ثبت شد."
         elif field == "version_range":
-            note = (f"{label}: ارزیابی قطعی روی اجتماع بازه‌های همه منابع و با اولویت "
-                    f"منبع مبنا ({basis or 'نامشخص'}) انجام شد؛ نظر منابع بین {between} "
-                    "متفاوت بود.")
+            note = (f"{label}: منبع مبنا ({basis or 'نامشخص'}) مبنا قرار گرفت و حکم آن "
+                    f"برای تصمیم اعمال شد؛ نظر منابع بین {between} متفاوت بود.")
         elif field == "cwe" and chosen is not None:
             note = (f"{label} مبنا «{chosen}» از {basis} است؛ اجتماع CWEها فقط "
                     "اطلاعات تکمیلی است.")
