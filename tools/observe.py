@@ -90,6 +90,7 @@ def run(state: dict, tr: common.Trace, *, existing: session.AnalysisSession,
                     f"بازبینی {batch_ids[0]}{others}")
                 normalized = analyzer._normalize_decisions(
                     result_raw.get("decisions"), batch_hits, existing.asset)
+                analyzer.apply_observation_rules(normalized, observation)
             except Exception as exc:  # noqa: BLE001 - خطای یک دسته تحلیل را متوقف نکند
                 error = str(exc)
                 yield {"type": "notice",

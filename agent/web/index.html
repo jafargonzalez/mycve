@@ -660,6 +660,49 @@
       flex-shrink: 0;
     }
     .cve-summary:empty { display: none; }
+    .cve-search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px 2px;
+      flex-shrink: 0;
+    }
+    .cve-search input {
+      flex: 1;
+      min-width: 0;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      direction: ltr;
+      text-align: left;
+    }
+    .cve-search input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
+    }
+    .cve-search input::placeholder { color: var(--dim); direction: rtl; text-align: right; }
+    .cve-search-clear {
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11.5px;
+      cursor: pointer;
+      display: none;
+    }
+    .cve-search-clear:hover { filter: brightness(1.15); }
+    .cve-search-meta { font-size: 11px; color: var(--dim); white-space: nowrap; }
+    .cve-card.search-hit {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.3), 0 0 16px rgba(56, 189, 248, 0.18);
+    }
     .summary-chip {
       font-size: 11px;
       padding: 2px 9px;
@@ -906,7 +949,12 @@
     <section class="panel" id="panel-cves" aria-label="فهرست CVEها">
       <div class="panel-head">
         <h2>CVEها <span class="count-pill" id="cve-count">0</span></h2>
-        <span class="hint" id="ui-version" title="اگر این برچسب را می‌بینید، نسخه جدید رابط کاربری بارگذاری شده است (برای دریافت نسخه تازه Ctrl+F5 بزنید)">نسخه UI 7 — دستور مستقیم بررسی‌ها + فهرست تجمیعی «این کارها را انجام بده»</span>
+        <span class="hint" id="ui-version" title="اگر این برچسب را می‌بینید، نسخه جدید رابط کاربری بارگذاری شده است (برای دریافت نسخه تازه Ctrl+F5 بزنید)">نسخه UI 8 — جستجوی CVE در فهرست + تأیید نسخه/پیکربندی</span>
+      </div>
+      <div class="cve-search">
+        <input id="cve-search-input" type="search" placeholder="جستجوی CVE — مثلاً CVE-2021-42013" autocomplete="off" spellcheck="false" aria-label="جستجوی CVE" />
+        <button class="cve-search-clear" id="cve-search-clear" type="button">پاک کردن</button>
+        <span class="cve-search-meta" id="cve-search-meta"></span>
       </div>
       <div class="cve-summary" id="cve-summary"></div>
       <div class="cve-scroll" id="cve-list">
@@ -942,6 +990,9 @@
     const cveList = document.getElementById("cve-list");
     const cveCount = document.getElementById("cve-count");
     const cveSummary = document.getElementById("cve-summary");
+    const cveSearchInput = document.getElementById("cve-search-input");
+    const cveSearchClear = document.getElementById("cve-search-clear");
+    const cveSearchMeta = document.getElementById("cve-search-meta");
     const appStatus = document.getElementById("app-status");
     const appStatusText = document.getElementById("app-status-text");
     const reportButton = document.getElementById("report-btn");
@@ -999,6 +1050,7 @@
     let lastBaseline = null;
     let modalFileName = "report.json";
     let sessionId = null;   // شناسه نشست برای دورهای بعدی (پیام دوم به بعد)
+    let cveSearchQuery = "";   // فیلتر جستجوی بخش CVEها (شناسه CVE یا بخشی از عنوان)
 
     // دنباله ثابت فراخوانی ابزارها در پایین پنل چت (زیر دکمه تحلیل)
     function renderAgentChain(entries) {
@@ -1035,6 +1087,10 @@
       decisionByCve = {};
       lastReport = null;
       lastBaseline = null;
+      cveSearchQuery = "";
+      if (cveSearchInput) cveSearchInput.value = "";
+      if (cveSearchClear) cveSearchClear.style.display = "none";
+      if (cveSearchMeta) cveSearchMeta.textContent = "";
       reportButton.disabled = true;
       baselineButton.disabled = true;
       cveCount.textContent = "0";
@@ -1191,8 +1247,22 @@
         + `<div class="source-conflicts-head">⚠ تناقض منابع</div>${rows}</div>`;
     }
 
+    // تطبیق یک CVE با عبارت جستجو (شناسه یا عنوان)
+    function cveMatchesQuery(hit, query) {
+      const q = String(query || "").trim().toLowerCase();
+      if (!q) return true;
+      return String(hit.cve_id || "").toLowerCase().includes(q)
+        || String(hit.title || "").toLowerCase().includes(q);
+    }
+
+    // پیمایش به اولین کارت CVE مطابق جستجو (برای «رفتن روی همان CVE»)
+    function scrollToFirstCveSearchHit() {
+      const first = cveList.querySelector(".cve-card.search-hit");
+      if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
     // ساخت HTML یک رکورد CVE (احتمال صدق، اثر، چرا، رتبه، امتیاز)
-    function renderCveItem(hit) {
+    function renderCveItem(hit, highlight) {
       const info = decisionByCve[hit.cve_id] || {};
       const decision = info.decision || "pending";
       const label = DECISION_LABELS[decision] || decision;
@@ -1215,7 +1285,7 @@
             <span class="metric-chip metric-impact"><b>اثر</b> ${impact}</span>
           </div>` : "";
       return `
-        <article class="cve-card">
+        <article class="cve-card${highlight ? " search-hit" : ""}" data-cve="${escapeHtml(hit.cve_id)}">
           <div class="cve-top">
             <div>
               <div class="cve-id">${escapeHtml(hit.cve_id)}</div>
@@ -1243,10 +1313,22 @@
         </article>`;
     }
 
-    // نمایش CVEها (گروه‌بندی‌شده) — بلافاصله بعد از جستجو
+    // نمایش CVEها (گروه‌بندی‌شده، با فیلتر جستجو) — بلافاصله بعد از جستجو
     function renderCveList() {
-      cveCount.textContent = foundHits.length;
-      if (!foundHits.length) {
+      const total = foundHits.length;
+      const query = cveSearchQuery.trim();
+      const visibleHits = query
+        ? foundHits.filter((hit) => cveMatchesQuery(hit, query))
+        : foundHits;
+      const searching = Boolean(query);
+      cveCount.textContent = searching ? `${visibleHits.length} از ${total}` : String(total);
+      if (cveSearchClear) cveSearchClear.style.display = searching ? "inline-block" : "none";
+      if (cveSearchMeta) {
+        cveSearchMeta.textContent = searching
+          ? (visibleHits.length ? `${visibleHits.length} نتیجه` : "بدون نتیجه")
+          : "";
+      }
+      if (!total) {
         cveSummary.innerHTML = "";
         cveList.innerHTML = `
           <div class="empty-state">
@@ -1255,10 +1337,19 @@
           </div>`;
         return;
       }
+      if (searching && !visibleHits.length) {
+        cveSummary.innerHTML = "";
+        cveList.innerHTML = `
+          <div class="empty-state">
+            <div class="icon">🔎</div>
+            <div>هیچ CVEای با «${escapeHtml(query)}» پیدا نشد.</div>
+          </div>`;
+        return;
+      }
 
       const groups = {};
       GROUP_ORDER.forEach((key) => { groups[key] = []; });
-      foundHits.forEach((hit) => {
+      visibleHits.forEach((hit) => {
         const decision = (decisionByCve[hit.cve_id] || {}).decision || "pending";
         (groups[decision] || groups.pending).push(hit);
       });
@@ -1288,9 +1379,38 @@
               <span>${DECISION_LABELS[key]}</span>
               <span class="count">(${groups[key].length})</span>
             </div>
-            ${groups[key].map(renderCveItem).join("")}
+            ${groups[key].map((hit) => renderCveItem(hit, searching && cveMatchesQuery(hit, query))).join("")}
           </section>`)
         .join("");
+    }
+
+    // جستجوی زنده در بخش CVEها: فیلتر به CVE مطابق و پیمایش روی همان کارت
+    function applyCveSearch(value, scrollToHit) {
+      cveSearchQuery = String(value || "");
+      renderCveList();
+      if (scrollToHit && cveSearchQuery.trim()) {
+        document.getElementById("panel-cves").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        scrollToFirstCveSearchHit();
+      }
+    }
+    if (cveSearchInput) {
+      cveSearchInput.addEventListener("input", () => applyCveSearch(cveSearchInput.value, true));
+      cveSearchInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          applyCveSearch(cveSearchInput.value, true);
+        } else if (event.key === "Escape") {
+          cveSearchInput.value = "";
+          applyCveSearch("", false);
+        }
+      });
+    }
+    if (cveSearchClear) {
+      cveSearchClear.addEventListener("click", () => {
+        if (cveSearchInput) cveSearchInput.value = "";
+        applyCveSearch("", false);
+        if (cveSearchInput) cveSearchInput.focus();
+      });
     }
 
     // تغییر وضعیت هدر (آماده / در حال تحلیل)
@@ -1550,6 +1670,8 @@
         } else if (event.type === "hits") {
           foundHits = event.value || [];
           decisionByCve = {};
+          cveSearchQuery = "";
+          if (cveSearchInput) cveSearchInput.value = "";
           renderCveList();
           addHitsNotice(foundHits.length);
         } else if (event.type === "hits_added") {

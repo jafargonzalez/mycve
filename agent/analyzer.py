@@ -513,8 +513,55 @@ def _normalize_decisions(raw_decisions, batch: list[search.CveHit],
 
 
 def _is_weak_version_evidence(asset: dict | None) -> bool:
-    """آیا نسخه فقط از شاهد ضعیف (پاورقی/بنر/هدر) آمده و قابل تغییر است؟"""
+    """آیا نسخه فقط از شاهد ضعیف (پاورقی/بنر) آمده و قابل تغییر است؟"""
     return str((asset or {}).get("version_evidence") or "").strip().lower() == "weak"
+
+
+# الگوهای تشخیص تأیید بارگذاری ماژول CGI در مشاهده‌ی کاربر (مثل cgid_module یا «ماژول cgid بارگذاری شده»)
+_CGI_MODULE_RE = re.compile(
+    r"(?:cgid(?:_module)?|mod_cgi(?:d)?|cgi_module|cgi[\s_-]*module|"
+    r"ماژول\s+cgi|ماژول\s+cgid)", re.IGNORECASE)
+_CGI_LOADED_RE = re.compile(
+    r"(?:بارگذاری(?:\s*شده)?|فعال(?:\s+است)?|loaded|enabled|active|present|"
+    r"نصب\s+است|شامل|included)", re.IGNORECASE)
+
+
+def observation_confirms_cgi(observation: str) -> bool:
+    """آیا مشاهده‌ی جدید بارگذاری/فعال بودن ماژول CGI را تأیید می‌کند؟"""
+    text = str(observation or "")
+    if not text:
+        return False
+    if _CGI_MODULE_RE.search(text) and _CGI_LOADED_RE.search(text):
+        return True
+    return bool(re.search(r"\bcgid_module\b", text, re.IGNORECASE))
+
+
+def apply_observation_rules(decisions: list[dict], observation: str) -> None:
+    """اعمال قواعد قطعی مشاهده‌ی جدید روی پیش‌نیازهای تصمیم‌ها (علاوه بر مدل).
+
+    اگر مشاهده صریحاً بگوید ماژول CGI (cgid/mod_cgi) بارگذاری یا فعال است، پیش‌نیاز
+    مرتبط با CGI در همه‌ی CVEهای همان دور «تأییدشده» (satisfied) می‌شود. این کار
+    تصمیم ruled_out ناشی از پیش‌نیاز ردشده‌ی دیگر را تغییر نمی‌دهد و فقط وضعیت
+    پیکربندی را ثبت می‌کند.
+    """
+    if not observation_confirms_cgi(observation):
+        return
+    quote = " ".join(str(observation or "").split())[:160]
+    for decision in decisions:
+        for precondition in decision.get("preconditions") or []:
+            text = str(precondition.get("text") or "").lower()
+            if "cgi" not in text:
+                continue
+            precondition["status"] = "satisfied"
+            evidence = precondition.get("evidence")
+            if isinstance(evidence, str):
+                evidence = [evidence]
+            if not isinstance(evidence, list):
+                evidence = []
+            entry = f"observation: «{quote}» — ماژول CGI بارگذاری/فعال است"
+            if entry not in evidence:
+                evidence.append(entry)
+            precondition["evidence"] = evidence
 
 
 def _apply_version_hint(decision: dict, hit: search.CveHit, asset: dict) -> dict:

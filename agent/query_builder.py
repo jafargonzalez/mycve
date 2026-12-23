@@ -7,26 +7,30 @@ import re
 _CVE_PATTERN = re.compile(r"CVE-\d{4}-\d{4,}", re.IGNORECASE)
 _VERSION_PATTERN = re.compile(r"\b\d+(?:\.\d+){1,3}[a-z]?\b", re.IGNORECASE)
 
-# نشانه‌های «شاهد قوی» نسخه: پنل مدیریت/System Information، خروجی بسته/دستور، فایل نسخه
+# نشانه‌های «شاهد قوی» نسخه: پنل مدیریت/System Information، خروجی بسته/دستور، فایل نسخه،
+# هدر پاسخ HTTP خود سرویس (مثل Server: Apache/2.4.49 یا X-Jenkins)
 _STRONG_VERSION_MARKERS = (
     "system information", "about", "درباره", "دربارهٔ", "نسخه بسته", "نسخه‌ی بسته",
     "package", "dpkg", "rpm", "apk", "خروجی دستور", "command output",
     "version file", "فایل نسخه", "web-inf", "build number", "admin", "پنل مدیریت",
     "administration", "console", "cli", "لاگ", "log", "manifest",
+    "هدر پاسخ", "هدرهای پاسخ", "http header", "server:", "x-powered-by",
+    "x-jenkins", "x-hudson",
 )
-# نشانه‌های «شاهد ضعیف» نسخه: پاورقی/بنر/هدر HTTP/متن صفحه — قابل تغییر توسط مدیر یا مهاجم
+# نشانه‌های «شاهد ضعیف» نسخه: پاورقی/بنر/متن صفحه‌ی ورود — قابل تغییر توسط مدیر یا مهاجم
 _WEAK_VERSION_MARKERS = (
-    "پاورقی", "footer", "banner", "بنر", "هدر", "header", "صفحه‌ی ورود", "صفحه ورود",
-    "login page", "powered by", "server:", "x-powered-by", "x-jenkins", "http header",
+    "پاورقی", "footer", "banner", "بنر", "صفحه‌ی ورود", "صفحه ورود",
+    "login page", "powered by",
 )
 
 
 def detect_version_evidence(text: str) -> tuple[str, str]:
-    """کیفیت شاهد نسخه در متن کاربر: «weak» (پاورقی/بنر/هدر)، «strong» یا «unknown».
+    """کیفیت شاهد نسخه در متن کاربر: «weak» (پاورقی/بنر)، «strong» یا «unknown».
 
-    پاورقی/بنر/هدر HTTP قابل تغییر توسط مدیر یا مهاجم است؛ اگر نسخه فقط از آن‌ها
-    آمده باشد، پیش‌نیاز نسخه «نامشخص» می‌ماند و احتمال صدق «متوسط» می‌شود تا
-    کاربر آن را از پنل مدیریت/خروجی بسته تأیید کند.
+    نسخه‌ای که از هدر پاسخ خود سرویس (Server/X-Jenkins/...) آمده شاهد قوی است و
+    پیش‌نیاز نسخه را تأیید می‌کند. پاورقی/بنر/صفحه‌ی ورود قابل تغییر است؛ اگر نسخه
+    فقط از آن‌ها آمده باشد، پیش‌نیاز نسخه «نامشخص» می‌ماند و احتمال صدق «متوسط»
+    می‌شود تا کاربر آن را از پنل مدیریت/خروجی بسته تأیید کند.
     """
     low = str(text or "").lower()
     for marker in _STRONG_VERSION_MARKERS:
