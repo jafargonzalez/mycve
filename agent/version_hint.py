@@ -228,17 +228,17 @@ def _key_tokens(product_key: str) -> list[str]:
 
 
 def _pkg_matches(package: str | None, product_key: str) -> bool:
-    """آیا نام بسته با بسته‌های شناخته‌شده این محصول هم‌خوانی دارد؟"""
+    """آیا نام بسته (بسته منبع توزیع) دقیقاً یکی از بسته‌های شناخته‌شده این محصول است؟
+
+    تطبیق باید دقیق باشد؛ بسته‌های هم‌پیشوند در Ubuntu بسته‌های جداگانه‌اند
+    (مثلاً `openssh-ssh1` یا `openssh-gssapi` غیر از `openssh` هستند) و ردیف
+    «not-affected» آن‌ها نباید به حساب بسته اصلی محصول گذاشته شود.
+    """
     packages = APT_PKGS.get(product_key) or [product_key]
-    name = str(package or "").lower()
+    name = str(package or "").strip().lower()
     if not name:
         return False
-    return any(
-        name == candidate.lower()
-        or name.startswith(candidate.lower() + "-")
-        or candidate.lower() in name
-        for candidate in packages
-    )
+    return any(name == str(candidate).strip().lower() for candidate in packages)
 
 
 def _usable(item: dict) -> bool:
