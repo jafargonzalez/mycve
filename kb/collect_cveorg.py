@@ -48,9 +48,18 @@ def known_cves(only: set[str]) -> dict[str, str]:
 
 VERSION_LIKE = re.compile(r"^\d[\w.\-+~]*$")
 JUNK = ("", "n/a", "na", "unspecified", "unknown", "not specified", "*", "-", "none")
+# تنها پایان انحصاری: "prior to 2.0" / "before 2.0" (یعنی < 2.0)
 PRIOR_RE = re.compile(
-    r"(?:prior to|before|earlier than|less than|older than|through|up to)\s+"
+    r"(?:prior to|before|earlier than|less than|older than)\s+"
     r"(?:version\s+)?(\d[\w.\-]*)", re.I)
+# پایان شامل: "through 2.0.10" / "up to 2.0.10" (یعنی <= 2.0.10)
+THROUGH_RE = re.compile(
+    r"(?:through|thru|up to)\s+(?:version\s+)?(\d[\w.\-]*)", re.I)
+# بازه کلمه‌ای CNA: "9.5.1 to 9.5.4" / "Apache ActiveMQ 5.14.0 to 5.15.2" /
+# "2.0 through 2.0.10" (پیشوند غیررقمی اختیاری، هر دو سر بازه شامل)
+RANGE_RE = re.compile(
+    r"^[^\d]*?\b(\d[\w.\-+~]*)\s+(?:to|through|thru|until)\s+"
+    r"(?:version\s+)?(\d[\w.\-+~]*)\s*\.?$", re.I)
 VERSION_TOKEN = re.compile(r"\d+(?:\.\d+)+[\w.\-]*")
 
 
@@ -72,6 +81,13 @@ def parse_cna_version(ver: str, item: dict) -> None:
     if m:
         item.update(version_start=m.group(1), version_start_inclusive=False)
         return
+    # CNA prose range "9.5.1 to 9.5.4" / "2.0 through 2.0.10" (هر دو سر شامل)
+    m = RANGE_RE.match(v)
+    if m:
+        item.update(version_start=m.group(1), version_start_inclusive=True,
+                    version_end=m.group(2), version_end_inclusive=True)
+        item["source_note"] = f"parsed from CNA text: {v[:120]}"
+        return
     if VERSION_LIKE.match(v):          # clean version like 9.4.8 or 2.4.49
         item.update(version_start=v, version_end=v,
                     version_start_inclusive=True, version_end_inclusive=True)
@@ -79,6 +95,10 @@ def parse_cna_version(ver: str, item: dict) -> None:
     m = PRIOR_RE.search(v)             # "ActiveMQ version prior to 5.15.12"
     if m:
         item.update(version_end=m.group(1), version_end_inclusive=False)
+        return
+    m = THROUGH_RE.search(v)           # "through 1.6.2" = <= 1.6.2
+    if m:
+        item.update(version_end=m.group(1), version_end_inclusive=True)
         return
     m = VERSION_TOKEN.search(v)        # any x.y.z inside the prose
     if m:
@@ -130,7 +150,7 @@ def merge_cna_versions(entries: list[dict]) -> list[tuple[dict, str, str, bool, 
             n_lte = _clean_bound(nxt.get("lessThanOrEqual"))
             if (n_lt or n_lte) and _is_junk_version(nxt.get("version") or ""):
                 next_end = (n_lt or n_lte, bool(n_lte) and not n_lt)
-        if next_end[0] and not end_value:
+        if next_end[0] and not end_value and not RANGE_RE.match(ver):
             # این ردیف شروع بازه است
             m = re.match(r"next of\s+(\d[\w.\-]*)", ver, re.I)
             if _is_junk_version(ver):
