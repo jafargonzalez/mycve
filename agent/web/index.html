@@ -347,7 +347,6 @@
     .trace-count { font-size: 10.5px; color: #fcd34d; margin-right: auto; }
     /* نوار ثابت پایین پنل چت (زیر دکمه تحلیل): دنباله فراخوانی‌های ایجنت */
     .agent-chain-bar {
-      position: relative;
       flex-shrink: 0;
       display: flex;
       align-items: flex-start;
@@ -359,104 +358,7 @@
       color: #fef3c7;
       line-height: 1.85;
       min-height: 36px;
-      cursor: help;
-      outline: none;
     }
-    .agent-chain-bar:focus-visible { box-shadow: inset 0 0 0 2px rgba(251, 191, 36, 0.55); }
-    .agent-chain-pop {
-      display: none;
-      position: absolute;
-      bottom: calc(100% - 2px);
-      left: 12px;
-      right: 12px;
-      max-height: min(40vh, 340px);
-      margin-bottom: 0;
-      overflow-y: auto;
-      z-index: 40;
-      direction: rtl;
-      text-align: right;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid rgba(251, 191, 36, 0.5);
-      background: rgba(10, 8, 4, 0.98);
-      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.55);
-      font-size: 11px;
-      line-height: 1.75;
-      color: #fef3c7;
-    }
-    .agent-chain-bar:hover .agent-chain-pop,
-    .agent-chain-bar:focus-within .agent-chain-pop { display: block; }
-    .agent-chain-pop-empty { color: rgba(254, 243, 199, 0.65); font-style: italic; }
-    .agent-chain-pop-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      color: #fcd34d;
-      margin-bottom: 7px;
-      padding-bottom: 5px;
-      border-bottom: 1px solid rgba(251, 191, 36, 0.22);
-    }
-    .agent-chain-pop-head span:last-child { font-size: 10px; font-weight: 500; opacity: 0.9; }
-    .agent-chain-pop-row {
-      padding: 7px 8px;
-      border-radius: 9px;
-      border: 1px solid rgba(251, 191, 36, 0.18);
-      background: rgba(2, 6, 23, 0.45);
-      margin-bottom: 6px;
-    }
-    .agent-chain-pop-row:last-child { margin-bottom: 0; }
-    .agent-chain-pop-row.error { border-color: rgba(248, 113, 113, 0.45); }
-    .agent-chain-pop-row .row-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .agent-chain-pop-row .seq {
-      color: #fcd34d;
-      opacity: 0.8;
-      font-family: Consolas, "Courier New", monospace;
-    }
-    .agent-chain-pop-row .tool {
-      font-family: Consolas, "Courier New", monospace;
-      color: #fde68a;
-      font-size: 10px;
-      direction: ltr;
-      unicode-bidi: embed;
-      background: rgba(251, 191, 36, 0.12);
-      padding: 1px 6px;
-      border-radius: 6px;
-    }
-    .agent-chain-pop-row .label { color: #fef3c7; font-weight: 700; }
-    .agent-chain-pop-row .status {
-      margin-right: auto;
-      font-size: 10px;
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: rgba(251, 191, 36, 0.15);
-      color: #fcd34d;
-      white-space: nowrap;
-    }
-    .agent-chain-pop-row .status.done { background: rgba(52, 211, 153, 0.16); color: #bbf7d0; }
-    .agent-chain-pop-row .status.error { background: rgba(239, 68, 68, 0.2); color: #fecaca; }
-    .agent-chain-pop-row .row-title { color: #fef9c3; margin-top: 3px; word-break: break-word; }
-    .agent-chain-pop-row .row-detail,
-    .agent-chain-pop-row .row-result,
-    .agent-chain-pop-row .row-meta,
-    .agent-chain-pop-row .row-call {
-      margin-top: 3px;
-      color: #fde68a;
-      font-size: 10.5px;
-      word-break: break-word;
-    }
-    .agent-chain-pop-row .row-result b,
-    .agent-chain-pop-row .row-detail b,
-    .agent-chain-pop-row .row-meta b { color: #fef3c7; }
-    .agent-chain-pop-row .row-call {
-      font-family: Consolas, "Courier New", monospace;
-      direction: ltr;
-      text-align: left;
-      unicode-bidi: embed;
-      opacity: 0.85;
-    }
-    .agent-chain-pop-row .row-meta { color: #fcd34d; opacity: 0.95; }
     .agent-chain-label {
       color: #fcd34d;
       font-weight: 700;
@@ -1046,10 +948,9 @@
         </div>
       </div>
 
-      <div class="agent-chain-bar" id="agent-chain-bar" tabindex="0" aria-live="polite" title="نشانگر را روی این نوار نگه دار یا با Tab فوکوس کن تا جزئیات هر گام (ابزارها، CVEها، تناقض‌ها و نتیجه) را ببینی">
+      <div class="agent-chain-bar" id="agent-chain-bar" aria-live="polite" title="دنباله ثابت فراخوانی ابزارهای ایجنت — زیر دکمه تحلیل">
         <span class="agent-chain-label">دنباله فراخوانی‌ها:</span>
         <code id="agent-chain-text" class="empty">هنوز فراخوانی‌ای انجام نشده است</code>
-        <div class="agent-chain-pop" id="agent-chain-pop" role="tooltip"></div>
       </div>
     </section>
 
@@ -1057,7 +958,7 @@
     <section class="panel" id="panel-cves" aria-label="فهرست CVEها">
       <div class="panel-head">
         <h2>CVEها <span class="count-pill" id="cve-count">0</span></h2>
-        <span class="hint" id="ui-version" title="اگر این برچسب را می‌بینید، نسخه جدید رابط کاربری بارگذاری شده است (برای دریافت نسخه تازه Ctrl+F5 بزنید)">نسخه UI 10 — تولز استخراج بازه از توضیحات + جزئیات دنباله فراخوانی‌ها</span>
+        <span class="hint" id="ui-version" title="اگر این برچسب را می‌بینید، نسخه جدید رابط کاربری بارگذاری شده است (برای دریافت نسخه تازه Ctrl+F5 بزنید)">نسخه UI 11 — تولز استخراج بازه از توضیحات</span>
       </div>
       <div class="cve-search">
         <input id="cve-search-input" type="search" placeholder="جستجوی CVE — مثلاً CVE-2021-42013" autocomplete="off" spellcheck="false" aria-label="جستجوی CVE" />
@@ -1112,7 +1013,6 @@
     const reportDownload = document.getElementById("report-download");
     const reportClose = document.getElementById("report-close");
     const agentChainText = document.getElementById("agent-chain-text");
-    const agentChainPop = document.getElementById("agent-chain-pop");
 
     // برچسب‌ها و رنگ گروه‌ها
     const DECISION_LABELS = {
@@ -1161,46 +1061,6 @@
     let sessionId = null;   // شناسه نشست برای دورهای بعدی (پیام دوم به بعد)
     let cveSearchQuery = "";   // فیلتر جستجوی بخش CVEها (شناسه CVE یا بخشی از عنوان)
 
-    // خلاصه فیلدهای meta هر گام برای پنل جزئیات دنباله فراخوانی‌ها
-    function describeTraceMeta(meta) {
-      if (!meta || typeof meta !== "object") return "";
-      const labels = {
-        cves: "CVEهای بررسی‌شده", cve: "CVE", referenced_by: "ارجاع از",
-        query: "کوئری", found: "تعداد یافته", added: "افزوده‌شده", total: "کل",
-        conflict_count: "تعداد تناقض", fields: "دسته‌های تناقض",
-        basis_source: "منبع مبنا", sources: "منابع درگیر",
-        verdict: "حکم", source: "منبع", extracted: "استخراج شد",
-        changed: "تغییر تصمیم", rescued: "اصلاح رد قطعی",
-        done: "انجام‌شده", decisions: "تصمیم‌ها", progress: "پیشرفت",
-        resolved: "برطرف‌شده", remaining: "باقی‌مانده", error: "خطا",
-      };
-      const parts = [];
-      Object.keys(labels).forEach((key) => {
-        if (!(key in meta)) return;
-        let value = meta[key];
-        if (value === null || value === undefined || value === "") return;
-        if (Array.isArray(value)) {
-          if (!value.length) return;
-          value = value.join("، ");
-        } else if (typeof value === "object") {
-          if (key === "decisions") {
-            value = Object.entries(value)
-              .map(([k, v]) => `${DECISION_LABELS[k] || k}: ${v}`)
-              .join("، ") || "";
-          } else if (key === "progress") {
-            value = `${value.done ?? 0} از ${value.total ?? 0}`;
-          } else {
-            value = JSON.stringify(value);
-          }
-        } else if (typeof value === "boolean") {
-          value = value ? "بله" : "خیر";
-        }
-        if (value === "") return;
-        parts.push(`${labels[key]}: ${value}`);
-      });
-      return parts.join(" | ");
-    }
-
     // دنباله ثابت فراخوانی ابزارها در پایین پنل چت (زیر دکمه تحلیل)
     function renderAgentChain(entries) {
       if (!agentChainText) return;
@@ -1220,54 +1080,12 @@
       if (!steps.length) {
         agentChainText.textContent = "هنوز فراخوانی‌ای انجام نشده است";
         agentChainText.classList.add("empty");
-      } else {
-        const parts = steps.map((step) => (step.count > 1
-          ? `${step.name} ×${step.count}` : step.name));
-        agentChainText.textContent = parts.join(" → ");
-        agentChainText.classList.remove("empty");
-      }
-      if (!agentChainPop) return;
-      if (!rows.length) {
-        agentChainPop.innerHTML = '<div class="agent-chain-pop-empty">هنوز گامی ثبت نشده است. بعد از شروع تحلیل، جزئیات هر فراخوانی (ابزار، CVEها، تناقض‌ها و نتیجه) اینجا نمایش داده می‌شود.</div>';
         return;
       }
-      const statusLabels = { running: "در حال اجرا", done: "انجام شد", error: "خطا" };
-      const toolCounts = {};
-      const cveSet = new Set();
-      let conflictSteps = 0;
-      rows.forEach((entry) => {
-        const name = entry.tool || entry.kind || "";
-        if (name) toolCounts[name] = (toolCounts[name] || 0) + 1;
-        if (entry.tool === "investigate_conflicts") conflictSteps += 1;
-        const meta = entry.meta || {};
-        (Array.isArray(meta.cves) ? meta.cves : []).forEach((cve) => cveSet.add(cve));
-        if (typeof meta.cve === "string" && meta.cve) cveSet.add(meta.cve);
-      });
-      const summaryBits = [`${rows.length} گام`, `${Object.keys(toolCounts).length} ابزار`];
-      if (cveSet.size) summaryBits.push(`${cveSet.size} CVE`);
-      if (conflictSteps) summaryBits.push(`${conflictSteps} بررسی تناقض`);
-      const header = `<div class="agent-chain-pop-head"><span>جزئیات دنباله فراخوانی‌ها</span><span>${escapeHtml(summaryBits.join(" · "))}</span></div>`;
-      const rowsHtml = rows.map((entry) => {
-        const kind = entry.kind || "tool";
-        const status = entry.status || "running";
-        const statusLabel = statusLabels[status] || status;
-        const metaText = describeTraceMeta(entry.meta);
-        return `
-          <div class="agent-chain-pop-row ${escapeHtml(status)}">
-            <div class="row-head">
-              <span class="seq">#${escapeHtml(entry.seq ?? "—")}</span>
-              ${entry.tool ? `<span class="tool">${escapeHtml(entry.tool)}</span>` : ""}
-              <span class="label">${escapeHtml(entry.tool_label || kind)}</span>
-              <span class="status ${escapeHtml(status)}">${escapeHtml(statusLabel)}</span>
-            </div>
-            ${entry.title ? `<div class="row-title">${escapeHtml(entry.title)}</div>` : ""}
-            ${entry.detail ? `<div class="row-detail"><b>جزئیات:</b> ${escapeHtml(entry.detail)}</div>` : ""}
-            ${entry.call ? `<div class="row-call">↳ ${escapeHtml(entry.call)}</div>` : ""}
-            ${entry.result ? `<div class="row-result"><b>نتیجه:</b> ${escapeHtml(entry.result)}</div>` : ""}
-            ${metaText ? `<div class="row-meta"><b>بررسی‌شده:</b> ${escapeHtml(metaText)}</div>` : ""}
-          </div>`;
-      }).join("");
-      agentChainPop.innerHTML = header + rowsHtml;
+      const parts = steps.map((step) => (step.count > 1
+        ? `${step.name} ×${step.count}` : step.name));
+      agentChainText.textContent = parts.join(" → ");
+      agentChainText.classList.remove("empty");
     }
 
     // شروع گفتگوی جدید: پاک کردن نشست، گفتگو و فهرست CVEها
