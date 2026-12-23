@@ -16,6 +16,9 @@ _STRONG_VERSION_MARKERS = (
     "administration", "console", "cli", "لاگ", "log", "manifest",
     "هدر پاسخ", "هدرهای پاسخ", "http header", "server:", "x-powered-by",
     "x-jenkins", "x-hudson",
+    # بنر پروتکل SSH (SSH-2.0-OpenSSH_...) نسخه‌ی باینری سرویس در حال اجرا را مثل
+    # هدر Server اعلام می‌کند و شاهد قوی است (نه پاورقی/متن قابل ویرایش صفحه)
+    "ssh-2.0-openssh", "ssh-2.0-",
 )
 # نشانه‌های «شاهد ضعیف» نسخه: پاورقی/بنر/متن صفحه‌ی ورود — قابل تغییر توسط مدیر یا مهاجم
 _WEAK_VERSION_MARKERS = (

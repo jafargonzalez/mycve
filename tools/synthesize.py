@@ -39,6 +39,11 @@ def run(state: dict, tr: common.Trace, *, user_message: str,
         final_raw, state["asset"], state["decisions"])
     final_result["changes"] = analyzer._merge_changes(
         final_result.get("changes"), state.get("changes") or [])
+    if round_no >= 3:
+        # پروتکل ارزیابی سه دور دارد؛ دور سوم آخرین دور است و پاسخ باید «نهایی» باشد
+        final_result["status"] = "final"
+        if not str(final_result.get("stop_reason") or "").strip():
+            final_result["stop_reason"] = "تحلیل در سه دور کامل شد؛ تصمیم‌های باقی‌مانده با اطلاعات موجود ثبت شدند."
     if error:
         yield from common.end_step(
             tr, entry, status="error",

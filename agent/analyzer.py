@@ -990,6 +990,7 @@ def _apply_version_hint(decision: dict, hit: search.CveHit, asset: dict) -> dict
             f"{comparison.detail}؛ تا خروجی بسته نصب‌شده بررسی نشود تصمیم «نامشخص» است."
         )
         _ensure_distro_package_check(decision, asset, comparison.fixed_version)
+        _note_version_contradiction(decision, asset, comparison.fixed_version)
     elif comparison.verdict == "in_range" and _is_weak_version_evidence(asset):
         version = str((asset or {}).get("version") or "").strip() or "نامشخص"
         hint = str((asset or {}).get("version_evidence_hint") or "پاورقی/بنر")
@@ -1219,6 +1220,65 @@ def _ensure_version_verification_check(decision: dict, asset: dict | None) -> No
         "destructive": False,
         "also_resolves": [decision.get("cve_id")] if decision.get("cve_id") else [],
     })
+
+
+def _ensure_restart_check(decision: dict, asset: dict | None,
+                          fixed_version: str) -> None:
+    """افزودن بررسی غیرمخرب ری‌استارت سرویس و گرفتن بنر جدید برای رفع تناقض."""
+    checks = decision.setdefault("checks", [])
+    for check in checks:
+        action = str(check.get("action") or "").lower()
+        if "restart" in action or "ری‌استارت" in action:
+            return
+    product_key = str((asset or {}).get("product_key") or "").strip().lower()
+    packages = list(version_hint.APT_PKGS.get(product_key) or [])
+    package = _DISTRO_BIN_PACKAGES.get(product_key) or (packages[0] if packages else (product_key or "service"))
+    service = package.removesuffix("-server") if package.endswith("-server") else package
+    running = str((asset or {}).get("running_package_version") or "نامشخص")
+    installed = str((asset or {}).get("package_version") or "نامشخص")
+    checks.insert(0, {
+        "for": ["رفع تناقض نسخه باینری در حال اجرا با بسته نصب‌شده"],
+        "category": "version",
+        "action": (f"این دستور را اجرا کن و بنر جدید را بفرست: "
+                   f"sudo systemctl restart {service} && {service} -V"),
+        "where": (f"روی سرور: sudo systemctl restart {service} (یا service {service} restart) "
+                  "و سپس بنر سرویس/خروجی نسخه را بگیر"),
+        "expect_if_true": (
+            f"بعد از ری‌استارت، بنر باید برابر بسته نصب‌شده ({installed}) شود؛ یعنی وصله "
+            f"({fixed_version}) واقعاً فعال شده و CVE «ردشده» است."
+        ),
+        "expect_if_false": (
+            f"اگر بنر هنوز {running} (< وصله) ماند، باینری در حال اجرا آسیب‌پذیر است و "
+            "باید تصمیم «نامشخص» بماند تا علت (پروسه/بسته دیگر) بررسی شود."
+        ),
+        "destructive": False,
+        "also_resolves": [decision.get("cve_id")] if decision.get("cve_id") else [],
+    })
+
+
+def _note_version_contradiction(decision: dict, asset: dict | None,
+                                fixed_version: str) -> None:
+    """اگر نسخه باینری در حال اجرا (بنر) با بسته نصب‌شده (dpkg) نخواند، تناقض ثبت کن."""
+    running = str((asset or {}).get("running_package_version") or "").strip()
+    installed = str((asset or {}).get("package_version") or "").strip()
+    if not running or not installed or running == installed:
+        return
+    cve_id = str(decision.get("cve_id") or "").strip()
+    entry: dict = {
+        "about": (f"{cve_id} — نسخه‌ی در حال اجرا (بنر) با بسته‌ی نصب‌شده (dpkg) نمی‌خواند"),
+        "between": ["profile:banner", "dpkg"],
+        "explanation": (
+            f"بنر سرویس نسخه‌ی در حال اجرا {running} را نشان می‌دهد ولی بسته‌ی نصب‌شده "
+            f"{installed} است (وصله {fixed_version}، یا بالاتر)؛ تا سرویس ری‌استارت نشود "
+            "باینری قدیمی در حال اجراست و تصمیم «نامشخص» می‌ماند."
+        ),
+        "field": "version_range",
+    }
+    if cve_id:
+        entry["cve"] = cve_id
+    conflicts = decision.setdefault("conflicts", [])
+    conflicts.append(entry)
+    _ensure_restart_check(decision, asset, fixed_version)
 
 
 def _apply_version_precondition(decision: dict, comparison,

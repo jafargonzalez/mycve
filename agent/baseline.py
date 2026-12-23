@@ -79,6 +79,9 @@ _PKG_VER_RE = re.compile(
     re.I)
 _UBUNTU_RE = re.compile(r"ubuntu\s*(\d\d\.\d\d)", re.I)
 _UBUNTU_CODENAMES = asset_detection.UBUNTU_CODENAMES
+# ریویژن بسته توزیع در بنر سرویس (مثل "OpenSSH_8.9p1 Ubuntu-3ubuntu0.6" -> 3ubuntu0.6)
+_BANNER_REV_RE = re.compile(
+    r"(?:[A-Za-z]+)-(\d[\w.+~]*(?:ubuntu|deb\d|el\d|ds\d|amzn|\+esm|~)[\w.+~]*)", re.I)
 
 # لایه ۳: جدول امتیاز احتمال صدق (applicability_score) — ثابت و قابل توضیح
 APPLICABILITY_SCORES = {
@@ -169,6 +172,17 @@ def detect_asset(user_message: str) -> dict:
             package_version = pkg_match.group(1)
             confidence = max(confidence, 0.65)
 
+    # بنر توزیع (مثل "8.9p1 Ubuntu-3ubuntu0.6") نسخه‌ی باینری در حال اجرا را نشان
+    # می‌دهد؛ ریویژن بسته‌ی توزیع را از آن می‌سازیم تا حکم backport ممکن شود
+    running_package_version = ""
+    if version:
+        rev_match = _BANNER_REV_RE.search(text)
+        if rev_match:
+            running_package_version = f"{version}-{rev_match.group(1)}"
+            if not package_version:
+                package_version = running_package_version
+                confidence = max(confidence, 0.65)
+
     if not os_name:
         ubuntu_match = _UBUNTU_RE.search(text)
         if ubuntu_match:
@@ -181,6 +195,7 @@ def detect_asset(user_message: str) -> dict:
         "product": product,
         "version": version,
         "package_version": package_version,
+        "running_package_version": running_package_version,
         "distro": os_name,
         "os_codename": os_codename,
         "confidence": round(min(confidence, 0.98), 2),

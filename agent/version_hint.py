@@ -184,10 +184,17 @@ def _distro_verdict(asset: dict, product_key: str, hit: dict,
     ]
     fixed_version = str(fixed_rows[-1].get("version") or "").strip() if fixed_rows else ""
     package_version = str(asset.get("package_version") or "").strip()
+    running_version = str(asset.get("running_package_version") or "").strip()
+    # بنر سرویس epoch بسته (مثل 1:) را نشان نمی‌دهد؛ اگر مرجع epoch دارد، آن را می‌افزاییم
+    package_version = _inherit_epoch(package_version, fixed_version)
+    running_version = _inherit_epoch(running_version, fixed_version)
 
     if fixed_rows:
         if not fixed_version:
             return VersionComparison("unknown", f"Ubuntu {codename}: ردیف وصله بدون نسخه ثبت شده")
+        if not package_version and running_version:
+            # نسخه بسته نصب‌شده معلوم نیست؛ فقط بنر (باینری در حال اجرا) داریم
+            package_version = running_version
         if not package_version:
             # نسخه بسته مشخص نیست؛ عدد نسخه upstream به‌تنهایی نمی‌تواند وصله‌شدن را ثابت کند
             return VersionComparison(
@@ -202,6 +209,20 @@ def _distro_verdict(asset: dict, product_key: str, hit: dict,
                 "unknown", f"مقایسه نسخه بسته {package_version} با {fixed_version} ممکن نشد",
                 fixed_version)
         if compare_result >= 0:
+            # تناقض: بسته‌ی نصب‌شده وصله شده ولی بنر/باینری در حال اجرا قدیمی است
+            if running_version:
+                try:
+                    running_cmp = dpkg_vercmp(running_version, fixed_version)
+                except Exception:  # noqa: BLE001 - مقایسه ناموفق => بی‌اثر
+                    running_cmp = compare_result
+                if running_cmp < 0:
+                    return VersionComparison(
+                        "unknown",
+                        f"بسته نصب‌شده {package_version} >= وصله Ubuntu {codename} "
+                        f"({fixed_version}) ولی باینری در حال اجرا (بنر) {running_version} < وصله "
+                        "است؛ تناقض — احتمالاً سرویس بعد از ارتقا ری‌استارت نشده است",
+                        fixed_version,
+                    )
             return VersionComparison(
                 "distro_fixed",
                 f"بسته نصب‌شده {package_version} >= وصله Ubuntu {codename} ({fixed_version})",
@@ -222,6 +243,19 @@ def _distro_verdict(asset: dict, product_key: str, hit: dict,
         return VersionComparison(
             "distro_fixed", f"Ubuntu tracker: این CVE روی {codename} موثر نیست")
     return None
+
+
+def _inherit_epoch(version: str, reference: str) -> str:
+    """اگر نسخه epoch ندارد و مرجع (وصله توزیع) epoch دارد، همان epoch را اضافه می‌کند.
+
+    بنر سرویس و بعضی خروجی‌ها epoch بسته (مثل ``1:``) را نشان نمی‌دهند؛ بدون این
+    اصلاح، مقایسه‌ی dpkg همیشه «قدیمی‌تر» می‌شد حتی وقتی ریویژن وصله شده است.
+    """
+    version = str(version or "").strip()
+    reference = str(reference or "").strip()
+    if not version or ":" in version or ":" not in reference:
+        return version
+    return reference.split(":", 1)[0] + ":" + version
 
 
 def _codename(asset: dict) -> str:

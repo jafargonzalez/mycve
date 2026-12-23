@@ -1,6 +1,7 @@
 """ابزار observe: تحلیل مشاهده جدید کاربر در دورهای بعد (انتخاب دامنه بازبینی و بازبینی نامشخص‌ها)."""
 from __future__ import annotations
 
+import re
 from collections import Counter
 
 from agent import analyzer, config, prompts, query_builder, session
@@ -8,11 +9,39 @@ from agent import analyzer, config, prompts, query_builder, session
 from . import common
 from .policy import CVE_ID_RE
 
+# نسخه بسته نصبی توزیع در خروجی dpkg/apt (مثل 1:8.9p1-3ubuntu0.10)
+_PKG_INSTALLED_RE = re.compile(
+    r"(?<![\w.])((?:\d+:)?\d[\w.+~]*-[\w.+~]*(?:ubuntu|deb\d|el\d|ds\d|amzn|\+esm|~)[\w.+~]*)",
+    re.I)
+# بنر توزیع در متن مشاهده (مثل "OpenSSH_8.9p1 Ubuntu-3ubuntu0.10")
+_BANNER_VERSION_RE = re.compile(
+    r"[A-Za-z]+_?(\d[\w.]+p\d[a-z]?)\s+[A-Za-z]+-(\d[\w.+~]*(?:ubuntu|deb\d|el\d)[\w.+~]*)",
+    re.I)
+
+
+def _apply_observation_versions(asset: dict, observation: str) -> None:
+    """نسخه‌ی باینری در حال اجرا (بنر) و بسته‌ی نصب‌شده (dpkg) را از مشاهده به‌روز کن.
+
+    بنر نسخه‌ی پروسه‌ی در حال اجرا را می‌گوید و dpkg نسخه‌ی روی دیسک؛ این دو
+    می‌توانند با هم نخوانند (بسته وصله شده ولی سرویس ری‌استارت نشده).
+    """
+    if not asset:
+        return
+    text = str(observation or "")
+    banner = _BANNER_VERSION_RE.search(text)
+    if banner:
+        asset["version"] = asset.get("version") or banner.group(1)
+        asset["running_package_version"] = f"{banner.group(1)}-{banner.group(2)}"
+    pkg = _PKG_INSTALLED_RE.search(text)
+    if pkg:
+        asset["package_version"] = pkg.group(1)
+
 
 def upgrade_asset_evidence(asset: dict, observation: str) -> dict:
-    """اگر مشاهده جدید نسخه را از منبع معتبر (System Information/بسته) تأیید کند،
-    کیفیت شاهد نسخه را «قوی» میکند تا پیش‌نیاز نسخه از unknown به satisfied برود.
+    """اگر مشاهده جدید نسخه را از منبع معتبر (System Information/بسته) یا بنر سرویس تأیید کند،
+    کیفیت شاهد نسخه را «قوی» می‌کند و نسخه‌های در حال اجرا/نصب‌شده را به‌روز می‌کند.
     """
+    _apply_observation_versions(asset, observation)
     evidence, hint = query_builder.detect_version_evidence(observation)
     if evidence == "strong" and asset:
         asset["version_evidence"] = "strong"
