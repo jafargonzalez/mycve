@@ -91,6 +91,15 @@ def run(state: dict, tr: common.Trace, *, existing: session.AnalysisSession,
                 normalized = analyzer._normalize_decisions(
                     result_raw.get("decisions"), batch_hits, existing.asset)
                 analyzer.apply_observation_rules(normalized, observation)
+                if isinstance(result_raw, dict):
+                    analyzer.queue_add_cves(state, result_raw.get("add_cves"))
+                    raw_decisions = result_raw.get("decisions")
+                    if isinstance(raw_decisions, list):
+                        for item in raw_decisions:
+                            if isinstance(item, dict) and item.get("add_cves"):
+                                analyzer.queue_add_cves(
+                                    state, item.get("add_cves"),
+                                    source_cve=str(item.get("cve_id") or ""))
             except Exception as exc:  # noqa: BLE001 - خطای یک دسته تحلیل را متوقف نکند
                 error = str(exc)
                 yield {"type": "notice",

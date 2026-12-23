@@ -303,6 +303,89 @@ def _format_conflicts_for_model(conflicts: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def _referenced_cves(hit: search.CveHit) -> list[str]:
+    """شناسه CVEهایی که در توضیحات خود رکورد یا منابعش به آن‌ها ارجاع شده است.
+
+    متن‌هایی که فهرست چند CVE یک بولتن/errata هستند (بیش از ۳ شناسه CVE) به‌عنوان
+    «ارجاع مشخص» حساب نمی‌شوند تا افزودن CVEها بی‌رویه و پرسر و صدا نشود.
+    """
+    own = str(getattr(hit, "cve_id", "") or "").upper()
+    texts = [str(getattr(hit, "description", "") or "")]
+    for entry in (getattr(hit, "sources", None) or []):
+        if isinstance(entry, dict) and entry.get("description"):
+            texts.append(str(entry.get("description") or ""))
+    found: list[str] = []
+    for text in texts:
+        matches = [match.upper() for match in _CVE_ID_RE.findall(text)]
+        if len(set(matches)) > 3:
+            continue
+        for cve in matches:
+            if cve != own and cve not in found:
+                found.append(cve)
+    return found[:8]
+
+
+def normalize_add_cves(raw, existing_ids=None, source_cve: str = "") -> list[dict]:
+    """یکسان‌سازی درخواست افزودن CVEهای ارجاع‌شده (لیست رشته/دیکشنری یا نگاشت)."""
+    known = {str(item).strip().upper() for item in (existing_ids or []) if str(item).strip()}
+    source = str(source_cve or "").strip().upper()
+    out: list[dict] = []
+    seen: set[str] = set()
+
+    def add(entry, default_source: str = "") -> None:
+        if isinstance(entry, str):
+            cve_id, evidence, referenced_by = entry, "", default_source
+        elif isinstance(entry, dict):
+            cve_id = str(entry.get("cve_id") or entry.get("cve") or "").strip()
+            evidence = str(entry.get("evidence") or entry.get("why")
+                           or entry.get("reason") or "").strip()
+            referenced_by = str(entry.get("referenced_by") or entry.get("source_cve")
+                                or default_source).strip()
+        else:
+            return
+        match = _CVE_ID_RE.search(str(cve_id or ""))
+        if not match:
+            return
+        cid = match.group(0).upper()
+        if cid in known or cid in seen or (source and cid == source):
+            return
+        seen.add(cid)
+        out.append({
+            "cve_id": cid,
+            "referenced_by": str(referenced_by or "").upper(),
+            "evidence": " ".join(evidence.split())[:300],
+        })
+
+    if isinstance(raw, list):
+        for item in raw:
+            add(item, source)
+    elif isinstance(raw, dict):
+        for key, value in raw.items():
+            if isinstance(value, dict):
+                add({"cve_id": key, **value}, source)
+            else:
+                add({"cve_id": key, "evidence": str(value or "")}, source)
+    return out
+
+
+def queue_add_cves(state: dict, raw, source_cve: str = "") -> list[dict]:
+    """افزودن CVEهای ارجاع‌شده به صف ابزار add_cve (با حذف تکراری‌ها)."""
+    existing = {str(cve_id).upper() for cve_id in (state.get("hits_by_cve") or {})}
+    existing |= {str(cve_id).upper() for cve_id in (state.get("decisions") or {})}
+    pending = state.setdefault("pending_add_cves", [])
+    pending_ids = {str(item.get("cve_id") or "").upper()
+                   for item in pending if isinstance(item, dict)}
+    queued: list[dict] = []
+    for entry in normalize_add_cves(raw, existing_ids=existing, source_cve=source_cve):
+        cve_id = entry["cve_id"]
+        if cve_id in pending_ids:
+            continue
+        pending.append(entry)
+        pending_ids.add(cve_id)
+        queued.append(entry)
+    return queued
+
+
 def _format_hit_for_model(index: int, hit: search.CveHit, asset: dict) -> str:
     """نمایش یک رکورد CVE برای مدل: اطلاعات هر منبع، منبع مبنا و تناقض‌ها."""
     version = asset.get("version")
@@ -322,9 +405,18 @@ def _format_hit_for_model(index: int, hit: search.CveHit, asset: dict) -> str:
         + (" (مبنا)" if item.get("basis") else "")
         for item in (getattr(hit, "version_verdicts", None) or [])
     ) or "ندارد"
+    reference_line = ""
+    if getattr(hit, "referenced_by", ""):
+        reference_line = (f"این CVE از ارجاع در توضیح {hit.referenced_by} اضافه شده است"
+                          + (f" (شاهد: {hit.reference_evidence[:160]})"
+                             if getattr(hit, "reference_evidence", "") else "") + "\n")
+    referenced_text = "، ".join(_referenced_cves(hit)) or "ندارد"
     return (
         f"\n[{index}] {hit.cve_id} | {hit.title}\n"
+        f"{reference_line}"
         f"توضیح (کامل‌ترین منبع؛ منبع مبنا برای تحلیل: {basis_name}): {hit.description}\n"
+        f"CVEهای ارجاع‌شده در متن این رکورد (اگر واقعی و در فهرست نیست، در add_cves بنویس): "
+        f"{referenced_text}\n"
         f"مقدارهای مبنا: شدت={hit.severity or 'نامشخص'} | CVSS={hit.cvss_score} | "
         f"KEV(اگر هر منبعی)={hit.kev} | CWE={cwe_text}\n"
         f"نشانه مقایسه قطعی نسخه (بر اساس منبع مبنا): {hint_line} "
@@ -506,6 +598,9 @@ def _normalize_decisions(raw_decisions, batch: list[search.CveHit],
         decision = _normalize_decision(by_id.get(hit.cve_id.upper()) or {}, hit.cve_id)
         decision = _apply_version_hint(decision, hit, asset)
         decision["basis_source"] = hit.basis_source
+        if getattr(hit, "referenced_by", ""):
+            decision["referenced_by"] = hit.referenced_by
+            decision["reference_evidence"] = getattr(hit, "reference_evidence", "")
         decision["conflicts"] = _merge_conflicts(
             decision.get("conflicts"), getattr(hit, "source_conflicts", []) or [])
         normalized.append(decision)
@@ -1547,4 +1642,6 @@ def _hit_as_dict(hit: search.CveHit) -> dict:
         "kev": hit.kev,
         "cwe": hit.cwe,
         "chunk_id": hit.chunk_id,
+        "referenced_by": getattr(hit, "referenced_by", ""),
+        "reference_evidence": getattr(hit, "reference_evidence", ""),
     }

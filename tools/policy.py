@@ -29,6 +29,9 @@ def new_state(session_id: str, round_no: int) -> dict:
         "queries_run": [],
         "requery_attempts": 0,
         "max_requery": 1,
+        "pending_add_cves": [],
+        "added_cves": [],
+        "max_added_cves": 15,
         "conflicts_reviewed": set(),
         "conflict_reviews": [],
         "finalized": False,
@@ -43,6 +46,12 @@ def unanalysed_hits(state: dict) -> list:
     decisions = state.get("decisions") or {}
     return [hit for hit in (state.get("hits") or [])
             if hit.cve_id.upper() not in decisions]
+
+
+def pending_add_cves(state: dict) -> list[dict]:
+    """CVEهای ارجاع‌شده‌ای که مدل درخواست افزودن‌شان را داده و هنوز اضافه نشده‌اند."""
+    queue = state.get("pending_add_cves") or []
+    return [item for item in queue if isinstance(item, dict) and item.get("cve_id")]
 
 
 def pending_conflicts(state: dict) -> list[str]:
@@ -63,6 +72,8 @@ def decide_next(state: dict) -> str:
         return "extract_asset"
     if not state.get("search_done"):
         return "kb_search"
+    if pending_add_cves(state) and len(state.get("added_cves") or []) < int(state.get("max_added_cves") or 15):
+        return "add_cve"
     if unanalysed_hits(state):
         return "analyze_batch"
     if pending_conflicts(state):

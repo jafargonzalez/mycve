@@ -1,7 +1,7 @@
 """حلقه ایجنت داده‌محور: انتخاب ابزار بعدی بر اساس وضعیت و پایان صریح.
 
 پیاده‌سازی ابزارها در پکیج `tools/` است (هر ابزار یک ماژول جدا):
-    baseline، extract_asset، kb_search، analyze_batch، investigate_conflicts،
+    baseline، extract_asset، kb_search، analyze_batch، add_cve، investigate_conflicts،
     finalize، plan، synthesize، report، observe، finish
 
 توالی معمول گام‌ها:
@@ -22,7 +22,7 @@ import time
 from typing import Generator
 
 from . import analyzer, config, session
-from tools import (analyze_batch, baseline, extract_asset, finalize, finish,
+from tools import (add_cve, analyze_batch, baseline, extract_asset, finalize, finish,
                    investigate_conflicts, kb_search, observe, plan, policy,
                    synthesize)
 from tools.common import Trace
@@ -52,6 +52,9 @@ def _agent_loop(state: dict, tr: Trace, *, user_message: str, round_no: int,
                 state, tr, query,
                 reason="جستجوی اولیه بر اساس دارایی تشخیص‌داده‌شده", initial=True)
             state["search_done"] = True
+            continue
+        if action == "add_cve":
+            yield from add_cve.run(state, tr)
             continue
         if action == "analyze_batch":
             batch = policy.unanalysed_hits(state)[:config.BATCH_SIZE]

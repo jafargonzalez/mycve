@@ -124,6 +124,17 @@ BATCH_CHECK_SYSTEM_PROMPT = """\
     - هدر پاسخ خود سرویس (Server/X-Jenkins/...)، System Information و خروجی بسته/دستور
       شاهد قوی هستند؛ اگر شاهد قوی بود و حکم مبنا in_range است و همه پیش‌نیازها
       تأییدشده‌اند => confirmed با applicability high (وگرنه پیش‌نیاز نسخه satisfied است).
+15) ارجاع به CVEهای دیگر: در متن توضیحات/منابع هر رکورد ممکن است صریحاً به CVE دیگری ارجاع
+    شده باشد (مثل «the fix for CVE-... was incomplete»، «regression introduced by CVE-...»،
+    «bypass of CVE-...»). خط «CVEهای ارجاع‌شده در متن این رکورد» نیز برای کمک آمده است.
+    اگر ارجاع واقعی و مرتبط است و آن CVE در «تصمیمات ثبت‌شده تا اینجا» یا در فهرست همین دسته
+    نیست، آن را در `add_cves` بنویس تا ابزار add_cve آن را از پایگاه دانش به فهرست اضافه
+    کند و در دسته‌ی بعدی بررسی شود:
+    `{"cve_id": "CVE-...", "referenced_by": "CVE-...", "evidence": "<نقل‌قول کوتاه از متن>"}`.
+    فقط CVEای را بنویس که در متن همان رکورد صریحاً به آن ارجاع شده است (مثل incomplete fix/
+    regression/bypass/as described in)؛ از دانش خودت CVE نساز، CVE فعلی خودش یا موارد موجود در
+    فهرست را تکرار نکن، و اگر ارجاعی نیست `add_cves` را خالی بگذار. فهرست چند CVE در یک بولتن/
+    errata (مثل Security Fix(es) با چند مورد) «ارجاع» محسوب نمی‌شود و نباید اضافه شود.
 
 وضعیت‌های مجاز تصمیم هر CVE (فقط این چهار حالت):
 - confirmed: تأیید شده (نسخه/شرایط کاربر مطابقت دارد)
@@ -150,6 +161,8 @@ BATCH_CHECK_SYSTEM_PROMPT = """\
       "destructive": false, "also_resolves": ["CVE-..."]}
    ]}
  ],
+ "add_cves": [{"cve_id": "CVE-...", "referenced_by": "CVE-...",
+              "evidence": "<نقل‌قول کوتاه از توضیح رکورد>"}],
  "summary": "<خلاصه تصمیمات تا این لحظه و پلن قدم‌های بعد>",
  "next_step": "<پلن برای دسته بعد>"}
 """
@@ -243,6 +256,11 @@ FOLLOWUP_EVIDENCE_SYSTEM_PROMPT = """\
     منبع مبنا in_range باشد پیش‌نیاز نسخه را `unknown` بگذار و `applicability` را `medium`.
     هدر پاسخ خود سرویس (Server/X-Jenkins/...)، System Information/پنل مدیریت یا خروجی بسته
     (شاهد قوی) پیش‌نیاز نسخه را `satisfied` می‌کند و تصمیم می‌تواند confirmed با applicability high باشد.
+11) اگر در توضیحات/منابع رکوردهای همین بازبینی به CVE دیگری ارجاع مشخص شده (مثل «fix for CVE-...»،
+    «regression of CVE-...») و آن CVE در فهرست فعلی نیست، در `add_cves` بنویس تا ابزار add_cve آن را
+    اضافه و برای بررسی در ادامه‌ی همین دور آماده کند. فقط CVE ذکرشده در متن رکورد را بنویس و از
+    خودت CVE نساز؛ فهرست چند CVE در یک بولتن/errata (مثل Security Fix(es) با چند مورد) را ارجاع
+    حساب نکن؛ اگر ارجاع مشخصی نیست، فهرست خالی بگذار.
 
 خروجی فقط JSON معتبر:
 {"decisions": [
@@ -258,6 +276,8 @@ FOLLOWUP_EVIDENCE_SYSTEM_PROMPT = """\
                "expect_if_true": "...", "expect_if_false": "...", "destructive": false,
                "also_resolves": ["CVE-..."]}]}
  ],
+ "add_cves": [{"cve_id": "CVE-...", "referenced_by": "CVE-...",
+              "evidence": "<نقل‌قول کوتاه از توضیح رکورد>"}],
  "summary": "<خلاصه تغییرات این دور>",
  "next_step": "<قدم بعدی>"}
 """

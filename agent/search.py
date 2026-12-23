@@ -67,6 +67,30 @@ class CveHit:
     basis_source: str = ""
     source_conflicts: list[dict] = field(default_factory=list)
     version_verdicts: list[dict] = field(default_factory=list)
+    referenced_by: str = ""
+    reference_evidence: str = ""
+
+
+def get_cve(cve_id: str, asset: dict | None = None) -> CveHit | None:
+    """گرفتن کامل یک CVE مشخص از پایگاه دانش (همه منابع آن) با احترام به محصول.
+
+    برای ابزار add_cve: CVE ارجاع‌شده در توضیحات یک CVE دیگر از Qdrant خوانده
+    و در صورت وجود در پوشه محصول دارایی، همان رکوردها ترجیح داده می‌شوند.
+    """
+    wanted = str(cve_id or "").strip().upper()
+    if not wanted:
+        return None
+    client = QdrantClient(url=config.QDRANT_URL, timeout=30)
+    payloads = _all_payloads_by_cve(client, [wanted]).get(wanted) or []
+    if not payloads:
+        return None
+    asset_key = str((asset or {}).get("product_key") or "").strip().lower()
+    if asset_key:
+        same = [payload for payload in payloads
+                if str(payload.get("product_key") or "").strip().lower() == asset_key]
+        if same:
+            payloads = same
+    return _merge_payloads(wanted, payloads, asset)
 
 
 def search_cves(query: str, limit: int = config.SEARCH_LIMIT,

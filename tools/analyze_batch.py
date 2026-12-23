@@ -43,6 +43,17 @@ def run(state: dict, tr: common.Trace, batch: list, user_message: str):
     for decision in decisions:
         state["decisions"][decision["cve_id"].upper()] = decision
     state["finalized"] = False
+    # CVEهای ارجاع‌شده در توضیحات که مدل درخواست افزودن‌شان را داده است
+    queued_refs: list[dict] = []
+    if isinstance(result_raw, dict):
+        queued_refs.extend(analyzer.queue_add_cves(state, result_raw.get("add_cves")))
+        raw_decisions = result_raw.get("decisions")
+        if isinstance(raw_decisions, list):
+            for item in raw_decisions:
+                if isinstance(item, dict) and item.get("add_cves"):
+                    queued_refs.extend(analyzer.queue_add_cves(
+                        state, item.get("add_cves"),
+                        source_cve=str(item.get("cve_id") or "")))
     summary = str(result_raw.get("summary") or "").strip()
     if summary:
         state["carry_summary"] = summary
@@ -52,6 +63,9 @@ def run(state: dict, tr: common.Trace, batch: list, user_message: str):
             for key in ("confirmed", "unknown", "ruled_out", "not_related")
             if counts.get(key)]
     result = "تصمیم‌ها: " + ("، ".join(bits) if bits else "ثبت شد")
+    if queued_refs:
+        result += (" | درخواست افزودن CVE ارجاع‌شده: "
+                   + "، ".join(item["cve_id"] for item in queued_refs))
     if error:
         yield from common.end_step(
             tr, entry, status="error",
