@@ -119,10 +119,52 @@ def _upstream_verdict(version: str, product_key: str,
 # -------------------------------------------------------------------- distro
 def _distro_verdict(asset: dict, product_key: str, hit: dict,
                     upstream: VersionComparison) -> VersionComparison | None:
-    """اعمال Backport توزیع Ubuntu روی نتیجه upstream."""
+    """اعمال Backport توزیع Ubuntu روی نتیجه upstream.
+
+    ترتیب (مطابق منطق قدیمی `src/kbmatch.distro_verdict`): اول ردیف‌های `fixed`
+    همان کدنیم؛ اگر نسخه وصله‌ی backport وجود دارد و نسخه بسته نصب‌شده معلوم نیست
+    یا کمتر است، هرگز `distro_fixed` نمی‌دهیم (فقط با نسخه بسته معلوم ≥ وصله).
+    ردیف‌های `unaffected` فقط وقتی ملاک می‌شوند که هیچ ردیف `fixed` برای آن کدنیم نباشد.
+    """
     codename = _codename(asset)
     if not codename:
         return None
+
+    fixed_rows = [
+        row for row in (hit.get("fixed") or [])
+        if str(row.get("platform") or "").lower() == codename
+        and _pkg_matches(row.get("package"), product_key)
+    ]
+    fixed_version = str(fixed_rows[-1].get("version") or "").strip() if fixed_rows else ""
+    package_version = str(asset.get("package_version") or "").strip()
+
+    if fixed_rows:
+        if not fixed_version:
+            return VersionComparison("unknown", f"Ubuntu {codename}: ردیف وصله بدون نسخه ثبت شده")
+        if not package_version:
+            # نسخه بسته مشخص نیست؛ عدد نسخه upstream به‌تنهایی نمی‌تواند وصله‌شدن را ثابت کند
+            return VersionComparison(
+                "unknown",
+                f"Ubuntu {codename} وصله را در بسته {fixed_version} قرار داده؛ نسخه بسته نصب‌شده نامشخص است",
+                fixed_version,
+            )
+        try:
+            compare_result = dpkg_vercmp(package_version, fixed_version)
+        except Exception:  # noqa: BLE001 - مقایسه ناموفق => نامشخص
+            return VersionComparison(
+                "unknown", f"مقایسه نسخه بسته {package_version} با {fixed_version} ممکن نشد",
+                fixed_version)
+        if compare_result >= 0:
+            return VersionComparison(
+                "distro_fixed",
+                f"بسته نصب‌شده {package_version} >= وصله Ubuntu {codename} ({fixed_version})",
+                fixed_version,
+            )
+        return VersionComparison(
+            "in_range",
+            f"بسته نصب‌شده {package_version} < وصله Ubuntu {codename} ({fixed_version})",
+            fixed_version,
+        )
 
     unaffected = [
         item for item in (hit.get("unaffected_ranges") or [])
@@ -132,46 +174,7 @@ def _distro_verdict(asset: dict, product_key: str, hit: dict,
     if unaffected:
         return VersionComparison(
             "distro_fixed", f"Ubuntu tracker: این CVE روی {codename} موثر نیست")
-
-    fixed_rows = [
-        row for row in (hit.get("fixed") or [])
-        if str(row.get("platform") or "").lower() == codename
-        and _pkg_matches(row.get("package"), product_key)
-    ]
-    if not fixed_rows:
-        return None
-
-    fixed_version = str(fixed_rows[-1].get("version") or "").strip()
-    package_version = str(asset.get("package_version") or "").strip()
-    if not fixed_version:
-        return VersionComparison("unknown", f"Ubuntu {codename}: ردیف وصله بدون نسخه ثبت شده")
-
-    if not package_version:
-        # نسخه بسته مشخص نیست؛ عدد نسخه upstream به‌تنهایی نمی‌تواند وصله‌شدن را ثابت کند
-        return VersionComparison(
-            "unknown",
-            f"Ubuntu {codename} وصله را در بسته {fixed_version} قرار داده؛ نسخه بسته نصب‌شده نامشخص است",
-            fixed_version,
-        )
-
-    try:
-        compare_result = dpkg_vercmp(package_version, fixed_version)
-    except Exception:  # noqa: BLE001 - مقایسه ناموفق => نامشخص
-        return VersionComparison(
-            "unknown", f"مقایسه نسخه بسته {package_version} با {fixed_version} ممکن نشد",
-            fixed_version)
-
-    if compare_result >= 0:
-        return VersionComparison(
-            "distro_fixed",
-            f"بسته نصب‌شده {package_version} >= وصله Ubuntu {codename} ({fixed_version})",
-            fixed_version,
-        )
-    return VersionComparison(
-        "in_range",
-        f"بسته نصب‌شده {package_version} < وصله Ubuntu {codename} ({fixed_version})",
-        fixed_version,
-    )
+    return None
 
 
 def _codename(asset: dict) -> str:

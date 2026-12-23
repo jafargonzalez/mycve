@@ -142,6 +142,20 @@ def merge_cna_versions(entries: list[dict]) -> list[tuple[dict, str, str, bool, 
             merged.append((dict(ent), "", end_value, False, end_incl))
             i += 1
             continue
+        # ردیف واحدی که هم شروع و هم پایان را دارد:
+        # {"version": "8.5p1", "lessThanOrEqual": "9.7p1"} -> [8.5p1, 9.7p1]
+        if end_value and not RANGE_RE.match(ver):
+            m = re.match(r"next of\s+(\d[\w.\-]*)", ver, re.I)
+            if m:
+                start, start_incl = m.group(1), False
+            elif VERSION_LIKE.match(ver) and ver.strip() not in {"0", "0.0", "0.0.0"}:
+                start, start_incl = ver, True
+            else:
+                # شروع توصیفی/بی‌معنی (مثلاً «Drupal 8» یا «0») => بازه بی‌کران پایین
+                start, start_incl = "", False
+            merged.append((dict(ent), start, end_value, start_incl, end_incl))
+            i += 1
+            continue
         # آیا ردیف بعدی یک ردیف پایانی است؟ (جفت بازه)
         next_end = ("", False)
         if i + 1 < n:

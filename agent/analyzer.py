@@ -533,7 +533,7 @@ def _apply_version_hint(decision: dict, hit: search.CveHit, asset: dict) -> dict
     decision["version_evidence_weak"] = _is_weak_version_evidence(asset)
     _apply_version_precondition(decision, comparison, asset)
     if decision["decision"] == "ruled_out":
-        if (comparison.verdict == "in_range"
+        if (comparison.verdict in {"in_range", "unknown"}
                 and decision.get("ruled_out_reason_key") == "version_out_of_range"):
             decision["decision"] = "unknown"
             decision["decision_label"] = DECISION_LABELS["unknown"]
@@ -553,6 +553,15 @@ def _apply_version_hint(decision: dict, hit: search.CveHit, asset: dict) -> dict
         decision["decision_label"] = DECISION_LABELS["ruled_out"]
         decision["reason"] = comparison.detail
         decision["ruled_out_reason_key"] = "distro_fixed"
+    elif comparison.verdict == "unknown" and comparison.fixed_version:
+        # توزیع وصله را در یک بسته قرار داده ولی نسخه بسته نصب‌شده کاربر معلوم نیست
+        decision["decision"] = "unknown"
+        decision["decision_label"] = DECISION_LABELS["unknown"]
+        decision["ruled_out_reason_key"] = None
+        decision["reason"] = (
+            f"{comparison.detail}؛ تا خروجی بسته نصب‌شده بررسی نشود تصمیم «نامشخص» است."
+        )
+        _ensure_distro_package_check(decision, asset, comparison.fixed_version)
     elif comparison.verdict == "in_range" and _is_weak_version_evidence(asset):
         version = str((asset or {}).get("version") or "").strip() or "نامشخص"
         hint = str((asset or {}).get("version_evidence_hint") or "پاورقی/بنر")
@@ -707,6 +716,51 @@ def _version_check_steps(product_key: str, product: str) -> tuple[str, str]:
         (f"پنل مدیریت {name} › About/System Information (یا روی سرور: "
          "dpkg -l <package> / rpm -q <package> / <binary> --version)"),
     )
+
+
+# نام بسته‌های نصبی توزیع برای بررسی نسخه با dpkg (نام منبع با نام بسته فرق دارد)
+_DISTRO_BIN_PACKAGES: dict[str, str] = {
+    "openssh": "openssh-server",
+    "httpd": "apache2",
+    "nginx": "nginx",
+    "tomcat": "tomcat9",
+    "grafana": "grafana",
+    "wordpress": "wordpress",
+}
+
+
+def _ensure_distro_package_check(decision: dict, asset: dict | None,
+                                 fixed_version: str) -> None:
+    """افزودن بررسی غیرمخرب نسخه بسته نصب‌شده توزیع (dpkg/apt) وقتی وصله توزیع هست.
+
+    نسخه بنر (مثل 8.9p1) نسخه بسته توزیع (مثل 1:8.9p1-3ubuntu0.6) را نشان نمی‌دهد؛
+    برای تصمیم قطعی باید نسخه بسته نصب‌شده با dpkg/apt بررسی شود.
+    """
+    checks = decision.setdefault("checks", [])
+    for check in checks:
+        action = str(check.get("action") or "").lower()
+        if "dpkg" in action or "apt policy" in action:
+            return
+    product_key = str((asset or {}).get("product_key") or "").strip().lower()
+    packages = list(version_hint.APT_PKGS.get(product_key) or [])
+    package = _DISTRO_BIN_PACKAGES.get(product_key) or (packages[0] if packages else (product_key or "package"))
+    codename = str((asset or {}).get("os_codename") or "").strip() or "توزیع"
+    version = str((asset or {}).get("version") or "").strip() or "فعلی"
+    checks.insert(0, {
+        "for": ["تأیید نسخه بسته نصب‌شده توزیع"],
+        "category": "version",
+        "action": f"این دستور را اجرا کن و خروجی را بفرست: dpkg -l {package}",
+        "where": f"روی سرور ({codename}): dpkg -l {package} (یا apt policy {package})",
+        "expect_if_true": (
+            f"اگر نسخه بسته نصب‌شده کمتر از {fixed_version} بود (حتی اگر بنر {version} را نشان دهد)، "
+            "نسخه در بازه آسیب‌پذیر است."
+        ),
+        "expect_if_false": (
+            f"اگر نسخه بسته نصب‌شده {fixed_version} یا بالاتر بود، وصله توزیع اعمال شده و CVE «رد شده» است."
+        ),
+        "destructive": False,
+        "also_resolves": [decision.get("cve_id")] if decision.get("cve_id") else [],
+    })
 
 
 def _ensure_version_verification_check(decision: dict, asset: dict | None) -> None:

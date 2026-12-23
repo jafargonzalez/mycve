@@ -33,6 +33,10 @@ def run(state: dict, tr: common.Trace, user_message: str):
         asset["version"] = detected["version"]
     if not asset.get("distro") and detected.get("distro"):
         asset["distro"] = detected["distro"]
+    # فیلدهای تشخیص قطعی (بسته/کدنام توزیع) برای حکم backport توزیع لازم‌اند
+    for key in ("package_version", "os_codename", "os_name", "product_key"):
+        if not asset.get(key) and detected.get(key):
+            asset[key] = detected[key]
     if not asset.get("search_query"):
         parts = [asset.get("product"), asset.get("version"),
                  *(asset.get("keywords") or [])]
