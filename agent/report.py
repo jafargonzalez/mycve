@@ -74,6 +74,8 @@ def build_report(asset: dict, hits: list[dict], results: list[dict], final: dict
         "changes": _build_changes(final.get("changes")),
         "contradictions": _build_contradictions(final.get("contradictions")),
         "notes": [str(note) for note in (final.get("notes") or []) if str(note).strip()],
+        "next_actions": [str(entry) for entry in (final.get("next_actions") or [])
+                         if str(entry).strip()],
         "usage": _build_usage(usage),
     }
     return report

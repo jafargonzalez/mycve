@@ -75,13 +75,18 @@ BATCH_CHECK_SYSTEM_PROMPT = """\
    و باید evidence (شاهد تعیین‌کننده وضعیت) داشته باشد؛ شاهد یکی از این‌هاست: نقل‌قول کوتاه از
    پیام کاربر (با پیشوند profile:)، شناسه/منبع رکورد (مثلاً nvd/CVE-... یا chunk_id)، یا اگر
    وضعیت نامشخص است دلیل نامعلوم بودن (مثلاً «profile: اطلاعاتی نداده»).
-7) برای هر پیش‌نیاز با وضعیت unknown یک بررسی غیرمخرب و مشخص پیشنهاد بده که بگوید:
-   - action: دقیقاً چه چیزی را بررسی کند (خواندنی/read-only)
-   - where: کجا (مثلاً «روی سرور: فایل /etc/apache2/apache2.conf»، «خروجی دستور apache2ctl -M»،
-     «پنل مدیریت Jenkins > Configure Global Security»)
-   - expect_if_true: اگر نتیجه نشان‌دهنده برقرار بودن آن شرط باشد کاربر چه چیزی می‌بیند و یعنی چه
-   - expect_if_false: اگر شرط برقرار نباشد کاربر چه چیزی می‌بیند و یعنی چه
+7) برای هر پیش‌نیاز با وضعیت unknown یک بررسی غیرمخرب بده، اما متن آن باید یک «دستور مستقیم
+   به کاربر» باشد (فعل امری، دوم‌شخص) نه توصیف سوم‌شخص:
+   - action: یک جمله امری خطاب به کاربر که خودش صفحه/مسیر/دستور را نام می‌برد؛ مثل
+     «در پنل مدیریت Confluence به Administration › General Configuration › System Information برو
+     و مقدار Confluence Version را بگو.» یا «این دستور را اجرا کن و خروجی را بفرست: apache2ctl -M».
+     نوشتن «خواندن نسخه دقیق …»، «بررسی کنید …»، «مشاهده …» یا هر عبارت اسمی/توصیفی قبول نیست.
+   - where: همان جای دقیق (مسیر منو، فایل یا دستور) — مثلاً «پنل مدیریت Confluence ›
+     Administration › General Configuration › System Information» یا «روی سرور: apache2ctl -M».
+   - expect_if_true: کوتاه — اگر نتیجه مثبت بود کاربر چه می‌بیند و چه تصمیمی می‌شود (satisfied/confirmed)
+   - expect_if_false: کوتاه — اگر منفی بود چه می‌بیند و چه تصمیمی می‌شود (refuted/ruled_out)
    - destructive: همیشه false
+   از دستورها و مسیرهای دقیق هر محصول در SKILL «user-actions» استفاده کن و دستور ساختگی نساز.
    بررسی مبهمی مثل «اسکن کامل انجام دهید»، «سیستم را بررسی کنید» یا «نسخه را چک کنید» بدون
    ذکر دقیق فایل/دستور/صفحه و معنای نتیجه قابل قبول نیست. هرگز exploit، PoC، اسکن تهاجمی یا
    دستور تغییردهنده/مخرب پیشنهاد نده.
@@ -95,7 +100,8 @@ BATCH_CHECK_SYSTEM_PROMPT = """\
     medium (نسخه در بازه ولی بخشی از پیش‌نیازها نامشخص)، low (شواهد ضعیف یا نسخه نامعلوم).
 13) برای هر CVE که تصمیمش confirmed یا unknown است (و در صورت لزوم ruled_out برای رد قطعی)
     دستورهای عملی غیرمخرب و خواندنی پیشنهاد بده تا کاربر با اجرای آن‌ها وضعیت را مشخص کند.
-    دستور ساختگی نساز؛ اگر مطمئن نیستی همان بررسی خواندنی مشخص را توصیف کن.
+    همه آن‌ها باید جمله امری «انجام بده» باشند (نه توصیف)؛ دستور ساختگی نساز و اگر مطمئن نیستی
+    همان بررسی خواندنی مشخص را با فعل امری بنویس (مثلاً «خروجی دستور … را بفرست»).
 14) دربارهٔ منابع و اولویت آن‌ها: ترتیب اعتبار منابع (اولویت اول تا آخر):
     ۱) مشاوره رسمی صاحب محصول (vendor_advisory، مثل atlassian_security)
     ۲) CNA / CVE Program (cve_program)  ۳) پایگاه مشاوره (GHSA/GitLab)
@@ -161,20 +167,28 @@ SYNTHESIS_SYSTEM_PROMPT = """\
 - هیچ CVEای که در تصمیمات نیست از خودت اضافه نکن.
 - در پاسخ نهایی به کاربر بگو برای مشخص شدن CVEهای نامشخص چه بررسی‌های غیرمخرب انجام دهد
   و در `next_checks` مهم‌ترین دستورهای عملی خواندنی (read-only) را فهرست کن؛
-  مثلاً «با دستور dpkg -l openssh-server نسخه بسته را بگویید».
+  action باید جمله امری خطاب به کاربر باشد، مثل «این دستور را اجرا کن و خروجی را بفرست: dpkg -l openssh-server».
   هر مورد باید دستور/بررسی مشخص، جای انجام آن (where)، و معنای هر نتیجه (اگر درست/اگر غلط) را داشته باشد.
   اگر یک بررسی چند CVE را هم‌زمان روشن می‌کند، همان را اول `next_checks` بیاور و CVEهای دیگر را
   در `also_resolves` بنویس. بررسی مبهم مثل «اسکن کامل انجام دهید» قبول نیست.
-  هرگز exploit/PoC/اسکن تهاجمی/دستور مخرب نده و دستور ساختگی نساز.
+  هرگز exploit/PoC/اسکن تهاجمی/دستور مخرب نده و دستور ساختگی نساز؛ برای دستورهای دقیق هر محصول
+  از SKILL «user-actions» استفاده کن.
+- علاوه بر `next_checks`، فیلد `next_actions` را هم برگردان: فهرست تجمیعی و کوتاه از کارهایی که
+  کاربر باید انجام بدهد، «بدون هیچ توضیحی». هر آیتم یک جمله امری (دوم‌شخص) است که خودش صفحه/مسیر/
+  دستور را نام می‌برد (≤ ۲۰ کلمه)، بدون «چرا» و بدون «اگر/اگر نه»؛ آیتم‌های تکراری یکی شوند و
+  کارهایی که چند CVE را هم‌زمان روشن می‌کنند اول بیایند. این فهرست در انتهای پاسخ به کاربر
+  نمایش داده می‌شود، پس فقط خودِ کار را بنویس (مثلاً «در پنل مدیریت Confluence به Administration ›
+  General Configuration › System Information برو و مقدار Confluence Version را بگو.»).
 
 فقط JSON معتبر با این ساختار برگردان:
 {"answer": "<پاسخ نهایی فارسی>",
  "contradictions": [{"about": "...", "between": ["...", "..."], "explanation": "..."}],
  "changes": [{"cve": "CVE-...", "from_rank": 3, "to_rank": 1, "reason": "..."}],
  "notes": ["..."],
- "next_checks": [{"cve": "CVE-...", "action": "<بررسی/دستور غیرمخرب>", "where": "<کجا>",
+ "next_checks": [{"cve": "CVE-...", "action": "<جمله امری: این کار را انجام بده>", "where": "<کجا>",
                   "expect_if_true": "...", "expect_if_false": "...",
                   "also_resolves": ["CVE-..."]}],
+ "next_actions": ["<جمله امری کوتاه بدون توضیح>", "..."],
  "status": "final|in_progress",
  "stop_reason": "<دلیل تمام‌شدن یا ادامه تحلیل>"}
 """
@@ -204,8 +218,13 @@ FOLLOWUP_EVIDENCE_SYSTEM_PROMPT = """\
 6) اگر مشاهده با اطلاعات قبلی تناقض داشت، آن را در reason توضیح بده و بی‌صدا جایگزین نکن.
 7) فقط برای همان CVEهای ارائه‌شده تصمیم برگردان (هیچ CVE جدیدی اضافه نکن).
 8) برای هر پیش‌نیاز هنوز نامشخص، بررسی غیرمخرب بعدی را دقیق بنویس:
-   action (چه چیزی)، where (کجا)، expect_if_true و expect_if_false (معنای هر نتیجه)،
-   destructive=false. بررسی مبهم قبول نیست. اگر یک بررسی چند CVE را روشن می‌کند،
+   action باید یک جمله امری خطاب به کاربر باشد (دوم‌شخص، شروع با فعل) و خودش صفحه/مسیر/دستور را
+   نام ببرد؛ مثل «در پنل مدیریت Confluence به Administration › General Configuration ›
+   System Information برو و مقدار Confluence Version را بگو.» یا «این دستور را اجرا کن و خروجی
+   را بفرست: apache2ctl -M». توصیف سوم‌شخص مثل «خواندن نسخه …» یا «بررسی کنید …» قبول نیست.
+   where (کجای دقیق)، expect_if_true و expect_if_false (معنای کوتاه هر نتیجه)،
+   destructive=false. از دستورها و مسیرهای دقیق هر محصول در SKILL «user-actions» استفاده کن و
+   دستور ساختگی نساز. بررسی مبهم قبول نیست. اگر یک بررسی چند CVE را روشن می‌کند،
    آن را در `also_resolves` بنویس و اول فهرست checks بیاور.
 9) فیلد `impact` (اثر کوتاه در صورت صدق) را نگه دار یا دقیق‌تر کن.
 10) دربارهٔ منابع: ترتیب اولویت منابع: مشاوره صاحب محصول > CNA > پایگاه مشاوره > NVD >
@@ -260,7 +279,7 @@ def batch_check_prompt() -> str:
     return _with_skills(
         BATCH_CHECK_SYSTEM_PROMPT,
         ("cve-investigation", "evidence-evaluation", "conflict-resolution",
-         "investigation-planning"),
+         "investigation-planning", "user-actions"),
     )
 
 
@@ -269,7 +288,8 @@ def synthesis_prompt() -> str:
     """پرامپت جمع‌بندی نهایی به‌همراه Skillهای مرتبط."""
     return _with_skills(
         SYNTHESIS_SYSTEM_PROMPT,
-        ("investigation-planning", "conflict-resolution", "evidence-evaluation"),
+        ("investigation-planning", "conflict-resolution", "evidence-evaluation",
+         "user-actions"),
     )
 
 
@@ -279,5 +299,5 @@ def followup_evidence_prompt() -> str:
     return _with_skills(
         FOLLOWUP_EVIDENCE_SYSTEM_PROMPT,
         ("evidence-evaluation", "cve-investigation", "conflict-resolution",
-         "investigation-planning"),
+         "investigation-planning", "user-actions"),
     )

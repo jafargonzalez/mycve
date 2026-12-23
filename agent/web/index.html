@@ -507,6 +507,23 @@
     }
     .checks-card .msg-label { color: #7dd3fc; }
     .checks-intro { font-size: 12px; color: #bae6fd; margin-bottom: 4px; }
+    .actions-card {
+      display: none;
+      background: linear-gradient(135deg, rgba(76, 29, 149, 0.45), rgba(30, 27, 75, 0.72));
+      border: 1px solid rgba(167, 139, 250, 0.45);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.08), 0 12px 30px rgba(30, 27, 75, 0.28);
+    }
+    .actions-card .msg-label { color: #c4b5fd; }
+    .actions-list {
+      margin: 6px 0 0;
+      padding-inline-start: 20px;
+      font-size: 13px;
+      color: #ede9fe;
+      line-height: 1.9;
+    }
+    .actions-list li { margin-top: 2px; word-break: break-word; }
     .check-card-item {
       background: rgba(2, 13, 26, 0.45);
       border: 1px solid rgba(56, 189, 248, 0.22);
@@ -889,7 +906,7 @@
     <section class="panel" id="panel-cves" aria-label="فهرست CVEها">
       <div class="panel-head">
         <h2>CVEها <span class="count-pill" id="cve-count">0</span></h2>
-        <span class="hint" id="ui-version" title="اگر این برچسب را می‌بینید، نسخه جدید رابط کاربری بارگذاری شده است (برای دریافت نسخه تازه Ctrl+F5 بزنید)">نسخه UI 6 — دنباله فراخوانی‌ها زیر دکمه تحلیل ثابت شد</span>
+        <span class="hint" id="ui-version" title="اگر این برچسب را می‌بینید، نسخه جدید رابط کاربری بارگذاری شده است (برای دریافت نسخه تازه Ctrl+F5 بزنید)">نسخه UI 7 — دستور مستقیم بررسی‌ها + فهرست تجمیعی «این کارها را انجام بده»</span>
       </div>
       <div class="cve-summary" id="cve-summary"></div>
       <div class="cve-scroll" id="cve-list">
@@ -1123,7 +1140,7 @@
         const ifFalse = item.expect_if_false ? ` | اگر غلط: ${escapeHtml(item.expect_if_false)}` : "";
         const also = (item.also_resolves || []).length
           ? ` <span class="check-shared">— هم‌زمان روشن می‌کند: ${escapeHtml(item.also_resolves.join("، "))}</span>` : "";
-        return `<div class="check-row"><span class="check-label">بررسی:</span> ${escapeHtml(item.action)}${where}${ifTrue}${ifFalse}${also}</div>`;
+        return `<div class="check-row"><span class="check-label">انجام بده:</span> ${escapeHtml(item.action)}${where}${ifTrue}${ifFalse}${also}</div>`;
       }).join("");
       return `<div class="checks">${rows}</div>`;
     }
@@ -1325,6 +1342,10 @@
           <div class="msg-label">بررسی‌های پیشنهادی برای مشخص شدن وضعیت</div>
           <div class="checks-intro">برای موارد نامشخص، این بررسی‌های غیرمخرب را انجام دهید و نتیجه را همین‌جا بنویسید:</div>
           <div class="checks-list"></div>
+        </div>
+        <div class="actions-card">
+          <div class="msg-label">این کارها را انجام بده</div>
+          <ol class="actions-list"></ol>
         </div>`;
       chatBox.appendChild(turn);
       chatBox.scrollTop = chatBox.scrollHeight;
@@ -1343,6 +1364,8 @@
       const finalMeta = turn.querySelector(".final-meta");
       const checksCard = turn.querySelector(".checks-card");
       const checksList = turn.querySelector(".checks-list");
+      const actionsCard = turn.querySelector(".actions-card");
+      const actionsList = turn.querySelector(".actions-list");
 
       let currentStep = "";
       let phase = "";
@@ -1580,6 +1603,16 @@
                   ${check.expect_if_false ? `<span>اگر غلط بود: ${escapeHtml(check.expect_if_false)}</span>` : ""}
                 </div>
               </div>`).join("");
+          }
+
+          // کارت تجمیعی «این کارها را انجام بده» (فقط دستورها، بدون توضیح)
+          const nextActions = Array.isArray(value.next_actions) && value.next_actions.length
+            ? value.next_actions
+            : nextChecks.map((check) => check.action).filter(Boolean);
+          if (nextActions.length) {
+            actionsCard.style.display = "block";
+            actionsList.innerHTML = nextActions
+              .map((action) => `<li>${escapeHtml(action)}</li>`).join("");
           }
 
           (value.results || []).forEach((item) => {

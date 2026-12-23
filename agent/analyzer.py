@@ -571,9 +571,148 @@ def _apply_version_hint(decision: dict, hit: search.CveHit, asset: dict) -> dict
     return decision
 
 
+_VERSION_ACTIONS: dict[str, tuple[str, str]] = {
+    "confluence": (
+        "در پنل مدیریت Confluence به Administration › General Configuration › System Information برو "
+        "و مقدار Confluence Version را بگو.",
+        "پنل مدیریت Confluence › Administration › General Configuration › System Information "
+        "(یا روی سرور: grep -m1 -i \"Confluence Version\" <install>/confluence/WEB-INF/web.xml)",
+    ),
+    "jira": (
+        "در پنل مدیریت Jira به Administration (⚙) › System › System Information برو و مقدار Jira Version را بگو.",
+        "پنل مدیریت Jira › Administration (⚙) › System › System Information",
+    ),
+    "jenkins": (
+        "در Jenkins به Manage Jenkins › System Information برو و مقدار jenkins.version را بگو.",
+        "Jenkins › Manage Jenkins › System Information "
+        "(یا روی سرور: cat $JENKINS_HOME/jenkins.install.InstallUtil.lastExecVersion)",
+    ),
+    "gitlab": (
+        "در مرورگر صفحه Help (?) گیت‌لب را باز کن و شماره نسخه پایین صفحه (GitLab x.y.z) را بگو.",
+        "GitLab › Help (?) › پایین صفحه "
+        "(یا روی سرور: sudo cat /opt/gitlab/embedded/service/gitlab-rails/VERSION)",
+    ),
+    "teamcity": (
+        "این دستور را اجرا کن و خروجی را بفرست: curl -s http://localhost:8111/app/rest/server",
+        "روی سرور TeamCity: curl -s http://localhost:8111/app/rest/server (ویژگی version)",
+    ),
+    "activemq": (
+        "این دستور را اجرا کن و خروجی را بفرست: $ACTIVEMQ_HOME/bin/activemq --version",
+        "روی سرور: $ACTIVEMQ_HOME/bin/activemq --version",
+    ),
+    "tomcat": (
+        "این دستور را اجرا کن و خروجی را بفرست: $CATALINA_HOME/bin/version.sh",
+        "روی سرور: $CATALINA_HOME/bin/version.sh",
+    ),
+    "joomla": (
+        "در پنل مدیریت Joomla به System › System Information برو و مقدار Joomla Version را بگو.",
+        "پنل مدیریت Joomla › System › System Information",
+    ),
+    "wordpress": (
+        "این دستور را اجرا کن و خروجی را بفرست: wp core version",
+        "روی سرور وردپرس: wp core version (یا فایل wp-includes/version.php)",
+    ),
+    "drupal": (
+        "در پنل مدیریت Drupal به Reports › Status report برو و مقدار Drupal Version را بگو.",
+        "پنل مدیریت Drupal › Reports › Status report",
+    ),
+    "grafana": (
+        "این دستور را اجرا کن و خروجی را بفرست: curl -s http://localhost:3000/api/health",
+        "روی سرور: curl -s http://localhost:3000/api/health (فیلد version)",
+    ),
+    "httpd": (
+        "این دستور را اجرا کن و خروجی را بفرست: apache2 -v",
+        "روی سرور: apache2 -v (یا httpd -v در RHEL)",
+    ),
+    "nginx": (
+        "این دستور را اجرا کن و خروجی را بفرست: nginx -v",
+        "روی سرور: nginx -v",
+    ),
+    "openssh": (
+        "این دستور را اجرا کن و خروجی را بفرست: ssh -V",
+        "روی سرور: ssh -V (یا dpkg -l openssh-server)",
+    ),
+    "fortios": (
+        "در CLI فایروال این دستور را اجرا کن و خط Version را بفرست: get system status",
+        "CLI فورتی‌گیت: get system status (خط Version)",
+    ),
+    "netscaler": (
+        "در CLI دستور show ns version را اجرا کن و خروجی را بفرست.",
+        "CLI نت‌اسکیلر: show ns version",
+    ),
+    "bigip": (
+        "در tmsh دستور show sys version را اجرا کن و خروجی را بفرست.",
+        "tmsh روی BIG-IP: show sys version",
+    ),
+    "panos": (
+        "در CLI دستور show system info را اجرا کن و مقدار sw-version را بفرست.",
+        "CLI پالوآلتو: show system info (فیلد sw-version)",
+    ),
+    "ivanti-ics": (
+        "در پنل مدیریت appliance به Dashboard برو و شماره نسخه (System Information) را بگو.",
+        "پنل مدیریت Ivanti ICS › Dashboard › System Information",
+    ),
+    "exchange": (
+        "در PowerShell سرور این دستور را اجرا کن و خروجی را بفرست: "
+        "Get-ExchangeServer | Select Name,AdminDisplayVersion",
+        "PowerShell روی سرور Exchange: Get-ExchangeServer | Select Name,AdminDisplayVersion",
+    ),
+}
+
+# عبارت‌های مصدری که باید به دستور امری تبدیل شوند (فقط برای اطمینان؛ پرامپت امری می‌خواهد)
+_MASDAR_OPENERS: list[tuple[str, str]] = [
+    ("اجرا کردن", "اجرا کن"),
+    ("چک کردن", "چک کن"),
+    ("اطمینان از", "اطمینان حاصل کن از"),
+    ("مراجعه به", "برو به"),
+    ("خواندن", "بخوان"),
+    ("بررسی", "بررسی کن"),
+    ("مشاهده", "ببین"),
+    ("دیدن", "ببین"),
+    ("کنترل", "کنترل کن"),
+    ("گرفتن", "بگیر"),
+    ("یافتن", "پیدا کن"),
+    ("اجرای", "اجرا کن"),
+    ("ارسال", "بفرست"),
+    ("تأیید", "تأیید کن"),
+    ("چک", "چک کن"),
+]
+
+# نشانه‌های فعل امری در جمله (برای تشخیص متن‌هایی که از قبل امری هستند)
+_IMPERATIVE_RE = re.compile(
+    r"(^|\s)(کن|کنید|بده|بخوان|بگو|بفرست|برو|باز کن|ببین|بگیر|بپرس|بنویس|اجرا|بذار)(\s|$|،|\.)")
+
+
+def _imperative_action(action: str) -> str:
+    """اگر متن بررسی مصدری/توصیفی بود، آن را به دستور امری خطاب به کاربر تبدیل کن."""
+    text = " ".join(str(action or "").split())
+    if not text or _IMPERATIVE_RE.search(text):
+        return text
+    for opener, imperative in _MASDAR_OPENERS:
+        if text == opener or text.startswith(opener + " "):
+            rest = text[len(opener):].strip()
+            return f"{imperative}: {rest}" if rest else imperative
+    return text
+
+
+def _version_check_steps(product_key: str, product: str) -> tuple[str, str]:
+    """دستور مستقیم تأیید نسخه بر اساس محصول (برگرفته از SKILL user-actions)."""
+    hint = _VERSION_ACTIONS.get(product_key)
+    if hint:
+        return hint
+    name = str(product or "محصول").strip() or "محصول"
+    return (
+        f"در پنل مدیریت {name} به بخش About یا System Information برو و مقدار Version را بگو؛ "
+        "اگر دسترسی نداری، خروجی دستور نسخه بسته/برنامه را بفرست.",
+        (f"پنل مدیریت {name} › About/System Information (یا روی سرور: "
+         "dpkg -l <package> / rpm -q <package> / <binary> --version)"),
+    )
+
+
 def _ensure_version_verification_check(decision: dict, asset: dict | None) -> None:
-    """افزودن بررسی غیرمخرب تأیید نسخه از پنل مدیریت/خروجی بسته (اگر وجود ندارد)."""
+    """افزودن بررسی غیرمخرب تأیید نسخه با دستور مستقیم و مخصوص محصول."""
     checks = decision.setdefault("checks", [])
+    product_key = str((asset or {}).get("product_key") or "").strip().lower()
     product = str((asset or {}).get("product") or "محصول").strip() or "محصول"
     version = str((asset or {}).get("version") or "").strip() or "نسخه فعلی"
     for check in checks:
@@ -581,22 +720,19 @@ def _ensure_version_verification_check(decision: dict, asset: dict | None) -> No
                 or "system information" in str(check.get("action") or "").lower()
                 or "پنل مدیریت" in str(check.get("where") or "")):
             return
+    action, where = _version_check_steps(product_key, product)
     checks.insert(0, {
         "for": ["تأیید نسخه از منبع معتبر"],
         "category": "version",
-        "action": (
-            f"نسخه دقیق {product} را از System Information/About در پنل مدیریت یا "
-            f"خروجی بسته/دستور نصب‌شده تأیید کنید"
-        ),
-        "where": ("پنل مدیریت/داشبورد محصول (بخش About یا System Information) یا "
-                  "خروجی نسخه بسته/دستور روی سرور"),
+        "action": action,
+        "where": where,
         "expect_if_true": (
-            f"اگر همان {version} آنجا ثبت شده باشد، نسخه تأیید می‌شود و پیش‌نیاز نسخه "
-            "«تأییدشده» و احتمال صدق بالا می‌رود"
+            f"اگر همان نسخه {version} (یا نسخه‌ای در بازه آسیب‌پذیر منبع مبنا) بود، نسخه تأیید "
+            "می‌شود و پیش‌نیاز نسخه «تأییدشده» می‌شود."
         ),
         "expect_if_false": (
-            "اگر نسخه دیگری ثبت شده باشد یا وصله اعمال شده باشد، پیش‌نیاز نسخه رد و "
-            "CVE «ردشده» می‌شود"
+            "اگر نسخه وصله‌شده (طبق فهرست نسخه‌های وصله‌شده منبع مبنا) یا بالاتر بود، پیش‌نیاز "
+            "نسخه رد و CVE «ردشده» می‌شود."
         ),
         "destructive": False,
         "also_resolves": [decision.get("cve_id")] if decision.get("cve_id") else [],
@@ -896,7 +1032,7 @@ def _normalize_checks(raw_checks) -> list[dict]:
         normalized.append({
             "for": _string_list(item.get("for")),
             "category": _normalize_category(item.get("category")),
-            "action": action,
+            "action": _imperative_action(action),
             "where": str(item.get("where") or "").strip(),
             "expect_if_true": str(item.get("expect_if_true") or "").strip(),
             "expect_if_false": str(item.get("expect_if_false") or "").strip(),
@@ -993,12 +1129,15 @@ def _normalize_final(raw: dict, asset: dict, decisions: dict[str, dict]) -> dict
         status = "final"
     stop_reason = str(raw.get("stop_reason") or "").strip() or "همه دسته‌های CVE بررسی شدند."
 
+    next_checks = _normalize_next_checks(raw.get("next_checks"), ordered_results)
+    next_actions = _build_next_actions(raw.get("next_actions"), next_checks)
     return {
         "answer": answer,
         "contradictions": contradictions,
         "changes": _normalize_changes(raw.get("changes")),
         "notes": _normalize_notes(raw.get("notes")),
-        "next_checks": _normalize_next_checks(raw.get("next_checks"), ordered_results),
+        "next_checks": next_checks,
+        "next_actions": next_actions,
         "status": status,
         "stop_reason": stop_reason,
         "counts": counts,
@@ -1006,12 +1145,38 @@ def _normalize_final(raw: dict, asset: dict, decisions: dict[str, dict]) -> dict
     }
 
 
+def _build_next_actions(raw_actions, next_checks: list[dict]) -> list[str]:
+    """فهرست تجمیعی و بدون توضیح کارهایی که کاربر باید انجام دهد (فعل امری)."""
+    items: list[str] = []
+    seen: set[str] = set()
+
+    def add(text: str) -> None:
+        clean = " ".join(_imperative_action(text).split())
+        if not clean:
+            return
+        key = clean.lower()
+        if key in seen:
+            return
+        seen.add(key)
+        items.append(clean)
+
+    if isinstance(raw_actions, list):
+        for entry in raw_actions:
+            if isinstance(entry, dict):
+                add(str(entry.get("action") or entry.get("text") or ""))
+            elif isinstance(entry, str):
+                add(entry)
+    for check in next_checks:
+        add(str(check.get("action") or ""))
+    return items[:12]
+
+
 def _normalize_next_checks(raw_next, results: list[dict]) -> list[dict]:
     """یکسان‌سازی بررسی‌های پیشنهادی نهایی؛ بررسی‌های مشترک (چند CVE) اول می‌آیند."""
     merged: dict[str, dict] = {}
 
     def add(entry: dict) -> None:
-        action = str(entry.get("action") or "").strip()
+        action = _imperative_action(str(entry.get("action") or "").strip())
         if not action:
             return
         key = " ".join(action.lower().split())
