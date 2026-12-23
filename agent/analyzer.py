@@ -190,13 +190,25 @@ def _build_batch_prompt(user_message: str, asset: dict, batch: list[search.CveHi
 
 
 def _format_decisions_digest(decisions: dict[str, dict]) -> str:
-    """خلاصه متنی تصمیمات قبلی برای دادن به مدل در قدم بعد."""
+    """خلاصه متنی تصمیمات قبلی برای دادن به مدل در قدم بعد (شامل بررسی‌ها و CVEهای مشترک)."""
     if not decisions:
         return "(هنوز تصمیمی ثبت نشده است)"
     lines = []
     for cve_id, decision in decisions.items():
         reason = str(decision.get("reason") or "")[:160]
-        lines.append(f"- {cve_id}: {decision.get('decision')} | {reason}")
+        checks = decision.get("checks") or []
+        check_bits = []
+        for check in checks[:3]:
+            action = str(check.get("action") or "").strip()
+            if not action:
+                continue
+            also = _cve_list(check.get("also_resolves"))
+            bit = action[:200]
+            if also:
+                bit += f" [هم‌زمان: {'، '.join(also)}]"
+            check_bits.append(bit)
+        check_text = (" | بررسی‌ها: " + "؛ ".join(check_bits)) if check_bits else ""
+        lines.append(f"- {cve_id}: {decision.get('decision')} | {reason}{check_text}")
     return "\n".join(lines)
 
 
@@ -818,9 +830,20 @@ def _format_full_decisions(decisions: dict[str, dict]) -> str:
         preconditions = "; ".join(
             f"{item['text']} [{item['status']}]" for item in decision.get("preconditions", [])
         )
-        checks = "; ".join(
-            str(item.get("action") or "") for item in decision.get("checks", [])
-        )
+        check_bits = []
+        for item in decision.get("checks", [])[:4]:
+            action = str(item.get("action") or "").strip()
+            if not action:
+                continue
+            bit = action
+            targets = _string_list(item.get("for"))
+            if targets:
+                bit += f" [برای: {targets[0][:100]}]"
+            also = _cve_list(item.get("also_resolves"))
+            if also:
+                bit += f" [هم‌زمان: {'، '.join(also)}]"
+            check_bits.append(bit)
+        checks = "; ".join(check_bits)
         conflicts = decision.get("conflicts") or []
         conflict_text = ""
         if conflicts:
@@ -1271,6 +1294,7 @@ def _finalize_decisions(decisions: dict[str, dict],
         hit = hits_by_cve.get(cve_id.upper())
         _apply_precondition_rules(decision)
         _score_decision(decision, hit)
+    _prune_satisfied_checks(decisions)
     _merge_shared_checks(decisions)
     ordered = sorted(decisions.values(), key=_rank_key)
     for index, decision in enumerate(ordered, start=1):
@@ -1423,6 +1447,38 @@ def _applicability_label(probability: float) -> str:
     return "unknown"
 
 
+def _action_key(action: str) -> str:
+    """کلید نرمال‌شده متن بررسی (حذف تفاوت‌های فاصله/فرار/نیم‌فاصله)."""
+    text = str(action or "").strip().lower().replace("\\|", "|").replace("\u200c", "")
+    return " ".join(text.split())
+
+
+def _prune_satisfied_checks(decisions: dict[str, dict]) -> None:
+    """حذف بررسی‌هایی که فقط برای پیش‌نیازهای از قبل satisfied نوشته شده‌اند."""
+    for decision in decisions.values():
+        preconditions = decision.get("preconditions") or []
+        satisfied_texts = [str(item.get("text") or "").strip().lower()
+                           for item in preconditions
+                           if item.get("status") == "satisfied"]
+        version_satisfied = any(
+            item.get("category") == "version" and item.get("status") == "satisfied"
+            for item in preconditions)
+        kept = []
+        for check in decision.get("checks") or []:
+            targets = [str(entry).strip().lower() for entry in (check.get("for") or [])
+                       if str(entry).strip()]
+            if targets and all(
+                    any(len(target) >= 6 and (target in sat or sat in target)
+                        for sat in satisfied_texts)
+                    for target in targets):
+                continue
+            if (version_satisfied
+                    and str(check.get("category") or "").strip().lower() == "version"):
+                continue
+            kept.append(check)
+        decision["checks"] = kept
+
+
 def _merge_shared_checks(decisions: dict[str, dict]) -> None:
     """ادغام بررسی‌های یکسان بین CVEها (also_resolves) و آوردن بررسی مشترک به اول."""
     by_action: dict[str, set[str]] = {}
@@ -1443,8 +1499,7 @@ def _merge_shared_checks(decisions: dict[str, dict]) -> None:
 
 def _check_key(check: dict) -> str:
     """کلید یکسان‌سازی بررسی‌ها بر اساس متن action."""
-    action = str(check.get("action") or "").strip().lower()
-    return " ".join(action.split())
+    return _action_key(str(check.get("action") or ""))
 
 
 def _normalize_decision(item: dict, cve_id: str) -> dict:
@@ -1639,7 +1694,7 @@ def _normalize_next_checks(raw_next, results: list[dict]) -> list[dict]:
         action = _imperative_action(str(entry.get("action") or "").strip())
         if not action:
             return
-        key = " ".join(action.lower().split())
+        key = _action_key(action)
         cve = str(entry.get("cve") or "").strip().upper()
         also = set(_cve_list(entry.get("also_resolves")))
         current = merged.get(key)
@@ -1660,8 +1715,14 @@ def _normalize_next_checks(raw_next, results: list[dict]) -> list[dict]:
         other_cves.discard(current.get("cve") or "")
         current["also_resolves"] = sorted(other_cves)
         for field in ("where", "expect_if_true", "expect_if_false"):
-            if not current.get(field) and entry.get(field):
-                current[field] = str(entry.get(field)).strip()
+            new_value = str(entry.get(field) or "").strip()
+            if not new_value:
+                continue
+            current_value = str(current.get(field) or "").strip()
+            if not current_value:
+                current[field] = new_value
+            elif new_value != current_value and new_value not in current_value:
+                current[field] = f"{current_value}؛ {new_value}"[:420]
 
     # اول بررسی‌هایی که خود مدل در جمع‌بندی اولویت داده
     if isinstance(raw_next, list):
@@ -1673,7 +1734,24 @@ def _normalize_next_checks(raw_next, results: list[dict]) -> list[dict]:
     for decision in results:
         if decision.get("decision") in {"ruled_out", "not_related"}:
             continue
+        preconditions = decision.get("preconditions") or []
+        satisfied_texts = [str(item.get("text") or "").strip().lower()
+                           for item in preconditions
+                           if item.get("status") == "satisfied"]
+        version_satisfied = any(
+            item.get("category") == "version" and item.get("status") == "satisfied"
+            for item in preconditions)
         for check in decision.get("checks", []):
+            targets = [str(entry).strip().lower() for entry in (check.get("for") or [])
+                       if str(entry).strip()]
+            if targets and all(
+                    any(len(target) >= 6 and (target in sat or sat in target)
+                        for sat in satisfied_texts)
+                    for target in targets):
+                continue
+            if (version_satisfied
+                    and str(check.get("category") or "").strip().lower() == "version"):
+                continue
             add({
                 "cve": decision["cve_id"],
                 "action": check.get("action"),
