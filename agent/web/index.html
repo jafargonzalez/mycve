@@ -315,8 +315,6 @@
     }
     /* بخش زرد: توالی کار ایجنت (ابزارها و تصمیم‌ها) */
     .trace-card {
-      display: flex;
-      flex-direction: column;
       background: linear-gradient(135deg, rgba(120, 53, 15, 0.42), rgba(66, 32, 6, 0.68));
       border: 1px solid rgba(251, 191, 36, 0.5);
       border-radius: 14px;
@@ -324,7 +322,6 @@
       box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.08), 0 12px 30px rgba(120, 53, 15, 0.25);
     }
     .trace-head {
-      order: 0;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -348,33 +345,39 @@
     .trace-current { font-size: 11.5px; color: #fef3c7; font-weight: 600; }
     .trace-card.done .trace-current { color: #bbf7d0; }
     .trace-count { font-size: 10.5px; color: #fcd34d; margin-right: auto; }
-    .trace-chain {
-      /* نوار پایین کارت زرد: همیشه پایین کارت/ویوپورت ثابت می‌ماند و بقیه مراحل بالا اسکرول می‌شوند */
-      order: 2;
-      position: sticky;
-      bottom: 0;
-      z-index: 3;
+    /* نوار ثابت پایین پنل چت (زیر دکمه تحلیل): دنباله فراخوانی‌های ایجنت */
+    .agent-chain-bar {
       flex-shrink: 0;
-      margin: 7px 0 0;
-      padding: 6px 9px;
-      border-radius: 8px;
-      background: rgba(12, 8, 2, 0.96);
-      border: 1px dashed rgba(251, 191, 36, 0.55);
-      box-shadow: 0 -8px 16px rgba(2, 6, 23, 0.6), inset 0 0 0 1px rgba(251, 191, 36, 0.06);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 14px;
+      border-top: 1px solid rgba(251, 191, 36, 0.35);
+      background: linear-gradient(180deg, rgba(66, 32, 6, 0.72), rgba(12, 8, 2, 0.94));
       font-size: 11px;
       color: #fef3c7;
-      line-height: 1.9;
-      word-break: break-word;
+      line-height: 1.85;
+      min-height: 36px;
     }
-    .trace-chain:empty { display: none; }
-    .trace-chain code {
+    .agent-chain-label {
+      color: #fcd34d;
+      font-weight: 700;
+      white-space: nowrap;
+      padding-top: 1px;
+    }
+    .agent-chain-bar code {
+      flex: 1;
+      min-width: 0;
       font-family: Consolas, "Courier New", monospace;
       font-size: 10.5px;
       color: #fcd34d;
       direction: ltr;
       unicode-bidi: embed;
-      display: inline-block;
+      text-align: left;
+      word-break: break-word;
+      white-space: normal;
     }
+    .agent-chain-bar code.empty { color: rgba(252, 211, 77, 0.55); font-style: italic; }
     .trace-call {
       margin-top: 3px;
       font-family: Consolas, "Courier New", monospace;
@@ -386,12 +389,10 @@
       word-break: break-word;
     }
     .trace-list {
-      order: 1;
       display: flex;
       flex-direction: column;
       gap: 5px;
       max-height: 300px;
-      min-height: 0;
       overflow-y: auto;
     }
     .trace-item {
@@ -877,13 +878,18 @@
           </button>
         </div>
       </div>
+
+      <div class="agent-chain-bar" id="agent-chain-bar" aria-live="polite" title="دنباله ثابت فراخوانی ابزارهای ایجنت — زیر دکمه تحلیل">
+        <span class="agent-chain-label">دنباله فراخوانی‌ها:</span>
+        <code id="agent-chain-text" class="empty">هنوز فراخوانی‌ای انجام نشده است</code>
+      </div>
     </section>
 
     <!-- بخش CVEها — همیشه جلوی چشم کاربر -->
     <section class="panel" id="panel-cves" aria-label="فهرست CVEها">
       <div class="panel-head">
         <h2>CVEها <span class="count-pill" id="cve-count">0</span></h2>
-        <span class="hint" id="ui-version" title="اگر این برچسب را می‌بینید، نسخه جدید رابط کاربری بارگذاری شده است (برای دریافت نسخه تازه Ctrl+F5 بزنید)">نسخه UI 5 — دنباله فراخوانی‌ها پایین کارت زرد ثابت شد</span>
+        <span class="hint" id="ui-version" title="اگر این برچسب را می‌بینید، نسخه جدید رابط کاربری بارگذاری شده است (برای دریافت نسخه تازه Ctrl+F5 بزنید)">نسخه UI 6 — دنباله فراخوانی‌ها زیر دکمه تحلیل ثابت شد</span>
       </div>
       <div class="cve-summary" id="cve-summary"></div>
       <div class="cve-scroll" id="cve-list">
@@ -929,6 +935,7 @@
     const reportJson = document.getElementById("report-json");
     const reportDownload = document.getElementById("report-download");
     const reportClose = document.getElementById("report-close");
+    const agentChainText = document.getElementById("agent-chain-text");
 
     // برچسب‌ها و رنگ گروه‌ها
     const DECISION_LABELS = {
@@ -976,9 +983,37 @@
     let modalFileName = "report.json";
     let sessionId = null;   // شناسه نشست برای دورهای بعدی (پیام دوم به بعد)
 
+    // دنباله ثابت فراخوانی ابزارها در پایین پنل چت (زیر دکمه تحلیل)
+    function renderAgentChain(entries) {
+      if (!agentChainText) return;
+      const rows = (entries || []).slice()
+        .sort((a, b) => (Number(a.seq) || 0) - (Number(b.seq) || 0));
+      const steps = [];
+      rows.forEach((entry) => {
+        const name = entry.tool || entry.kind || "";
+        if (!name) return;
+        const last = steps[steps.length - 1];
+        if (last && last.name === name) {
+          last.count += 1;
+          return;
+        }
+        steps.push({ name, count: 1 });
+      });
+      if (!steps.length) {
+        agentChainText.textContent = "هنوز فراخوانی‌ای انجام نشده است";
+        agentChainText.classList.add("empty");
+        return;
+      }
+      const parts = steps.map((step) => (step.count > 1
+        ? `${step.name} ×${step.count}` : step.name));
+      agentChainText.textContent = parts.join(" → ");
+      agentChainText.classList.remove("empty");
+    }
+
     // شروع گفتگوی جدید: پاک کردن نشست، گفتگو و فهرست CVEها
     function startNewConversation() {
       sessionId = null;
+      renderAgentChain([]);
       foundHits = [];
       decisionByCve = {};
       lastReport = null;
@@ -1272,7 +1307,6 @@
             <span class="trace-current">در حال شروع…</span>
             <span class="trace-count"></span>
           </div>
-          <div class="trace-chain"></div>
           <div class="trace-list"></div>
         </div>
         <div class="stream-card">
@@ -1298,7 +1332,6 @@
       const assetCard = turn.querySelector(".asset-card");
       const traceCard = turn.querySelector(".trace-card");
       const traceList = turn.querySelector(".trace-list");
-      const traceChain = turn.querySelector(".trace-chain");
       const traceCurrent = turn.querySelector(".trace-current");
       const traceCount = turn.querySelector(".trace-count");
       const streamCard = turn.querySelector(".stream-card");
@@ -1336,6 +1369,7 @@
 
       // ---- بخش زرد: توالی کار ایجنت (ابزارها، تصمیم‌ها و کار جاری) ----
       const traceEntries = new Map();
+      renderAgentChain([]);
       const TRACE_STATUS_LABELS = {
         running: "در حال اجرا",
         done: "انجام شد",
@@ -1382,29 +1416,9 @@
         chatBox.scrollTop = chatBox.scrollHeight;
       }
 
-      // دنباله فشرده فراخوانی ابزارها: baseline → extract_asset → kb_search → ...
+      // دنباله فشرده فراخوانی ابزارها در نوار ثابت زیر دکمه تحلیل
       function renderTraceChain() {
-        const rows = Array.from(traceEntries.values())
-          .sort((a, b) => (Number(a.seq) || 0) - (Number(b.seq) || 0));
-        const steps = [];
-        rows.forEach((entry) => {
-          const name = entry.tool || entry.kind || "";
-          if (!name) return;
-          const last = steps[steps.length - 1];
-          if (last && last.name === name) {
-            last.count += 1;
-            return;
-          }
-          steps.push({ name, count: 1 });
-        });
-        if (!steps.length) {
-          traceChain.textContent = "";
-          return;
-        }
-        const parts = steps.map((step) => (step.count > 1
-          ? `${step.name} ×${step.count}` : step.name));
-        traceChain.innerHTML = `<b>دنباله فراخوانی‌ها:</b> `
-          + `<code>${escapeHtml(parts.join(" → "))}</code>`;
+        renderAgentChain(Array.from(traceEntries.values()));
       }
 
       // نمایش «الان دارد چه‌کاری می‌کند» (کار جاری ایجنت)

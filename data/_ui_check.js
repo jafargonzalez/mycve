@@ -18,6 +18,7 @@
     const reportJson = document.getElementById("report-json");
     const reportDownload = document.getElementById("report-download");
     const reportClose = document.getElementById("report-close");
+    const agentChainText = document.getElementById("agent-chain-text");
 
     // برچسب‌ها و رنگ گروه‌ها
     const DECISION_LABELS = {
@@ -65,9 +66,37 @@
     let modalFileName = "report.json";
     let sessionId = null;   // شناسه نشست برای دورهای بعدی (پیام دوم به بعد)
 
+    // دنباله ثابت فراخوانی ابزارها در پایین پنل چت (زیر دکمه تحلیل)
+    function renderAgentChain(entries) {
+      if (!agentChainText) return;
+      const rows = (entries || []).slice()
+        .sort((a, b) => (Number(a.seq) || 0) - (Number(b.seq) || 0));
+      const steps = [];
+      rows.forEach((entry) => {
+        const name = entry.tool || entry.kind || "";
+        if (!name) return;
+        const last = steps[steps.length - 1];
+        if (last && last.name === name) {
+          last.count += 1;
+          return;
+        }
+        steps.push({ name, count: 1 });
+      });
+      if (!steps.length) {
+        agentChainText.textContent = "هنوز فراخوانی‌ای انجام نشده است";
+        agentChainText.classList.add("empty");
+        return;
+      }
+      const parts = steps.map((step) => (step.count > 1
+        ? `${step.name} ×${step.count}` : step.name));
+      agentChainText.textContent = parts.join(" → ");
+      agentChainText.classList.remove("empty");
+    }
+
     // شروع گفتگوی جدید: پاک کردن نشست، گفتگو و فهرست CVEها
     function startNewConversation() {
       sessionId = null;
+      renderAgentChain([]);
       foundHits = [];
       decisionByCve = {};
       lastReport = null;
@@ -361,7 +390,6 @@
             <span class="trace-current">در حال شروع…</span>
             <span class="trace-count"></span>
           </div>
-          <div class="trace-chain"></div>
           <div class="trace-list"></div>
         </div>
         <div class="stream-card">
@@ -387,7 +415,6 @@
       const assetCard = turn.querySelector(".asset-card");
       const traceCard = turn.querySelector(".trace-card");
       const traceList = turn.querySelector(".trace-list");
-      const traceChain = turn.querySelector(".trace-chain");
       const traceCurrent = turn.querySelector(".trace-current");
       const traceCount = turn.querySelector(".trace-count");
       const streamCard = turn.querySelector(".stream-card");
@@ -425,6 +452,7 @@
 
       // ---- بخش زرد: توالی کار ایجنت (ابزارها، تصمیم‌ها و کار جاری) ----
       const traceEntries = new Map();
+      renderAgentChain([]);
       const TRACE_STATUS_LABELS = {
         running: "در حال اجرا",
         done: "انجام شد",
@@ -471,29 +499,9 @@
         chatBox.scrollTop = chatBox.scrollHeight;
       }
 
-      // دنباله فشرده فراخوانی ابزارها: baseline → extract_asset → kb_search → ...
+      // دنباله فشرده فراخوانی ابزارها در نوار ثابت زیر دکمه تحلیل
       function renderTraceChain() {
-        const rows = Array.from(traceEntries.values())
-          .sort((a, b) => (Number(a.seq) || 0) - (Number(b.seq) || 0));
-        const steps = [];
-        rows.forEach((entry) => {
-          const name = entry.tool || entry.kind || "";
-          if (!name) return;
-          const last = steps[steps.length - 1];
-          if (last && last.name === name) {
-            last.count += 1;
-            return;
-          }
-          steps.push({ name, count: 1 });
-        });
-        if (!steps.length) {
-          traceChain.textContent = "";
-          return;
-        }
-        const parts = steps.map((step) => (step.count > 1
-          ? `${step.name} ×${step.count}` : step.name));
-        traceChain.innerHTML = `<b>دنباله فراخوانی‌ها:</b> `
-          + `<code>${escapeHtml(parts.join(" → "))}</code>`;
+        renderAgentChain(Array.from(traceEntries.values()));
       }
 
       // نمایش «الان دارد چه‌کاری می‌کند» (کار جاری ایجنت)
