@@ -83,8 +83,55 @@ def compare(asset: dict, hit: dict) -> VersionComparison:
         upstream = VersionComparison(verdict, text)
     else:
         upstream = _upstream_verdict(version, product_key, hit.get("affected_ranges") or [])
+    extracted = hit.get("extracted_version") or {}
+    extracted_verdict = str(extracted.get("verdict") or "")
+    if extracted_verdict in _CONCRETE_VERDICTS and _extracted_should_override(
+            upstream.verdict, hit.get("version_verdicts") or [], extracted_verdict):
+        quote = str(extracted.get("quote") or "").strip()
+        source = str(extracted.get("source") or "متن توضیحات").strip()
+        upstream = VersionComparison(
+            extracted_verdict,
+            f"استخراج اعتبارسنجی‌شده از متن ({source}): «{quote[:180]}» — حکم نسخه با "
+            "توضیحات رکورد اصلاح شد")
     distro = _distro_verdict(asset, product_key, hit, upstream)
     return distro or upstream
+
+
+def _extracted_should_override(upstream_verdict: str, verdicts: list[dict],
+                               extracted_verdict: str) -> bool:
+    """آیا حکم قطعی استخراج‌شده از متن باید جای حکم پارسر را بگیرد؟
+
+    - in_range اگر پارسر out_of_range/unknown/no_range داده یا منابع تناقض دارند؛
+    - out_of_range فقط وقتی پارسر حکم قطعی نداشته (unknown/no_range) و تناقضی هم نیست.
+    """
+    concrete = {str(item.get("verdict") or "")
+                for item in verdicts if isinstance(item, dict)}
+    concrete &= _CONCRETE_VERDICTS
+    conflict = "in_range" in concrete and "out_of_range" in concrete
+    if extracted_verdict == "in_range":
+        return (upstream_verdict in {"out_of_range", "unknown", "no_range", "no_version"}
+                or conflict)
+    if extracted_verdict == "out_of_range":
+        return upstream_verdict in {"unknown", "no_range"} and not conflict
+    return False
+
+
+def compare_extracted_ranges(version: str,
+                             ranges: list[dict]) -> VersionComparison:
+    """مقایسه قطعی نسخه با بازه‌های استخراج‌شده از توضیحات (بعد از اعتبارسنجی نقل‌قول)."""
+    if not version:
+        return VersionComparison("no_version", "نسخه کاربر مشخص نیست")
+    if not ranges:
+        return VersionComparison("unknown", "بازهٔ معتبری از متن استخراج نشد")
+    for item in ranges:
+        if _contains(item, version):
+            return VersionComparison(
+                "in_range",
+                f"نسخه {version} در بازهٔ استخراج‌شده {_range_text(item)} است")
+    texts = "؛ ".join(_range_text(item) for item in ranges[:4])
+    return VersionComparison(
+        "out_of_range",
+        f"نسخه {version} خارج از بازه‌های استخراج‌شده از متن است ({texts})")
 
 
 def version_hint(version: str | None, product_key: str, affected_ranges: list[dict]) -> str:
@@ -190,6 +237,11 @@ def _codename(asset: dict) -> str:
 
 
 # ------------------------------------------------------------------- helpers
+def target_version(asset: dict) -> str:
+    """رابط عمومی: نسخه هدف برای مقایسه (upstream یا استخراج از نسخه بسته)."""
+    return _target_version(asset)
+
+
 def _target_version(asset: dict) -> str:
     """نسخه هدف: نسخه upstream، یا استخراج upstream از نسخه بسته توزیع."""
     version = str(asset.get("version") or "").strip()

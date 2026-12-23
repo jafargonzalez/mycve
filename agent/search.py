@@ -69,6 +69,7 @@ class CveHit:
     version_verdicts: list[dict] = field(default_factory=list)
     referenced_by: str = ""
     reference_evidence: str = ""
+    extracted_version: dict = field(default_factory=dict)
 
 
 def get_cve(cve_id: str, asset: dict | None = None) -> CveHit | None:

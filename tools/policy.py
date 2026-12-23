@@ -32,6 +32,9 @@ def new_state(session_id: str, round_no: int) -> dict:
         "pending_add_cves": [],
         "added_cves": [],
         "max_added_cves": 15,
+        "pending_extract_versions": [],
+        "extracted_versions": [],
+        "max_extract_versions": 15,
         "conflicts_reviewed": set(),
         "conflict_reviews": [],
         "finalized": False,
@@ -51,6 +54,12 @@ def unanalysed_hits(state: dict) -> list:
 def pending_add_cves(state: dict) -> list[dict]:
     """CVEهای ارجاع‌شده‌ای که مدل درخواست افزودن‌شان را داده و هنوز اضافه نشده‌اند."""
     queue = state.get("pending_add_cves") or []
+    return [item for item in queue if isinstance(item, dict) and item.get("cve_id")]
+
+
+def pending_extract_versions(state: dict) -> list[dict]:
+    """CVEهایی که مدل درخواست استخراج بازه نسخه از متن توضیحات‌شان را داده است."""
+    queue = state.get("pending_extract_versions") or []
     return [item for item in queue if isinstance(item, dict) and item.get("cve_id")]
 
 
@@ -74,6 +83,9 @@ def decide_next(state: dict) -> str:
         return "kb_search"
     if pending_add_cves(state) and len(state.get("added_cves") or []) < int(state.get("max_added_cves") or 15):
         return "add_cve"
+    if (pending_extract_versions(state)
+            and len(state.get("extracted_versions") or []) < int(state.get("max_extract_versions") or 15)):
+        return "extract_version"
     if unanalysed_hits(state):
         return "analyze_batch"
     if pending_conflicts(state):

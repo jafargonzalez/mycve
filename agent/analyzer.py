@@ -386,6 +386,240 @@ def queue_add_cves(state: dict, raw, source_cve: str = "") -> list[dict]:
     return queued
 
 
+def normalize_extract_versions(raw, existing_ids=None) -> list[dict]:
+    """یکسان‌سازی درخواست استخراج بازه نسخه از توضیحات (لیست رشته/دیکشنری یا نگاشت)."""
+    known = {str(item).strip().upper() for item in (existing_ids or []) if str(item).strip()}
+    out: list[dict] = []
+    seen: set[str] = set()
+
+    def add(entry) -> None:
+        if isinstance(entry, str):
+            cve_id, reason = entry, ""
+        elif isinstance(entry, dict):
+            cve_id = str(entry.get("cve_id") or entry.get("cve") or "").strip()
+            reason = str(entry.get("reason") or entry.get("why")
+                         or entry.get("evidence") or "").strip()
+        else:
+            return
+        match = _CVE_ID_RE.search(str(cve_id or ""))
+        if not match:
+            return
+        cid = match.group(0).upper()
+        if cid in known or cid in seen:
+            return
+        seen.add(cid)
+        out.append({"cve_id": cid, "reason": " ".join(reason.split())[:240]})
+
+    if isinstance(raw, list):
+        for item in raw:
+            add(item)
+    elif isinstance(raw, dict):
+        for key, value in raw.items():
+            if isinstance(value, dict):
+                add({"cve_id": key, **value})
+            else:
+                add({"cve_id": key, "reason": str(value or "")})
+    return out
+
+
+def queue_extract_versions(state: dict, raw) -> list[dict]:
+    """افزودن درخواست استخراج بازه نسخه به صف ابزار extract_version."""
+    existing_list = state.setdefault("extracted_versions", [])
+    existing = {str(item.get("cve_id") or "").upper()
+                for item in existing_list if isinstance(item, dict)}
+    existing |= {str(cve_id).upper()
+                 for cve_id, hit in (state.get("hits_by_cve") or {}).items()
+                 if getattr(hit, "extracted_version", None)}
+    pending = state.setdefault("pending_extract_versions", [])
+    pending_ids = {str(item.get("cve_id") or "").upper()
+                   for item in pending if isinstance(item, dict)}
+    queued: list[dict] = []
+    for entry in normalize_extract_versions(raw, existing_ids=existing | pending_ids):
+        pending.append(entry)
+        pending_ids.add(entry["cve_id"])
+        queued.append(entry)
+    return queued
+
+
+_VERSION_TOKEN_RE = re.compile(r"^[vV]?\d[A-Za-z0-9._+\-~:]*$")
+
+
+def normalize_extracted_ranges(raw_ranges) -> list[dict]:
+    """اعتبارسنجی و یکسان‌سازی بازه‌های استخراج‌شده از متن (حداکثر ۱۰ بازه)."""
+    out: list[dict] = []
+    seen: set[tuple] = set()
+    for item in raw_ranges or []:
+        if not isinstance(item, dict):
+            continue
+        start = str(item.get("start") or item.get("version_start") or "").strip()
+        end = str(item.get("end") or item.get("version_end") or "").strip()
+        if not start and not end:
+            continue
+        if start and not _VERSION_TOKEN_RE.match(start):
+            continue
+        if end and not _VERSION_TOKEN_RE.match(end):
+            continue
+        start_inc = item.get("start_inclusive", item.get("version_start_inclusive", True))
+        end_inc = item.get("end_inclusive", item.get("version_end_inclusive", True))
+        key = (start or None, bool(start_inc) if start else None,
+               end or None, bool(end_inc) if end else None)
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append({
+            "version_start": start or None,
+            "version_start_inclusive": bool(start_inc) if start else None,
+            "version_end": end or None,
+            "version_end_inclusive": bool(end_inc) if end else None,
+        })
+        if len(out) >= 10:
+            break
+    return out
+
+
+def _description_texts(hit: search.CveHit) -> list[tuple[str, str]]:
+    """همه متن‌های توضیحات یک رکورد به‌همراه نام منبع (برای تطبیق نقل‌قول)."""
+    texts: list[tuple[str, str]] = []
+    description = str(getattr(hit, "description", "") or "")
+    if description:
+        texts.append((str(getattr(hit, "source_name", "") or "توضیح اصلی"), description))
+    for entry in (getattr(hit, "sources", None) or []):
+        if not isinstance(entry, dict):
+            continue
+        source_desc = str(entry.get("description") or "")
+        if not source_desc:
+            continue
+        name = str(entry.get("source") or "منبع")
+        if any(name == existing_name and source_desc == existing_text
+               for existing_name, existing_text in texts):
+            continue
+        texts.append((name, source_desc))
+    return texts
+
+
+def _norm_quote(text: str) -> str:
+    return " ".join(str(text or "").replace("«", "").replace("»", "").split()).lower()
+
+
+def validate_version_quote(hit: search.CveHit, quote: str) -> tuple[str, str] | None:
+    """اعتبارسنجی نقل‌قول: باید عیناً (با نرمال‌سازی فاصله/حروف کوچک) در متن رکورد باشد."""
+    normalized = _norm_quote(quote)
+    if len(normalized) < 8:
+        return None
+    for name, text in _description_texts(hit):
+        if normalized in _norm_quote(text):
+            return name, " ".join(str(quote or "").split())
+    return None
+
+
+def parse_extracted_version(hit: search.CveHit, asset: dict, raw) -> dict:
+    """اعتبارسنجی خروجی مدل استخراج بازه نسخه از توضیحات.
+
+    خروجی: {"ok": True, verdict, detail, quote, source, ranges, confidence} یا
+    {"ok": False, reason} — نقل‌قول باید عیناً در متن رکورد باشد و بازه‌ها با
+    مقایسه قطعی نسخه (version_hint) سنجیده می‌شوند.
+    """
+    if not isinstance(raw, dict):
+        return {"ok": False, "reason": "خروجی مدل JSON معتبر نبود"}
+    quote = " ".join(str(raw.get("quote") or "").split())
+    confidence = str(raw.get("confidence") or "medium").strip().lower()
+    found_flag = raw.get("found")
+    if (found_flag is False or str(found_flag).strip().lower() in {"false", "0", "no"}
+            or not quote):
+        return {"ok": False, "reason": "مدل در متن بازه/نقل‌قول روشنی پیدا نکرد"}
+    located = validate_version_quote(hit, quote)
+    if not located:
+        return {"ok": False, "reason": "نقل‌قول ارائه‌شده در توضیحات رکورد پیدا نشد (اعتبارسنجی رد شد)"}
+    source_name, clean_quote = located
+    ranges = normalize_extracted_ranges(raw.get("ranges"))
+    if not ranges:
+        return {"ok": False, "reason": "بازه نسخه معتبری استخراج نشد"}
+    comparison = version_hint.compare_extracted_ranges(
+        version_hint.target_version(asset or {}), ranges)
+    if comparison.verdict not in {"in_range", "out_of_range"}:
+        return {"ok": False, "reason": comparison.detail}
+    if confidence == "low":
+        return {"ok": False, "reason": "اطمینان استخراج پایین بود؛ اعمال نشد",
+                "low_confidence": True}
+    return {
+        "ok": True,
+        "verdict": comparison.verdict,
+        "detail": comparison.detail,
+        "quote": clean_quote[:400],
+        "source": source_name or str(raw.get("source") or "متن توضیحات"),
+        "ranges": ranges,
+        "confidence": confidence,
+    }
+
+
+def apply_extracted_version(state: dict, hit: search.CveHit, parsed: dict) -> dict:
+    """ثبت حکم استخراج‌شده روی رکورد و به‌روزرسانی تصمیم/پیش‌نیاز نسخه.
+
+    اگر حکم جدید (اعتبارسنجی‌شده از نقل‌قول) با حکم قبلی/منابع تناقض داشته باشد،
+    تناقض ثبت و برای بررسی مجدد در ابزار investigate_conflicts باز گذاشته می‌شود.
+    """
+    cve_id = str(hit.cve_id or "").upper()
+    extracted = {
+        "verdict": parsed.get("verdict"),
+        "detail": parsed.get("detail") or "",
+        "quote": parsed.get("quote") or "",
+        "source": parsed.get("source") or "",
+        "ranges": parsed.get("ranges") or [],
+        "confidence": parsed.get("confidence") or "medium",
+    }
+    hit.extracted_version = extracted
+    extracted_list = state.setdefault("extracted_versions", [])
+    if isinstance(extracted_list, list):
+        extracted_list.append({
+            "cve_id": cve_id,
+            "verdict": extracted.get("verdict"),
+            "quote": extracted.get("quote"),
+            "source": extracted.get("source"),
+        })
+    decision = (state.get("decisions") or {}).get(cve_id)
+    if not isinstance(decision, dict):
+        return {"changed": False, "decision": None, "rescued": False,
+                "message": "تصمیم ثبت‌شده‌ای برای این CVE نبود؛ حکم استخراج‌شده ذخیره شد."}
+    prior_decision = str(decision.get("decision") or "")
+    prior_hint = str(decision.get("version_hint") or "")
+    asset = state.get("asset") or {}
+    decision = _apply_version_hint(decision, hit, asset)
+    comparison = version_hint.compare(asset, _hit_for_compare(hit))
+    decision["version_hint"] = comparison.verdict
+    decision["version_hint_detail"] = comparison.detail
+    decision["extracted_version"] = extracted
+    if prior_hint and prior_hint != comparison.verdict and prior_hint in {
+            "in_range", "out_of_range", "distro_fixed"}:
+        conflict = {
+            "cve": cve_id,
+            "field": "version_range",
+            "about": f"بازه نسخه آسیب‌پذیر {cve_id}",
+            "between": [str(decision.get("basis_source") or hit.basis_source or "منبع مبنا"),
+                        str(extracted.get("source") or "متن توضیحات")],
+            "explanation": (
+                f"حکم قبلی مقایسه نسخه {prior_hint} بود، ولی نقل‌قول معتبر از متن توضیحات "
+                f"{comparison.verdict} را نشان می‌دهد: «{extracted.get('quote', '')[:200]}»"),
+        }
+        conflicts = decision.setdefault("conflicts", [])
+        if isinstance(conflicts, list) and not any(
+                isinstance(item, dict) and _conflict_key(item) == _conflict_key(conflict)
+                for item in conflicts):
+            conflicts.append(conflict)
+        reviewed = state.get("conflicts_reviewed")
+        if isinstance(reviewed, set):
+            reviewed.discard(cve_id)
+    state["finalized"] = False
+    return {
+        "changed": (prior_decision != decision.get("decision")
+                    or prior_hint != comparison.verdict),
+        "decision": decision,
+        "comparison": comparison,
+        "rescued": (prior_decision == "ruled_out"
+                   and decision.get("decision") != "ruled_out"
+                   and comparison.verdict == "in_range"),
+    }
+
+
 def _format_hit_for_model(index: int, hit: search.CveHit, asset: dict) -> str:
     """نمایش یک رکورد CVE برای مدل: اطلاعات هر منبع، منبع مبنا و تناقض‌ها."""
     version = asset.get("version")
@@ -406,6 +640,27 @@ def _format_hit_for_model(index: int, hit: search.CveHit, asset: dict) -> str:
         for item in (getattr(hit, "version_verdicts", None) or [])
     ) or "ندارد"
     reference_line = ""
+    extracted = getattr(hit, "extracted_version", None) or {}
+    extracted_line = ""
+    if extracted.get("verdict"):
+        extracted_line = (
+            f"حکم استخراج اعتبارسنجی‌شده از متن ({extracted.get('source') or 'توضیحات'}): "
+            f"{extracted.get('verdict')} — «{str(extracted.get('quote') or '')[:200]}»\n")
+    concrete_verdicts = {str(item.get("verdict") or "")
+                         for item in (getattr(hit, "version_verdicts", None) or [])
+                         if isinstance(item, dict)}
+    conflict_verdicts = ("in_range" in concrete_verdicts
+                         and "out_of_range" in concrete_verdicts)
+    extraction_line = ""
+    if (comparison.verdict in {"out_of_range", "unknown", "no_range", "no_version"}
+            and (conflict_verdicts
+                 or comparison.verdict in {"unknown", "no_range", "no_version"})):
+        extraction_line = (
+            "⚠ حکم مقایسه نسخه قطعی/همسو نیست"
+            + (" (منابع در in_range/out_of_range تناقض دارند)" if conflict_verdicts else "")
+            + ": اگر متن توضیحات صریحاً می‌گوید کدام نسخه(ها) آسیب‌پذیرند، این CVE را در "
+            "extract_versions بنویس.\n")
+    reference_line = ""
     if getattr(hit, "referenced_by", ""):
         reference_line = (f"این CVE از ارجاع در توضیح {hit.referenced_by} اضافه شده است"
                           + (f" (شاهد: {hit.reference_evidence[:160]})"
@@ -415,6 +670,8 @@ def _format_hit_for_model(index: int, hit: search.CveHit, asset: dict) -> str:
         f"\n[{index}] {hit.cve_id} | {hit.title}\n"
         f"{reference_line}"
         f"توضیح (کامل‌ترین منبع؛ منبع مبنا برای تحلیل: {basis_name}): {hit.description}\n"
+        f"{extracted_line}"
+        f"{extraction_line}"
         f"CVEهای ارجاع‌شده در متن این رکورد (اگر واقعی و در فهرست نیست، در add_cves بنویس): "
         f"{referenced_text}\n"
         f"مقدارهای مبنا: شدت={hit.severity or 'نامشخص'} | CVSS={hit.cvss_score} | "
@@ -680,6 +937,12 @@ def _apply_version_hint(decision: dict, hit: search.CveHit, asset: dict) -> dict
             decision["decision"] = "unknown"
             decision["decision_label"] = DECISION_LABELS["unknown"]
             decision["ruled_out_reason_key"] = None
+            if comparison.verdict == "in_range":
+                decision["reason"] = (
+                    f"حکم نسخه قبلاً «خارج از بازه» بود، ولی {comparison.detail}؛ "
+                    f"نسخه {asset.get('version') or 'نامشخص'} در بازه آسیب‌پذیر است و "
+                    "به‌جای رد قطعی، تصمیم نامشخص شد."
+                )
         else:
             return decision
     if comparison.verdict == "out_of_range":
@@ -995,6 +1258,7 @@ def _hit_for_compare(hit: search.CveHit) -> dict:
         "fixed": hit.fixed,
         "basis_source": hit.basis_source,
         "version_verdicts": getattr(hit, "version_verdicts", None) or [],
+        "extracted_version": getattr(hit, "extracted_version", None) or {},
     }
 
 
@@ -1644,4 +1908,5 @@ def _hit_as_dict(hit: search.CveHit) -> dict:
         "chunk_id": hit.chunk_id,
         "referenced_by": getattr(hit, "referenced_by", ""),
         "reference_evidence": getattr(hit, "reference_evidence", ""),
+        "extracted_version": getattr(hit, "extracted_version", None) or {},
     }

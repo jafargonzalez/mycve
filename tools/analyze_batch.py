@@ -45,15 +45,23 @@ def run(state: dict, tr: common.Trace, batch: list, user_message: str):
     state["finalized"] = False
     # CVEهای ارجاع‌شده در توضیحات که مدل درخواست افزودن‌شان را داده است
     queued_refs: list[dict] = []
+    queued_extract: list[dict] = []
     if isinstance(result_raw, dict):
         queued_refs.extend(analyzer.queue_add_cves(state, result_raw.get("add_cves")))
+        queued_extract.extend(
+            analyzer.queue_extract_versions(state, result_raw.get("extract_versions")))
         raw_decisions = result_raw.get("decisions")
         if isinstance(raw_decisions, list):
             for item in raw_decisions:
-                if isinstance(item, dict) and item.get("add_cves"):
+                if not isinstance(item, dict):
+                    continue
+                if item.get("add_cves"):
                     queued_refs.extend(analyzer.queue_add_cves(
                         state, item.get("add_cves"),
                         source_cve=str(item.get("cve_id") or "")))
+                if item.get("extract_versions"):
+                    queued_extract.extend(analyzer.queue_extract_versions(
+                        state, item.get("extract_versions")))
     summary = str(result_raw.get("summary") or "").strip()
     if summary:
         state["carry_summary"] = summary
@@ -66,6 +74,9 @@ def run(state: dict, tr: common.Trace, batch: list, user_message: str):
     if queued_refs:
         result += (" | درخواست افزودن CVE ارجاع‌شده: "
                    + "، ".join(item["cve_id"] for item in queued_refs))
+    if queued_extract:
+        result += (" | درخواست استخراج بازه نسخه از متن: "
+                   + "، ".join(item["cve_id"] for item in queued_extract))
     if error:
         yield from common.end_step(
             tr, entry, status="error",

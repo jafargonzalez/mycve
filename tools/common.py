@@ -10,6 +10,7 @@ TOOL_LABELS = {
     "kb_search": "جستجوی پایگاه دانش",
     "analyze_batch": "بررسی CVE با مدل",
     "add_cve": "افزودن CVE ارجاع‌شده",
+    "extract_version": "استخراج بازه از توضیحات",
     "investigate_conflicts": "بررسی تناقض منابع",
     "finalize": "امتیازدهی و رتبه‌بندی",
     "plan": "تصمیم‌گیری",
