@@ -33,9 +33,6 @@ data/uploaded/
 qdrant_server/*
 !qdrant_server/config/
 
-# ---- scratch dev probes -----------------------------------------------------
-tools/_*.py
-
 # ---- agent output -----------------------------------------------------------
 out/
 reports/
