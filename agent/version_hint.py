@@ -44,18 +44,64 @@ class VersionComparison:
     fixed_version: str | None = None
 
 
-def _basis_verdict(verdicts: list[dict] | None) -> tuple[str, str, str] | None:
-    """انتخاب حکم مبنا از میان حکمهای منابع (به ترتیب اولویت: منبع مبنا اول).
+# منابعی که حکم نسخه‌شان فقط برای همان توزیع معتبر است (مشاوره SUSE برای Ubuntu بی‌ربط است)
+_SOURCE_OS_FAMILIES: dict[str, set[str]] = {
+    "suse_security": {"suse"},
+    "redhat_security": {"rhel"},
+    "almalinux_errata": {"alma"},
+    "amazon_linux": {"amazon"},
+    "alpine_secdb": {"alpine"},
+    "ubuntu_tracker": {"ubuntu"},
+    "debian_tracker": {"debian"},
+    "oracle_linux": {"oracle"},
+}
 
-    خروجی: (نام منبع، حکم، توضیح) یا None اگر هیچ منبعی حکم قطعی نداشته باشد.
+
+def _asset_os_family(asset: dict | None) -> str:
+    """خانوادهٔ توزیع دارایی (ubuntu/debian/rhel/alma/amazon/alpine/suse/oracle) یا رشته خالی."""
+    asset = asset or {}
+    code = str(asset.get("os_codename") or "").strip().lower()
+    text = " ".join(str(asset.get(key) or "")
+                     for key in ("os_name", "distro", "os_codename")).lower()
+    if code in _UBUNTU_CODENAMES.values() or "ubuntu" in text:
+        return "ubuntu"
+    if "debian" in text:
+        return "debian"
+    if "alma" in text:
+        return "alma"
+    if any(key in text for key in ("rhel", "red hat", "redhat", "centos", "rocky", "fedora")):
+        return "rhel"
+    if "amazon" in text:
+        return "amazon"
+    if "alpine" in text:
+        return "alpine"
+    if "suse" in text or "sles" in text:
+        return "suse"
+    if "oracle" in text:
+        return "oracle"
+    return ""
+
+
+def _basis_verdict(verdicts: list[dict] | None,
+                   asset: dict | None = None) -> tuple[str, str, str] | None:
+    """انتخاب حکم مبنا از میان حکم‌های منابع (به ترتیب اولویت: منبع مبنا اول).
+
+    حکم مشاوره‌های وابسته به توزیع (SUSE/RedHat/Ubuntu/...) فقط وقتی پذیرفته می‌شود
+    که توزیع دارایی همان خانواده باشد؛ اگر توزیع دارایی نامعلوم باشد، فیلتری
+    انجام نمی‌شود. خروجی: (نام منبع، حکم، توضیح) یا None اگر هیچ منبعی حکم قطعی نداشت.
     """
+    family = _asset_os_family(asset)
     for item in verdicts or []:
         if not isinstance(item, dict):
             continue
         verdict = str(item.get("verdict") or "")
-        if verdict in _CONCRETE_VERDICTS:
-            return (str(item.get("source") or ""), verdict,
-                    str(item.get("detail") or ""))
+        if verdict not in _CONCRETE_VERDICTS:
+            continue
+        source = str(item.get("source") or "")
+        allowed = _SOURCE_OS_FAMILIES.get(source)
+        if family and allowed and family not in allowed:
+            continue
+        return (source, verdict, str(item.get("detail") or ""))
     return None
 
 
@@ -72,7 +118,7 @@ def compare(asset: dict, hit: dict) -> VersionComparison:
         asset_key = str(hit.get("product_key") or "").strip()
     product_key = asset_key
     version = _target_version(asset)
-    chosen = _basis_verdict(hit.get("version_verdicts") or [])
+    chosen = _basis_verdict(hit.get("version_verdicts") or [], asset)
     if chosen is not None:
         source, verdict, detail = chosen
         basis = str(hit.get("basis_source") or "").strip()

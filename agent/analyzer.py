@@ -956,6 +956,7 @@ def _apply_version_hint(decision: dict, hit: search.CveHit, asset: dict) -> dict
     decision["version_hint_detail"] = comparison.detail
     decision["version_evidence"] = str((asset or {}).get("version_evidence") or "unknown")
     decision["version_evidence_weak"] = _is_weak_version_evidence(asset)
+    decision["version_asset_sig"] = _asset_version_signature(asset)
     _apply_version_precondition(decision, comparison, asset)
     if decision["decision"] == "ruled_out":
         if (comparison.verdict in {"in_range", "unknown"}
@@ -989,9 +990,10 @@ def _apply_version_hint(decision: dict, hit: search.CveHit, asset: dict) -> dict
         decision["decision"] = "unknown"
         decision["decision_label"] = DECISION_LABELS["unknown"]
         decision["ruled_out_reason_key"] = None
-        decision["reason"] = (
-            f"{comparison.detail}؛ تا خروجی بسته نصب‌شده بررسی نشود تصمیم «نامشخص» است."
-        )
+        tail = ("تا تناقض نسخه‌ی در حال اجرا با بسته‌ی نصب‌شده رفع شود تصمیم «نامشخص» است."
+                if "تناقض" in comparison.detail
+                else "تا خروجی بسته نصب‌شده بررسی نشود تصمیم «نامشخص» است.")
+        decision["reason"] = f"{comparison.detail}؛ {tail}"
         _ensure_distro_package_check(decision, asset, comparison.fixed_version)
         _note_version_contradiction(decision, asset, comparison.fixed_version)
     elif comparison.verdict == "in_range" and _is_weak_version_evidence(asset):
@@ -1280,8 +1282,10 @@ def _note_version_contradiction(decision: dict, asset: dict | None,
     if cve_id:
         entry["cve"] = cve_id
     conflicts = decision.setdefault("conflicts", [])
-    conflicts.append(entry)
     _ensure_restart_check(decision, asset, fixed_version)
+    if any(str(item.get("about") or "").strip() == entry["about"] for item in conflicts):
+        return
+    conflicts.append(entry)
 
 
 def _apply_version_precondition(decision: dict, comparison,
@@ -1295,6 +1299,9 @@ def _apply_version_precondition(decision: dict, comparison,
     preconditions = decision.setdefault("preconditions", [])
     version = str((asset or {}).get("version") or "").strip() or "نامشخص"
     verdict = comparison.verdict
+    # نامشخصی از نوع «بسته نصبی توزیع معلوم نیست»: برچسب احتمال صدق باید «نامشخص» بماند
+    decision["version_backport_unknown"] = bool(
+        verdict == "unknown" and getattr(comparison, "fixed_version", None))
     weak = _is_weak_version_evidence(asset)
     if verdict == "in_range" and weak:
         status = "unknown"
@@ -1349,12 +1356,69 @@ def _hit_for_compare(hit: search.CveHit) -> dict:
 
 
 # --------------------------------------------------------- امتیاز، رتبه و بررسی مشترک
+# توزیع‌های لینوکسی مبتنی بر glibc (برای قطعی‌کردن پیش‌نیاز مربوط به glibc)
+_GLIBC_DISTRO_MARKERS = (
+    "ubuntu", "debian", "rhel", "red hat", "redhat", "centos", "rocky",
+    "alma", "fedora", "amazon", "suse", "sles", "oracle",
+)
+
+
+def _asset_version_signature(asset: dict | None) -> tuple:
+    """امضای فیلدهای نسخه‌/توزیع دارایی برای تشخیص تغییر آن بین دورها."""
+    asset = asset or {}
+    return (
+        str(asset.get("version") or "").strip(),
+        str(asset.get("package_version") or "").strip(),
+        str(asset.get("running_package_version") or "").strip(),
+        str(asset.get("os_codename") or "").strip(),
+        str(asset.get("distro") or "").strip(),
+        str(asset.get("version_evidence") or "").strip(),
+    )
+
+
+def _apply_asset_precondition_rules(decision: dict, asset: dict | None) -> None:
+    """قطعی‌کردن پیش‌نیازهایی که از خود دارایی معلوم‌اند (مثلاً glibc روی توزیع‌های لینوکسی).
+
+    پیش‌نیاز جدیدی ساخته نمی‌شود؛ فقط وضعیت «نامشخص» پیش‌نیازهای مربوط به glibc با
+    توجه به نوع OS دارایی روشن می‌شود (glibc => satisfied، Alpine/musl => refuted).
+    """
+    asset = asset or {}
+    os_text = " ".join(str(asset.get(key) or "")
+                       for key in ("os_name", "distro", "os_codename")).lower()
+    if not os_text.strip():
+        return
+    is_musl = "alpine" in os_text
+    is_glibc = any(marker in os_text for marker in _GLIBC_DISTRO_MARKERS)
+    if not (is_musl or is_glibc):
+        return
+    label = (str(asset.get("os_name") or asset.get("distro") or "").strip()
+             or str(asset.get("os_codename") or "").strip() or "لینوکس")
+    for item in decision.get("preconditions") or []:
+        if item.get("status") != "unknown":
+            continue
+        text = str(item.get("text") or "").lower()
+        if "glibc" not in text and "gnu libc" not in text:
+            continue
+        evidence = item.setdefault("evidence", [])
+        if is_musl:
+            item["status"] = "refuted"
+            evidence.append(f"asset: توزیع {label} مبتنی بر musl است (نه glibc)")
+        else:
+            item["status"] = "satisfied"
+            evidence.append(f"asset: توزیع {label} مبتنی بر glibc است (قاعدهٔ قطعی از نوع OS)")
+
+
 def _finalize_decisions(decisions: dict[str, dict],
                         hits_by_cve: dict[str, search.CveHit],
                         asset: dict) -> list[dict]:
     """محاسبه احتمال صدق/اثر/ریسک/امتیاز/رتبه و بررسی‌های مشترک (هر دور از نو)."""
+    sig = _asset_version_signature(asset)
     for cve_id, decision in decisions.items():
         hit = hits_by_cve.get(cve_id.upper())
+        if hit is not None and decision.get("version_asset_sig") != sig:
+            # دارایی بین دورها عوض شده (مذلاً dpkg/بنر جدید) => مقایسه را برای همه بازمحاسبه کن
+            _apply_version_hint(decision, hit, asset)
+        _apply_asset_precondition_rules(decision, asset)
         _apply_precondition_rules(decision)
         _score_decision(decision, hit)
     _prune_satisfied_checks(decisions)
@@ -1447,8 +1511,13 @@ def _score_decision(decision: dict, hit: search.CveHit | None) -> None:
 
     probability = _applicability_score(decision)
     decision["applicability_score"] = probability
-    decision["applicability"] = _applicability_label(probability)
-    decision["applicability_label"] = decision["applicability"]
+    label = _applicability_label(probability)
+    if (decision.get("version_backport_unknown")
+            and decision.get("decision") not in {"ruled_out", "not_related"}):
+        # نسخه‌ی بسته‌ی نصب‌شده توزیع معلوم نیست => احتمال صدق «نامشخص» است نه «کم»
+        label = "unknown"
+    decision["applicability"] = label
+    decision["applicability_label"] = label
 
     if decision.get("decision") in {"ruled_out", "not_related"}:
         decision["score"] = 0.0
