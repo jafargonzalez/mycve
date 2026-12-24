@@ -8,6 +8,33 @@ from collections import Counter
 # الگوی شناسه CVE در متن کاربر/مشاهده
 CVE_ID_RE = re.compile(r"CVE-\d{4}-\d{4,}", re.IGNORECASE)
 
+# -------------------------------------------------------------------- گسترش کوئری
+# کلاس‌های عمومی آسیب‌پذیری برای کوئری تکمیلیِ جستجوی پایگاه دانش. وقتی جستجوی
+# اولیه (محصول + نسخه) کاندیدای «در بازه» کافی ندارد، با افزودن این اصطلاح‌ها
+# جستجوی تکمیلی انجام می‌شود تا CVEهای واقعی که فقط با توصیف/نوع آسیب‌پذیری
+# بازیابی می‌شوند جا نیفتند (بدون وابستگی به نام محصول یا سناریوی خاص).
+VULN_CLASS_TERMS = (
+    "remote code execution",
+    "authentication bypass",
+    "account takeover",
+    "privilege escalation",
+    "path traversal",
+    "deserialization",
+    "command injection",
+    "out-of-bounds write",
+    "sql injection",
+    "information disclosure",
+)
+# آستانهٔ «کم بودن» کاندیدای در بازه در جستجوی اولیه (کمتر از این مقدار => گسترش)
+EXPANSION_MIN_IN_RANGE = 3
+# سهم حداقلی حکم out_of_range بین نتایج اولیه: اگر بیشتر نتایج «خارج از بازه» باشند
+# یعنی جستجو CVEهای همین محصول را آورده ولی نتوانسته مورد در بازه را پیدا کند
+EXPANSION_MIN_OUT_OF_RANGE_SHARE = 0.5
+# حداکثر تعداد کوئری گسترش در هر دور
+EXPANSION_MAX_QUERIES = 6
+# حداکثر کاندیدای جدیدی که از گسترش در کل یک دور اضافه می‌شود
+EXPANSION_MAX_ADDED = 18
+
 
 def new_state(session_id: str, round_no: int) -> dict:
     """ساخت وضعیت اولیه اجرای ایجنت."""
@@ -23,6 +50,7 @@ def new_state(session_id: str, round_no: int) -> dict:
         "baseline": {},
         "asset": {},
         "search_done": False,
+        "expansion_done": False,
         "hits": [],
         "hits_by_cve": {},
         "decisions": {},
