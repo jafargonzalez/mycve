@@ -195,6 +195,25 @@
       gap: 10px;
     }
     .composer-tip { font-size: 11px; color: var(--dim); }
+    .limit-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--dim);
+      margin-right: auto;
+    }
+    .limit-field input {
+      width: 58px;
+      padding: 4px 6px;
+      border: 1px solid var(--border, #2a2f3a);
+      border-radius: 8px;
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      font-size: 12px;
+      text-align: center;
+    }
     .send-btn {
       display: inline-flex;
       align-items: center;
@@ -941,6 +960,9 @@
         <textarea id="message" placeholder="مشخصات هدف یا مشاهده‌ها را بنویسید…"></textarea>
         <div class="composer-row">
           <span class="composer-tip">Enter برای ارسال — Shift + Enter خط جدید</span>
+          <label class="limit-field" title="تعداد CVE که در جستجوی اولیه بررسی می‌شود">تعداد CVE اولیه:
+            <input id="search-limit" type="number" min="1" max="100" step="1" value="20">
+          </label>
           <button class="send-btn" id="send">
             <span class="spinner"></span>
             <span id="send-label">تحلیل</span>
@@ -958,7 +980,7 @@
     <section class="panel" id="panel-cves" aria-label="فهرست CVEها">
       <div class="panel-head">
         <h2>CVEها <span class="count-pill" id="cve-count">0</span></h2>
-        <span class="hint" id="ui-version" title="اگر این برچسب را می‌بینید، نسخه جدید رابط کاربری بارگذاری شده است (برای دریافت نسخه تازه Ctrl+F5 بزنید)">نسخه UI 11 — تولز استخراج بازه از توضیحات</span>
+        <span class="hint" id="ui-version" title="اگر این برچسب را می‌بینید، نسخه جدید رابط کاربری بارگذاری شده است (برای دریافت نسخه تازه Ctrl+F5 بزنید)">نسخه UI 12 — تعداد CVE اولیه قابل تنظیم (پیش‌فرض 20)</span>
       </div>
       <div class="cve-search">
         <input id="cve-search-input" type="search" placeholder="جستجوی CVE — مثلاً CVE-2021-42013" autocomplete="off" spellcheck="false" aria-label="جستجوی CVE" />
@@ -1772,10 +1794,14 @@
       }
 
       // خواندن جریان SSE از پاسخ fetch
+      const limitInput = document.getElementById("search-limit");
+      const searchLimit = limitInput ? parseInt(limitInput.value, 10) : NaN;
+      const requestBody = { message: userMessage, session_id: sessionId };
+      if (!Number.isNaN(searchLimit) && searchLimit > 0) requestBody.search_limit = searchLimit;
       const response = await fetch("/api/analyze/stream", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: userMessage, session_id: sessionId }),
+        body: JSON.stringify(requestBody),
       });
       if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`);
 

@@ -14,7 +14,8 @@ def run(state: dict, tr: common.Trace, user_message: str):
         detail="تشخیص دارایی و مقایسه بازه‌ها از روی رکوردهای پایگاه دانش",
         state_text="در حال مقایسه قطعی نسخه…",
         call="baseline.run_baseline(user_message)")
-    baseline_result = baseline_engine.run_baseline(user_message)
+    baseline_result = baseline_engine.run_baseline(
+        user_message, limit=int(state.get("search_limit") or 0) or None)
     state["baseline"] = baseline_result
     state["baseline_done"] = True
     yield {"type": "baseline", "value": baseline_result}

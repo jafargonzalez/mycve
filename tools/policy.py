@@ -14,6 +14,7 @@ def new_state(session_id: str, round_no: int) -> dict:
     return {
         "mode": "initial",
         "started_at": time.time(),
+        "search_limit": 0,
         "model_calls": 0,
         "steps": 0,
         "session_id": session_id,

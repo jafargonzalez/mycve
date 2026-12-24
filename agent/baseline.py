@@ -120,14 +120,15 @@ _REASON_KEY_BY_VERDICT = {
 
 
 def run_baseline(user_message: str,
-                 hits: list[search.CveHit] | list[dict] | None = None) -> dict:
+                 hits: list[search.CveHit] | list[dict] | None = None,
+                 limit: int | None = None) -> dict:
     """اجرای کامل بیس‌لاین: تشخیص دارایی -> جستجو -> مقایسه -> امتیاز -> رتبه‌بندی."""
     started_at = time.time()
     asset = detect_asset(user_message)
     search_query = build_search_query(asset)
 
     if hits is None:
-        hits = search.search_cves(search_query, asset=asset)
+        hits = search.search_cves(search_query, limit=limit or config.SEARCH_LIMIT, asset=asset)
 
     evaluated = evaluate_hits(asset, hits)
     return {

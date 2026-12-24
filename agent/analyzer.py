@@ -81,7 +81,8 @@ _CATEGORY_ALIASES = {
 
 
 def stream_analysis(user_message: str,
-                    session_id: str | None = None) -> Generator[dict, None, None]:
+                    session_id: str | None = None,
+                    search_limit: int | None = None) -> Generator[dict, None, None]:
     """اجرای ایجنت داده‌محور (توالی ابزارها + وضعیت جاری + پایان صریح).
 
     حلقه واقعی در `agent.agent_loop` است: در هر گام بر اساس وضعیت فعلی
@@ -94,10 +95,12 @@ def stream_analysis(user_message: str,
     if existing is not None:
         yield from agent_loop.stream_followup(existing, user_message)
         return
-    yield from agent_loop.stream_initial(user_message, session_id or uuid.uuid4().hex)
+    yield from agent_loop.stream_initial(user_message, session_id or uuid.uuid4().hex,
+                                            search_limit=search_limit)
 
 
-def analyze_user_message(user_message: str, session_id: str | None = None) -> dict:
+def analyze_user_message(user_message: str, session_id: str | None = None,
+                         search_limit: int | None = None) -> dict:
     """نسخه بدون استریم: همه رویدادها را اجرا و خروجی نهایی را برمی‌گرداند."""
     asset: dict = {}
     hits: list[dict] = []
@@ -105,7 +108,7 @@ def analyze_user_message(user_message: str, session_id: str | None = None) -> di
     baseline_result: dict = {}
     resolved_session = session_id or ""
     resume_info: dict = {}
-    for event in stream_analysis(user_message, session_id):
+    for event in stream_analysis(user_message, session_id, search_limit=search_limit):
         if event["type"] == "session":
             resolved_session = event["value"]
         elif event["type"] == "resume":

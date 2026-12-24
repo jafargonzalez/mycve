@@ -105,11 +105,14 @@ def _fallback_finish(state: dict, tr: Trace, *, user_message: str,
 
 # --------------------------------------------------------------- دور اول (کامل)
 def stream_initial(user_message: str,
-                   session_id: str) -> Generator[dict, None, None]:
+                   session_id: str,
+                   search_limit: int | None = None) -> Generator[dict, None, None]:
     """اجرای ایجنت برای پیام اول: تشخیص -> جستجو -> بررسی -> تناقض -> گزارش."""
     tr = Trace()
     yield {"type": "session", "value": session_id}
     state = policy.new_state(session_id, round_no=1)
+    if search_limit:
+        state["search_limit"] = int(search_limit)
     yield from _agent_loop(state, tr, user_message=user_message, round_no=1,
                            synth_kind="initial")
     if not state.get("synthesized"):

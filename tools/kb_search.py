@@ -10,16 +10,19 @@ def run(state: dict, tr: common.Trace, query: str, *, reason: str,
         initial: bool = False):
     """ابزار جستجوی هیبریدی: کوئری می‌زند و کاندیدها را (بدون تکرار) اضافه می‌کند."""
     progress = {"done": len(state["decisions"]), "total": len(state["hits"])}
+    limit = int(state.get("search_limit") or config.SEARCH_LIMIT)
+    limit = max(1, min(limit, 100))
     entry = yield from common.begin_step(
         tr, "kb_search", f"کوئری زدن در پایگاه دانش: {query}",
         detail=f"جستجوی هیبریدی (dense + sparse) | دلیل: {reason}",
         meta={"query": query, "reason": reason},
         state_text=f"در حال کوئری زدن: {query} …", progress=progress,
-        call=f'search.search_cves(query="{query}", limit={config.SEARCH_LIMIT})')
+        call=f'search.search_cves(query="{query}", limit={limit})')
     yield {"type": "status", "value": f"جستجوی هیبریدی در پایگاه دانش: {query}"}
     error = ""
     try:
-        found = analyzer._unique_hits(search.search_cves(query, asset=state["asset"]))
+        found = analyzer._unique_hits(search.search_cves(
+            query, limit=limit, asset=state["asset"]))
     except Exception as exc:  # noqa: BLE001 - خطای جستجو مانع ادامه نیست
         found = []
         error = str(exc)

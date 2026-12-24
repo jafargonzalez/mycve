@@ -17,10 +17,11 @@ app = FastAPI(title="CVE Agent")
 
 
 class ChatRequest(BaseModel):
-    """بدنه درخواست تحلیل: متن پیام کاربر + شناسه نشست (اختیاری)."""
+    """بدنه درخواست تحلیل: متن پیام کاربر + شناسه نشست + تعداد CVE اولیه (اختیاری)."""
 
     message: str
     session_id: str | None = None
+    search_limit: int | None = None
 
 
 @app.get("/")
@@ -39,7 +40,8 @@ def index() -> FileResponse:
 @app.post("/api/analyze")
 def analyze(request: ChatRequest) -> dict:
     """اجرای خط لوله تحلیل روی پیام کاربر (بدون استریم)."""
-    return analyzer.analyze_user_message(request.message, request.session_id)
+    return analyzer.analyze_user_message(
+        request.message, request.session_id, search_limit=request.search_limit)
 
 
 @app.post("/api/analyze/stream")
@@ -47,7 +49,9 @@ def analyze_stream(request: ChatRequest) -> StreamingResponse:
     """اجرای تحلیل با استریم رویدادها به صورت SSE."""
     def event_stream():
         try:
-            for event in analyzer.stream_analysis(request.message, request.session_id):
+            for event in analyzer.stream_analysis(
+                    request.message, request.session_id,
+                    search_limit=request.search_limit):
                 yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
         except Exception as exc:  # noqa: BLE001 - خطا را به UI منتقل می‌کنیم
             error_event = {"type": "error", "value": str(exc)}
