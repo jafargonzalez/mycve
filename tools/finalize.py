@@ -16,7 +16,8 @@ def run(state: dict, tr: common.Trace):
         state_text="در حال محاسبه احتمال صدق/ریسک/امتیاز و رتبه‌بندی…",
         call=f"analyzer.finalize_decisions(n={len(state['decisions'])})")
     ranked = analyzer._finalize_decisions(
-        state["decisions"], state["hits_by_cve"], state["asset"])
+        state["decisions"], state["hits_by_cve"], state["asset"],
+        observation=str(state.get("observation") or ""))
     state["finalized"] = True
     old_ranks = state.get("old_ranks") or {}
     for change in state.get("changes") or []:

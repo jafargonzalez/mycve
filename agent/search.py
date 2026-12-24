@@ -70,6 +70,9 @@ class CveHit:
     referenced_by: str = ""
     reference_evidence: str = ""
     extracted_version: dict = field(default_factory=dict)
+    # نسخه‌ی فشرده‌ی رکوردهای منبع (برای بازمحاسبه‌ی حکم نسخه وقتی نسخه‌ی دارایی
+    # در دورهای بعد عوض می‌شود)
+    verdict_payloads: list[dict] = field(default_factory=list)
 
 
 def get_cve(cve_id: str, asset: dict | None = None) -> CveHit | None:
@@ -162,6 +165,32 @@ def _all_payloads_by_cve(client: QdrantClient,
         if offset is None:
             break
     return found
+
+
+def _verdict_payload(payload: dict) -> dict:
+    """نسخه‌ی فشرده‌ی یک رکورد منبع: فقط چیزهایی که برای حکم نسخه لازم است."""
+    return {
+        "source_name": str(payload.get("source_name") or "").strip(),
+        "source_type": str(payload.get("source_type") or "").strip(),
+        "affected_ranges": payload.get("affected_ranges") or [],
+        "unaffected_ranges": payload.get("unaffected_ranges") or [],
+        "fixed": payload.get("fixed") or [],
+    }
+
+
+def refresh_hit_versions(hit: CveHit, asset: dict | None) -> CveHit:
+    """حکم نسخه‌ی منابع یک CVE را برای نسخه‌ی فعلی دارایی دوباره حساب کن.
+
+    حکم منابع در زمان جستجو برای نسخه‌ی همان دور حساب شده است؛ وقتی کاربر
+    نسخه‌ی جدیدی اعلام کند، حکم‌های قدیمی بیمعنا می‌شوند و باید با نسخه‌ی
+    فعلی دارایی از نو حساب شوند (وگرنه مقایسه‌ی قطعی جواب قدیمی می‌دهد).
+    """
+    if hit is None or not asset or not getattr(hit, "verdict_payloads", None):
+        return hit
+    hit.version_verdicts = _source_version_verdicts(
+        hit.verdict_payloads, hit.product_key, asset,
+        basis_name=hit.basis_source)
+    return hit
 
 
 def _payload_authority(payload: dict) -> int:
@@ -266,6 +295,7 @@ def _merge_payloads(cve_id: str, payloads: list[dict],
         source_conflicts=_detect_conflicts(cve_id, ordered, product_key, asset,
                                            version_verdicts=version_verdicts),
         version_verdicts=version_verdicts,
+        verdict_payloads=[_verdict_payload(payload) for payload in ordered],
     )
 
 

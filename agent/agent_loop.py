@@ -21,7 +21,7 @@ from __future__ import annotations
 import time
 from typing import Generator
 
-from . import analyzer, config, session
+from . import analyzer, config, search, session
 from tools import (add_cve, analyze_batch, baseline, extract_asset, extract_version,
                    finalize, finish, investigate_conflicts, kb_search, observe, plan,
                    policy, synthesize)
@@ -122,20 +122,44 @@ def stream_initial(user_message: str,
 # ----------------------------------------------------- دورهای بعد (مشاهده جدید)
 def stream_followup(existing: session.AnalysisSession,
                     observation: str) -> Generator[dict, None, None]:
-    """دور بعد: دامنه بازبینی از روی مشاهده جدید انتخاب و همان CVEها بازبینی می‌شوند."""
+    """دور بعد: دامنه بازبینی از روی مشاهده جدید انتخاب و CVEها بازبینی می‌شوند.
+
+    اگر مشاهده‌ی جدید ورودی‌های تصمیم را عوض کند (نسخه/شاهد دارایی تغییر کند یا با
+    مشاهده‌های قبلی تناقض داشته باشد) همه‌ی CVEها — حتی تأییدشده/ردشده — بازبینی
+    می‌شوند، چون پیش‌نیازهایشان می‌تواند عوض شده باشد؛ در غیر این صورت دامنه مثل قبل
+    CVEهای نامشخص/ذکرشده است.
+    """
     tr = Trace()
     round_no = existing.round_no + 1
 
     yield {"type": "session", "value": existing.session_id}
-    # اگر مشاهده جدید نسخه را از منبع معتبر تأیید کند، شاهد نسخه «قوی» میشود
+    # اگر مشاهده جدید نسخه را از منبع معتبر تأیید کند، شاهد نسخه «قوی» می‌شود
+    version_before = str((existing.asset or {}).get("version") or "").strip()
+    sig_before = analyzer._asset_version_signature(existing.asset)
     observe.upgrade_asset_evidence(existing.asset, observation)
+    version_after = str((existing.asset or {}).get("version") or "").strip()
+    sig_after = analyzer._asset_version_signature(existing.asset)
+    version_newly_known = not version_before and bool(version_after)
+    asset_changed = sig_before != sig_after
+    contradicted = observe.observation_conflicts_with_history(
+        existing.history, observation)
+    review_all = asset_changed or contradicted
+    if asset_changed:
+        # حکم نسخه‌ی منابع هر CVE برای نسخه‌ی قدیمی حساب شده بود؛ با نسخه‌ی جدید
+        # از نو حساب می‌شود تا مقایسه‌ی قطعی جواب به‌روز بدهد.
+        for hit in existing.hits:
+            search.refresh_hit_versions(hit, existing.asset)
+    review_reason = (
+        "نسخه/شاهد نسخه‌ی دارایی تغییر کرد" if asset_changed else
+        ("مشاهده‌ی جدید با مشاهده‌های قبلی تناقض دارد" if contradicted else ""))
     yield {"type": "asset", "value": existing.asset}
 
     decisions = existing.decisions
     hits_by_cve = {hit.cve_id.upper(): hit for hit in existing.hits}
     old_ranks = {cve_id: decision.get("rank")
                  for cve_id, decision in decisions.items()}
-    scope, mentioned, unknown_ids = observe.select_scope(decisions, observation)
+    scope, mentioned, unknown_ids = observe.select_scope(
+        decisions, observation, review_all=review_all)
 
     yield {"type": "resume", "value": {
         "round": round_no,
@@ -143,6 +167,7 @@ def stream_followup(existing: session.AnalysisSession,
         "unknown": len(unknown_ids),
         "unchanged": len(decisions) - len(unknown_ids),
         "scope": len(scope),
+        "review_all": review_all,
     }}
 
     state = policy.new_state(existing.session_id, round_no=round_no)
@@ -152,6 +177,9 @@ def stream_followup(existing: session.AnalysisSession,
         "baseline_done": True,
         "baseline": existing.baseline or {},
         "asset": existing.asset,
+        "observation": observation,
+        "review_all": review_all,
+        "review_reason": review_reason,
         "search_done": True,
         "hits": existing.hits,
         "hits_by_cve": hits_by_cve,
@@ -164,11 +192,19 @@ def stream_followup(existing: session.AnalysisSession,
             if str(decision.get("conflict_review") or "").strip()
         },
     })
+    if version_newly_known:
+        # تا نسخه معلوم نبود، جستجو نمی‌توانست نسخه‌محور باشد؛ حالا با کوئری نسخه‌دار
+        # و کوئری‌های نوع آسیب‌پذیری دوباره جستجو می‌شود (کاندیداهای قبلی حفظ می‌شوند).
+        state["search_done"] = False
+        state["expansion_done"] = False
+        state["force_expansion"] = True
+        observe.refresh_search_query(existing.asset)
 
     # ابزار observe: انتخاب دامنه بازبینی و بازبینی CVEهای نامشخص با مدل
     yield from observe.run(
         state, tr, existing=existing, observation=observation,
-        decisions=decisions, hits_by_cve=hits_by_cve, round_no=round_no)
+        decisions=decisions, hits_by_cve=hits_by_cve, round_no=round_no,
+        review_all=review_all, review_reason=review_reason)
 
     # ادامه با حلقه داده‌محور: تناقض‌ها -> امتیازدهی -> تصمیم -> جمع‌بندی
     yield from _agent_loop(state, tr, user_message=observation,

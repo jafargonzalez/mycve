@@ -19,8 +19,11 @@ def run(state: dict, tr: common.Trace, *, user_message: str,
               f"decisions={len(state.get('decisions') or {})})"))
     yield {"type": "status", "value": "جمع‌بندی نهایی..."}
     if synth_kind == "followup" and existing is not None:
+        scope_note = ("در این دور همه‌ی CVEها بازبینی شدند"
+                      if state.get("review_all") else "")
         prompt = analyzer._build_followup_synthesis_prompt(
-            existing, observation, state.get("changes") or [])
+            existing, observation, state.get("changes") or [],
+            scope_note=scope_note)
     else:
         prompt = analyzer._build_synthesis_prompt(
             user_message, state["asset"], state["decisions"],

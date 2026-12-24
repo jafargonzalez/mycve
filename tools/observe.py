@@ -18,15 +18,59 @@ _BANNER_VERSION_RE = re.compile(
     r"[A-Za-z]+_?(\d[\w.]+p\d[a-z]?)\s+[A-Za-z]+-(\d[\w.+~]*(?:ubuntu|deb\d|el\d)[\w.+~]*)",
     re.I)
 
+# نشانه‌ی متنی نسخه‌ی محصول در متن آزاد: 16.7.2 | 7.2.5 | v7.2.5 | 13.1-49.15 | 2.4.49 | 2023.11.3
+# (نسخه‌ی چهارجزئی/آی‌پی و رشته‌های چسبیده به نام بسته مثل 1:8.9p1-3ubuntu0.10 عمداً گرفته نمی‌شوند)
+_VERSION_TOKEN_RE = re.compile(
+    r"(?<![\w.:-])[vV]?(\d+(?:\.\d+){1,2}(?:-\d+(?:\.\d+)*)?)(?![\w.:-])")
+# واژه‌هایی که مجاورت‌شان نشان می‌دهد آن عدد «نسخه‌ی محصول» است، نه هر عدد دیگر متن
+_VERSION_CONTEXT = (
+    "نسخه", "ورژن", "version", "build", "ارتقا", "ارتقاء", "آپدیت", "آپگرید",
+    "به‌روز", "به روز", "به‌روزرسانی", "upgrade", "update", "بسته", "package",
+)
+# پنجره‌ی جستجوی واژه‌های نشانه‌ی نسخه، حوالی خودِ عدد
+_VERSION_CONTEXT_WINDOW = 40
 
-def _apply_observation_versions(asset: dict, observation: str) -> None:
+# قطبیت جمله برای تشخیص «تناقض مشاهده‌ی جدید با مشاهده‌های قبلی»
+_NEGATION_MARKERS = (
+    "نیست", "نیستند", "ندارد", "ندارند", "نمی‌دهد", "نمیدهد", "نمی‌دهند",
+    "غیرفعال", "غیر فعال", "بدون ", "بسته است", "بسته شد", "حذف", "پاک شد",
+    "غیرفعال شد", "از کار افتاد", "رد شد", "disabled", "not installed",
+    "not enabled", "absent", "turned off", "no longer",
+)
+_AFFIRM_MARKERS = (
+    "هست", "هستند", "دارد", "دارند", "فعال است", "فعال شد", "فعال‌اند",
+    "اجباری است", "باز است", "نصب است", "در دسترس است", "enabled", "installed",
+    "active", "present", "available", "turned on",
+)
+# واژه‌های دستوری/عمومی که «موضوع» مشترک حساب نمی‌شوند
+_TOPIC_STOPWORDS = {
+    "the", "and", "for", "with", "that", "this", "from", "was", "are", "has",
+    "نشان", "دهد", "شده", "است", "هست", "دارد", "همه", "برای", "روی", "این",
+    "آن", "یک", "میشود", "را", "با", "در", "از", "به", "که", "و",
+    "توی", "داخل", "طبق", "فقط", "قبل", "بعد", "باره", "درباره", "میگوید",
+}
+
+
+def _observation_version(text: str) -> str:
+    """استخراج نسخه‌ی محصول از متن آزاد مشاهده (قاعده‌ی کلی، مستقل از قالب پیام)."""
+    text = str(text or "")
+    for match in _VERSION_TOKEN_RE.finditer(text):
+        start, end = match.span()
+        window = text[max(0, start - _VERSION_CONTEXT_WINDOW):
+                      min(len(text), end + _VERSION_CONTEXT_WINDOW)].lower()
+        if any(marker in window for marker in _VERSION_CONTEXT):
+            return match.group(1)
+    return ""
+
+
+def _apply_observation_versions(asset: dict, observation: str) -> str:
     """نسخه‌ی باینری در حال اجرا (بنر) و بسته‌ی نصب‌شده (dpkg) را از مشاهده به‌روز کن.
 
     بنر نسخه‌ی پروسه‌ی در حال اجرا را می‌گوید و dpkg نسخه‌ی روی دیسک؛ این دو
     می‌توانند با هم نخوانند (بسته وصله شده ولی سرویس ری‌استارت نشده).
     """
     if not asset:
-        return
+        return ""
     text = str(observation or "")
     banner = _BANNER_VERSION_RE.search(text)
     if banner:
@@ -35,23 +79,89 @@ def _apply_observation_versions(asset: dict, observation: str) -> None:
     pkg = _PKG_INSTALLED_RE.search(text)
     if pkg:
         asset["package_version"] = pkg.group(1)
+    if banner or pkg:
+        return ""
+    version = _observation_version(text)
+    if version and version != str(asset.get("version") or "").strip():
+        asset["version"] = version
+        return version
+    return ""
 
 
 def upgrade_asset_evidence(asset: dict, observation: str) -> dict:
     """اگر مشاهده جدید نسخه را از منبع معتبر (System Information/بسته) یا بنر سرویس تأیید کند،
     کیفیت شاهد نسخه را «قوی» می‌کند و نسخه‌های در حال اجرا/نصب‌شده را به‌روز می‌کند.
+
+    هر نسخه‌ای که خودِ کاربر از سیستمش اعلام کند (ارتقا، داشبورد، خروجی دستور) شاهد
+    قوی است، مگر اینکه صریحاً از جایی قابل ویرایش مثل پاورقی/بنر صفحه‌ی ورود آمده باشد.
     """
-    _apply_observation_versions(asset, observation)
+    version_before = str((asset or {}).get("version") or "").strip()
+    changed = _apply_observation_versions(asset, observation)
     evidence, hint = query_builder.detect_version_evidence(observation)
-    if evidence == "strong" and asset:
+    if not asset:
+        return asset
+    if evidence == "strong":
         asset["version_evidence"] = "strong"
         asset["version_evidence_hint"] = hint
+        asset["version_confirmed_by"] = str(observation or "")[:200]
+    elif changed and evidence != "weak" and version_before != changed:
+        asset["version_evidence"] = "strong"
+        asset["version_evidence_hint"] = hint or "observation"
         asset["version_confirmed_by"] = str(observation or "")[:200]
     return asset
 
 
-def select_scope(decisions: dict, observation: str) -> tuple[list[str], list[str], list[str]]:
+def _topics(text: str) -> set[str]:
+    """واژه‌های «موضوعی» متن (لاتین ≥۳ نویسه و فارسی ≥۳ نویسه) بدون واژه‌های دستوری."""
+    words = re.findall(r"[A-Za-z][A-Za-z0-9_.-]{2,}|[\u0600-\u06FF]{3,}", str(text or ""))
+    return {word.lower() for word in words if word.lower() not in _TOPIC_STOPWORDS}
+
+
+def _polarity(text: str) -> set[str]:
+    """قطبیت مثبت/منفی متن («فعال است» = pos، «غیرفعال است» = neg).
+
+    ابتدا نشانه‌های منفی پوشانده می‌شوند تا «غیرفعال» با «فعال» اشتباه نشود.
+    """
+    low = str(text or "").lower()
+    out: set[str] = set()
+    masked = low
+    for marker in _NEGATION_MARKERS:
+        if marker in masked:
+            out.add("neg")
+            masked = masked.replace(marker, " ")
+    if any(marker in masked for marker in _AFFIRM_MARKERS):
+        out.add("pos")
+    return out
+
+
+def observation_conflicts_with_history(history: list[str], observation: str) -> bool:
+    """آیا مشاهده‌ی جدید با یکی از پیام‌های قبلی تناقض دارد؟ (قاعده‌ی کلی)
+
+    شرط: هر دو درباره‌ی یک موضوع مشترک حرف بزنند ولی قطبیت‌شان مخالف باشد
+    (یکی می‌گوید هست/فعال/باز است و دیگری می‌گوید نیست/غیرفعال/بسته است).
+    """
+    new_topics = _topics(observation)
+    new_polarity = _polarity(observation)
+    if not new_topics or not new_polarity:
+        return False
+    for old in history or []:
+        old_polarity = _polarity(old)
+        if not old_polarity:
+            continue
+        if new_polarity & old_polarity:
+            continue
+        if new_topics & _topics(old):
+            return True
+    return False
+
+
+def select_scope(decisions: dict, observation: str, *,
+                 review_all: bool = False) -> tuple[list[str], list[str], list[str]]:
     """دامنه بازبینی: CVEهای ذکرشده در مشاهده، و در نبود آن همه CVEهای نامشخص.
+
+    اگر در این دور «ورودی‌های تصمیم» عوض شده باشند (نسخه/شاهد دارایی تغییر کرد یا
+    مشاهده با مشاهده‌های قبلی تناقض داشت) همه‌ی CVEها — از جمله موارد قبلاً
+    تأییدشده/ردشده — بازبینی می‌شوند، چون پیش‌نیازهایشان می‌تواند عوض شده باشد.
 
     خروجی: (scope, mentioned, unknown_ids)
     """
@@ -61,13 +171,41 @@ def select_scope(decisions: dict, observation: str) -> tuple[list[str], list[str
     mentioned = sorted({
         match.upper() for match in CVE_ID_RE.findall(observation or "")
         if match.upper() in decisions})
+    if review_all:
+        return sorted(decisions), mentioned, unknown_ids
     return (mentioned or unknown_ids), mentioned, unknown_ids
 
 
+def refresh_search_query(asset: dict) -> None:
+    """کوئری جستجوی دارایی را با نسخه‌ی تازه‌کشف‌شده بازسازی کن.
+
+    تا وقتی نسخه معلوم نبود، کوئری دور اول فقط نام محصول را داشت؛ با روشن شدن
+    نسخه، کوئری نسخه‌دار (نام استاندارد محصول + نسخه) مبنای جستجوی تکمیلی می‌شود.
+    """
+    if not asset:
+        return
+    version = str(asset.get("version") or "").strip()
+    if not version:
+        return
+    name = str(asset.get("product") or "").strip()
+    key = str(asset.get("product_key") or "").strip().lower()
+    if key:
+        try:
+            from src.products import BY_KEY
+            name = str(getattr(BY_KEY.get(key), "name", "") or "").strip() or name
+        except Exception:  # noqa: BLE001 - نبود کاتالوگ مانع کار نیست
+            pass
+    if not name:
+        return
+    asset["search_query"] = f"{name} {version} vulnerabilities CVE"
+
+
 def run(state: dict, tr: common.Trace, *, existing: session.AnalysisSession,
-        observation: str, decisions: dict, hits_by_cve: dict, round_no: int):
+        observation: str, decisions: dict, hits_by_cve: dict, round_no: int,
+        review_all: bool = False, review_reason: str = ""):
     """ابزار تحلیل مشاهده جدید: انتخاب دامنه از روی داده و بازبینی CVEها با مدل."""
-    scope, mentioned, unknown_ids = select_scope(decisions, observation)
+    scope, mentioned, unknown_ids = select_scope(decisions, observation,
+                                                 review_all=review_all)
 
     # ابزار تحلیل مشاهده: انتخاب دامنه بازبینی از روی داده
     entry = yield from common.begin_step(
@@ -76,7 +214,12 @@ def run(state: dict, tr: common.Trace, *, existing: session.AnalysisSession,
         state_text=f"در حال تحلیل مشاهده جدید (دور {round_no})…",
         call=(f"observe.select(round={round_no}, "
               f"mentioned={len(mentioned)}, unknown={len(unknown_ids)})"))
-    if mentioned:
+    if review_all:
+        reason = (f"ورودی‌های تصمیم در این دور عوض شد"
+                  f"{(' — ' + review_reason) if review_reason else ''}؛ "
+                  f"همه‌ی {len(scope)} CVE (از جمله تأییدشده/ردشده) برای بازبینی "
+                  "پیش‌نیازهایشان انتخاب شدند.")
+    elif mentioned:
         reason = (f"مشاهده به {len(mentioned)} CVE مشخص اشاره دارد؛ همان‌ها "
                   f"(از {len(decisions)} مورد) بازبینی می‌شوند.")
     elif unknown_ids:
@@ -85,7 +228,8 @@ def run(state: dict, tr: common.Trace, *, existing: session.AnalysisSession,
     else:
         reason = "همه CVEها قبلاً تعیین وضعیت شده‌اند؛ موردی برای بازبینی نیست."
     yield from common.end_step(tr, entry, result=reason,
-                               meta={"scope": scope, "mentioned": mentioned},
+                               meta={"scope": scope, "mentioned": mentioned,
+                                     "review_all": review_all},
                                emit_state=False)
 
     if scope:
@@ -109,7 +253,8 @@ def run(state: dict, tr: common.Trace, *, existing: session.AnalysisSession,
                 call=(f"llm.followup_check(cves=[{', '.join(batch_ids)}], "
                       f"round={round_no})"))
             prompt = analyzer._build_followup_prompt(
-                existing, observation, batch_ids, hits_by_cve)
+                existing, observation, batch_ids, hits_by_cve,
+                review_all=review_all)
             state["model_calls"] += 1
             error = ""
             result_raw: dict = {}

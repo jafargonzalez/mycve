@@ -1,4 +1,4 @@
-"""خط لوله اصلی: تحلیل اولیه -> جستجوی ۵۰ CVE -> بررسی دسته‌ای با LLM -> جمع‌بندی."""
+"""خط لوله اصلی: تحلیل اولیه -> جستجوی 30 CVE -> بررسی دسته‌ای با LLM -> جمع‌بندی."""
 from __future__ import annotations
 
 import json
@@ -706,8 +706,13 @@ def _format_hit_for_model(index: int, hit: search.CveHit, asset: dict) -> str:
 
 def _build_followup_prompt(existing: session.AnalysisSession, observation: str,
                            cve_ids: list[str],
-                           hits_by_cve: dict[str, search.CveHit]) -> str:
-    """ساخت ورودی مدل برای بازبینی CVEهای نامشخص با مشاهده جدید."""
+                           hits_by_cve: dict[str, search.CveHit],
+                           review_all: bool = False) -> str:
+    """ساخت ورودی مدل برای بازبینی CVEها با مشاهده جدید.
+
+    اگر `review_all` درست باشد (ورودی‌های تصمیم عوض شده‌اند)، وضعیت فعلی هر CVE
+    می‌تواند confirmed/ruled_out هم باشد و دوباره ارزیابی می‌شود.
+    """
     asset = existing.asset
     first_message = existing.history[0] if existing.history else ""
     lines = [
@@ -723,8 +728,15 @@ def _build_followup_prompt(existing: session.AnalysisSession, observation: str,
         "مشاهده/نتیجه بررسی جدید کاربر (دور فعلی):",
         observation,
         "",
-        "وضعیت فعلی CVEهای نامشخص که فقط این‌ها باید بازبینی شوند:",
     ]
+    if review_all:
+        lines.append(
+            "ورودی‌های تصمیم در این دور عوض شده‌اند (نسخه/شاهد دارایی تغییر کرد یا "
+            "مشاهده با اطلاعات قبلی تناقض دارد)؛ بنابراین وضعیت فعلی همه‌ی CVEهای زیر — "
+            "از جمله تأییدشده و ردشده — با اطلاعات به‌روز دوباره ارزیابی می‌شود و ممکن "
+            "است تغییر کند:")
+    else:
+        lines.append("وضعیت فعلی CVEهایی که در این دور باید بازبینی شوند:")
     for index, cve_id in enumerate(cve_ids, start=1):
         decision = existing.decisions.get(cve_id) or {}
         preconditions = "; ".join(
@@ -733,7 +745,8 @@ def _build_followup_prompt(existing: session.AnalysisSession, observation: str,
         ) or "ندارد"
         lines.append(
             f"\n--- {cve_id} ---\n"
-            f"تصمیم فعلی: unknown | دلیل قبلی: {decision.get('reason') or 'ندارد'} | "
+            f"تصمیم فعلی: {decision.get('decision') or 'unknown'} | "
+            f"دلیل قبلی: {decision.get('reason') or 'ندارد'} | "
             f"پیش‌نیازهای قبلی: {preconditions}"
         )
         hit = hits_by_cve.get(cve_id)
@@ -743,7 +756,8 @@ def _build_followup_prompt(existing: session.AnalysisSession, observation: str,
 
 
 def _build_followup_synthesis_prompt(existing: session.AnalysisSession, observation: str,
-                                     changes: list[dict]) -> str:
+                                     changes: list[dict],
+                                     scope_note: str = "") -> str:
     """ساخت ورودی مدل برای جمع‌بندی دور بعد از بازبینی نامشخص‌ها."""
     asset = existing.asset
     first_message = existing.history[0] if existing.history else ""
@@ -771,8 +785,9 @@ def _build_followup_synthesis_prompt(existing: session.AnalysisSession, observat
         "تصمیمات نهایی همه CVEها:",
         _format_full_decisions(existing.decisions),
         "",
-        "توجه: فقط CVEهای نامشخص قبلی بازبینی شدند؛ سایر موارد "
-        "(تأییدشده / ردشده / نامرتبط) بدون تغییر ماندند.",
+        "توجه: در این دور دامنه‌ی بازبینی از روی مشاهده‌ی جدید انتخاب شد؛ "
+        "سایر موارد بدون تغییر ماندند."
+        + (f" ({scope_note})" if scope_note else ""),
     ]
     return "\n".join(lines)
 
@@ -1410,15 +1425,26 @@ def _apply_asset_precondition_rules(decision: dict, asset: dict | None) -> None:
 
 def _finalize_decisions(decisions: dict[str, dict],
                         hits_by_cve: dict[str, search.CveHit],
-                        asset: dict) -> list[dict]:
-    """محاسبه احتمال صدق/اثر/ریسک/امتیاز/رتبه و بررسی‌های مشترک (هر دور از نو)."""
+                        asset: dict,
+                        observation: str = "") -> list[dict]:
+    """محاسبه احتمال صدق/اثر/ریسک/امتیاز/رتبه و بررسی‌های مشترک (هر دور از نو).
+
+    در هر دور برای همه‌ی تصمیم‌ها (نه فقط نامشخص‌ها) ورودی‌های قطعی از نو اعمال
+    می‌شوند: مقایسه‌ی نسخه اگر امضای نسخه‌ی دارایی عوض شده باشد، قواعد قطعی دارایی
+    و قواعد قطعی مشاهده‌ی جدید (مستقل از این‌که مدل آن CVE را دیده باشد).
+    """
     sig = _asset_version_signature(asset)
     for cve_id, decision in decisions.items():
         hit = hits_by_cve.get(cve_id.upper())
         if hit is not None and decision.get("version_asset_sig") != sig:
-            # دارایی بین دورها عوض شده (مذلاً dpkg/بنر جدید) => مقایسه را برای همه بازمحاسبه کن
+            # دارایی بین دورها عوض شده (مثلاً dpkg/بنر/اعلام نسخه‌ی جدید) =>
+            # حکم نسخه‌ی منابع و مقایسه را برای همه بازمحاسبه کن (حتی اگر CVE قبلاً
+            # تأیید/رد شده بود)
+            search.refresh_hit_versions(hit, asset)
             _apply_version_hint(decision, hit, asset)
         _apply_asset_precondition_rules(decision, asset)
+        if observation:
+            apply_observation_rules([decision], observation)
         _apply_precondition_rules(decision)
         _score_decision(decision, hit)
     _prune_satisfied_checks(decisions)

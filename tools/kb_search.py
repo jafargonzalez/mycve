@@ -120,7 +120,9 @@ def _expand_queries(state: dict, tr: common.Trace, *, limit: int):
     """
     asset = state.get("asset") or {}
     hits = list(state.get("hits") or [])
-    if not _needs_expansion(asset, hits):
+    # با force_expansion (مثلاً وقتی نسخه برای اولین بار معلوم شد) کوئری‌های واژگانی
+    # هم اجرا می‌شوند تا CVEهای همان بازه که با کوئری عمومی نیامده‌اند پوشش داده شوند.
+    if not state.get("force_expansion") and not _needs_expansion(asset, hits):
         return
     base = _expansion_base(asset)
     hyde = yield from _generate_hyde(state, tr, asset)
@@ -229,10 +231,18 @@ def run(state: dict, tr: common.Trace, query: str, *, reason: str,
     existing_ids = {hit.cve_id.upper() for hit in state["hits"]}
     added = [hit for hit in found if hit.cve_id.upper() not in existing_ids]
     if initial:
-        state["hits"] = list(found)
-        state["hits_by_cve"] = {hit.cve_id.upper(): hit for hit in state["hits"]}
-        yield {"type": "hits", "value": [analyzer._hit_as_dict(hit)
-                                         for hit in state["hits"]]}
+        if state.get("mode") == "followup" and state["hits"]:
+            # جستجوی دوباره در دور بعد: کاندیداهای قبلی حفظ و نتایج تازه اضافه می‌شود
+            state["hits"].extend(added)
+            state["hits_by_cve"] = {hit.cve_id.upper(): hit for hit in state["hits"]}
+            if added:
+                yield {"type": "hits_added", "value": [analyzer._hit_as_dict(hit)
+                                                      for hit in added]}
+        else:
+            state["hits"] = list(found)
+            state["hits_by_cve"] = {hit.cve_id.upper(): hit for hit in state["hits"]}
+            yield {"type": "hits", "value": [analyzer._hit_as_dict(hit)
+                                             for hit in state["hits"]]}
     else:
         state["hits"].extend(added)
         state["hits_by_cve"] = {hit.cve_id.upper(): hit for hit in state["hits"]}
