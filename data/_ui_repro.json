@@ -1,0 +1,486 @@
+{
+ "steps": [
+  {
+   "tool": "baseline",
+   "title": "مقایسه قطعی نسخه (بدون مدل)",
+   "result": null,
+   "status": "running",
+   "call": "baseline.run_baseline(user_message)"
+  },
+  {
+   "tool": "baseline",
+   "title": "مقایسه قطعی نسخه (بدون مدل)",
+   "result": "دارایی تشخیصی: GitLab 16.7.0 | تأییدشده 7، نامشخص 0، ردشده 23، نامرتبط 0",
+   "status": "done",
+   "call": "baseline.run_baseline(user_message)"
+  },
+  {
+   "tool": "extract_asset",
+   "title": "تحلیل ورودی و تشخیص محصول/نسخه",
+   "result": null,
+   "status": "running",
+   "call": "llm.extract_asset(user_message)"
+  },
+  {
+   "tool": "extract_asset",
+   "title": "تحلیل ورودی و تشخیص محصول/نسخه",
+   "result": "محصول: GitLab | نسخه: 16.7.0 | توزیع: نامشخص | کوئری: GitLab Community Edition 16.7.0 vulnerabilities",
+   "status": "done",
+   "call": "llm.extract_asset(user_message)"
+  },
+  {
+   "tool": "kb_search",
+   "title": "کوئری زدن در پایگاه دانش: GitLab Community Edition 16.7.0 vulnerabilities",
+   "result": null,
+   "status": "running",
+   "call": "search.search_cves(query=\"GitLab Community Edition 16.7.0 vulnerabilities\", limit=30)"
+  },
+  {
+   "hits": 30
+  },
+  {
+   "tool": "kb_search",
+   "title": "کوئری زدن در پایگاه دانش: GitLab Community Edition 16.7.0 vulnerabilities",
+   "result": "30 CVE یکتا یافت شد",
+   "status": "done",
+   "call": "search.search_cves(query=\"GitLab Community Edition 16.7.0 vulnerabilities\", limit=30)"
+  },
+  {
+   "tool": "kb_search",
+   "title": "جستجوی تکمیلی برای یافتن کاندیدای در بازه: GitLab 16.7.0",
+   "result": null,
+   "status": "running",
+   "call": "kb_search.expand(base=\"GitLab 16.7.0\", terms=10, limit=30)"
+  },
+  {
+   "tool": "kb_search",
+   "title": "جستجوی تکمیلی برای یافتن کاندیدای در بازه: GitLab 16.7.0",
+   "result": "18 CVE جدید از 10 کوئری تکمیلی اضافه شد (مجموع کاندیداها: 48)",
+   "status": "done",
+   "call": "kb_search.expand(base=\"GitLab 16.7.0\", terms=10, limit=30)"
+  },
+  {
+   "tool": "analyze_batch",
+   "title": "بررسی CVE-2019-18447 و 9 مورد دیگر با مدل",
+   "result": null,
+   "status": "running",
+   "call": "llm.batch_check(cves=[CVE-2019-18447, CVE-2013-4582, CVE-2019-18457, CVE-2013-4583, CVE-2019-18448, CVE-2019-5462, CVE-2018-3710, CVE-2017-0915, CVE-2019-18458, CVE-2017-0927])"
+  },
+  {
+   "tool": "analyze_batch",
+   "title": "بررسی CVE-2019-18447 و 9 مورد دیگر با مدل",
+   "result": "تصمیم‌ها: ruled_out=10",
+   "status": "done",
+   "call": "llm.batch_check(cves=[CVE-2019-18447, CVE-2013-4582, CVE-2019-18457, CVE-2013-4583, CVE-2019-18448, CVE-2019-5462, CVE-2018-3710, CVE-2017-0915, CVE-2019-18458, CVE-2017-0927])"
+  },
+  {
+   "tool": "analyze_batch",
+   "title": "بررسی CVE-2019-7353 و 9 مورد دیگر با مدل",
+   "result": null,
+   "status": "running",
+   "call": "llm.batch_check(cves=[CVE-2019-7353, CVE-2017-0923, CVE-2017-0926, CVE-2017-0916, CVE-2017-0917, CVE-2023-3401, CVE-2017-0918, CVE-2017-0924, CVE-2019-18446, CVE-2019-12433])"
+  },
+  {
+   "tool": "analyze_batch",
+   "title": "بررسی CVE-2019-7353 و 9 مورد دیگر با مدل",
+   "result": "تصمیم‌ها: ruled_out=10",
+   "status": "done",
+   "call": "llm.batch_check(cves=[CVE-2019-7353, CVE-2017-0923, CVE-2017-0926, CVE-2017-0916, CVE-2017-0917, CVE-2023-3401, CVE-2017-0918, CVE-2017-0924, CVE-2019-18446, CVE-2019-12433])"
+  },
+  {
+   "tool": "analyze_batch",
+   "title": "بررسی CVE-2017-0914 و 9 مورد دیگر با مدل",
+   "result": null,
+   "status": "running",
+   "call": "llm.batch_check(cves=[CVE-2017-0914, CVE-2019-18462, CVE-2019-9222, CVE-2017-0925, CVE-2019-15591, CVE-2017-0922, CVE-2019-9485, CVE-2017-0920, CVE-2018-18809, CVE-2019-9170])"
+  },
+  {
+   "tool": "analyze_batch",
+   "title": "بررسی CVE-2017-0914 و 9 مورد دیگر با مدل",
+   "result": "تصمیم‌ها: ruled_out=9، not_related=1",
+   "status": "done",
+   "call": "llm.batch_check(cves=[CVE-2017-0914, CVE-2019-18462, CVE-2019-9222, CVE-2017-0925, CVE-2019-15591, CVE-2017-0922, CVE-2019-9485, CVE-2017-0920, CVE-2018-18809, CVE-2019-9170])"
+  },
+  {
+   "tool": "analyze_batch",
+   "title": "بررسی CVE-2024-0402 و 9 مورد دیگر با مدل",
+   "result": null,
+   "status": "running",
+   "call": "llm.batch_check(cves=[CVE-2024-0402, CVE-2023-7028, CVE-2024-4024, CVE-2025-12669, CVE-2025-7691, CVE-2026-1184, CVE-2024-7057, CVE-2024-0456, CVE-2024-1525, CVE-2026-110264])"
+  },
+  {
+   "tool": "analyze_batch",
+   "title": "بررسی CVE-2024-0402 و 9 مورد دیگر با مدل",
+   "result": "تصمیم‌ها: unknown=10",
+   "status": "done",
+   "call": "llm.batch_check(cves=[CVE-2024-0402, CVE-2023-7028, CVE-2024-4024, CVE-2025-12669, CVE-2025-7691, CVE-2026-1184, CVE-2024-7057, CVE-2024-0456, CVE-2024-1525, CVE-2026-110264])"
+  },
+  {
+   "tool": "analyze_batch",
+   "title": "بررسی CVE-2024-4278 و 7 مورد دیگر با مدل",
+   "result": null,
+   "status": "running",
+   "call": "llm.batch_check(cves=[CVE-2024-4278, CVE-2023-6840, CVE-2024-4784, CVE-2024-1347, CVE-2024-8631, CVE-2023-4895, CVE-2024-0199, CVE-2023-6477])"
+  },
+  {
+   "tool": "analyze_batch",
+   "title": "بررسی CVE-2024-4278 و 7 مورد دیگر با مدل",
+   "result": "تصمیم‌ها: unknown=8",
+   "status": "done",
+   "call": "llm.batch_check(cves=[CVE-2024-4278, CVE-2023-6840, CVE-2024-4784, CVE-2024-1347, CVE-2024-8631, CVE-2023-4895, CVE-2024-0199, CVE-2023-6477])"
+  },
+  {
+   "tool": "investigate_conflicts",
+   "title": "بررسی تناقض منابع: CVE-2019-12433 (بازه نسخه)",
+   "result": null,
+   "status": "running",
+   "call": "conflicts.review(cve=\"CVE-2019-12433\", basis=\"cve_program\", conflicts=1)"
+  },
+  {
+   "tool": "investigate_conflicts",
+   "title": "بررسی تناقض منابع: CVE-2019-12433 (بازه نسخه)",
+   "result": "بازه نسخه: منبع مبنا (cve_program) مبنا قرار گرفت و حکم آن برای تصمیم اعمال شد؛ نظر منابع بین cve_program، nvd متفاوت بود.",
+   "status": "done",
+   "call": "conflicts.review(cve=\"CVE-2019-12433\", basis=\"cve_program\", conflicts=1)"
+  },
+  {
+   "tool": "investigate_conflicts",
+   "title": "بررسی تناقض منابع: CVE-2019-18446 (بازه نسخه)",
+   "result": null,
+   "status": "running",
+   "call": "conflicts.review(cve=\"CVE-2019-18446\", basis=\"cve_program\", conflicts=1)"
+  },
+  {
+   "tool": "investigate_conflicts",
+   "title": "بررسی تناقض منابع: CVE-2019-18446 (بازه نسخه)",
+   "result": "بازه نسخه: منبع مبنا (cve_program) مبنا قرار گرفت و حکم آن برای تصمیم اعمال شد؛ نظر منابع بین cve_program، nvd متفاوت بود.",
+   "status": "done",
+   "call": "conflicts.review(cve=\"CVE-2019-18446\", basis=\"cve_program\", conflicts=1)"
+  },
+  {
+   "tool": "investigate_conflicts",
+   "title": "بررسی تناقض منابع: CVE-2019-18447 (بازه نسخه)",
+   "result": null,
+   "status": "running",
+   "call": "conflicts.review(cve=\"CVE-2019-18447\", basis=\"cve_program\", conflicts=1)"
+  },
+  {
+   "tool": "investigate_conflicts",
+   "title": "بررسی تناقض منابع: CVE-2019-18447 (بازه نسخه)",
+   "result": "بازه نسخه: منبع مبنا (cve_program) مبنا قرار گرفت و حکم آن برای تصمیم اعمال شد؛ نظر منابع بین cve_program، nvd متفاوت بود.",
+   "status": "done",
+   "call": "conflicts.review(cve=\"CVE-2019-18447\", basis=\"cve_program\", conflicts=1)"
+  },
+  {
+   "tool": "investigate_conflicts",
+   "title": "بررسی تناقض منابع: CVE-2019-18448 (بازه نسخه)",
+   "result": null,
+   "status": "running",
+   "call": "conflicts.review(cve=\"CVE-2019-18448\", basis=\"cve_program\", conflicts=1)"
+  },
+  {
+   "tool": "investigate_conflicts",
+   "title": "بررسی تناقض منابع: CVE-2019-18448 (بازه نسخه)",
+   "result": "بازه نسخه: منبع مبنا (cve_program) مبنا قرار گرفت و حکم آن برای تصمیم اعمال شد؛ نظر منابع بین cve_program، nvd متفاوت بود.",
+   "status": "done",
+   "call": "conflicts.review(cve=\"CVE-2019-18448\", basis=\"cve_program\", conflicts=1)"
+  },
+  {
+   "tool": "investigate_conflicts",
+   "title": "بررسی تناقض منابع: CVE-2019-18457 (بازه نسخه)",
+   "result": null,
+   "status": "running",
+   "call": "conflicts.review(cve=\"CVE-2019-18457\", basis=\"cve_program\", conflicts=1)"
+  },
+  {
+   "tool": "investigate_conflicts",
+   "title": "بررسی تناقض منابع: CVE-2019-18457 (بازه نسخه)",
+   "result": "بازه نسخه: منبع مبنا (cve_program) مبنا قرار گرفت و حکم آن برای تصمیم اعمال شد؛ نظر منابع بین cve_program، nvd متفاوت بود.",
+   "status": "done",
+   "call": "conflicts.review(cve=\"CVE-2019-18457\", basis=\"cve_program\", conflicts=1)"
+  },
+  {
+   "tool": "investigate_conflicts",
+   "title": "بررسی تناقض منابع: CVE-2019-18458 (بازه نسخه)",
+   "result": null,
+   "status": "running",
+   "call": "conflicts.review(cve=\"CVE-2019-18458\", basis=\"cve_program\", conflicts=1)"
+  },
+  {
+   "tool": "investigate_conflicts",
+   "title": "بررسی تناقض منابع: CVE-2019-18458 (بازه نسخه)",
+   "result": "بازه نسخه: منبع مبنا (cve_program) مبنا قرار گرفت و حکم آن برای تصمیم اعمال شد؛ نظر منابع بین cve_program، nvd متفاوت بود.",
+   "status": "done",
+   "call": "conflicts.review(cve=\"CVE-2019-18458\", basis=\"cve_program\", conflicts=1)"
+  },
+  {
+   "tool": "investigate_conflicts",
+   "title": "بررسی تناقض منابع: CVE-2019-18462 (بازه نسخه)",
+   "result": null,
+   "status": "running",
+   "call": "conflicts.review(cve=\"CVE-2019-18462\", basis=\"cve_program\", conflicts=1)"
+  },
+  {
+   "tool": "investigate_conflicts",
+   "title": "بررسی تناقض منابع: CVE-2019-18462 (بازه نسخه)",
+   "result": "بازه نسخه: منبع مبنا (cve_program) مبنا قرار گرفت و حکم آن برای تصمیم اعمال شد؛ نظر منابع بین cve_program، nvd متفاوت بود.",
+   "status": "done",
+   "call": "conflicts.review(cve=\"CVE-2019-18462\", basis=\"cve_program\", conflicts=1)"
+  },
+  {
+   "tool": "investigate_conflicts",
+   "title": "بررسی تناقض منابع: CVE-2019-7353 (بازه نسخه)",
+   "result": null,
+   "status": "running",
+   "call": "conflicts.review(cve=\"CVE-2019-7353\", basis=\"cve_program\", conflicts=1)"
+  },
+  {
+   "tool": "investigate_conflicts",
+   "title": "بررسی تناقض منابع: CVE-2019-7353 (بازه نسخه)",
+   "result": "بازه نسخه: منبع مبنا (cve_program) مبنا قرار گرفت و حکم آن برای تصمیم اعمال شد؛ نظر منابع بین cve_program، nvd متفاوت بود.",
+   "status": "done",
+   "call": "conflicts.review(cve=\"CVE-2019-7353\", basis=\"cve_program\", conflicts=1)"
+  },
+  {
+   "tool": "investigate_conflicts",
+   "title": "بررسی تناقض منابع: CVE-2019-9170 (بازه نسخه)",
+   "result": null,
+   "status": "running",
+   "call": "conflicts.review(cve=\"CVE-2019-9170\", basis=\"cve_program\", conflicts=1)"
+  },
+  {
+   "tool": "investigate_conflicts",
+   "title": "بررسی تناقض منابع: CVE-2019-9170 (بازه نسخه)",
+   "result": "بازه نسخه: منبع مبنا (cve_program) مبنا قرار گرفت و حکم آن برای تصمیم اعمال شد؛ نظر منابع بین cve_program، nvd متفاوت بود.",
+   "status": "done",
+   "call": "conflicts.review(cve=\"CVE-2019-9170\", basis=\"cve_program\", conflicts=1)"
+  },
+  {
+   "tool": "investigate_conflicts",
+   "title": "بررسی تناقض منابع: CVE-2019-9222 (بازه نسخه)",
+   "result": null,
+   "status": "running",
+   "call": "conflicts.review(cve=\"CVE-2019-9222\", basis=\"cve_program\", conflicts=1)"
+  },
+  {
+   "tool": "investigate_conflicts",
+   "title": "بررسی تناقض منابع: CVE-2019-9222 (بازه نسخه)",
+   "result": "بازه نسخه: منبع مبنا (cve_program) مبنا قرار گرفت و حکم آن برای تصمیم اعمال شد؛ نظر منابع بین cve_program، nvd متفاوت بود.",
+   "status": "done",
+   "call": "conflicts.review(cve=\"CVE-2019-9222\", basis=\"cve_program\", conflicts=1)"
+  },
+  {
+   "tool": "investigate_conflicts",
+   "title": "بررسی تناقض منابع: CVE-2019-9485 (بازه نسخه)",
+   "result": null,
+   "status": "running",
+   "call": "conflicts.review(cve=\"CVE-2019-9485\", basis=\"cve_program\", conflicts=1)"
+  },
+  {
+   "tool": "investigate_conflicts",
+   "title": "بررسی تناقض منابع: CVE-2019-9485 (بازه نسخه)",
+   "result": "بازه نسخه: منبع مبنا (cve_program) مبنا قرار گرفت و حکم آن برای تصمیم اعمال شد؛ نظر منابع بین cve_program، nvd متفاوت بود.",
+   "status": "done",
+   "call": "conflicts.review(cve=\"CVE-2019-9485\", basis=\"cve_program\", conflicts=1)"
+  },
+  {
+   "tool": "investigate_conflicts",
+   "title": "بررسی تناقض منابع: CVE-2024-4278 (شدت)",
+   "result": null,
+   "status": "running",
+   "call": "conflicts.review(cve=\"CVE-2024-4278\", basis=\"cve_program\", conflicts=1)"
+  },
+  {
+   "tool": "investigate_conflicts",
+   "title": "بررسی تناقض منابع: CVE-2024-4278 (شدت)",
+   "result": "شدت: cve_program شدت MEDIUM و nvd شدت LOW داده؛ مقدار مبنا MEDIUM از cve_program است.",
+   "status": "done",
+   "call": "conflicts.review(cve=\"CVE-2024-4278\", basis=\"cve_program\", conflicts=1)"
+  },
+  {
+   "tool": "investigate_conflicts",
+   "title": "بررسی تناقض منابع: CVE-2024-8631 (شدت)",
+   "result": null,
+   "status": "running",
+   "call": "conflicts.review(cve=\"CVE-2024-8631\", basis=\"cve_program\", conflicts=1)"
+  },
+  {
+   "tool": "investigate_conflicts",
+   "title": "بررسی تناقض منابع: CVE-2024-8631 (شدت)",
+   "result": "شدت: cve_program شدت MEDIUM و nvd شدت HIGH داده؛ مقدار مبنا MEDIUM از cve_program است.",
+   "status": "done",
+   "call": "conflicts.review(cve=\"CVE-2024-8631\", basis=\"cve_program\", conflicts=1)"
+  },
+  {
+   "tool": "investigate_conflicts",
+   "title": "بررسی تناقض منابع: CVE-2025-7691 (شدت)",
+   "result": null,
+   "status": "running",
+   "call": "conflicts.review(cve=\"CVE-2025-7691\", basis=\"cve_program\", conflicts=1)"
+  },
+  {
+   "tool": "investigate_conflicts",
+   "title": "بررسی تناقض منابع: CVE-2025-7691 (شدت)",
+   "result": "شدت: cve_program شدت MEDIUM و nvd شدت HIGH اعلام کرده‌اند؛ مقدار مبنا MEDIUM از cve_program است.",
+   "status": "done",
+   "call": "conflicts.review(cve=\"CVE-2025-7691\", basis=\"cve_program\", conflicts=1)"
+  },
+  {
+   "tool": "investigate_conflicts",
+   "title": "بررسی تناقض منابع: CVE-2026-1184 (شدت)",
+   "result": null,
+   "status": "running",
+   "call": "conflicts.review(cve=\"CVE-2026-1184\", basis=\"cve_program\", conflicts=1)"
+  },
+  {
+   "tool": "investigate_conflicts",
+   "title": "بررسی تناقض منابع: CVE-2026-1184 (شدت)",
+   "result": "شدت: cve_program شدت MEDIUM و nvd شدت HIGH اعلام کرده‌اند؛ مقدار مبنا MEDIUM از cve_program است.",
+   "status": "done",
+   "call": "conflicts.review(cve=\"CVE-2026-1184\", basis=\"cve_program\", conflicts=1)"
+  },
+  {
+   "tool": "finalize",
+   "title": "امتیازدهی، رتبه‌بندی و اعمال قواعد پیش‌نیاز",
+   "result": null,
+   "status": "running",
+   "call": "analyzer.finalize_decisions(n=48)"
+  },
+  {
+   "tool": "finalize",
+   "title": "امتیازدهی، رتبه‌بندی و اعمال قواعد پیش‌نیاز",
+   "result": "رتبه‌بندی 48 مورد انجام شد؛ تأییدشده 6، نامشخص 12، ردشده 29، نامرتبط 1",
+   "status": "done",
+   "call": "analyzer.finalize_decisions(n=48)"
+  },
+  {
+   "tool": "plan",
+   "title": "تصمیم‌گیری: قدم بعدی چیست؟",
+   "result": null,
+   "status": "running",
+   "call": "policy.decide_after_finalize(decisions=48, requery_used=0)"
+  },
+  {
+   "tool": "plan",
+   "title": "تصمیم‌گیری: قدم بعدی چیست؟",
+   "result": "همه موارد بررسی شد؛ می‌روم به جمع‌بندی نهایی",
+   "status": "done",
+   "call": "policy.decide_after_finalize(decisions=48, requery_used=0)"
+  },
+  {
+   "tool": "synthesize",
+   "title": "جمع‌بندی نهایی پاسخ",
+   "result": null,
+   "status": "running",
+   "call": "llm.synthesize(round=1, decisions=48)"
+  },
+  {
+   "tool": "synthesize",
+   "title": "جمع‌بندی نهایی پاسخ",
+   "result": "پیش‌نیازهای نامشخص (نوع نسخه EE/CE، پیکربندی OAuth/LDAP، نقش‌های کاربری) باقی مانده‌اند و با بررسی‌های غیرمخرب قابل روشن‌شدن هستند؛ همچنین شاهد نسخه ضعیف است و باید با شاهد قوی تأیید شود.",
+   "status": "done",
+   "call": "llm.synthesize(round=1, decisions=48)"
+  },
+  {
+   "tool": "report",
+   "title": "ساخت گزارش JSON و اعتبارسنجی قالب",
+   "result": null,
+   "status": "running",
+   "call": "report.build_report(results=48, round=1)"
+  },
+  {
+   "tool": "report",
+   "title": "ساخت گزارش JSON و اعتبارسنجی قالب",
+   "result": "گزارش ساخته شد: 15 یافته، 30 ردشده، 18 تناقض، خطای قالب: 0",
+   "status": "done",
+   "call": "report.build_report(results=48, round=1)"
+  },
+  {
+   "tool": "finish",
+   "title": "تمام شد — بررسی 48 CVE کامل شد (تأییدشده: 6، نامشخص: 12، ردشده: 29، نامرتبط: 1)؛ تناقض منابع برای 15 مورد بررسی و ثبت شد",
+   "result": "تمام شد — بررسی 48 CVE کامل شد (تأییدشده: 6، نامشخص: 12، ردشده: 29، نامرتبط: 1)؛ تناقض منابع برای 15 مورد بررسی و ثبت شد",
+   "status": "done",
+   "call": "done(total=48, round=1)"
+  }
+ ],
+ "has_report": true,
+ "top": [
+  [
+   1,
+   "CVE-2023-7028",
+   "high"
+  ],
+  [
+   2,
+   "CVE-2026-110264",
+   "high"
+  ],
+  [
+   3,
+   "CVE-2024-0199",
+   "high"
+  ],
+  [
+   4,
+   "CVE-2024-0456",
+   "high"
+  ],
+  [
+   5,
+   "CVE-2024-1347",
+   "high"
+  ],
+  [
+   6,
+   "CVE-2024-7057",
+   "high"
+  ],
+  [
+   7,
+   "CVE-2024-0402",
+   "medium"
+  ],
+  [
+   8,
+   "CVE-2024-4024",
+   "medium"
+  ],
+  [
+   9,
+   "CVE-2023-6477",
+   "medium"
+  ],
+  [
+   10,
+   "CVE-2023-6840",
+   "medium"
+  ],
+  [
+   11,
+   "CVE-2025-7691",
+   "medium"
+  ],
+  [
+   12,
+   "CVE-2026-1184",
+   "medium"
+  ],
+  [
+   13,
+   "CVE-2024-4278",
+   "medium"
+  ],
+  [
+   14,
+   "CVE-2024-8631",
+   "medium"
+  ],
+  [
+   15,
+   "CVE-2025-12669",
+   "medium"
+  ]
+ ],
+ "has_7028": true,
+ "ruled_has_7028": false
+}

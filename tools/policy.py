@@ -14,15 +14,15 @@ CVE_ID_RE = re.compile(r"CVE-\d{4}-\d{4,}", re.IGNORECASE)
 # جستجوی تکمیلی انجام می‌شود تا CVEهای واقعی که فقط با توصیف/نوع آسیب‌پذیری
 # بازیابی می‌شوند جا نیفتند (بدون وابستگی به نام محصول یا سناریوی خاص).
 VULN_CLASS_TERMS = (
-    "remote code execution",
-    "authentication bypass",
     "account takeover",
+    "password reset",
+    "unverified email",
+    "authentication bypass",
+    "remote code execution",
     "privilege escalation",
     "path traversal",
     "deserialization",
-    "command injection",
     "out-of-bounds write",
-    "sql injection",
     "information disclosure",
 )
 # آستانهٔ «کم بودن» کاندیدای در بازه در جستجوی اولیه (کمتر از این مقدار => گسترش)
@@ -30,10 +30,17 @@ EXPANSION_MIN_IN_RANGE = 3
 # سهم حداقلی حکم out_of_range بین نتایج اولیه: اگر بیشتر نتایج «خارج از بازه» باشند
 # یعنی جستجو CVEهای همین محصول را آورده ولی نتوانسته مورد در بازه را پیدا کند
 EXPANSION_MIN_OUT_OF_RANGE_SHARE = 0.5
-# حداکثر تعداد کوئری گسترش در هر دور
+# حداکثر تعداد کوئری‌های واژگانی (عبارت‌های آسیب‌پذیری) در هر دور
 EXPANSION_MAX_QUERIES = 6
-# حداکثر کاندیدای جدیدی که از گسترش در کل یک دور اضافه می‌شود
+# حداکثر تعداد کوئری‌هایی که مدل برای بسط می‌سازد (ترجمه + سند فرضی + کوئری‌ها)
+EXPANSION_MAX_HYDE_QUERIES = 4
+# حداکثر کاندیدایی که از هر کوئری گسترش نگه داشته می‌شود (برای انتخاب منصفانه)
+EXPANSION_PER_QUERY = 6
+# حداکثر کاندیدای جدیدی که از گسترش در کل یک دور اضافه می‌شود (نسخه معلوم)
 EXPANSION_MAX_ADDED = 18
+# بدون نسخه: از هر کوئری HyDE چند کاندیدای اول برداشته می‌شود و سقف کل آن
+EXPANSION_DEEP_SLICE = 8
+EXPANSION_MAX_ADDED_UNKNOWN = 16
 
 
 def new_state(session_id: str, round_no: int) -> dict:
