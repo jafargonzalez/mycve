@@ -157,11 +157,10 @@ def observation_conflicts_with_history(history: list[str], observation: str) -> 
 
 def select_scope(decisions: dict, observation: str, *,
                  review_all: bool = False) -> tuple[list[str], list[str], list[str]]:
-    """دامنه بازبینی: CVEهای ذکرشده در مشاهده، و در نبود آن همه CVEهای نامشخص.
+    """دامنه بازبینی: همهٔ CVEها در هر دور (حتی تأییدشده/ردشده).
 
-    اگر در این دور «ورودی‌های تصمیم» عوض شده باشند (نسخه/شاهد دارایی تغییر کرد یا
-    مشاهده با مشاهده‌های قبلی تناقض داشت) همه‌ی CVEها — از جمله موارد قبلاً
-    تأییدشده/ردشده — بازبینی می‌شوند، چون پیش‌نیازهایشان می‌تواند عوض شده باشد.
+    مشاهدهٔ جدید می‌تواند تصمیم هر CVE را عوض کند (تأییدشده ← ردشده/نامشخص و برعکس)؛
+    پس هر دور همهٔ CVEها با شواهد به‌روز دوباره ارزیابی می‌شوند.
 
     خروجی: (scope, mentioned, unknown_ids)
     """
@@ -171,9 +170,7 @@ def select_scope(decisions: dict, observation: str, *,
     mentioned = sorted({
         match.upper() for match in CVE_ID_RE.findall(observation or "")
         if match.upper() in decisions})
-    if review_all:
-        return sorted(decisions), mentioned, unknown_ids
-    return (mentioned or unknown_ids), mentioned, unknown_ids
+    return sorted(decisions), mentioned, unknown_ids
 
 
 def refresh_search_query(asset: dict) -> None:
@@ -215,18 +212,11 @@ def run(state: dict, tr: common.Trace, *, existing: session.AnalysisSession,
         call=(f"observe.select(round={round_no}, "
               f"mentioned={len(mentioned)}, unknown={len(unknown_ids)})"))
     if review_all:
-        reason = (f"ورودی‌های تصمیم در این دور عوض شد"
-                  f"{(' — ' + review_reason) if review_reason else ''}؛ "
-                  f"همه‌ی {len(scope)} CVE (از جمله تأییدشده/ردشده) برای بازبینی "
-                  "پیش‌نیازهایشان انتخاب شدند.")
-    elif mentioned:
-        reason = (f"مشاهده به {len(mentioned)} CVE مشخص اشاره دارد؛ همان‌ها "
-                  f"(از {len(decisions)} مورد) بازبینی می‌شوند.")
-    elif unknown_ids:
-        reason = (f"{len(unknown_ids)} CVE نامشخص از {len(decisions)} مورد برای "
-                  "بازبینی انتخاب شد.")
+        reason = (f"همه‌ی {len(scope)} CVE (از جمله تأییدشده/ردشده) بازبینی می‌شوند"
+                  f"{(' — ' + review_reason) if review_reason else ''}.")
     else:
-        reason = "همه CVEها قبلاً تعیین وضعیت شده‌اند؛ موردی برای بازبینی نیست."
+        reason = (f"همه‌ی {len(scope)} CVE (از جمله تأییدشده/ردشده) با مشاهده جدید "
+                  "دوباره ارزیابی می‌شوند.")
     yield from common.end_step(tr, entry, result=reason,
                                meta={"scope": scope, "mentioned": mentioned,
                                      "review_all": review_all},
