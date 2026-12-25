@@ -31,16 +31,20 @@ EXPANSION_MIN_IN_RANGE = 3
 # یعنی جستجو CVEهای همین محصول را آورده ولی نتوانسته مورد در بازه را پیدا کند
 EXPANSION_MIN_OUT_OF_RANGE_SHARE = 0.5
 # حداکثر تعداد کوئری‌های واژگانی (عبارت‌های آسیب‌پذیری) در هر دور
-EXPANSION_MAX_QUERIES = 6
-# حداکثر تعداد کوئری‌هایی که مدل برای بسط می‌سازد (ترجمه + سند فرضی + کوئری‌ها)
-EXPANSION_MAX_HYDE_QUERIES = 4
-# حداکثر کاندیدایی که از هر کوئری گسترش نگه داشته می‌شود (برای انتخاب منصفانه)
-EXPANSION_PER_QUERY = 6
+EXPANSION_MAX_QUERIES = 10
+# حداکثر تعداد کوئری‌های کلاس‌ضعف که مدل در بسط می‌سازد (ترجمه/سند فرضی جدا حساب می‌شوند)
+EXPANSION_MAX_MODEL_QUERIES = 8
+# حداکثر تعداد کوئری‌هایی که مدل برای بسط می‌سازد (ترجمه + سند فرضی)
+EXPANSION_MAX_HYDE_QUERIES = 2
+# سقف کل کوئری‌های بسط در هر دور (مدل + واژگانی + سند فرضی)
+EXPANSION_MAX_TOTAL_QUERIES = 14
+# حداکثر کاندیدایی که از هر کوئری گسترش نگه داشته می‌شود (برای پوشش کلاس‌های عمیق‌تر)
+EXPANSION_PER_QUERY = 4
 # حداکثر کاندیدای جدیدی که از گسترش در کل یک دور اضافه می‌شود (نسخه معلوم)
-EXPANSION_MAX_ADDED = 18
+EXPANSION_MAX_ADDED = 24
 # بدون نسخه: از هر کوئری HyDE چند کاندیدای اول برداشته می‌شود و سقف کل آن
-EXPANSION_DEEP_SLICE = 8
-EXPANSION_MAX_ADDED_UNKNOWN = 16
+EXPANSION_DEEP_SLICE = 4
+EXPANSION_MAX_ADDED_UNKNOWN = 24
 
 
 def new_state(session_id: str, round_no: int) -> dict:

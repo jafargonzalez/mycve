@@ -112,11 +112,10 @@ def _generate_hyde(state: dict, tr: common.Trace, asset: dict):
 def _expand_queries(state: dict, tr: common.Trace, *, limit: int):
     """بسط کوئری + جستجوی تکمیلی و افزودن کاندیداهای جدید.
 
-    کوئری‌ها از سه منبع ساخته می‌شوند: (۱) ترجمهٔ کامل پیام کاربر به انگلیسی،
-    (۲) سند فرضی به سبک مشاوره (HyDE) و کوئری‌های کمکی مدل، (۳) ترکیب «نام
-    استاندارد محصول + نسخه + عبارت آسیب‌پذیری». سپس از نتایج تازه، کاندیداهای
-    مرتبط برداشته می‌شود: با نسخهٔ معلوم فقط موارد «در بازه» (انتخاب نوبتی بین
-    کوئری‌ها) و بدون نسخه چند مورد اول هر کوئری از سند فرضی/کوئری‌های مدل.
+    کوئری‌ها به ترتیب اولویت ساخته می‌شوند: (۱) کوئری‌های «کلاس ضعف» مدل (محصول رسمی +
+    کلاس)، (۲) ترکیب «نام استاندارد محصول + نسخه + عبارت آسیب‌پذیری» برای همهٔ کلاس‌ها،
+    (۳) سند فرضی و ترجمهٔ کامل پیام. از هر کوئری چند کاندیدای اول «تازه» برداشته می‌شود
+    (با نسخهٔ معلوم فقط موارد «در بازه») تا کلاس‌های عمیق‌تر هم پوشش داده شوند.
     """
     asset = state.get("asset") or {}
     hits = list(state.get("hits") or [])
@@ -141,25 +140,27 @@ def _expand_queries(state: dict, tr: common.Trace, *, limit: int):
                 break
         return out_queries
 
-    hyde_queries = _collect(
-        [hyde.get("hypothetical_advisory"), hyde.get("translated_message"),
-         *(hyde.get("search_queries") or [])],
-        policy.EXPANSION_MAX_HYDE_QUERIES)
+    model_queries = _collect(
+        list(hyde.get("search_queries") or []), policy.EXPANSION_MAX_MODEL_QUERIES)
     phrase_queries = _collect(
         [f"{base} {term}" for term in policy.VULN_CLASS_TERMS[:policy.EXPANSION_MAX_QUERIES]],
         policy.EXPANSION_MAX_QUERIES) if base else []
-    queries = (hyde_queries + phrase_queries) if version_known else hyde_queries
+    hyde_queries = _collect(
+        [hyde.get("hypothetical_advisory"), hyde.get("translated_message")],
+        policy.EXPANSION_MAX_HYDE_QUERIES)
+    queries = (model_queries + phrase_queries + hyde_queries)[:policy.EXPANSION_MAX_TOTAL_QUERIES]
     if not queries:
         return
     entry = yield from common.begin_step(
         tr, "kb_search", f"جستجوی تکمیلی با کوئری‌های بسط‌یافته: {base or asset.get('product')}",
-        detail=(f"{len(queries)} کوئری تکمیلی (HyDE: {len(hyde_queries)} | واژگانی: {len(phrase_queries)})"),
+        detail=(f"{len(queries)} کوئری تکمیلی (مدل: {len(model_queries)} | "
+                f"واژگانی: {len(phrase_queries)} | HyDE: {len(hyde_queries)})"),
         meta={"reason": "expansion", "base": base, "queries": queries},
         state_text=f"در حال جستجوی تکمیلی ({len(queries)} کوئری) …",
         call=f'kb_search.expand(queries={len(queries)}, limit={limit})')
     known = {hit.cve_id.upper() for hit in hits}
     added: list = []
-    per_query: list[list] = []
+    buckets: list[list] = []
     for query in queries:
         try:
             found = analyzer._unique_hits(search.search_cves(query, limit=limit, asset=asset))
@@ -171,30 +172,21 @@ def _expand_queries(state: dict, tr: common.Trace, *, limit: int):
             fresh = [hit for hit in found
                      if hit.cve_id.upper() not in known
                      and _verdict(asset, hit) == "in_range"]
-            per_query.append(fresh[:policy.EXPANSION_PER_QUERY])
         else:
             fresh = [hit for hit in found if hit.cve_id.upper() not in known]
-            for hit in fresh[:policy.EXPANSION_DEEP_SLICE]:
-                if len(added) >= policy.EXPANSION_MAX_ADDED_UNKNOWN:
-                    break
-                known.add(hit.cve_id.upper())
-                added.append(hit)
-    if version_known:
-        # انتخاب نوبتی (round-robin): اول بهترین کاندیدای همه‌ی کوئری‌ها، بعد دومین‌ها و ...
-        index = 0
-        while len(added) < policy.EXPANSION_MAX_ADDED and any(
-                len(bucket) > index for bucket in per_query):
-            for bucket in per_query:
-                if index >= len(bucket):
-                    continue
-                hit = bucket[index]
-                if hit.cve_id.upper() in known:
-                    continue
-                if len(added) >= policy.EXPANSION_MAX_ADDED:
-                    break
-                known.add(hit.cve_id.upper())
-                added.append(hit)
-            index += 1
+        buckets.append(fresh[:policy.EXPANSION_PER_QUERY])
+    cap = policy.EXPANSION_MAX_ADDED if version_known else policy.EXPANSION_MAX_ADDED_UNKNOWN
+    for bucket in buckets:
+        if len(added) >= cap:
+            break
+        for hit in bucket:
+            if len(added) >= cap:
+                break
+            cve_id = hit.cve_id.upper()
+            if cve_id in known:
+                continue
+            known.add(cve_id)
+            added.append(hit)
     if added:
         state["hits"].extend(added)
         state["hits_by_cve"] = {hit.cve_id.upper(): hit for hit in state["hits"]}
