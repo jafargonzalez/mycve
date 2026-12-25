@@ -255,7 +255,7 @@ def _merge_payloads(cve_id: str, payloads: list[dict],
     longest_description = max(
         (str(payload.get("description") or "").strip() for payload in ordered),
         key=len, default="")
-    description = (longest_description or str(basis.get("description") or "").strip())[:1200]
+    description = (longest_description or str(basis.get("description") or "").strip())
 
     cvss_payload = _cvss_source_payload(ordered)
     best_cvss = _cvss_value(cvss_payload) if cvss_payload is not None else None
@@ -479,7 +479,7 @@ def _source_entry(payload: dict, product_key: str, basis: dict | None = None,
             entry[key] = compact
     description = str(payload.get("description") or "").strip()
     if description:
-        entry["description"] = description[:800]
+        entry["description"] = description
     supports = _supports_text(payload)
     if supports:
         entry["supports"] = supports

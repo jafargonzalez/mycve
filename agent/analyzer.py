@@ -268,6 +268,42 @@ def _normalize_text(text: str) -> str:
     return re.sub(r"\s+", " ", str(text or "").strip().lower())
 
 
+def _description_parts(text: str, part_chars: int = 900) -> list[str]:
+    """شکستن یک توضیح بلند به بخش‌های خوانا (مرز جمله/تکه) بدون حذف هیچ متنی."""
+    body = str(text or "").strip()
+    if not body:
+        return []
+    if len(body) <= part_chars:
+        return [body]
+    parts: list[str] = []
+    remaining = body
+    while len(remaining) > part_chars:
+        window = remaining[:part_chars]
+        cut = max(window.rfind("\n"), window.rfind(". "), window.rfind("\u061f"),
+                  window.rfind("\u066b"), window.rfind(" "))
+        if cut <= part_chars // 2:
+            cut = part_chars - 1
+        parts.append(remaining[:cut + 1].strip())
+        remaining = remaining[cut + 1:].strip()
+    if remaining:
+        parts.append(remaining)
+    return [part for part in parts if part]
+
+
+def _render_description(label: str, text: str) -> str:
+    """نمایش کامل یک توضیح در پرامپت؛ اگر بلند بود به چند بخش تقسیم می‌شود."""
+    parts = _description_parts(text)
+    if not parts:
+        return ""
+    if len(parts) == 1:
+        return f"{label}: {parts[0]}"
+    total = len(parts)
+    return "\n".join(
+        f"{label} — بخش {index} از {total}: {part}"
+        for index, part in enumerate(parts, start=1)
+    )
+
+
 def _format_source_for_model(entry: dict, merged_description: str) -> str:
     """نمایش اطلاعات کامل یک منبع برای پرامپت (CVSS/شدت/بازه‌ها/توضیح متفاوت)."""
     name = str(entry.get("source") or "knowledge_base")
@@ -302,7 +338,7 @@ def _format_source_for_model(entry: dict, merged_description: str) -> str:
                                      include_source=False))
     description = str(entry.get("description") or "").strip()
     if description and _normalize_text(description) != _normalize_text(merged_description):
-        lines.append("    توضیح متفاوت این منبع: " + description[:500])
+        lines.append("    " + _render_description("توضیح متفاوت این منبع", description))
     return "\n".join(lines)
 
 
@@ -684,7 +720,7 @@ def _format_hit_for_model(index: int, hit: search.CveHit, asset: dict) -> str:
     return (
         f"\n[{index}] {hit.cve_id} | {hit.title}\n"
         f"{reference_line}"
-        f"توضیح (کامل‌ترین منبع؛ منبع مبنا برای تحلیل: {basis_name}): {hit.description}\n"
+        f"{_render_description(f'توضیح (کامل‌ترین منبع؛ منبع مبنا برای تحلیل: {basis_name})', hit.description)}\n"
         f"{extracted_line}"
         f"{extraction_line}"
         f"CVEهای ارجاع‌شده در متن این رکورد (اگر واقعی و در فهرست نیست، در add_cves بنویس): "
