@@ -1837,6 +1837,13 @@ def _normalize_final(raw: dict, asset: dict, decisions: dict[str, dict]) -> dict
     if status not in {"final", "in_progress"}:
         status = "final"
     stop_reason = str(raw.get("stop_reason") or "").strip() or "همه دسته‌های CVE بررسی شدند."
+    # «تمام شد» نتیجهٔ شرط‌هاست، نه پایان کار این دور: تا وقتی برای یافته‌های باقی‌مانده
+    # پیش‌نیاز نامشخصی هست، تحلیل ادامه دارد (دور سوم در لایه‌ی صداکننده نهایی می‌شود).
+    if status == "final" and _has_unknown_precondition(ordered_results):
+        status = "in_progress"
+        if stop_reason == "همه دسته‌های CVE بررسی شدند.":
+            stop_reason = ("برای یافته‌های باقی‌مانده پیش‌نیاز نامشخص وجود دارد؛ "
+                           "تحلیل ادامه دارد.")
 
     next_checks = _normalize_next_checks(raw.get("next_checks"), ordered_results)
     next_actions = _build_next_actions(raw.get("next_actions"), next_checks)
@@ -1852,6 +1859,17 @@ def _normalize_final(raw: dict, asset: dict, decisions: dict[str, dict]) -> dict
         "counts": counts,
         "results": ordered_results,
     }
+
+
+def _has_unknown_precondition(results: list[dict]) -> bool:
+    """آیا یافتهٔ باقی‌مانده (تأییدشده/نامشخص) پیش‌نیاز نامشخص دارد؟"""
+    for item in results:
+        if str(item.get("decision") or "") not in {"confirmed", "unknown"}:
+            continue
+        for precondition in item.get("preconditions") or []:
+            if str(precondition.get("status") or "") == "unknown":
+                return True
+    return False
 
 
 def _build_next_actions(raw_actions, next_checks: list[dict]) -> list[str]:

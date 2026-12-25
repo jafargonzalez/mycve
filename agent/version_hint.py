@@ -30,6 +30,10 @@ _UBUNTU_RE = re.compile(r"ubuntu\s*(\d{2}\.\d{2})", re.IGNORECASE)
 # نسخه‌های بی‌معنی/جایگزین که نباید مبنای مقایسه باشند
 _JUNK_VERSIONS = {"0", "-", "", "n/a", "all", "*", "?"}
 
+# قالب «خط اصلی-بیلد» (مثل 13.1-49.15) و شماره‌ی خالی (مثل 49.15)
+_RANGE_PREFIX_RE = re.compile(r"^(\d+(?:\.\d+)+)-(.+)$")
+_BARE_NUMBER_RE = re.compile(r"^\d+(?:\.\d+)*$")
+
 
 # حکمهای قطعی که میتوانند مبنای تصمیم باشند
 _CONCRETE_VERDICTS = {"in_range", "out_of_range", "distro_fixed"}
@@ -388,10 +392,34 @@ def _is_junk_singleton(item: dict) -> bool:
     return start is not None and start == end and str(start).lower() in _JUNK_VERSIONS
 
 
+def _inherit_range_prefix(start, end, version: str = ""):
+    """پیشوند «خط نسخه-» را برای سرِ خالی بازه از سر دیگر/نسخهٔ هدف می‌گیرد.
+
+    بعضی منابع انتهای بازه را بدون خط نسخه ذخیره می‌کنند (مثلاً شروع `13.1` و پایان `49.15`
+    برای نسخه‌ی واقعی `13.1-49.15`)؛ مقایسه‌ی لفظی این دو، نسخه را اشتباه «در بازه» می‌بیند.
+    """
+    s = "" if start is None else str(start).strip()
+    e = "" if end is None else str(end).strip()
+    if not s or not e:
+        return start, end
+    vm = _RANGE_PREFIX_RE.match(str(version or "").strip())
+    sm = _RANGE_PREFIX_RE.match(s)
+    em = _RANGE_PREFIX_RE.match(e)
+    if sm and not em and _BARE_NUMBER_RE.match(e):
+        end = f"{sm.group(1)}-{e}"
+    elif em and not sm and _BARE_NUMBER_RE.match(s):
+        start = f"{em.group(1)}-{s}"
+    elif vm and not sm and not em and _BARE_NUMBER_RE.match(s) and s == vm.group(1):
+        # هر دو سر خالی‌اند ولی نسخهٔ هدف «خط-بیلد» است و ابتدای بازه همان خط است
+        end = f"{vm.group(1)}-{e}"
+    return start, end
+
+
 def _contains(item: dict, version: str) -> bool:
     """بررسی قرارگیری نسخه در بازه با احترام به inclusive/exclusive."""
     start = item.get("version_start")
     end = item.get("version_end")
+    start, end = _inherit_range_prefix(start, end, version)
     if start is not None:
         compare_result = vercmp(version, str(start))
         if compare_result < 0 or (compare_result == 0 and not item.get("version_start_inclusive", True)):
