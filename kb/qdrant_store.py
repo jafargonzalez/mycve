@@ -19,7 +19,7 @@ import uuid
 
 from qdrant_client import QdrantClient, models
 
-from src import config
+from core import config
 
 DENSE, SPARSE = "dense", "sparse"
 NS = uuid.UUID("22222222-2222-4222-8222-222222222222")  # fixed namespace

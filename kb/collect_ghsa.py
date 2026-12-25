@@ -12,9 +12,9 @@ import datetime as dt
 import os
 import re
 
-from src import config
-from src.http import Http
-from src.products import PRODUCTS
+from core import config
+from core.http import Http
+from core.products import PRODUCTS
 from kb import records as R
 
 API = "https://api.github.com/advisories"

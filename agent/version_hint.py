@@ -11,11 +11,11 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from src.versions import dpkg_vercmp, parse_version_string, vercmp
+from core.versions import dpkg_vercmp, parse_version_string, vercmp
 
 # توکن‌های محصول از موتور matching موجود (فقط خواندن ثابت‌ها، بدون تغییر)
 try:  # pragma: no cover - در صورت نبودن وابستگی، به مقایسه متنی برمی‌گردیم
-    from src.kbmatch import APT_PKGS, CPE_TOKENS, PKG_TOKENS
+    from core.kbmatch import APT_PKGS, CPE_TOKENS, PKG_TOKENS
 except Exception:  # noqa: BLE001
     APT_PKGS, CPE_TOKENS, PKG_TOKENS = {}, {}, {}
 
@@ -409,9 +409,10 @@ def _inherit_range_prefix(start, end, version: str = ""):
         end = f"{sm.group(1)}-{e}"
     elif em and not sm and _BARE_NUMBER_RE.match(s):
         start = f"{em.group(1)}-{s}"
-    elif vm and not sm and not em and _BARE_NUMBER_RE.match(s) and s == vm.group(1):
-        # هر دو سر خالی‌اند ولی نسخهٔ هدف «خط-بیلد» است و ابتدای بازه همان خط است
-        end = f"{vm.group(1)}-{e}"
+    elif vm and not sm and not em and _BARE_NUMBER_RE.match(s) and _BARE_NUMBER_RE.match(e):
+        # نسخهٔ هدف «خط-بیلد» است و هر دو سر بازه شمارهٔ خالی‌اند (مثلاً خط 13.0 تا بیلد 92.19)؛
+        # انتها باید به همان خط ابتدای بازه تعلق داشته باشد
+        end = f"{s}-{e}"
     return start, end
 
 

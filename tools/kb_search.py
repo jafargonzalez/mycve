@@ -54,7 +54,7 @@ def _expansion_base(asset: dict) -> str:
     name = ""
     if key:
         try:
-            from src.products import BY_KEY
+            from core.products import BY_KEY
             catalog_entry = BY_KEY.get(key)
             name = str(getattr(catalog_entry, "name", "") or "").strip()
         except Exception:  # noqa: BLE001 - نبود کاتالوگ مانع کار نیست

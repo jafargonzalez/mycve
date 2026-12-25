@@ -22,9 +22,9 @@ import re
 
 from bs4 import BeautifulSoup
 
-from src import config
-from src.http import Http
-from src.products import PRODUCTS, BY_KEY
+from core import config
+from core.http import Http
+from core.products import PRODUCTS, BY_KEY
 from kb import records as R
 
 CVE_RE = re.compile(r"CVE-\d{4}-\d{4,7}")

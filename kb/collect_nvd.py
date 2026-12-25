@@ -14,9 +14,9 @@ import datetime as dt
 import json
 import re
 
-from src import config, kb
-from src.http import Http
-from src.products import PRODUCTS, BY_KEY
+from core import config, kb
+from core.http import Http
+from core.products import PRODUCTS, BY_KEY
 
 NVD = "https://services.nvd.nist.gov/rest/json/cves/2.0"
 CPE_PARTS = re.compile(r"^cpe:2\.3:([aoh]):([^:]*):([^:]*):([^:]*):")

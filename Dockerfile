@@ -1,18 +1,19 @@
-# CVE-validation agent stack (FastAPI + chat UI + Qdrant dashboard + ingest)
+# CVE-validation agent stack: FastAPI chat UI + hybrid Qdrant search + ingest
 FROM python:3.13-slim
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONIOENCODING=utf-8
+    PYTHONIOENCODING=utf-8 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
 
 WORKDIR /app
 
-# All python deps ship manylinux wheels; no compiler toolchain needed.
+# همهٔ وابستگی‌ها چرخ manylinux دارند؛ به کامپایلر نیاز نیست.
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-# data/ (kb.sqlite3, fastembed model cache) is expected as a mounted volume.
-EXPOSE 8000 8501
-CMD ["python", "-m", "uvicorn", "src.api:app", "--host", "0.0.0.0", "--port", "8000"]
+# داده‌ها (پایگاه دانش، مدل‌های embedding، مجموعهٔ رکوردها) از volume می‌آیند.
+EXPOSE 8000
+CMD ["python", "-m", "uvicorn", "agent.app:app", "--host", "0.0.0.0", "--port", "8000"]

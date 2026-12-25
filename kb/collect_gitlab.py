@@ -12,8 +12,8 @@ from __future__ import annotations
 
 import json
 
-from src import config
-from src.http import Http
+from core import config
+from core.http import Http
 from kb import records as R
 
 API = "https://gitlab.com/api/v4/projects/gitlab-org%2Fcves/repository"

@@ -11,7 +11,7 @@ import json
 from dataclasses import dataclass, field
 
 from qdrant_client import QdrantClient, models
-from src.versions import vercmp as _vercmp
+from core.versions import vercmp as _vercmp
 
 from kb import qdrant_store
 

@@ -22,7 +22,7 @@ import hashlib
 import json
 import re
 
-from src import config
+from core import config
 
 DATASET_DIR = config.DATA_DIR / "vulnerability_dataset"
 

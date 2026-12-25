@@ -13,8 +13,8 @@ import argparse
 import json
 import re
 
-from src import config
-from src.http import Http
+from core import config
+from core.http import Http
 from kb import records as R
 from kb.records import DATASET_DIR
 
@@ -185,7 +185,7 @@ def merge_cna_versions(entries: list[dict]) -> list[tuple[dict, str, str, bool, 
 def build(cve_doc: dict, cid: str, product_key: str) -> dict:
     p = None
     try:
-        from src.products import BY_KEY
+        from core.products import BY_KEY
         p = BY_KEY.get(product_key)
     except Exception:
         pass

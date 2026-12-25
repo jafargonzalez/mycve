@@ -13,7 +13,7 @@ import os
 
 import numpy as np
 
-from src import config
+from core import config
 
 QUERY_PROMPT = "Represent this sentence for searching relevant passages: "
 

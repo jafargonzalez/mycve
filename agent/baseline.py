@@ -15,8 +15,8 @@ import json
 import re
 import time
 
-from src import assets as asset_detection
-from src.products import BY_KEY
+from core import assets as asset_detection
+from core.products import BY_KEY
 
 from . import config, search, version_hint
 

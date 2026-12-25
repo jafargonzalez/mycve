@@ -22,8 +22,8 @@ import re
 
 from bs4 import BeautifulSoup
 
-from src import config
-from src.http import Http
+from core import config
+from core.http import Http
 from kb import records as R
 from kb.records import DATASET_DIR
 

@@ -15,9 +15,9 @@ import argparse
 import datetime as dt
 import json
 
-from src import config, kb
-from src.http import Http
-from src.products import PRODUCTS
+from core import config, kb
+from core.http import Http
+from core.products import PRODUCTS
 
 LIST_URL = "https://ubuntu.com/security/cves.json"
 DETAIL_URL = "https://ubuntu.com/security/cves/{cid}.json"

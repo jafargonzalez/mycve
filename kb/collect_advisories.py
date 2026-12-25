@@ -21,7 +21,7 @@ import urllib.parse
 
 from bs4 import BeautifulSoup
 
-from src import config
+from core import config
 from kb import records as R
 from kb.collect_cert import context_around, make_record, textify
 from kb.collect_distros import (

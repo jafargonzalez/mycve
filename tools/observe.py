@@ -188,7 +188,7 @@ def refresh_search_query(asset: dict) -> None:
     key = str(asset.get("product_key") or "").strip().lower()
     if key:
         try:
-            from src.products import BY_KEY
+            from core.products import BY_KEY
             name = str(getattr(BY_KEY.get(key), "name", "") or "").strip() or name
         except Exception:  # noqa: BLE001 - نبود کاتالوگ مانع کار نیست
             pass

@@ -7,8 +7,8 @@ Usage: python -m kb.collect_kev
 """
 from __future__ import annotations
 
-from src import config, kb
-from src.http import Http
+from core import config, kb
+from core.http import Http
 
 MIRRORS = [
     "https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json",

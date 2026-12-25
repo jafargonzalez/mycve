@@ -34,8 +34,8 @@ from typing import Any
 import requests
 from bs4 import BeautifulSoup
 
-from src import config
-from src.products import BY_KEY, PRODUCTS
+from core import config
+from core.products import BY_KEY, PRODUCTS
 from kb import records as R
 from kb.records import DATASET_DIR
 

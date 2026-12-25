@@ -27,7 +27,7 @@ import time
 
 from qdrant_client import models
 
-from src import config
+from core import config
 from . import normalize as nz
 from . import qdrant_store as qs
 from . import texts as tx

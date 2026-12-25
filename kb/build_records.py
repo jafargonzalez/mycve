@@ -16,8 +16,8 @@ import argparse
 import json
 import re
 
-from src import config
-from src.products import PRODUCTS, BY_KEY, APT_TO_PRODUCT
+from core import config
+from core.products import PRODUCTS, BY_KEY, APT_TO_PRODUCT
 from kb import records as R
 
 CVE_RE = re.compile(r"CVE-\d{4}-\d{4,7}")
