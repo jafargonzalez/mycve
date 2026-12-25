@@ -1492,12 +1492,12 @@ def _finalize_decisions(decisions: dict[str, dict],
 
 
 def _rank_key(decision: dict):
-    """کلید رتبه‌بندی: یافته‌ها (تأیید/نامشخص) بر اساس امتیاز، سپس بقیه."""
+    """کلید رتبه‌بندی: یافته‌ها (تأیید/نامشخص) اول بر اساس میزان خطر، سپس امتیاز قطعیت."""
     bucket = 0 if decision.get("decision") in {"confirmed", "unknown"} else 1
     return (
         bucket,
-        -float(decision.get("score") or 0.0),
         -float(decision.get("risk_score") or 0.0),
+        -float(decision.get("score") or 0.0),
         str(decision.get("cve_id") or ""),
     )
 

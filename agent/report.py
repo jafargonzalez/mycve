@@ -49,10 +49,11 @@ def build_report(asset: dict, hits: list[dict], results: list[dict], final: dict
         else:
             ruled_out.append(_build_ruled_out(item, hit))
 
-    # مرتب‌سازی و رتبه‌دهی یافته‌ها بر اساس امتیاز (هم‌راستا با رتبه تحلیل) + سقف ۱۵ مورد
+    # مرتب‌سازی و رتبه‌دهی یافته‌ها: اول بر اساس میزان خطر (شدت/شهرت بهره‌برداری)،
+    # بعد قطعیت؛ تا یک شرط نامشخص اضافه، مورد پرخطر را پایین‌تر از موارد کم‌خطر نیندازد.
     findings.sort(key=lambda f: (
-        -float(f.get("score") or 0.0),
         -float(f.get("risk") or 0.0),
+        -float(f.get("score") or 0.0),
         f.get("cve") or "",
     ))
     findings = findings[:_MAX_FINDINGS]
