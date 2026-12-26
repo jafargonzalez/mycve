@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 
 import requests
 
@@ -13,6 +14,10 @@ _CHAT_ENDPOINT = f"{config.LLM_BASE_URL}/chat/completions"
 
 # الگوی بلوک کد ```json ... ``` در پاسخ مدل
 _JSON_BLOCK = re.compile(r"```(?:json)?\s*(.*?)```", re.DOTALL)
+
+# تلاش مجدد برای خطاهای گذرای شبکه/درگاه (429/5xx/قطع اتصال) پیش از صرف‌نظر از مدل
+_TRANSPORT_RETRIES = 3
+_TRANSPORT_BACKOFF = (2, 6, 12)
 
 
 def ask_llm(system_prompt: str, user_prompt: str, max_tokens: int = 3000) -> str:
@@ -102,10 +107,26 @@ def stream_llm_json(system_prompt: str, user_prompt: str, max_attempts: int = 2,
             prompt = (f"{user_prompt}\n\nپاسخ قبلی تو JSON معتبر نبود. "
                       "فقط و فقط یک شیء JSON معتبر در قالب خواسته‌شده برگردان.")
         content_parts: list[str] = []
-        for kind, text in stream_llm(system_prompt, prompt, max_tokens=max_tokens):
-            if kind == "content":
-                content_parts.append(text)
-            yield {"type": kind, "value": text}
+        # خطاهای گذرای درگاه (429/5xx/قطع اتصال) نباید یک دستهٔ CVE کامل را بی‌مدل کنند؛
+        # چند بار با تأخیر کوتاه دوباره درخواست می‌شود.
+        transport_tries = 0
+        while True:
+            content_parts = []
+            try:
+                for kind, text in stream_llm(system_prompt, prompt, max_tokens=max_tokens):
+                    if kind == "content":
+                        content_parts.append(text)
+                    yield {"type": kind, "value": text}
+                break
+            except requests.RequestException as exc:
+                transport_tries += 1
+                if transport_tries > _TRANSPORT_RETRIES:
+                    save_last_raw(f"transport error: {exc}")
+                    raise
+                delay = _TRANSPORT_BACKOFF[min(transport_tries - 1,
+                                                len(_TRANSPORT_BACKOFF) - 1)]
+                yield {"type": "retry"}
+                time.sleep(delay)
         last_raw_text = "".join(content_parts)
         try:
             parsed = parse_json_answer(last_raw_text)

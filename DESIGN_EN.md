@@ -1,112 +1,191 @@
-# DESIGN.md — architecture, agent decisions, ranking formula
+# DESIGN — architecture, agent decisions, ranking formula
 
-(≤3 pages. Data/chunking in DATA.md, scores/errors in RESULTS.md,
-annotated pipeline dump in docs/AGENT_PIPELINE.txt.)
+(≤3 pages. Data/chunking in `DATA.EN.md`, scores/errors in `RESULTS.md`,
+annotated pipeline in `docs/AGENT_PIPELINE.txt`.) Persian version: `DESIGN.md`.
 
-## 1. Shape of the system
+## 1. Shape of the system and why
 
-```
-                 ┌────────────────────────── deterministic engine (no LLM) ─────────────────────────┐
-profile / chat ─► assets.recognize ─► kbmatch (hybrid + structured version match + Ubuntu backports) │
-                 │        seed: verdicts, derived gates, observation effects, ranking               │
-                 └───────────────┬──────────────────────────────────────────────────────────────────┘
-                                 ▼  draft state
-                 ┌───────────── LangGraph ReAct FIXER (LLM, bounded audited tools) ─────────────┐
-                 │ audit (list_findings/list_product_cves) → correct (derive gates, apply       │
-                 │ updates, add finding, relabel, propose check, rule out) → recompute → finish │
-                 └───────────────┬──────────────────────────────────────────────────────────────┘
-                                 ▼  shared state (single source of truth)
-                 src.report.build_report → schema-valid round_N.json  (identical writer for
-                 UI download, CLI, and baseline; UI never re-renders from prose)
-```
+| layer | folder | role | why it is separate |
+| --- | --- | --- | --- |
+| data | `kb/` | collect public sources, rule-based normalization, build retrieval texts, index in Qdrant | otherwise claims would rely on model memory and be ungrounded |
+| deterministic engine | `core/` + parts of `agent/` | asset recognition, version/backport comparison (`version_hint`, `versions`), source-record merging (`kbmatch`), precondition rules, scoring & ranking, report building | anything rule-solvable (versions, backports, ordering, validation) must not be delegated to the LLM |
+| agent | `agent/agent_loop.py` + `tools/` | choose the next tool from the current state, analyse CVEs with the model, ask for preconditions/checks/conflicts, synthesize | the model does judgement, not final arithmetic |
 
-Storage: JSON dataset on disk (source of truth) → **Qdrant** hybrid collection
-(16,526 points = one per CVE×source-document, never merged). Retrieval: dense
-BGE-small + BM25 fused; version comparison is *never* vector search — ranges
-are structured and evaluated by `src/versions.py` (Debian `dpkg_vercmp` +
-generic vercmp).
+Round-1 flow:
 
-Baseline mode (§5.4 of the challenge) = the exact same pipeline with the ReAct
-box removed (`src/baseline.py`): version match + CVSS ordering. Same seed code
-path, same report writer — the comparison is honest.
-
-## 2. How the Agent decides (and stops)
-
-Every round: the engine seeds, the LLM plans (5-line plan, streamed to the
-UI), then a ReAct loop with **hard budgets**: ≤3 `kb_search`, ≤6 `get_cve`,
-≤40 steps, 300 s. Tools that *change state* are bounded and audited:
-
-| tool | guard |
-|---|---|
-| `add_finding` | CVE must exist in KB; invented preconditions are marked `required=False` hypotheses and **engine-owned gate tokens are rejected** (the LLM cannot fake a version gate); sources required |
-| `derive_advisory_gates` | only rule-table gates backed by KB chunks (chunk_id cited) |
-| `apply_updates` | must cite real observation ids; a refutation that contradicts a satisfied claim needs `resolve=true` (restart/verified-package evidence) or it becomes a **contradiction**, never a silent overwrite |
-| `relabel_finding` | upgrade-only, bounded by the label lattice, needs cited evidence (KEV+CVSS+version playbook); recorded in notes |
-| `rule_out` | refuses when an open contradiction exists without decisive evidence |
-| `finish_analysis` | gate: open unknown-required preconditions without checks keep the round `in_progress`; round 3 finalizes mechanically |
-
-Stop reasons are explicit and shown in the UI (`stop_reason`). The run path
-differs per input — visible in the worklog panel — satisfying §5.4
-("input-dependent execution path"). **No CVE can appear in an output that is
-not in the KB**: reports are assembled from state that only KB tools create.
-
-## 3. Ranking formula (transparent, from `src/ranking.py`)
-
-```
-score = 0.65·applicability + 0.35·(risk/10)      (+small sort-only boost when a
-                                                  finding carries engine-derived config gates)
-applicability = base(verdict) adjusted by precondition evidence:
-  base: in_range .55 | sources-conflict .45 | unknown version .35 |
-        no/out-of-range .05 | Ubuntu-asset caps at .30 (number alone lies)
-  +.30 all required gates satisfied; required-unknown caps at .45;
-  required-refuted −.90 (and the finding moves to ruled_out)
-risk = CVSS (v3 else v2) + 0.7 if KEV, capped 10; observation risk_adj ±4
-labels: ≥.75 high | ≥.45 medium | ≥.15 low | else unknown
+```text
+user text → baseline (deterministic) → extract_asset → kb_search (hybrid)
+  → [add_cve | extract_version] → analyze_batch × n (batches of 10, model)
+  → investigate_conflicts × m → finalize (rules + score) → plan
+  → [requery ↺ | synthesize → report → finish]
 ```
 
-Probability (does it apply?) and impact (what if it does?) stay visibly
-separate fields everywhere: `applicability(_label)` vs `risk`. Tie-break:
-risk, then recency. Report keeps ≤15 findings (eval limit), rest are noted.
+Follow-up rounds (`stream_followup`): apply the observation, upgrade version
+evidence, select the review scope (**all CVEs**), review with the model, then
+the same loop.
 
-## 4. Conflicting sources policy
+**Retrieval:** hybrid search in Qdrant — `BAAI/bge-small-en-v1.5` (384-d,
+cosine, fixed query prompt) + `Qdrant/bm25` (`modifier=IDF`), fused server-side
+with RRF (`kb/qdrant_store.hybrid_search`). One point = one (CVE × source
+document); `agent/search.py` collects all records of a CVE from all sources
+and merges them into one `CveHit`. Version comparison never happens in the
+vector search: ranges are structured and compared in code.
 
-Version ranges are unioned per source. On disagreement the engine (a) keeps
-both ranges, (b) records a **contradiction** visible in the report/UI,
-(c) evaluates applicability against the union but *never* raises an Ubuntu
-package above "unknown" without dpkg evidence, and (d) prefers the
-vendor/CNA statement for product-specific ranges (this is what rescues
-CVE-2022-26134 from the NVD CPE gap — Example-3 class). Which field came from
-which source is queryable per finding (sources[] with chunk_ids → UI shows
-the chunk text + document with boundaries).
+**Baseline:** the same deterministic path with no LLM
+(`agent/baseline.py`: asset recognition → search → structured version /
+backport comparison → `score = applicability × risk`), runnable from the same
+CLI and schema (`agent.cli --mode baseline`) so the agent/baseline difference
+is attributable to the model's role.
 
-## 5. Three decisions I would defend, with the rejected alternative
+## 2. Agent decision logic and stopping
 
-1. **LLM as FIXER of a deterministic draft, not free author.**
-   *Chosen:* a conservative untuned engine seeds every round; the LLM only
-   corrects/completes through audited tools; report assembly is code.
-   *Rejected:* classic ReAct-first (agent searches, then writes findings) —
-   measured 0.61→0.47 on S02-style config traps: nondeterministic seeds,
-   ungrounded findings, schema drift. The fixer design moved the same
-   scenarios to 0.95–1.00 with the **same** guardrails.
-   *Cost:* the fixer occasionally under-fixes (see RESULTS error #2).
-2. **Evidence state machine instead of LLM memory.**
-   *Chosen:* claims are per-evidence, refuted-wins needs `resolve`,
-   conflicts → contradictions, refuted-required → ruled_out with reason_key.
-   *Rejected:* letting the LLM restate status each round — silent
-   resurrection of ruled-out CVEs and "quiet overwrite" of contradictions,
-   both seen in early prototypes and both forbidden by §5.3. 34 unit tests
-   pin this module now.
-3. **Per-source points, merged only at analysis time.**
-   *Chosen:* one Qdrant point per source-document with full metadata.
-   *Rejected:* one merged record per CVE — smaller DB, but destroys
-   field-level provenance (challenge §7) and source-conflict reporting; the
-   merge-at-read cost is ~zero at 16.5 k points.
+`agent/agent_loop.py` is the loop; at each step `tools/policy.py::decide_next(state)`
+picks the next tool from the **state** (not a fixed sequence):
 
-## 6. Stack
+| state condition | next tool |
+| --- | --- |
+| `baseline_done == False` | `baseline` |
+| empty `asset` | `extract_asset` (model + deterministic completion) |
+| `search_done == False` | `kb_search` (+ query expansion when "in-range" candidates are scarce: lexical terms + HyDE, `query_builder`) |
+| model asked for a referenced CVE (max 15) | `add_cve` (only CVEs present in the KB are accepted) |
+| model asked for range extraction (max 15) | `extract_version` |
+| unanalysed candidates | `analyze_batch` (batches of `BATCH_SIZE=10`) |
+| CVEs with unreviewed source conflicts | `investigate_conflicts` |
+| `finalized == False` | `finalize` (apply deterministic rules + score all) |
+| after `finalize` | `plan`: `requery` if `total==0` or `hits<3` or ≥70 % ruled out with ≤1 open (and the requery budget — 1 in round 1, 0 in follow-ups — is free), else `synthesize` |
 
-Python 3.13, FastAPI + SSE streaming, LangGraph/LangChain (ReAct only),
-Qdrant (server mode) + fastembed (ONNX BGE + BM25, CPU-only), SQLite helper
-KB, plain vanilla-JS RTL UI (no framework — one HTML file, reload-safe via
-localStorage). LLM: internal OpenAI-compatible gateway; the system is
-model-agnostic behind `src/llm.py`. Assistant used: GitHub Copilot agent
-(challenge §12 disclosure).
+Budgets: `_MAX_STEPS=200`, `BATCH_SIZE=10`, `SEARCH_LIMIT=30`, up to 15
+referenced CVEs and 15 range extractions, 1 requery, ≤14 expansion queries
+with ≤24 new candidates.
+
+**Stopping is a condition, not a model wish:** `status` becomes `final` only
+when no remaining finding (confirmed/unknown) has an `unknown` precondition
+(`_has_unknown_precondition`); otherwise `in_progress`. On round 3 (the last
+round of the evaluation protocol) the answer is `final` by contract.
+`stop_reason` is always present in the report and visible in the UI.
+
+**Tools** (`tools/`, one module each, emitting `trace`/`state` events for the
+UI): `baseline`, `extract_asset`, `kb_search`, `add_cve`, `extract_version`,
+`analyze_batch`, `investigate_conflicts`, `finalize`, `plan`, `synthesize`,
+`report`, `observe` (follow-ups), `finish`.
+
+**Prompts & skills:** `agent/prompts.py` has six prompts (initial extraction,
+batch check, synthesis, follow-up evidence review, version extraction, query
+expansion); the six skills in `cve-agent-skills/` are appended to them
+(`asset-identification`, `cve-investigation`, `evidence-evaluation`,
+`conflict-resolution`, `investigation-planning`, `user-actions`). No reference
+answer of any scenario is hard-coded; rules are generic (e.g. "refuted
+precondition ⇒ rule out", "a vendor patch behaves like a version upgrade",
+"an observation that closes the exploitation path refutes that prerequisite").
+
+**Observation handling (follow-ups):** `tools/observe.py` +
+`analyzer.apply_observation_rules` apply deterministic observation rules
+independently of the model, upgrade version evidence when a package version /
+admin panel is reported, and put **all CVEs** in the review scope; previous
+decisions may flip and `changes` is recorded.
+
+## 3. Ranking formula
+
+```text
+score = 0.65 × applicability_probability + 0.35 × (risk / 10)
+```
+
+**Risk (0–10):** merged CVSS of the basis source, else the severity map
+(critical 9.5, high 8.0, medium 5.5, low 3.0); `+0.7` when the CVE is in CISA
+KEV, capped at 10. KEV is a risk signal only, never applicability.
+
+**Applicability probability (0–1):** base from the deterministic version
+verdict (`version_hint.compare`):
+`in_range = 0.55` · `unknown / no_range / no_version = 0.35` · ruled-out ones
+(out of range, distro-fixed, refuted precondition) are 0.
+
+Adjustments:
+- all relevant preconditions `satisfied` ⇒ `+0.30`
+- any `unknown` precondition ⇒ cap `0.45`
+- version came only from weak evidence (footer/login banner) ⇒ cap `0.55`
+- any `refuted` precondition ⇒ `−0.90` and the finding moves to `ruled_out`
+  with `reason_key="precondition_refuted"`
+- `not_applicable` preconditions never block confirmation.
+
+Labels: `≥0.75 high`, `≥0.45 medium`, `≥0.15 low`, else `unknown`.
+Probability and impact are two separate report fields.
+
+**Deterministic decision rules (`_apply_precondition_rules`):** one refuted
+precondition ⇒ the CVE is `ruled_out`; `confirmed` only when every relevant
+precondition is satisfied and the version verdict is `in_range` with strong
+evidence; otherwise `unknown`.
+
+**Ordering:** findings (confirmed/unknown) first, then
+`ruled_out`/`not_related`; within findings **risk desc, then score desc**,
+then CVE id (an extra unknown precondition must not push a high-risk CVE below
+a low-risk one). At most 15 findings (schema cap).
+
+**Basis source & conflicts:** authority of source types:
+`vendor_advisory > identifier_authority (CNA) > advisory_database >
+aggregator (NVD) > linux_distribution > cert > exploitation_catalog (KEV)`.
+Ranges of all sources are kept; disagreements are reported as
+`contradictions`/`source_conflicts` with the basis source in `basis_source`.
+For Ubuntu the package verdict (`fixed/unaffected` for the asset's codename)
+beats the upstream range; distro-family advisories (SUSE/RedHat/…) count only
+for assets of that family.
+
+## 4. Three key decisions and the rejected alternatives
+
+### 1) Final precondition verdicts and ranking are code, not free model output
+**Chosen:** the model proposes preconditions, their status + evidence,
+non-destructive checks and reasons; "refuted ⇒ ruled_out", "confirm only with
+all preconditions satisfied", scoring, ranking, the 15-finding cap and JSON
+validation live in `analyzer.py`/`report.py`. The model can never add a CVE
+outside the KB.
+
+**Rejected:** handing the final verdict and ranking to the model (free ReAct).
+Early experiments showed large round-to-round variance, ungrounded findings
+and refuted preconditions being ignored; the deterministic layer removed
+these failure modes.
+
+### 2) Store each (CVE × source) separately, merge at analysis time
+**Chosen:** nothing is merged in `kb/` (21,293 records and points);
+`core/kbmatch.py` + `agent/search.py` merge at query time and keep the origin
+of every field (`basis_source`, `sources`, `source_conflicts`).
+
+**Rejected:** one merged record per CVE at index time. Smaller and simpler,
+but "which source does this claim rest on" would be lost and source conflicts
+(the Confluence example) could not be reported.
+
+### 3) Re-review all CVEs on every follow-up round, not only the unknown ones
+**Chosen:** `observe.select_scope` always sends all CVEs (confirmed, ruled out,
+unknown); a new observation can flip a confirmed CVE to ruled out and vice
+versa, and `changes` records it.
+
+**Rejected:** sending only unknown CVEs to the model in later rounds. Faster,
+but in scenarios where an observation refutes a confirmed precondition the CVE
+was never revisited and the round-3 score collapsed.
+
+## 5. Technologies used and why
+
+| tech | why |
+| --- | --- |
+| Python 3.13 | data processing, retrieval, version logic and evaluation in one language |
+| FastAPI + SSE | API/UI separation; incremental events of the agent loop (`/api/analyze/stream`) |
+| Qdrant | hybrid dense+sparse search with RRF and payload filters in one service; payload indexes for fast filtering |
+| fastembed (ONNX) | runs `bge-small-en-v1.5` and `Qdrant/bm25` on CPU, no GPU, small dependency |
+| `requests` to an OpenAI-compatible gateway | model-agnostic code; model swap via `.env`; `enable_thinking=False` for fast, valid JSON |
+| Docker Compose | one command (`qdrant` + one-shot `kb` + `api`) with host-mounted data |
+| plain HTML/JS in one RTL file + `localStorage` | light UI with no build step; the UI needs were limited |
+| GitHub Copilot (coding assistant) | disclosed per §12 of the brief |
+
+**LangGraph/LangChain were intentionally not used:** the tool loop is small
+and transparent (`agent_loop.py` + `policy.py`) and full control over budgets,
+UI events and output validation was needed.
+
+## 6. Security constraints baked into the design (§10)
+
+* no network connection to the target: agent tools only touch the KB and the
+  model; all observations come from the user's message;
+* no exploit/PoC code is produced, downloaded or run; `kb/collect_exploits.py`
+  stores metadata only (module name/reference) and a public PoC never
+  satisfies a precondition;
+* `report._clean_checks` forces `destructive=false` on every check;
+* the report keeps three levels separate: version match (`version_hint`),
+  condition confirmation (`preconditions.status`), and exploitation proof
+  (out of scope — never claimed).

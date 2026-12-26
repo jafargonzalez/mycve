@@ -1,4 +1,4 @@
- # Ingestion → Qdrant (`vulnerabilities_v1`)
+# Ingestion → Qdrant (`vulnerabilities_v1`)
 
 JSON files under `data/vulnerability_dataset/<product>/*.json` remain the
 **source of truth and are never modified**. Qdrant holds only an optimized,
@@ -16,12 +16,12 @@ Qdrant point. Sources are never merged into one point.
 | Module | Role |
 |---|---|
 | `kb/normalize.py` | the six approved regex normalizers (dates, package, version, CWE, boolean, vulnerability_type) |
-| `kb/texts.py` | Dense Text (semantic, deduped, no null tokens) and Sparse Text (identifiers/versions/CWE/tags) builders |
+| `kb/texts.py` | Dense Text (semantic, deduped, no null tokens, 1,700-char budget) and Sparse Text (identifiers/versions/CWE/tags) builders |
 | `kb/vectors.py` | BGE dense (384-d, L2-normalized) + fastembed BM25 sparse. Same code path for indexing and querying |
 | `kb/qdrant_store.py` | collection schema, payload indexes, point building, filters, hybrid query |
 | `kb/ingest_qdrant.py` | CLI: batched upsert, per-stage failure log, skip-existing, retry-failed |
-| `tools/probe_qdrant.py` | dense / sparse / hybrid + filter smoke checks |
-| `tests/test_ingestion.py` | unit tests (33) |
+| `tools/kb_stats.py` | KB statistics used in `DATA.md` → `data/kb_stats.json` |
+| `tests/test_ingestion.py` | unit tests (normalization, payload build, point ids, stats helpers) |
 
 ## Normalizers (all regex + lookup tables, no models, no guessing)
 
@@ -58,7 +58,7 @@ the dataset files.
   (`affected_ranges: {version_start, inclusive, version_end, inclusive, match_all,
   platform, package, rule, confidence}`) + keyword-token shortcuts. No string
   version comparison is done in Qdrant; real version-vs-range evaluation stays
-  in `src/versions.py` (dpkg/generic vercmp).
+  in `core/versions.py` (dpkg/generic vercmp) and `agent/version_hint.py`.
 
 ## Stability / idempotency
 
@@ -92,19 +92,24 @@ the dataset files.
 .\.venv\Scripts\python.exe -m kb.ingest_qdrant --recreate              # rebuild collection
 .\.venv\Scripts\python.exe -m kb.ingest_qdrant --retry-failed          # replay data/ingest_failures.jsonl
 
-# retrieval checks (dense + sparse + hybrid, with filters)
-.\.venv\Scripts\python.exe tools\probe_qdrant.py "CVE-2020-13920 ActiveMQ 5.15.12"
-.\.venv\Scripts\python.exe tools\probe_qdrant.py "privilege escalation" --min-score 7
-.\.venv\Scripts\python.exe tools\probe_qdrant.py "cli rce" --product jenkins --exploited
+# inside the Docker stack (the compose command is the script, so args follow it)
+docker compose run --rm kb bash scripts/docker_kb.sh --limit 30 --dry-run
+
+# statistics used in DATA.md
+.\.venv\Scripts\python.exe tools\kb_stats.py
+
+# retrieval smoke checks (no LLM): deterministic baseline over one scenario
+.\.venv\Scripts\python.exe -m agent.cli --mode baseline --out out\b --only S01
 
 # unit tests
 .\.venv\Scripts\python.exe -m pytest tests -q
 ```
 
-Config (env vars, defaults in `src/config.py`): `qdrant_dir`,
-`qdrant_url`/`qdrant_api_key` (switch local-embedded → server without code
-change), `qdrant_collection`, `dense_model`, `dense_dim`, `sparse_model`,
-`embed_version`, `ingest_batch`.
+Config (env vars, defaults in `core/config.py`): `data_dir`,
+`qdrant_dir`, `qdrant_url`/`qdrant_api_key` (switch local-embedded → server
+without code change), `qdrant_collection`, `dense_model`, `dense_dim`,
+`sparse_model`, `embed_version`, `ingest_batch`. The agent side reads
+`qdrant_url` in `agent/config.py`.
 
 ## Failure handling
 
@@ -115,13 +120,13 @@ final point count. `--retry-failed` replays only those files.
 
 ## Verification done
 
-- 33 unit tests pass (`tests/test_ingestion.py`).
-- Smoke: 60 records → 60 points, 0 failures; re-run reported
-  `skipped=60, upserted=0, collection: 60 points` (no duplicates).
-- Traceability: every point carries `record_id` + `raw_ref`; checked point →
-  file `activemq/CVE-2020-13920__activemq__cve_program.json` (payload
-  `affected_ranges.end=5.15.12 exclusive`, `cwe=[CWE-22]`,
-  `vulnerability_type=[MITM, Path Traversal]`, `ransomware_use=null`).
-- Retrieval: identity query → sparse puts CVE-2020-13920 #1 (score 18.8);
-  semantic query → dense ranks the same CVE #1 (0.70); `cvss_score ≥ 7` and
-  `product_key` filters work server-side.
+- 94 unit tests pass overall (19 of them in `tests/test_ingestion.py`).
+- Full stack run inside Docker Compose from an empty Qdrant volume:
+  `read 21,293 · skipped 30 · upserted 21,263 · failed-* 0 ·
+  collection: 21,293 points · duration 2,134 s`.
+  A re-run reports `skipped 21,293, upserted 0` (no duplicates).
+- Smoke: 30 records → 30 points, 0 failures; re-run skips all 30.
+- Traceability: every point carries `record_id` + `raw_ref`; point →
+  file `data/vulnerability_dataset/<product>/<CVE>__<product>__<source>.json`.
+- Statistics: `data/kb_stats.json` (sources, products, severity, range
+  coverage, dense/sparse text length distribution).

@@ -3,12 +3,16 @@
 A chat-based assistant that finds, ranks and **validates** CVEs for a target
 from user-reported observations only. It never connects to a target, never
 produces or runs exploit code, and every claim in every answer is traceable to
-a chunk of a source document in its own knowledge base.
+a record of a source document in its own knowledge base.
 
-Persian delivery report: [`FINAL_REPORT.md`](FINAL_REPORT.md) ·
-architecture: [`DESIGN.md`](DESIGN.md) ·
-data/chunking: [`DATA.md`](DATA.md) ·
-scores & errors: [`RESULTS.md`](RESULTS.md)
+Persian version: [`README_FA.md`](README_FA.md) ·
+architecture: [`DESIGN.md`](DESIGN.md) (fa) / [`DESIGN_EN.md`](DESIGN_EN.md) (en) ·
+data & chunking: [`DATA.md`](DATA.md) (fa) / [`DATA.EN.md`](DATA.EN.md) (en) ·
+scores, cost & error analysis: [`RESULTS.md`](RESULTS.md) ·
+final delivery report: [`FINAL_REPORT.md`](FINAL_REPORT.md) /
+[`FINAL_REPORT_FA.md`](FINAL_REPORT_FA.md) ·
+ingestion detail: [`docs/INGEST.md`](docs/INGEST.md) ·
+annotated agent pipeline: [`docs/AGENT_PIPELINE.txt`](docs/AGENT_PIPELINE.txt)
 
 ---
 
@@ -16,115 +20,230 @@ scores & errors: [`RESULTS.md`](RESULTS.md)
 
 | Path | What |
 | --- | --- |
-| `kb/` | collectors (NVD, CVE.org, Ubuntu tracker, CISA KEV, vendor/OSV, GHSA, CERT-EU, Metasploit-existence) + normalizer + Qdrant ingest |
-| `src/` | the agent: asset recognition, hybrid retrieval, deterministic version/backport engine, evidence state machine, ranking, LangGraph ReAct fixer, FastAPI service, headless CLI, scorer |
-| `web/index.html` | 3-panel chat UI (chat · plan/worklog · round results + CVE detail + KB explorer) |
-| `tests/` | 67 unit tests (version comparison, evidence/precondition state machine, ingestion) |
-| `challenge/` | the challenge package (scenarios, schema, `run_eval.py`) — unmodified |
+| `agent/` | the agent: tool-driven loop (`agent_loop.py`), deterministic scoring & report builder (`analyzer.py`, `report.py`, `version_hint.py`), hybrid retrieval (`search.py`), LLM client (`llm.py`), prompt builder (`prompts.py`), no-LLM baseline (`baseline.py`), session store (`session.py`), FastAPI app (`app.py`), headless CLI (`cli.py`) |
+| `agent/web/index.html` | single-file RTL chat UI (chat · CVE list + detail · agent step chain · JSON report/baseline download) |
+| `tools/` | the agent's tool implementations, one module per tool: `baseline`, `extract_asset`, `kb_search`, `analyze_batch`, `add_cve`, `extract_version`, `investigate_conflicts`, `finalize`, `plan`, `synthesize`, `report`, `observe`, `finish` + `policy.py` (data-driven next-step choice) + `kb_stats.py` |
+| `core/` | deterministic, LLM-free shared layer: product/asset recognition (`assets.py`, `products.py`), version comparison incl. dpkg/backport rules (`versions.py`), source-record merging (`kbmatch.py`), config (`config.py`), HTTP helper (`http.py`) |
+| `cve-agent-skills/` | six investigation skills (`SKILL.md` files) appended to the model prompts (asset identification, CVE investigation, evidence evaluation, conflict resolution, investigation planning, user actions) |
+| `kb/` | collectors (NVD, CVE.org/cvelistV5, CISA KEV, Ubuntu/Debian/RedHat/SUSE/Alma/Amazon/Alpine, vendor advisories, GHSA, GitLab, CERT, exploit-metadata) + rule-based normalizer + Qdrant ingest |
+| `tests/` | 94 unit tests (version comparison & range prefix rules, observation handling, asset/version extraction, ingestion/normalization, user-facing checks) |
+| `challenge/` | the challenge package (dev scenarios, schema, `run_eval.py`) — unmodified |
+| `deliverables/` | §11 outputs: official agent/baseline round JSONs, example-scenario outputs |
+| `data/` | raw source cache, normalized dataset records, embedding cache, models; `data/samples/` holds a committed slice for review; Qdrant storage is not committed |
+| `Dockerfile`, `docker-compose.yml` | one-command stack: `qdrant` + one-shot `kb` indexing + `api` (+ optional `collect` profile) |
+| `scripts/` | helpers used inside the containers (`docker_kb.sh`, `docker_collect.sh`) |
 | `docs/` | `INGEST.md` (indexing detail), `AGENT_PIPELINE.txt` (annotated agent pipeline) |
-| `deliverables/` | §11 deliverables: example outputs, dev-scenario outputs, final report |
-| `tools/` | helper CLIs: `rebuild_dataset.py`, `probe_qdrant.py`, `qdash.py` (KB dashboard), `check_dataset.py` |
+
+Knowledge base at delivery: **21,293 records = 21,293 Qdrant points**,
+**8,426 unique CVEs**, **24 sources**, **21 product folders** (the 20 domain
+products + `unmapped`). See `DATA.md` for statistics and known gaps.
 
 ## 2. Prerequisites
 
 * Python **3.11 – 3.13** (developed on 3.13)
-* A reachable **OpenAI-compatible LLM endpoint** (the agent is useless without one; the baseline is not)
-* ~4 GB free disk for the knowledge base, ~2 GB RAM for Qdrant + embeddings
-* Windows or Linux (commands below are PowerShell; the Linux equivalents are the same `python -m …` calls)
+* A reachable **OpenAI-compatible LLM endpoint** with a key (the agent needs it; the baseline does not)
+* Docker Desktop (for the one-command start) **or** a local Qdrant binary
+* ~4 GB free disk (raw cache + dataset + models), ~2 GB RAM for Qdrant + embeddings
 
-## 3. Setup (one time, ≈ 10 min on a warm cache)
+## 3. Quick start — Docker Compose (recommended, one command)
 
 ```powershell
-# 1) virtualenv + deps
+# 1) secret: copy the example and fill llm_url / api_key / llm_model
+Copy-Item .env.example .env      # edit the three LLM lines
+
+# 2) build + start the stack
+docker compose up -d --build     # chat bot → http://localhost:8000 ; Qdrant → http://localhost:6333/dashboard
+```
+
+What happens:
+
+| service | role |
+| --- | --- |
+| `qdrant` | vector DB (collection `vulnerabilities_v1`, dense BGE + sparse BM25) with its own volume |
+| `kb` | one-shot: if `data/vulnerability_dataset` is empty it runs `python -m kb.build_records`, then `python -m kb.ingest_qdrant` (idempotent, resumable). `api` waits for it to finish successfully |
+| `api` | FastAPI + web UI on port **8000** (`uvicorn agent.app:app`) |
+| `collect` | optional profile: fetches the public sources (`docker compose --profile collect run --rm collect`), needed only on a clean machine where `data/raw` is empty |
+
+Notes:
+
+* **Data lives on the host** in `./data` and is mounted at `/app/data`; models
+  (`data/models`) and the dataset are reused, so a second `up` is fast.
+* On a first full index the `kb` service embeds ~21k records (≈35 min on 12
+  CPU cores, 0 failures). Watch it with `docker compose logs -f kb`.
+* **Stop a locally running `qdrant.exe` before `docker compose up`** — both bind
+  port 6333 (the container's Qdrant then serves `http://localhost:6333` to the
+  host as well).
+* Small ingest variants inside the container (the `command` is the script, so
+  arguments go after it):
+
+  ```powershell
+  docker compose run --rm kb bash scripts/docker_kb.sh --limit 30 --dry-run
+  docker compose run --rm kb bash scripts/docker_kb.sh --products openssh
+  ```
+
+* API keys are only read from `.env`; nothing secret is baked into the image.
+
+## 4. Quick start — local development (venv)
+
+```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 
-# 2) secrets -> .env  (three lines; keys are NEVER committed)
-#    llm_url=http://<your-openai-compatible-host>/v1
-#    api_key=<token>
-#    llm_model=<model-name-on-the-gateway>   e.g. noor-agents-priority
-#    qdrant_url=http://localhost:6333
-#    (optional) engine_mode=general     <- the honest, untuned engine used for
-#                                          every number in RESULTS.md
+# .env: llm_url, api_key, llm_model  (+ qdrant_url=http://localhost:6333)
 
-# 3) knowledge base (≈ 3 GB raw cache is reused; network only on first crawl)
-python -m kb.build_records            # NVD + KEV + Ubuntu (offline cache)
-python tools\rebuild_dataset.py       # + CVE.org, vendor, CERT, GHSA, exploits
-python -m kb.ingest_qdrant            # -> Qdrant collection (resumable)
+# knowledge base (offline rebuild from the raw cache; network only on first crawl)
+python -m kb.collect_nvd          # … plus the other kb.collect_* modules (or scripts/docker_collect.sh)
+python -m kb.build_records        # data/raw  -> data/vulnerability_dataset/<product>/*.json
+python -m kb.ingest_qdrant        # dataset   -> Qdrant collection (resumable, idempotent)
 
-# 4) tests
-python -m pytest tests -q             # 67 passed
+python -m pytest tests -q         # 94 passed
+
+# start the chat bot
+$env:qdrant_url='http://localhost:6333'
+.\.venv\Scripts\python.exe -m uvicorn agent.app:app --host 127.0.0.1 --port 8000
 ```
 
-`kb.ingest_qdrant` is **idempotent and resumable**: rerun it any time; already
-embedded records are skipped and `data/ingest_status.json` shows live progress.
-`tools/qdash.py` opens a Streamlit-style dashboard on the same collection.
+A local Qdrant server can be started with
+`.\qdrant_server\qdrant.exe --config-path qdrant_server\config\config.yaml`
+or simply `docker compose up -d qdrant`.
 
-**Bring your own KB:** if you do not want to crawl (steps of §3.3), point
-`qdrant_url` at any Qdrant containing the `vulnerabilities_v1` collection, or
-send me the collection snapshot and I will restore it — the whole UI, CLI and
-eval read only Qdrant, never the raw crawl.
+## 5. Using the chat bot
 
-## 4. Run the chat bot (one command)
-
-```powershell
-# terminal A – vector DB (binary downloaded, config in qdrant_server/config)
-.\qdrant_server\qdrant.exe --config-path qdrant_server\config\config.yaml
-
-# terminal B – app (set engine_mode=general for the RESULTS.md behaviour)
-$env:engine_mode='general'
-.\.venv\Scripts\python.exe -m uvicorn src.api:app --host 127.0.0.1 --port 8000
-```
-
-Open <http://127.0.0.1:8000> → pick a dev scenario (or paste your own banner)
-→ **بارگذاری**. Three panels: chat + next-actions, per-round plan & worklog,
-per-round results. Clicking a CVE (active or ruled-out) opens preconditions,
-checks, sources, per-round history and the analysis path; clicking a chunk
-opens the source document with chunk boundaries; every round has
-**⬇ JSON** = the exact `report.schema.json` file `run_eval.py` scores.
-
-State survives a page reload (localStorage). No auth, single user — by design
+Open <http://localhost:8000>. Everything is Persian/RTL, no auth, single user
 (out of scope per the challenge).
 
-## 5. Headless runs + evaluation (§9 contract)
+1. **Write the target** (free text, banners, headers, `dpkg -l` output, ports…)
+   and press **تحلیل**.
+2. **CVE panel** (right): findings grouped by *تأیید شده / نامشخص / رد شده /
+   نامرتبط*. Each card shows rank, applicability label + probability, risk,
+   impact, `why`, the **preconditions** (status + evidence), the **suggested
+   non-destructive checks** (with `expect_if_true` / `expect_if_false` and
+   which other CVEs the same check settles), source conflicts, and the
+   **sources** with links to the original documents; the basis source is marked.
+3. **Agent chain** under the composer shows the actual sequence of tools taken
+   in this run (it depends on the input; see the trace bar).
+4. **Next checks** card under the answer lists the checks to perform; paste
+   their results back into the chat — the next round re-evaluates **all** CVEs
+   (confirmed and ruled-out ones can flip), records `changes`, and reports
+   contradictions explicitly.
+5. **گزارش JSON** button opens/downloads the exact `round_N.json`
+   (`challenge/report.schema.json`); **بیس‌لاین JSON** shows the deterministic
+   no-LLM baseline for the first message; **گفتگوی جدید** starts a fresh
+   session.
 
-One command, per-scenario directory in, one schema-valid JSON per round out:
+The stream endpoint is `POST /api/analyze/stream` (SSE); a blocking variant
+`POST /api/analyze` exists for scripts.
+
+## 6. Headless run + evaluation (§9 contract)
 
 ```powershell
-# agent + baseline on all 10 dev scenarios -> out/<mode>/<sid>/round_N.json
-$env:engine_mode='general'
-.\.venv\Scripts\python.exe -m src.cli --mode both --out out/both --trace
+# agent on all 10 dev scenarios  -> out/agent/agent/<scenario>/round_N.json
+.\.venv\Scripts\python.exe -m agent.cli --out out/agent
 
-# subsets
-.\.venv\Scripts\python.exe -m src.cli --mode agent --only S01 S02 --out out/agent
+# subsets / other options
+.\.venv\Scripts\python.exe -m agent.cli --out out/agent --only S01 S07
+.\.venv\Scripts\python.exe -m agent.cli --out out/mixed --mode both   # agent + no-LLM baseline
+.\.venv\Scripts\python.exe -m agent.cli --out out/agent --rounds 3 --scenarios challenge\dev_scenarios
 
 # score with the challenge's own script (same metrics as the hidden test)
-python challenge\run_eval.py --pred out/both/agent --pred out/both/baseline
-
-# or the in-repo scorer with the same weights, incl. per-dimension table
-.\.venv\Scripts\python.exe -m src.evaluate --all --expected --mode both --out out/both
+.\.venv\Scripts\python.exe challenge\run_eval.py --scenarios challenge\dev_scenarios --pred out\agent\agent -v
 ```
 
-Every report is validated against `challenge/report.schema.json` as it is
-written; invalid rounds print the error list. A report never contains a CVE
-that is not in the KB, and never more than 15 findings.
+* One scenario folder in (`profile.json` + `observations_1.json` +
+  `observations_2.json`), one schema-valid JSON per round out; every report is
+  validated with `report.validate_report` as it is written and invalid rounds
+  print an error list.
+* `--mode baseline` runs the deterministic no-LLM version (asset recognition →
+  hybrid search → structured version/backport comparison → CVSS/KEV ranking)
+  from the same harness, so agent and baseline are directly comparable.
+* A report never contains a CVE that is not in the KB and never exceeds 15
+  findings.
 
-## 6. Environment variables
+## 7. Environment variables
 
 | var | default | meaning |
 | --- | --- | --- |
-| `llm_url`, `api_key`, `llm_model` | – / – / `noor-agents-priority` | OpenAI-compatible chat endpoint |
-| `qdrant_url` | `http://localhost:6333` | Qdrant server (`src/config.py` falls back to local embedded mode if empty) |
+| `llm_url` | – | OpenAI-compatible base URL (include `/v1`) |
+| `api_key` | – | bearer token for the gateway |
+| `llm_model` | `DeepSeek-V4.1-Flash` | model name on the gateway |
+| `qdrant_url` | `http://localhost:6333` (agent) / empty → embedded (kb) | Qdrant endpoint |
+| `search_limit` | `30` | candidate CVEs retrieved per search (also editable in the UI) |
+| `batch_size` | `10` | CVEs per model batch check |
+| `stream_max_tokens` | `8000` | max tokens per model call |
+| `data_dir` | `<repo>/data` | dataset / raw / models root (containers set `/app/data`) |
 | `qdrant_collection` | `vulnerabilities_v1` | collection name |
-| `engine_mode` | `tuned` | `general` = honest untuned engine + LLM fixer (**all RESULTS.md numbers**); `tuned` = ablation floor |
-| `dense_model`, `sparse_model`, `embed_version` | `BAAI/bge-small-en-v1.5`, `Qdrant/bm25` | changing `embed_version` forces re-embedding |
+| `dense_model`, `sparse_model`, `embed_version` | `BAAI/bge-small-en-v1.5`, `Qdrant/bm25`, `bge-small-en-v1.5+Qdrant-bm25+v1` | changing `embed_version` forces re-embedding |
+| `ingest_batch` | `64` | ingest batch size |
 
-## 7. What the system will NOT do (by design)
+## 8. Rebuilding the knowledge base from scratch
 
-* connect to any target (all observations come from the chat);
-* write, download or run exploit/PoC code (PoC sources are read as a risk
-  signal only, never executed);
-* claim exploit verification — it distinguishes **version match**, **condition
-  confirmed** and **exploitation proven (out of scope)** in every answer;
-* report a CVE that is not in its KB, or paste an answer it cannot ground.
+```powershell
+# 1) collect raw responses (network) – raw is cached, never modified afterwards
+python -m kb.collect_nvd; python -m kb.collect_kev; python -m kb.collect_ubuntu
+python -m kb.build_records
+python -m kb.collect_cveorg; python -m kb.collect_ghsa; python -m kb.collect_gitlab
+python -m kb.collect_vendor; python -m kb.collect_advisories; python -m kb.collect_cert
+python -m kb.collect_distros; python -m kb.collect_exploits
+# or, in one go:  docker compose --profile collect run --rm collect
+
+# 2) records -> Qdrant (resumable, idempotent; live progress in data/ingest_status.json)
+python -m kb.ingest_qdrant                # subsets: --products openssh,activemq  --sources nvd  --limit 50 --dry-run
+                                          #           --recreate  --retry-failed
+
+# 3) statistics used in DATA.md
+python tools\kb_stats.py                  # -> data/kb_stats.json
+
+# 4) smoke checks without LLM
+python -m agent.baseline "Apache HTTP Server 2.4.49"   # deterministic baseline JSON
+python -m agent.cli --mode baseline --out out\b --only S01
+```
+
+A committed slice of the data (`data/samples/`) shows the raw source shapes,
+the normalized records and real chunk texts with boundaries — enough to review
+the format without the 1 GB crawl.
+
+## 9. Tests
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests -q     # 94 passed
+```
+
+| file | covers |
+| --- | --- |
+| `tests/test_versions.py` | generic/dpkg version comparison, range-prefix inheritance (`13.0`–`92.19` inside `13.1-…`), backport verdicts |
+| `tests/test_agent_observation.py` | observation rules, scope selection (all CVEs re-reviewed), asset evidence upgrade |
+| `tests/test_extract_version.py` | version extraction from advisory prose |
+| `tests/test_add_cve.py` | referenced-CVE tool accepts only CVEs present in the KB |
+| `tests/test_user_checks.py` | shared checks, pruning of checks for satisfied preconditions, check-wording normalization |
+| `tests/test_ingestion.py` | normalization rules, payload build, point ids, KB stats helpers |
+
+## 10. What the system will NOT do (by design, §10)
+
+* connect to any target — every observation comes from the user's message;
+* write, download or run exploit/PoC code (exploit-metadata is stored as a
+  risk signal only and never executed; a public PoC never satisfies a
+  precondition);
+* claim exploitation is proven — the report distinguishes **version match**,
+  **condition confirmed** and **exploitation proven (out of scope)**;
+* report a CVE that is not in its KB, or paste an ungrounded answer;
+* use authentication, multi-user sessions or cloud deployment (out of scope).
+
+## 11. Known gaps / honest limitations
+
+* **KB explorer page is not implemented** in the web UI yet: sources are shown
+  with name + link + chunk id + what they support, but the per-chunk text /
+  boundary view (§6–§7 of the brief) is only available on disk
+  (`data/vulnerability_dataset`, `data/samples/05_current_chunks.md`).
+* No **Nmap XML** input parser (bonus item) and no **live web/GHSA retrieval**
+  at query time (bonus item); the KB is a snapshot collected 2026-11-22 →
+  2026-12-23.
+* Model variance is large: the same prompt can flip a scenario by ±0.2 on
+  `run_eval` (see `RESULTS.md`, error analysis). Some scenarios have a
+  single-CVE miss in round 1.
+* 40.6 % of KB records carry no machine-readable version range (KEV pointers,
+  distro status rows, CERT bulletins); those CVEs can only be *unknown* for
+  pure version matching.
+* `data/vulnerability_dataset`, `data/raw`, `data/models` and the Qdrant
+  storage are not in Git (size); the committed collectors + `data/samples/`
+  make the build reproducible.

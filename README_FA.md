@@ -1,111 +1,196 @@
 # دستیار شناسایی و اعتبارسنجی آسیب‌پذیری‌ها (Agentic RAG)
 
-این سامانه از روی اطلاعاتی که کاربر درباره یک هدف ارائه می‌کند، محصول و نسخه را تشخیص می‌دهد، CVEهای محتمل را پیدا و رتبه‌بندی می‌کند و برای تأیید یا رد پیش‌نیازهای هر آسیب‌پذیری، بررسی‌های مشخص و غیرمخرب پیشنهاد می‌دهد. سامانه به هدف متصل نمی‌شود و هیچ Exploit یا PoC تولید، دانلود یا اجرا نمی‌کند. ادعاهای گزارش‌شده به تکه‌های منابع موجود در پایگاه دانش قابل ردیابی‌اند.
+چت‌باتی که از اطلاعاتی که کاربر دربارهٔ یک هدف می‌دهد، CVEهای محتمل را پیدا و رتبه‌بندی می‌کند، برای هر کدام پیش‌نیازها و روش بررسی غیرمخرب پیشنهاد می‌دهد و با رسیدن شواهد جدید رتبه‌بندی را به‌روز می‌کند. سامانه به هدف متصل نمی‌شود، هیچ Exploit یا PoC تولید/دانلود/اجرا نمی‌کند و هر ادعای گزارش به رکورد منبعی در پایگاه دانش خودش ارجاع دارد.
 
-## محتویات مخزن
+نسخهٔ انگلیسی: [`README.md`](README.md) ·
+طراحی: [`DESIGN.md`](DESIGN.md) / [`DESIGN_EN.md`](DESIGN_EN.md) ·
+داده و بخش‌بندی: [`DATA.md`](DATA.md) / [`DATA.EN.md`](DATA.EN.md) ·
+نمرات، هزینه و تحلیل خطا: [`RESULTS.md`](RESULTS.md) ·
+گزارش نهایی تحویل: [`FINAL_REPORT_FA.md`](FINAL_REPORT_FA.md) / [`FINAL_REPORT.md`](FINAL_REPORT.md) ·
+جزئیات ایندکس: [`docs/INGEST.md`](docs/INGEST.md) ·
+شرح کامل پایپ‌لاین: [`docs/AGENT_PIPELINE.txt`](docs/AGENT_PIPELINE.txt)
+
+---
+
+## ۱. محتویات مخزن
 
 | مسیر | کاربرد |
-|---|---|
-| `kb/` | جمع‌آوری منابع، نرمال‌سازی، ساخت رکوردها و ورود داده به Qdrant |
-| `src/` | تشخیص دارایی، بازیابی، مقایسه نسخه و backport، وضعیت شواهد، رتبه‌بندی، Agent، API و CLI |
-| `web/index.html` | رابط سه‌پنلی: گفتگو، برنامه و گزارش کار، نتایج و جزئیات CVE و کاوش KB |
-| `tests/` | ۶۷ آزمون واحد مرتبط با مقایسه نسخه، وضعیت پیش‌نیازها و ورود داده |
-| `challenge/` | بسته چالش، سناریوها، schema و ارزیاب؛ بدون تغییر |
-| `docs/` | جزئیات ورود داده و شرح خط لوله Agent |
-| `deliverables/` | خروجی‌های نمونه، خروجی سناریوهای توسعه و گزارش تحویل |
-| `tools/` | ابزارهای بازسازی داده، بررسی Qdrant و آمار پایگاه دانش |
+| --- | --- |
+| `agent/` | ایجنت: حلقهٔ ابزارمحور (`agent_loop.py`)، امتیازدهی و سازندهٔ گزارش (`analyzer.py`، `report.py`، `version_hint.py`)، بازیابی هیبریدی (`search.py`)، کلاینت مدل (`llm.py`)، پرامپت‌ها (`prompts.py`)، بیس‌لاین بدون LLM (`baseline.py`)، نشست (`session.py`)، وب‌اپ FastAPI (`app.py`)، خط فرمان (`cli.py`) |
+| `agent/web/index.html` | رابط تک‌فایلی RTL: چت · فهرست و جزئیات CVE · زنجیرهٔ گام‌های ایجنت · دانلود JSON گزارش/بیس‌لاین |
+| `tools/` | ابزارهای ایجنت، هر کدام یک ماژول: `baseline`، `extract_asset`، `kb_search`، `analyze_batch`، `add_cve`، `extract_version`، `investigate_conflicts`، `finalize`، `plan`، `synthesize`، `report`، `observe`، `finish` + `policy.py` (انتخاب گام بعد بر اساس وضعیت) + `kb_stats.py` |
+| `core/` | لایهٔ قطعی و مشترک بدون LLM: تشخیص محصول/دارایی (`assets.py`، `products.py`)، مقایسهٔ نسخه با قواعد dpkg/backport (`versions.py`)، ادغام رکوردهای چند منبع (`kbmatch.py`)، تنظیمات (`config.py`)، ابزار HTTP (`http.py`) |
+| `cve-agent-skills/` | شش Skill (`SKILL.md`): تشخیص دارایی، بررسی CVE، ارزیابی شواهد، حل تناقض منابع، برنامه‌ریزی بررسی، اقدام‌های کاربر — به پرامپت‌ها اضافه می‌شوند |
+| `kb/` | جمع‌آوری منابع (NVD، CVE.org، KEV، Ubuntu/Debian/RedHat/SUSE/Alma/Amazon/Alpine، مشاورهٔ فروشنده، GHSA، GitLab، CERT، متادیتای بهره‌برداری) + نرمال‌سازی قاعده‌محور + ایندکس Qdrant |
+| `tests/` | ۹۴ تست واحد (مقایسهٔ نسخه و قواعد پیشوند بازه، اعمال مشاهده‌ها، استخراج دارایی/نسخه، ورود داده و نرمال‌سازی، بررسی‌های کاربر) |
+| `challenge/` | بستهٔ چالش (سناریوها، اسکیما، `run_eval.py`) — بدون تغییر |
+| `deliverables/` | خروجی‌های بند ۱۱: راندهای رسمی agent/baseline و نمونه‌های بند ۸ |
+| `data/` | کش خام، رکوردهای نرمال‌شده، کش embedding و مدل‌ها؛ برش ثابت در `data/samples/`؛ ذخیره‌ساز Qdrant در Git نیست |
+| `Dockerfile`، `docker-compose.yml` | پشتهٔ یک‌دستوری: `qdrant` + ایندکس یک‌بارهٔ `kb` + `api` (+ پروفایل اختیاری `collect`) |
+| `scripts/` | اسکریپت‌های داخل کانتینر (`docker_kb.sh`، `docker_collect.sh`) |
+| `docs/` | `INGEST.md` (جزئیات ایندکس) و `AGENT_PIPELINE.txt` (شرح کامل ایجنت) |
 
-## پیش‌نیازها
+پایگاه دانش در لحظهٔ تحویل: **۲۱٬۲۹۳ رکورد = ۲۱٬۲۹۳ نقطهٔ Qdrant**، **۸٬۴۲۶ CVE یکتا**، **۲۴ منبع**، **۲۱ پوشهٔ محصول** (۲۰ محصول دامنه + `unmapped`). آمار کامل و شکاف‌ها در `DATA.md`.
 
-- Python نسخه ۳.۱۱ تا ۳.۱۳ (توسعه با ۳.۱۳ انجام شده است).
-- یک endpoint مدل زبانی سازگار با API استاندارد OpenAI.
-- حدود ۴ گیگابایت فضای آزاد برای پایگاه دانش و حدود ۲ گیگابایت RAM برای Qdrant و embedding.
-- Windows یا Linux. دستورهای زیر برای PowerShell نوشته شده‌اند.
+## ۲. پیش‌نیازها
 
-## نصب و آماده‌سازی
+* پایتون ۳٫۱۱ تا ۳٫۱۳ (توسعه روی ۳٫۱۳)
+* درگاه مدل زبانی سازگار با OpenAI + کلید (ایجنت لازم دارد؛ بیس‌لاین نه)
+* Docker Desktop (برای شروع یک‌دستوری) یا باینری محلی Qdrant
+* حدود ۴ گیگابایت دیسک آزاد و ~۲ گیگابایت رم
+
+## ۳. شروع سریع — Docker Compose (توصیه‌شده، یک دستور)
+
+```powershell
+# ۱) فایل .env را از نمونه بسازید و سه خط مدل را پر کنید
+Copy-Item .env.example .env      # llm_url / api_key / llm_model
+
+# ۲) ساخت و بالا آوردن
+docker compose up -d --build     # چت‌بات: http://localhost:8000 ; Qdrant: http://localhost:6333/dashboard
+```
+
+| سرویس | نقش |
+| --- | --- |
+| `qdrant` | پایگاه برداری (کالکشن `vulnerabilities_v1`، dense BGE + sparse BM25) با ولوم مجزا |
+| `kb` | یک‌بار: اگر `data/vulnerability_dataset` خالی باشد `python -m kb.build_records` را اجرا می‌کند و سپس `python -m kb.ingest_qdrant` (idempotent و قابل ادامه). `api` منتظر موفقیت آن می‌ماند |
+| `api` | FastAPI + رابط وب روی پورت **۸۰۰۰** (`uvicorn agent.app:app`) |
+| `collect` | پروفایل اختیاری برای دریافت خام منابع؛ فقط روی ماشین تمیز بدون `data/raw` لازم است |
+
+نکته‌ها:
+
+* **داده روی هاست** در `./data` می‌ماند و روی `/app/data` مانت می‌شود؛ بار دوم سریع است.
+* در ایندکس کامل اول، `kb` حدود ۲۱ هزار رکورد را embed می‌کند (روی ۱۲ هسته ≈۳۵ دقیقه، بدون خطا). پیشرفت: `docker compose logs -f kb`.
+* **اگر `qdrant.exe` محلی روشن است، قبل از `docker compose up` آن را ببندید** — هر دو روی پورت ۶۳۳۳ می‌نشینند.
+* تغییر حالت‌های فرعی ایندکس داخل کانتینر (آرگومان‌ها بعد از نام اسکریپت می‌آیند؛ چون `command` خودِ اسکریپت است):
+
+  ```powershell
+  docker compose run --rm kb bash scripts/docker_kb.sh --limit 30 --dry-run
+  docker compose run --rm kb bash scripts/docker_kb.sh --products openssh
+  ```
+
+* کلید API فقط از `.env` خوانده می‌شود و در ایمیج ذخیره نمی‌شود.
+
+## ۴. شروع سریع — توسعهٔ محلی (venv)
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+
+# .env: llm_url، api_key، llm_model (+ qdrant_url=http://localhost:6333)
+
+# بازسازی آفلاین پایگاه دانش از کش خام (شبکه فقط برای مقابله‌های اولیه لازم است)
+python -m kb.collect_nvd          # … و بقیهٔ kb.collect_*
+python -m kb.build_records        # data/raw -> data/vulnerability_dataset/<product>/*.json
+python -m kb.ingest_qdrant        # dataset  -> کالکشن Qdrant
+
+python -m pytest tests -q         # 94 passed
+
+# اجرای چت‌بات
+$env:qdrant_url='http://localhost:6333'
+.\.venv\Scripts\python.exe -m uvicorn agent.app:app --host 127.0.0.1 --port 8000
 ```
 
-تنظیمات اتصال را در فایل `.env` قرار دهید؛ کلیدها نباید در مخزن ثبت شوند:
+Qdrant محلی را می‌توانید با `.\qdrant_server\qdrant.exe --config-path qdrant_server\config\config.yaml` یا `docker compose up -d qdrant` بالا بیاورید.
 
-```text
-llm_url=http://<your-openai-compatible-host>/v1
-api_key=<token>
-llm_model=<نام-مدل-روی-gateway>   مثلاً noor-agents-priority
-qdrant_url=http://localhost:6333
-# اختیاری:
-engine_mode=general
-```
+## ۵. کار با چت‌بات
 
-ساخت پایگاه دانش و ورود داده:
+<http://localhost:8000> را باز کنید (فارسی/RTL، تک‌کاربره، بدون احراز هویت).
+
+1. **مشخصات هدف** را بنویسید (متن آزاد، بنر، هدر، خروجی `dpkg -l`، پورت‌ها…) و **تحلیل** را بزنید.
+2. **پنل CVEها**: گروه‌های *تأیید شده / نامشخص / رد شده / نامرتبط*. هر کارت: رتبه، برچسب و عدد احتمال صدق، ریسک، اثر، `why`، **پیش‌نیازها** با وضعیت و شاهد، **بررسی‌های غیرمخرب پیشنهادی** (با «اگر درست/اگر غلط» و CVEهای دیگری که همان بررسی روشن می‌کند)، تناقض‌های منابع و **منابع** با لینک سند اصلی (منبع مبنا مشخص است).
+3. **زنجیرهٔ ایجنت** زیر جعبهٔ پیام، توالی واقعی ابزارهای اجراشده در همین ران را نشان می‌دهد.
+4. **کارت بررسی‌های بعدی** زیر پاسخ؛ نتیجهٔ بررسی‌ها را در چت بنویسید — دور بعد **همهٔ CVEها** را بازبینی می‌کند (تأییدشده/ردشده هم ممکن است عوض شود)، `changes` را ثبت و تناقض را صریح گزارش می‌کند.
+5. **گزارش JSON** فایل `round_N.json` مطابق `challenge/report.schema.json` را نشان/دانلود می‌کند؛ **بیس‌لاین JSON** خروجی نسخهٔ بدون LLM را؛ **گفتگوی جدید** نشست تازه می‌سازد.
+
+ست‌ریتم `POST /api/analyze/stream` (SSE) و نسخهٔ معمولی `POST /api/analyze` (برای اسکریپت) در دسترس‌اند.
+
+## ۶. اجرای بدون رابط + ارزیابی (قرارداد بند ۹)
 
 ```powershell
+# ایجنت روی هر ۱۰ سناریوی توسعه  -> out/agent/agent/<scenario>/round_N.json
+.\.venv\Scripts\python.exe -m agent.cli --out out/agent
+
+# زیرمجموعه / سایر گزینه‌ها
+.\.venv\Scripts\python.exe -m agent.cli --out out/agent --only S01 S07
+.\.venv\Scripts\python.exe -m agent.cli --out out/mixed --mode both   # agent + بیس‌لاین بدون LLM
+.\.venv\Scripts\python.exe -m agent.cli --out out/agent --rounds 3 --scenarios challenge\dev_scenarios
+
+# ارزیابی با اسکریپت خود چالش (همان متریک آزمون مخفی)
+.\.venv\Scripts\python.exe challenge\run_eval.py --scenarios challenge\dev_scenarios --pred out\agent\agent -v
+```
+
+* ورودی: پوشهٔ یک سناریو (`profile.json` + `observations_1.json` + `observations_2.json`)؛ خروجی: یک JSON معتبر برای هر دور. هر گزارش هنگام نوشتن با اسکیمای چالش اعتبارسنجی می‌شود و خطاها چاپ می‌شوند.
+* `--mode baseline` نسخهٔ قطعی بدون LLM را از همان مسیر اجرا می‌کند تا مقایسهٔ منصفانه باشد.
+* گزارش هرگز CVE خارج از پایگاه دانش ندارد و بیش از ۱۵ یافته نمی‌شود.
+
+## ۷. متغیرهای محیطی
+
+| متغیر | پیش‌فرض | معنا |
+| --- | --- | --- |
+| `llm_url` | – | آدرس پایهٔ درگاه OpenAI (با `/v1`) |
+| `api_key` | – | توکن درگاه |
+| `llm_model` | `DeepSeek-V4.1-Flash` | نام مدل روی درگاه |
+| `qdrant_url` | `http://localhost:6333` (ایجنت) | آدرس Qdrant (در `kb` اگر خالی باشد حالت embedded) |
+| `search_limit` | `30` | تعداد CVE کاندید هر جستجو (در UI هم قابل تغییر است) |
+| `batch_size` | `10` | تعداد CVE در هر کال مدل |
+| `stream_max_tokens` | `8000` | سقف توکن هر کال مدل |
+| `data_dir` | `<repo>/data` | ریشهٔ داده/مدل‌ها (کانتینر مقدار `/app/data` را می‌دهد) |
+| `qdrant_collection` | `vulnerabilities_v1` | نام کالکشن |
+| `dense_model`، `sparse_model`، `embed_version` | `BAAI/bge-small-en-v1.5`، `Qdrant/bm25`، `bge-small-en-v1.5+Qdrant-bm25+v1` | تغییر `embed_version` باعث re-embed می‌شود |
+| `ingest_batch` | `64` | اندازهٔ دستهٔ ایندکس |
+
+## ۸. بازسازی پایگاه دانش از صفر
+
+```powershell
+# ۱) دریافت خام (شبکه) — پاسخ‌ها در data/raw کش و پس از آن تغییر نمی‌کنند
+python -m kb.collect_nvd; python -m kb.collect_kev; python -m kb.collect_ubuntu
 python -m kb.build_records
-python tools\rebuild_dataset.py
-python -m kb.ingest_qdrant
-python -m pytest tests -q
+python -m kb.collect_cveorg; python -m kb.collect_ghsa; python -m kb.collect_gitlab
+python -m kb.collect_vendor; python -m kb.collect_advisories; python -m kb.collect_cert
+python -m kb.collect_distros; python -m kb.collect_exploits
+# یا یک‌جا:  docker compose --profile collect run --rm collect
+
+# ۲) رکوردها -> Qdrant (قابل ادامه؛ پیشرفت زنده در data/ingest_status.json)
+python -m kb.ingest_qdrant   # --products openssh,activemq  --sources nvd  --limit 50 --dry-run  --recreate  --retry-failed
+
+# ۳) آمار DATA.md
+python tools\kb_stats.py     # -> data/kb_stats.json
+
+# ۴) بررسی‌های بدون LLM
+python -m agent.baseline "Apache HTTP Server 2.4.49"
+python -m agent.cli --mode baseline --out out\b --only S01
 ```
 
-ساخت و ورود داده قابل ادامه و تکرار است: اجرای دوباره، داده‌های embedding شده را دوباره‌کاری نمی‌کند و وضعیت در `data/ingest_status.json` ثبت می‌شود. ابزار `tools/qdash.py` نیز داشبوردی برای بررسی مجموعه فراهم می‌کند.
+برش ثابت `data/samples/` شکل خام منابع، رکورد نرمال‌شده و متن واقعی تکه‌ها را نشان می‌دهد تا بدون دانلود مجموعهٔ حجیم قابل بازبینی باشد.
 
-**استفاده از پایگاه دانش آماده:** می‌توان `qdrant_url` را به یک Qdrant دارای مجموعه `vulnerabilities_v1` متصل کرد. برنامه و ارزیاب از Qdrant می‌خوانند؛ فایل‌های خام برای بازسازی و نگهداری داده استفاده می‌شوند.
-
-## اجرای چت‌بات
-
-در ترمینال اول Qdrant را اجرا کنید:
+## ۹. تست‌ها
 
 ```powershell
-.\qdrant_server\qdrant.exe --config-path qdrant_server\config\config.yaml
+.\.venv\Scripts\python.exe -m pytest tests -q     # 94 passed
 ```
 
-در ترمینال دوم برنامه را اجرا کنید:
+| فایل | پوشش |
+| --- | --- |
+| `tests/test_versions.py` | مقایسهٔ نسخه (عمومی/dpkg)، ارث‌بری پیشوند بازه (`13.0`–`92.19` در `13.1-…`)، حکم backport |
+| `tests/test_agent_observation.py` | قواعد مشاهده، انتخاب دامنه (بازبینی همهٔ CVEها)، ارتقای شاهد نسخه |
+| `tests/test_extract_version.py` | استخراج نسخه از متن توصیف |
+| `tests/test_add_cve.py` | ابزار CVE ارجاعی فقط CVE موجود در KB را می‌پذیرد |
+| `tests/test_user_checks.py` | بررسی‌های مشترک، حذف بررسی برای پیش‌نیاز تأییدشده، یکسان‌سازی متن بررسی |
+| `tests/test_ingestion.py` | قواعد نرمال‌سازی، ساخت payload، شناسهٔ نقطه، آمار KB |
 
-```powershell
-$env:engine_mode='general'
-.\.venv\Scripts\python.exe -m uvicorn src.api:app --host 127.0.0.1 --port 8000
-```
+## ۱۰. چه کاری را سامانه انجام نمی‌دهد (بند ۱۰)
 
-سپس به `http://127.0.0.1:8000` بروید، یک سناریوی توسعه انتخاب کنید یا اطلاعات هدف را وارد کنید و «بارگذاری» را بزنید. رابط سه بخش اصلی دارد: گفتگو و اقدامات بعدی، برنامه/گزارش مسیر اجرا، و نتایج هر دور. انتخاب CVE جزئیات پیش‌نیازها، بررسی‌ها، منابع و تاریخچه را نمایش می‌دهد؛ انتخاب chunk سند و مرزهای آن را باز می‌کند. فایل JSON هر دور نیز قابل دانلود است.
+* اتصال به هدف — همهٔ مشاهدات از پیام کاربر می‌آید؛
+* تولید/دانلود/اجرای کد بهره‌برداری (متادیتای بهره‌برداری فقط سیگنال ریسک است و PoC به‌تنهایی هیچ پیش‌نیازی را تأیید نمی‌کند)؛
+* ادعای «اثبات بهره‌برداری» — سه سطح تطبیق نسخه، تأیید شرایط و اثبات بهره‌برداری (خارج از دامنه) جدا هستند؛
+* آوردن CVE خارج از KB یا ادعای بی‌منبع؛
+* احراز هویت، چندکاربری یا استقرار ابری (خارج از دامنه).
 
-حالت برنامه با بازخوانی صفحه حفظ می‌شود (localStorage). سامانه تک‌کاربره است و احراز هویت ندارد؛ این موضوع خارج از دامنه چالش بوده است.
+## ۱۱. شکاف‌ها و محدودیت‌های صادقانه
 
-## اجرای بدون رابط و ارزیابی
-
-```powershell
-$env:engine_mode='general'
-.\.venv\Scripts\python.exe -m src.cli --mode both --out out/both --trace
-
-# اجرای چند سناریوی مشخص:
-.\.venv\Scripts\python.exe -m src.cli --mode agent --only S01 S02 --out out/agent
-
-# ارزیابی با اسکریپت چالش:
-python challenge\run_eval.py --pred out/both/agent --pred out/both/baseline
-
-# ارزیابی داخلی و جدول ابعاد:
-.\.venv\Scripts\python.exe -m src.evaluate --all --expected --mode both --out out/both
-```
-
-گزارش هر دور هنگام تولید با `challenge/report.schema.json` اعتبارسنجی می‌شود. گزارش نامعتبر، خطاهای schema را چاپ می‌کند. در خروجی بیش از ۱۵ یافته قرار نمی‌گیرد و CVE خارج از پایگاه دانش گزارش نمی‌شود.
-
-## متغیرهای محیطی
-
-| متغیر | مقدار پیش‌فرض | شرح |
-|---|---|---|
-| `llm_url`, `api_key`, `llm_model` | endpoint / کلید / `noor-agents-priority` | اتصال مدل زبانی |
-| `qdrant_url` | `http://localhost:6333` | Qdrant؛ در صورت خالی بودن امکان حالت محلی تعبیه‌شده وجود دارد |
-| `qdrant_collection` | `vulnerabilities_v1` | نام مجموعه |
-| `engine_mode` | `tuned` | `general` موتور عمومی و رفتار مبنای اعداد RESULTS؛ `tuned` حالت ablation |
-| `dense_model`, `sparse_model`, `embed_version` | BGE-small، BM25 | تغییر نسخه embedding نیازمند embedding مجدد است |
-
-## حدود عملکرد و ایمنی
-
-- هیچ اتصال مستقیم به هدف برقرار نمی‌شود؛ اطلاعات از کاربر دریافت می‌شوند.
-- کد exploit یا PoC تولید، دریافت یا اجرا نمی‌شود. وجود PoC صرفاً سیگنال ریسک است.
-- سامانه میان تطابق نسخه، تأیید شرایط و اثبات بهره‌برداری (که خارج از دامنه است) تمایز می‌گذارد.
-- فقط CVEهای موجود در پایگاه دانش و ادعاهای قابل استناد گزارش می‌شوند.
-
-برای نتایج، تحلیل خطاها و هزینه/زمان اجرا به `RESULTS.md` مراجعه کنید.
+* **صفحهٔ کاوش پایگاه دانش** هنوز در UI نیست: منابع با نام + لینک + `chunk_id` + «پشتیبان چه ادعایی است» نمایش داده می‌شوند، اما نمایش متن تکه و مرز بخش‌ها (بند ۶–۷) فعلاً فقط روی دیسک است (`data/vulnerability_dataset` و `data/samples/05_current_chunks.md`).
+* ورودی **Nmap XML** (امتیاز اضافی) و **بازیابی زندهٔ وب/GHSA** (امتیاز اضافی) پیاده نشده‌اند؛ پایگاه دانش برشی از ۲۲ نوامبر تا ۲۳ دسامبر ۲۰۲۶ است.
+* نوسان مدل زیاد است: یک پرامپت ثابت می‌تواند ۰٫۲± روی `run_eval` جابه‌جا کند (تحلیل خطا در `RESULTS.md`). چند سناریو در دور ۱ یک CVE را جا می‌اندازند.
+* ۴۰٫۶٪ رکوردها بازهٔ نسخهٔ ماشین‌خوان ندارند (KEV، ردیف توزیع، CERT)؛ این CVEها در تطبیق نسخه فقط «نامشخص» می‌توانند باشند.
+* `data/vulnerability_dataset`، `data/raw`، `data/models` و ذخیره‌ساز Qdrant در Git نیستند (حجم)؛ جمع‌آوری‌کننده‌ها و برش `data/samples/` بازتولید را ممکن می‌کنند.
