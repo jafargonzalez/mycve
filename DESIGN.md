@@ -107,7 +107,7 @@ score = 0.65 × applicability_probability + 0.35 × (risk / 10)
 | fastembed (ONNX) | اجرای `bge-small-en-v1.5` و `Qdrant/bm25` روی CPU بدون GPU و بدون وابستگی به کتابخانهٔ سنگین |
 | `requests` به درگاه سازگار با OpenAI | مدل‌محور نبودن کد؛ تعویض مدل با `.env`؛ `enable_thinking=False` برای پاسخ سریع و JSON سالم |
 | Docker Compose | بالا آوردن یک‌دستوری (`qdrant` + `kb` یک‌باره + `api`) با دادهٔ مانت‌شده از هاست |
-| HTML+JS خام در یک فایل (RTL) + `localStorage` | رابط سبک و بدون مرحلهٔ build؛ نیازهای UI محدود بود |
+| HTML+JS خام در یک فایل (RTL) بدون مرحلهٔ build | رابط سبک و بدون مرحلهٔ build؛ نیازهای UI محدود بود؛ وضعیت گفتگو در سرور (session_id) می‌ماند، نه در مرورگر |
 | GitHub Copilot (دستیار کدنویسی) | مطابق بند ۱۲ چالش افشا می‌شود |
 
 عمداً از **LangGraph/LangChain** استفاده نشده: حلقهٔ ابزارمحور ساده و شفاف است (`agent_loop.py` + `policy.py`) و کنترل کامل روی بودجه‌ها، رویدادها و اعتبارسنجی خروجی مدل لازم بود.

@@ -171,7 +171,7 @@ was never revisited and the round-3 score collapsed.
 | fastembed (ONNX) | runs `bge-small-en-v1.5` and `Qdrant/bm25` on CPU, no GPU, small dependency |
 | `requests` to an OpenAI-compatible gateway | model-agnostic code; model swap via `.env`; `enable_thinking=False` for fast, valid JSON |
 | Docker Compose | one command (`qdrant` + one-shot `kb` + `api`) with host-mounted data |
-| plain HTML/JS in one RTL file + `localStorage` | light UI with no build step; the UI needs were limited |
+| plain HTML/JS in one RTL file, no build step | light UI with no build step; the UI needs were limited; conversation state lives on the server (`session_id`), not in the browser |
 | GitHub Copilot (coding assistant) | disclosed per §12 of the brief |
 
 **LangGraph/LangChain were intentionally not used:** the tool loop is small

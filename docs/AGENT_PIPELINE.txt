@@ -215,8 +215,9 @@ POST /api/analyze/stream (SSE; هر رویداد data: {json}).
 status، step، state، trace، reasoning/content، retry، notice، final، error.
 UI: سه ناحیه (چت + CVEها + زنجیرهٔ ابزار)، کارت جزئیات هر CVE (احتمال/اثر/ریسک/
 why/پیش‌نیازها/بررسی‌ها با also_resolves/تناقض‌ها/منابع با لینک و علامت مبنا)،
-کارت بررسی‌های بعدی، مودال گزارش JSON و بیس‌لاین JSON، localStorage برای
-حفظ چت/نتایج، فهرست CVE قابل جستجو، نمایش stop_reason و next_actions.
+کارت بررسی‌های بعدی، مودال گزارش JSON و بیس‌لاین JSON، نگهداری session_id فقط در
+حافظهٔ صفحه (گفتگو در سرور است؛ با رفرش یا «گفتگوی جدید» پاک می‌شود)، فهرست CVE
+قابل جستجو، نمایش stop_reason و next_actions.
 (هنوز صفحهٔ کاوش پایگاه دانش / نمایش متن تکه در UI نیست — شکاف اعلام‌شده در README.)
 
 ۸) خط فرمان بند ۹ (agent/cli.py)
