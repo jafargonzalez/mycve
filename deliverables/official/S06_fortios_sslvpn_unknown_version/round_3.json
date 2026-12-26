@@ -1,0 +1,663 @@
+{
+ "scenario": "S06_fortios_sslvpn_unknown_version",
+ "round": 3,
+ "status": "final",
+ "stop_reason": "خط قطعی: مقایسهٔ نسخه و بک‌پورت توزیع برای همهٔ کاندیداها انجام شد؛ نسخهٔ بیس‌لاین (بدون LLM) وضعیت شواهد را به‌روزرسانی نمی‌کند.",
+ "assets": [
+  {
+   "input": "روی پورت ۴۴۳ صفحه‌ی ورود FortiGate SSL-VPN در مسیر /remote/login باز می‌شود. نسخه‌ی FortiOS را نمی‌دانیم.\n[http_path] port 443: /remote/login",
+   "product": "Fortinet FortiOS",
+   "version": "7.2.5",
+   "confidence": 0.7
+  }
+ ],
+ "findings": [
+  {
+   "rank": 1,
+   "cve": "CVE-2023-42789",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.58,
+   "risk": 9.3,
+   "impact": "",
+   "why": "نسخه 7.2.5 در بازه >=7.2.0 <=7.2.5 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-42789",
+     "chunk_id": "fortios:CVE-2023-42789::cve_program::c8b45022"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-42789",
+     "chunk_id": "fortios:CVE-2023-42789::nvd::0298e352"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2023-42789",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=9.3، nvd=9.8)؛ مقدار مبنا: 9.3 از منبع cve_program."
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "cve": "CVE-2025-59718",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.46,
+   "risk": 9.1,
+   "impact": "",
+   "why": "نسخه 7.2.5 در بازه >=7.2.0 <=7.2.11 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-59718",
+     "chunk_id": "fortios:CVE-2025-59718::cve_program::bb517353"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-59718",
+     "chunk_id": "fortios:CVE-2025-59718::nvd::bcad3da0"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "fortios:CVE-2025-59718::cisa_kev::7947132c"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2025-59718",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=9.1، nvd=9.8)؛ مقدار مبنا: 9.1 از منبع cve_program."
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "cve": "CVE-2024-48886",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 4.8,
+   "risk": 8.0,
+   "impact": "",
+   "why": "نسخه 7.2.5 در بازه >=7.2.0 <=7.2.8 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-48886",
+     "chunk_id": "fortios:CVE-2024-48886::cve_program::c27f9411"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-48886",
+     "chunk_id": "fortios:CVE-2024-48886::nvd::f820279d"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2024-48886",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=8.0، nvd=9.0)؛ مقدار مبنا: 8.0 از منبع cve_program."
+    },
+    {
+     "about": "شدت CVE-2024-48886",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=HIGH، nvd=CRITICAL)؛ مقدار مبنا: HIGH از منبع cve_program."
+    }
+   ]
+  },
+  {
+   "rank": 4,
+   "cve": "CVE-2025-58325",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 4.68,
+   "risk": 7.8,
+   "impact": "",
+   "why": "نسخه 7.2.5 در بازه >=7.2.5 <=7.2.10 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-58325",
+     "chunk_id": "fortios:CVE-2025-58325::cve_program::b27e4af3"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-58325",
+     "chunk_id": "fortios:CVE-2025-58325::nvd::80d7f639"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2025-58325",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=7.8، nvd=8.2)؛ مقدار مبنا: 7.8 از منبع cve_program."
+    },
+    {
+     "about": "شدت CVE-2025-58325",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=HIGH، nvd=MEDIUM)؛ مقدار مبنا: HIGH از منبع cve_program."
+    }
+   ]
+  },
+  {
+   "rank": 5,
+   "cve": "CVE-2023-42790",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 4.62,
+   "risk": 7.7,
+   "impact": "",
+   "why": "نسخه 7.2.5 در بازه >=7.2.0 <=7.2.5 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-42790",
+     "chunk_id": "fortios:CVE-2023-42790::cve_program::14831930"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-42790",
+     "chunk_id": "fortios:CVE-2023-42790::nvd::188d6807"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2023-42790",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=7.7، nvd=8.1)؛ مقدار مبنا: 7.7 از منبع cve_program."
+    }
+   ]
+  },
+  {
+   "rank": 6,
+   "cve": "CVE-2023-41677",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 4.5,
+   "risk": 7.5,
+   "impact": "",
+   "why": "نسخه 7.2.5 در بازه >=7.2.0 <=7.2.6 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-41677",
+     "chunk_id": "fortios:CVE-2023-41677::cve_program::1ae5ccbd"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-41677",
+     "chunk_id": "fortios:CVE-2023-41677::nvd::5c7e3d4e"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 7,
+   "cve": "CVE-2025-25249",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 4.44,
+   "risk": 7.4,
+   "impact": "",
+   "why": "نسخه 7.2.5 در بازه >=7.2.4 <=7.2.11 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-25249",
+     "chunk_id": "fortios:CVE-2025-25249::cve_program::a7af0d83"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-25249",
+     "chunk_id": "fortios:CVE-2025-25249::nvd::4066ec55"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "fortios:CVE-2025-25249::cisa_kev::7947132c"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2025-25249",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=7.4، nvd=8.1)؛ مقدار مبنا: 7.4 از منبع cve_program."
+    },
+    {
+     "about": "شدت CVE-2025-25249",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=HIGH، nvd=CRITICAL)؛ مقدار مبنا: HIGH از منبع cve_program."
+    }
+   ]
+  },
+  {
+   "rank": 8,
+   "cve": "CVE-2023-37930",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 4.02,
+   "risk": 6.7,
+   "impact": "",
+   "why": "نسخه 7.2.5 در بازه >=7.2.0 <=7.2.5 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-37930",
+     "chunk_id": "fortios:CVE-2023-37930::cve_program::9d99cb8c"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-37930",
+     "chunk_id": "fortios:CVE-2023-37930::nvd::e7acd820"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2023-37930",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=6.7، nvd=7.5)؛ مقدار مبنا: 6.7 از منبع cve_program."
+    },
+    {
+     "about": "شدت CVE-2023-37930",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=MEDIUM، nvd=HIGH)؛ مقدار مبنا: MEDIUM از منبع cve_program."
+    }
+   ]
+  },
+  {
+   "rank": 9,
+   "cve": "CVE-2023-37935",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 3.9,
+   "risk": 6.5,
+   "impact": "",
+   "why": "نسخه 7.2.5 در بازه >=7.2.0 <=7.2.5 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-37935",
+     "chunk_id": "fortios:CVE-2023-37935::cve_program::5da53149"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-37935",
+     "chunk_id": "fortios:CVE-2023-37935::nvd::292fa51c"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "شدت CVE-2023-37935",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=MEDIUM، nvd=HIGH)؛ مقدار مبنا: MEDIUM از منبع cve_program."
+    }
+   ]
+  },
+  {
+   "rank": 10,
+   "cve": "CVE-2025-22254",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 3.9,
+   "risk": 6.5,
+   "impact": "",
+   "why": "نسخه 7.2.5 در بازه >=7.2.0 <=7.2.10 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-22254",
+     "chunk_id": "fortios:CVE-2025-22254::cve_program::526f4685"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-22254",
+     "chunk_id": "fortios:CVE-2025-22254::nvd::97954f1c"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2025-22254",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=6.5، nvd=6.6)؛ مقدار مبنا: 6.5 از منبع cve_program."
+    },
+    {
+     "about": "شدت CVE-2025-22254",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=MEDIUM، nvd=HIGH)؛ مقدار مبنا: MEDIUM از منبع cve_program."
+    }
+   ]
+  },
+  {
+   "rank": 11,
+   "cve": "CVE-2024-54021",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 3.84,
+   "risk": 6.4,
+   "impact": "",
+   "why": "نسخه 7.2.5 در بازه >=7.2.0 <=7.2.8 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-54021",
+     "chunk_id": "fortios:CVE-2024-54021::cve_program::6973ab0c"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-54021",
+     "chunk_id": "fortios:CVE-2024-54021::nvd::fc8843ee"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2024-54021",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=6.4، nvd=6.5)؛ مقدار مبنا: 6.4 از منبع cve_program."
+    }
+   ]
+  },
+  {
+   "rank": 12,
+   "cve": "CVE-2025-53847",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 3.72,
+   "risk": 6.2,
+   "impact": "",
+   "why": "نسخه 7.2.5 در بازه >=7.2.0 <=7.2.11 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-53847",
+     "chunk_id": "fortios:CVE-2025-53847::cve_program::77a7b2e8"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-53847",
+     "chunk_id": "fortios:CVE-2025-53847::nvd::2912e21c"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2025-53847",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=6.2، nvd=6.5)؛ مقدار مبنا: 6.2 از منبع cve_program."
+    },
+    {
+     "about": "شدت CVE-2025-53847",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=MEDIUM، nvd=HIGH)؛ مقدار مبنا: MEDIUM از منبع cve_program."
+    }
+   ]
+  },
+  {
+   "rank": 13,
+   "cve": "CVE-2025-67862",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 3.6,
+   "risk": 6.0,
+   "impact": "",
+   "why": "نسخه 7.2.5 در بازه >=7.2.0 <=7.2.10 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-67862",
+     "chunk_id": "fortios:CVE-2025-67862::cve_program::7a3603d2"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-67862",
+     "chunk_id": "fortios:CVE-2025-67862::nvd::42818202"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2025-67862",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=6.0، nvd=6.7)؛ مقدار مبنا: 6.0 از منبع cve_program."
+    }
+   ]
+  },
+  {
+   "rank": 14,
+   "cve": "CVE-2025-22258",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 3.42,
+   "risk": 5.7,
+   "impact": "",
+   "why": "نسخه 7.2.5 در بازه >=7.2.0 <=7.2.10 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-22258",
+     "chunk_id": "fortios:CVE-2025-22258::cve_program::336c958e"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-22258",
+     "chunk_id": "fortios:CVE-2025-22258::nvd::ce0c0b55"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2025-22258",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=5.7، nvd=6.5)؛ مقدار مبنا: 5.7 از منبع cve_program."
+    },
+    {
+     "about": "شدت CVE-2025-22258",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=MEDIUM، nvd=HIGH)؛ مقدار مبنا: MEDIUM از منبع cve_program."
+    }
+   ]
+  },
+  {
+   "rank": 15,
+   "cve": "CVE-2024-50568",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 3.36,
+   "risk": 5.6,
+   "impact": "",
+   "why": "نسخه 7.2.5 در بازه >=7.2.0 <=7.2.7 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-50568",
+     "chunk_id": "fortios:CVE-2024-50568::cve_program::d88aded7"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-50568",
+     "chunk_id": "fortios:CVE-2024-50568::nvd::156740c6"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2024-50568",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=5.6، nvd=5.9)؛ مقدار مبنا: 5.6 از منبع cve_program."
+    }
+   ]
+  }
+ ],
+ "ruled_out": [
+  {
+   "cve": "CVE-2017-14190",
+   "reason": "نسخه 7.2.5 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2023-25610",
+   "reason": "نسخه 7.2.5 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2024-40593",
+   "reason": "نسخه 7.2.5 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2022-29055",
+   "reason": "نسخه 7.2.5 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2023-33305",
+   "reason": "نسخه 7.2.5 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2023-29178",
+   "reason": "نسخه 7.2.5 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2022-41335",
+   "reason": "نسخه 7.2.5 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  }
+ ],
+ "changes": [],
+ "contradictions": [],
+ "notes": [],
+ "next_actions": [],
+ "usage": {
+  "tool_calls": 1,
+  "seconds": 0.3
+ }
+}

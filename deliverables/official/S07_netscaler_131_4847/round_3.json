@@ -1,0 +1,629 @@
+{
+ "scenario": "S07_netscaler_131_4847",
+ "round": 3,
+ "status": "final",
+ "stop_reason": "خط قطعی: مقایسهٔ نسخه و بک‌پورت توزیع برای همهٔ کاندیداها انجام شد؛ نسخهٔ بیس‌لاین (بدون LLM) وضعیت شواهد را به‌روزرسانی نمی‌کند.",
+ "assets": [
+  {
+   "input": "صفحه‌ی ورود NetScaler Gateway در مسیر /logon/LogonPoint/index.html باز می‌شود. مدیر سیستم نسخه را 13.1-48.47 اعلام کرده.\n[http_path] port 443: /logon/LogonPoint/index.html\n[app_version]: NS13.1 Build 48.47",
+   "product": "NetScaler ADC / Gateway",
+   "version": "13.1-48.47",
+   "confidence": 0.7
+  }
+ ],
+ "findings": [
+  {
+   "rank": 1,
+   "cve": "CVE-2023-3519",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.88,
+   "risk": 9.8,
+   "impact": "",
+   "why": "نسخه 13.1-48.47 در بازه >=13.1 <49.13 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-3519",
+     "chunk_id": "netscaler:CVE-2023-3519::cve_program::d2aa1e85"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-3519",
+     "chunk_id": "netscaler:CVE-2023-3519::nvd::4730e921"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "netscaler:CVE-2023-3519::cisa_kev::7947132c"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 2,
+   "cve": "CVE-2026-88772",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.7,
+   "risk": 9.5,
+   "impact": "",
+   "why": "نسخه 13.1-48.47 در بازه <14.1-73.37 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-88772",
+     "chunk_id": "netscaler:CVE-2026-88772::cve_program::df449a98"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-88772",
+     "chunk_id": "netscaler:CVE-2026-88772::nvd::daa9730e"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.facebook.com/sharer.php?u=https://cert.europa.eu/publications/security-advisories/2026-014/",
+     "chunk_id": "netscaler:CVE-2026-88772::cert_eu::82c714f8"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2026-014/",
+     "chunk_id": "netscaler:CVE-2026-88772::cert_eu::969801e2"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.linkedin.com/sharing/share-offsite/?url=https://cert.europa.eu/publications/security-advisories/2026-014/",
+     "chunk_id": "netscaler:CVE-2026-88772::cert_eu::df700e8a"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "netscaler:CVE-2026-88772::cisa_kev::7947132c"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "شدت CVE-2026-88772",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=CRITICAL، nvd=HIGH)؛ مقدار مبنا: CRITICAL از منبع cve_program."
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "cve": "CVE-2023-4966",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.64,
+   "risk": 9.4,
+   "impact": "",
+   "why": "نسخه 13.1-48.47 در بازه >=13.1 <49.15 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-4966",
+     "chunk_id": "netscaler:CVE-2023-4966::cve_program::bd49a140"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-4966",
+     "chunk_id": "netscaler:CVE-2023-4966::nvd::ef801176"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2023-075/",
+     "chunk_id": "netscaler:CVE-2023-4966::cert_eu::89b94844"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "netscaler:CVE-2023-4966::cisa_kev::7947132c"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "شدت CVE-2023-4966",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=CRITICAL، nvd=HIGH)؛ مقدار مبنا: CRITICAL از منبع cve_program."
+    }
+   ]
+  },
+  {
+   "rank": 4,
+   "cve": "CVE-2026-19490",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.58,
+   "risk": 9.3,
+   "impact": "",
+   "why": "نسخه 13.1-48.47 در بازه >=13.1 <=63.21 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-19490",
+     "chunk_id": "netscaler:CVE-2026-19490::cve_program::ceda63b7"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-19490",
+     "chunk_id": "netscaler:CVE-2026-19490::nvd::a930f0ec"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2026-010/",
+     "chunk_id": "netscaler:CVE-2026-19490::cert_eu::04cee632"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.linkedin.com/sharing/share-offsite/?url=https://cert.europa.eu/publications/security-advisories/2026-010/",
+     "chunk_id": "netscaler:CVE-2026-19490::cert_eu::4b041d53"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.facebook.com/sharer.php?u=https://cert.europa.eu/publications/security-advisories/2026-010/",
+     "chunk_id": "netscaler:CVE-2026-19490::cert_eu::e75a73a3"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "netscaler:CVE-2026-19490::cisa_kev::7947132c"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 5,
+   "cve": "CVE-2026-3055",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.58,
+   "risk": 9.3,
+   "impact": "",
+   "why": "نسخه 13.1-48.47 در بازه >=13.1 <62.23 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-3055",
+     "chunk_id": "netscaler:CVE-2026-3055::cve_program::393cd72f"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-3055",
+     "chunk_id": "netscaler:CVE-2026-3055::nvd::ee060c3f"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.facebook.com/sharer.php?u=https://cert.europa.eu/publications/security-advisories/2026-003/",
+     "chunk_id": "netscaler:CVE-2026-3055::cert_eu::3c9f7ef2"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.linkedin.com/sharing/share-offsite/?url=https://cert.europa.eu/publications/security-advisories/2026-003/",
+     "chunk_id": "netscaler:CVE-2026-3055::cert_eu::6d3d23cc"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2026-003/",
+     "chunk_id": "netscaler:CVE-2026-3055::cert_eu::d7008fa9"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "netscaler:CVE-2026-3055::cisa_kev::7947132c"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 6,
+   "cve": "CVE-2026-88773",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.58,
+   "risk": 9.3,
+   "impact": "",
+   "why": "نسخه 13.1-48.47 در بازه <14.1-73.37 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-88773",
+     "chunk_id": "netscaler:CVE-2026-88773::cve_program::b71f9199"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-88773",
+     "chunk_id": "netscaler:CVE-2026-88773::nvd::40ae46ef"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.facebook.com/sharer.php?u=https://cert.europa.eu/publications/security-advisories/2026-014/",
+     "chunk_id": "netscaler:CVE-2026-88773::cert_eu::82c714f8"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2026-014/",
+     "chunk_id": "netscaler:CVE-2026-88773::cert_eu::969801e2"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.linkedin.com/sharing/share-offsite/?url=https://cert.europa.eu/publications/security-advisories/2026-014/",
+     "chunk_id": "netscaler:CVE-2026-88773::cert_eu::df700e8a"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 7,
+   "cve": "CVE-2025-6543",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.52,
+   "risk": 9.2,
+   "impact": "",
+   "why": "نسخه 13.1-48.47 در بازه >=13.1 <59.19 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-6543",
+     "chunk_id": "netscaler:CVE-2025-6543::cve_program::e9ede5bb"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-6543",
+     "chunk_id": "netscaler:CVE-2025-6543::nvd::f7e469ca"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2025-022/",
+     "chunk_id": "netscaler:CVE-2025-6543::cert_eu::4af6fdaf"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "netscaler:CVE-2025-6543::cisa_kev::7947132c"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 8,
+   "cve": "CVE-2025-7775",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.52,
+   "risk": 9.2,
+   "impact": "",
+   "why": "نسخه 13.1-48.47 در بازه >=13.1 <59.22 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-7775",
+     "chunk_id": "netscaler:CVE-2025-7775::cve_program::267d5be1"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-7775",
+     "chunk_id": "netscaler:CVE-2025-7775::nvd::dca2f632"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2025-033/",
+     "chunk_id": "netscaler:CVE-2025-7775::cert_eu::d47c1167"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "netscaler:CVE-2025-7775::cisa_kev::7947132c"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 9,
+   "cve": "CVE-2025-7776",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.28,
+   "risk": 8.8,
+   "impact": "",
+   "why": "نسخه 13.1-48.47 در بازه >=13.1 <59.22 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-7776",
+     "chunk_id": "netscaler:CVE-2025-7776::cve_program::f877a03b"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-7776",
+     "chunk_id": "netscaler:CVE-2025-7776::nvd::f45c7920"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "شدت CVE-2025-7776",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=HIGH، nvd=CRITICAL)؛ مقدار مبنا: HIGH از منبع cve_program."
+    }
+   ]
+  },
+  {
+   "rank": 10,
+   "cve": "CVE-2026-8451",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.28,
+   "risk": 8.8,
+   "impact": "",
+   "why": "نسخه 13.1-48.47 در بازه >=13.1 <63.18 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-8451",
+     "chunk_id": "netscaler:CVE-2026-8451::cve_program::8343ca03"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-8451",
+     "chunk_id": "netscaler:CVE-2026-8451::nvd::33d201cd"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 11,
+   "cve": "CVE-2026-8452",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.28,
+   "risk": 8.8,
+   "impact": "",
+   "why": "نسخه 13.1-48.47 در بازه >=13.1 <63.18 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-8452",
+     "chunk_id": "netscaler:CVE-2026-8452::cve_program::91c78533"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-8452",
+     "chunk_id": "netscaler:CVE-2026-8452::nvd::63d5c0c9"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "netscaler:CVE-2026-8452::cisa_kev::7947132c"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "شدت CVE-2026-8452",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=HIGH، nvd=CRITICAL)؛ مقدار مبنا: HIGH از منبع cve_program."
+    }
+   ]
+  },
+  {
+   "rank": 12,
+   "cve": "CVE-2026-8655",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.28,
+   "risk": 8.8,
+   "impact": "",
+   "why": "نسخه 13.1-48.47 در بازه >=13.1 <63.18 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-8655",
+     "chunk_id": "netscaler:CVE-2026-8655::cve_program::8a9bab0c"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-8655",
+     "chunk_id": "netscaler:CVE-2026-8655::nvd::ceb1801a"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "شدت CVE-2026-8655",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=HIGH، nvd=CRITICAL)؛ مقدار مبنا: HIGH از منبع cve_program."
+    }
+   ]
+  },
+  {
+   "rank": 13,
+   "cve": "CVE-2026-88778",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.28,
+   "risk": 8.8,
+   "impact": "",
+   "why": "نسخه 13.1-48.47 در بازه <14.1-73.37 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-88778",
+     "chunk_id": "netscaler:CVE-2026-88778::cve_program::8d513106"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-88778",
+     "chunk_id": "netscaler:CVE-2026-88778::nvd::04e847be"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.facebook.com/sharer.php?u=https://cert.europa.eu/publications/security-advisories/2026-014/",
+     "chunk_id": "netscaler:CVE-2026-88778::cert_eu::82c714f8"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2026-014/",
+     "chunk_id": "netscaler:CVE-2026-88778::cert_eu::969801e2"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.linkedin.com/sharing/share-offsite/?url=https://cert.europa.eu/publications/security-advisories/2026-014/",
+     "chunk_id": "netscaler:CVE-2026-88778::cert_eu::df700e8a"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 14,
+   "cve": "CVE-2025-5349",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.22,
+   "risk": 8.7,
+   "impact": "",
+   "why": "نسخه 13.1-48.47 در بازه >=13.1 <58.32 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-5349",
+     "chunk_id": "netscaler:CVE-2025-5349::cve_program::1a7c16e2"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-5349",
+     "chunk_id": "netscaler:CVE-2025-5349::nvd::7e9caa7a"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 15,
+   "cve": "CVE-2026-13474",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.22,
+   "risk": 8.7,
+   "impact": "",
+   "why": "نسخه 13.1-48.47 در بازه >=13.1 <63.18 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-13474",
+     "chunk_id": "netscaler:CVE-2026-13474::cve_program::8c78254f"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-13474",
+     "chunk_id": "netscaler:CVE-2026-13474::nvd::3a78ec21"
+    }
+   ],
+   "basis_source": "cve_program"
+  }
+ ],
+ "ruled_out": [
+  {
+   "cve": "CVE-2021-22919",
+   "reason": "نسخه 13.1-48.47 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2020-8247",
+   "reason": "نسخه 13.1-48.47 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2020-8246",
+   "reason": "نسخه 13.1-48.47 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2020-8299",
+   "reason": "نسخه 13.1-48.47 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2020-8245",
+   "reason": "نسخه 13.1-48.47 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2020-8300",
+   "reason": "نسخه 13.1-48.47 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  }
+ ],
+ "changes": [],
+ "contradictions": [],
+ "notes": [],
+ "next_actions": [],
+ "usage": {
+  "tool_calls": 1,
+  "seconds": 0.3
+ }
+}

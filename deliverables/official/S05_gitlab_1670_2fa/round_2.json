@@ -1,0 +1,385 @@
+{
+ "scenario": "S05_gitlab_1670_2fa",
+ "round": 2,
+ "status": "in_progress",
+ "stop_reason": "",
+ "assets": [
+  {
+   "input": "GitLab خودمیزبان داریم. بعد از ورود، صفحه‌ی Help نسخه را GitLab Community Edition 16.7.0 نشان می‌دهد.\n[app_version]: GitLab Community Edition 16.7.0",
+   "product": "GitLab",
+   "version": "16.7.0",
+   "confidence": 0.7
+  }
+ ],
+ "findings": [
+  {
+   "rank": 1,
+   "cve": "CVE-2024-0402",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.94,
+   "risk": 9.9,
+   "impact": "",
+   "why": "نسخه 16.7.0 در بازه >=16.7 <16.7.4 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-0402",
+     "chunk_id": "gitlab:CVE-2024-0402::cve_program::ed970fa9"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-0402",
+     "chunk_id": "gitlab:CVE-2024-0402::nvd::41351e01"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 2,
+   "cve": "CVE-2024-2878",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 4.5,
+   "risk": 7.5,
+   "impact": "",
+   "why": "نسخه 16.7.0 در بازه >=15.7 <16.9.7 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-2878",
+     "chunk_id": "gitlab:CVE-2024-2878::cve_program::537f3a06"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-2878",
+     "chunk_id": "gitlab:CVE-2024-2878::nvd::66288cf7"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 3,
+   "cve": "CVE-2025-10004",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 4.5,
+   "risk": 7.5,
+   "impact": "",
+   "why": "نسخه 16.7.0 در بازه >=13.12 <18.2.8 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-10004",
+     "chunk_id": "gitlab:CVE-2025-10004::cve_program::cf790372"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-10004",
+     "chunk_id": "gitlab:CVE-2025-10004::nvd::94a4d4a6"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 4,
+   "cve": "CVE-2023-6840",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 4.02,
+   "risk": 6.7,
+   "impact": "",
+   "why": "نسخه 16.7.0 در بازه >=16.7 <16.7.5 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-6840",
+     "chunk_id": "gitlab:CVE-2023-6840::cve_program::b69ad109"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-6840",
+     "chunk_id": "gitlab:CVE-2023-6840::nvd::09799635"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 5,
+   "cve": "CVE-2024-3976",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 3.9,
+   "risk": 6.5,
+   "impact": "",
+   "why": "نسخه 16.7.0 در بازه >=14.0 <16.9.7 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-3976",
+     "chunk_id": "gitlab:CVE-2024-3976::cve_program::72214377"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-3976",
+     "chunk_id": "gitlab:CVE-2024-3976::nvd::135e304a"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 6,
+   "cve": "CVE-2023-4895",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 2.58,
+   "risk": 4.3,
+   "impact": "",
+   "why": "نسخه 16.7.0 در بازه >=12.0 <16.7.6 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-4895",
+     "chunk_id": "gitlab:CVE-2023-4895::cve_program::90f00ce3"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-4895",
+     "chunk_id": "gitlab:CVE-2023-4895::nvd::f2be4ee9"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 7,
+   "cve": "CVE-2024-0456",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 2.58,
+   "risk": 4.3,
+   "impact": "",
+   "why": "نسخه 16.7.0 در بازه >=16.7 <16.7.4 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-0456",
+     "chunk_id": "gitlab:CVE-2024-0456::cve_program::9b819f6f"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-0456",
+     "chunk_id": "gitlab:CVE-2024-0456::nvd::9f0a368a"
+    }
+   ],
+   "basis_source": "cve_program"
+  }
+ ],
+ "ruled_out": [
+  {
+   "cve": "CVE-2019-18455",
+   "reason": "نسخه 16.7.0 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2019-6997",
+   "reason": "نسخه 16.7.0 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2023-4700",
+   "reason": "نسخه 16.7.0 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2023-3401",
+   "reason": "نسخه 16.7.0 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2023-3484",
+   "reason": "نسخه 16.7.0 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2023-3979",
+   "reason": "نسخه 16.7.0 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2023-5831",
+   "reason": "نسخه 16.7.0 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2019-15591",
+   "reason": "نسخه 16.7.0 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2023-2200",
+   "reason": "نسخه 16.7.0 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2023-1936",
+   "reason": "نسخه 16.7.0 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2023-3413",
+   "reason": "نسخه 16.7.0 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2023-2576",
+   "reason": "نسخه 16.7.0 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2023-3444",
+   "reason": "نسخه 16.7.0 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2024-2191",
+   "reason": "نسخه 16.7.0 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2019-6791",
+   "reason": "نسخه 16.7.0 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2023-3424",
+   "reason": "نسخه 16.7.0 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2023-3994",
+   "reason": "نسخه 16.7.0 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2019-6996",
+   "reason": "نسخه 16.7.0 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2019-13011",
+   "reason": "نسخه 16.7.0 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2019-12433",
+   "reason": "نسخه 16.7.0 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2023-3364",
+   "reason": "نسخه 16.7.0 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2022-0090",
+   "reason": "نسخه 16.7.0 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2023-1279",
+   "reason": "نسخه 16.7.0 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  }
+ ],
+ "changes": [],
+ "contradictions": [],
+ "notes": [],
+ "next_actions": [],
+ "usage": {
+  "tool_calls": 1,
+  "seconds": 0.3
+ }
+}

@@ -1,0 +1,1264 @@
+{
+ "scenario": "S01_openssh_ubuntu_restart",
+ "round": 2,
+ "status": "in_progress",
+ "stop_reason": "",
+ "assets": [
+  {
+   "input": "سرور Ubuntu 22.04 داریم که پورت ۲۲ آن باز است. بنر SSH این است:\nSSH-2.0-OpenSSH_8.9p1 Ubuntu-3ubuntu0.6\n[banner] port 22: SSH-2.0-OpenSSH_8.9p1 Ubuntu-3ubuntu0.6\n[os]: Ubuntu 22.04 LTS",
+   "product": "OpenSSH",
+   "version": "8.9p1",
+   "confidence": 0.75
+  }
+ ],
+ "findings": [
+  {
+   "rank": 1,
+   "cve": "CVE-2024-6387",
+   "applicability_label": "unknown",
+   "applicability": 0.25,
+   "score": 2.02,
+   "risk": 8.1,
+   "impact": "",
+   "why": "بسته نصب‌شده 1:8.9p1-3ubuntu0.10 >= وصله Ubuntu jammy (1:8.9p1-3ubuntu0.10) ولی باینری در حال اجرا (بنر) 1:8.9p1-3ubuntu0.6 < وصله است؛ تناقض — احتمالاً سرویس بعد از ارتقا ری‌استارت نشده است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-6387",
+     "chunk_id": "openssh:CVE-2024-6387::cve_program::0179b85c"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-6387",
+     "chunk_id": "openssh:CVE-2024-6387::nvd::ecf8bdb1"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/9/ALSA-2024-4312.html",
+     "chunk_id": "openssh:CVE-2024-6387::almalinux_errata::fde440f1"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "openssh:CVE-2024-6387::alpine_secdb::ffdf7da4"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2024-649.html",
+     "chunk_id": "openssh:CVE-2024-6387::amazon_linux::61ddef35"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2024-6387",
+     "chunk_id": "openssh:CVE-2024-6387::debian_tracker::37b8c81f"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2024-6387",
+     "chunk_id": "openssh:CVE-2024-6387::redhat_security::6e5a8ab7"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2024-6387.html",
+     "chunk_id": "openssh:CVE-2024-6387::suse_security::18fc6e34"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2024-6387",
+     "chunk_id": "openssh:CVE-2024-6387::ubuntu_tracker::c2ad90f0"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2024-066/",
+     "chunk_id": "openssh:CVE-2024-6387::cert_eu::3375d96f"
+    },
+    {
+     "source": "openssh_security",
+     "url": "https://www.qualys.com/2024/07/01/cve-2024-6387/regresshion.txt",
+     "chunk_id": "openssh:CVE-2024-6387::openssh_security::da4985a7"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه CVE-2024-6387",
+     "between": [
+      "cve_program",
+      "nvd",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "منابع در بازه آسیب‌پذیر برای نسخه 8.9p1 اختلاف دارند (cve_program=in_range، nvd=in_range، suse_security=in_range، redhat_security=out_of_range)؛ منبع مبنا (cve_program) مبنا قرار گرفت و حکم «in_range» دارد."
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "cve": "CVE-2026-35385",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 4.5,
+   "risk": 7.5,
+   "impact": "",
+   "why": "بسته نصب‌شده 1:8.9p1-3ubuntu0.10 < وصله Ubuntu jammy (1:8.9p1-3ubuntu0.15)",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-35385",
+     "chunk_id": "openssh:CVE-2026-35385::cve_program::da00b514"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-35385",
+     "chunk_id": "openssh:CVE-2026-35385::nvd::63ffa02a"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2026-13383.html",
+     "chunk_id": "openssh:CVE-2026-35385::almalinux_errata::9fdc4bb0"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "openssh:CVE-2026-35385::alpine_secdb::ffdf7da4"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-1604.html",
+     "chunk_id": "openssh:CVE-2026-35385::amazon_linux::da13c8a7"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-35385",
+     "chunk_id": "openssh:CVE-2026-35385::debian_tracker::7cfd4bcd"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-35385",
+     "chunk_id": "openssh:CVE-2026-35385::redhat_security::e80cb5ab"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-35385.html",
+     "chunk_id": "openssh:CVE-2026-35385::suse_security::e5c4fbb8"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-35385",
+     "chunk_id": "openssh:CVE-2026-35385::ubuntu_tracker::6d96ab0a"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 3,
+   "cve": "CVE-2025-26465",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 4.08,
+   "risk": 6.8,
+   "impact": "",
+   "why": "بسته نصب‌شده 1:8.9p1-3ubuntu0.10 < وصله Ubuntu jammy (1:8.9p1-3ubuntu0.11)",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "openssh_security",
+     "url": "https://www.qualys.com/2025/02/18/openssh-mitm-dos.txt",
+     "chunk_id": "openssh:CVE-2025-26465::openssh_security::7e19cc51"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-26465",
+     "chunk_id": "openssh:CVE-2025-26465::cve_program::36f3a306"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-26465",
+     "chunk_id": "openssh:CVE-2025-26465::nvd::98135a28"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2025-16823.html",
+     "chunk_id": "openssh:CVE-2025-26465::almalinux_errata::3b624df2"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "openssh:CVE-2025-26465::alpine_secdb::ffdf7da4"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2025-865.html",
+     "chunk_id": "openssh:CVE-2025-26465::amazon_linux::74fb3f93"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2025-26465",
+     "chunk_id": "openssh:CVE-2025-26465::debian_tracker::185b81b8"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2025-26465",
+     "chunk_id": "openssh:CVE-2025-26465::redhat_security::6b347da2"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2025-26465.html",
+     "chunk_id": "openssh:CVE-2025-26465::suse_security::c84b12e2"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2025-26465",
+     "chunk_id": "openssh:CVE-2025-26465::ubuntu_tracker::f4de26cd"
+    },
+    {
+     "source": "openssh_releasenotes",
+     "url": "https://www.openssh.com/releasenotes.html",
+     "chunk_id": "openssh:CVE-2025-26465::openssh_releasenotes::c21ce6a9"
+    },
+    {
+     "source": "openssh_security",
+     "url": "https://www.openssh.com/security.html",
+     "chunk_id": "openssh:CVE-2025-26465::openssh_security::3dcae122"
+    }
+   ],
+   "basis_source": "openssh_security",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه CVE-2025-26465",
+     "between": [
+      "cve_program",
+      "nvd",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "منابع در بازه آسیب‌پذیر برای نسخه 8.9p1 اختلاف دارند (cve_program=in_range، nvd=in_range، suse_security=in_range، redhat_security=out_of_range)؛ منبع مبنا (openssh_security) درباره نسخه حکمی ندارد؛ معتبرترین منبع دارای حکم (cve_program) حکم «in_range» دارد."
+    }
+   ]
+  },
+  {
+   "rank": 4,
+   "cve": "CVE-2026-106585",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 3.9,
+   "risk": 6.5,
+   "impact": "",
+   "why": "بسته نصب‌شده 1:8.9p1-3ubuntu0.10 < وصله Ubuntu jammy (1:8.9p1-3ubuntu0.18)",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-106585",
+     "chunk_id": "openssh:CVE-2026-106585::cve_program::985d5d87"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-106585",
+     "chunk_id": "openssh:CVE-2026-106585::nvd::0d201660"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2026-102190.html",
+     "chunk_id": "openssh:CVE-2026-106585::almalinux_errata::63c8ddfa"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-3354.html",
+     "chunk_id": "openssh:CVE-2026-106585::amazon_linux::90504f00"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-106585",
+     "chunk_id": "openssh:CVE-2026-106585::debian_tracker::1fcebfd0"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-106585",
+     "chunk_id": "openssh:CVE-2026-106585::redhat_security::94e8b249"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-106585.html",
+     "chunk_id": "openssh:CVE-2026-106585::suse_security::c51ccf9f"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-106585",
+     "chunk_id": "openssh:CVE-2026-106585::ubuntu_tracker::4d2893c4"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 5,
+   "cve": "CVE-2026-60001",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 3.9,
+   "risk": 6.5,
+   "impact": "",
+   "why": "بسته نصب‌شده 1:8.9p1-3ubuntu0.10 < وصله Ubuntu jammy (1:8.9p1-3ubuntu0.16)",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-60001",
+     "chunk_id": "openssh:CVE-2026-60001::cve_program::7dd3111d"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-60001",
+     "chunk_id": "openssh:CVE-2026-60001::nvd::0511b354"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2026-88211.html",
+     "chunk_id": "openssh:CVE-2026-60001::almalinux_errata::b8c2240c"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "openssh:CVE-2026-60001::alpine_secdb::ffdf7da4"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-3354.html",
+     "chunk_id": "openssh:CVE-2026-60001::amazon_linux::90504f00"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-60001",
+     "chunk_id": "openssh:CVE-2026-60001::debian_tracker::30ad49a6"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-60001",
+     "chunk_id": "openssh:CVE-2026-60001::redhat_security::35fb8fdd"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-60001.html",
+     "chunk_id": "openssh:CVE-2026-60001::suse_security::a54f02fa"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-60001",
+     "chunk_id": "openssh:CVE-2026-60001::ubuntu_tracker::249aaefd"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CWE CVE-2026-60001",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security"
+     ],
+     "explanation": "CWE در منابع متفاوت است (cve_program=CWE-770، nvd=CWE-770، redhat_security=CWE-307)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+    }
+   ]
+  },
+  {
+   "rank": 6,
+   "cve": "CVE-2008-4109",
+   "applicability_label": "unknown",
+   "applicability": 0.25,
+   "score": 1.25,
+   "risk": 5.0,
+   "impact": "",
+   "why": "بازه نسخه مشخص نیست (match_all)",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "openssh_security",
+     "url": "https://www.qualys.com/2024/07/01/cve-2024-6387/regresshion.txt",
+     "chunk_id": "openssh:CVE-2008-4109::openssh_security::da4985a7"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2008-4109",
+     "chunk_id": "openssh:CVE-2008-4109::cve_program::74d86795"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2008-4109",
+     "chunk_id": "openssh:CVE-2008-4109::debian_tracker::d8b9b545"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2008-4109",
+     "chunk_id": "openssh:CVE-2008-4109::ubuntu_tracker::2db5aca2"
+    }
+   ],
+   "basis_source": "openssh_security"
+  },
+  {
+   "rank": 7,
+   "cve": "CVE-2026-59998",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 2.88,
+   "risk": 4.8,
+   "impact": "",
+   "why": "بسته نصب‌شده 1:8.9p1-3ubuntu0.10 < وصله Ubuntu jammy (1:8.9p1-3ubuntu0.16)",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-59998",
+     "chunk_id": "openssh:CVE-2026-59998::cve_program::1e05ba7e"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-59998",
+     "chunk_id": "openssh:CVE-2026-59998::nvd::788a449b"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2026-88211.html",
+     "chunk_id": "openssh:CVE-2026-59998::almalinux_errata::b8c2240c"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "openssh:CVE-2026-59998::alpine_secdb::ffdf7da4"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-3354.html",
+     "chunk_id": "openssh:CVE-2026-59998::amazon_linux::90504f00"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-59998",
+     "chunk_id": "openssh:CVE-2026-59998::debian_tracker::eb7c999c"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-59998",
+     "chunk_id": "openssh:CVE-2026-59998::redhat_security::eae145af"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-59998.html",
+     "chunk_id": "openssh:CVE-2026-59998::suse_security::66220930"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-59998",
+     "chunk_id": "openssh:CVE-2026-59998::ubuntu_tracker::4b8ff915"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2026-59998",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security",
+      "suse_security"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=4.8، nvd=4.8، redhat_security=6.5، suse_security=4.8)؛ مقدار مبنا: 4.8 از منبع cve_program."
+    },
+    {
+     "about": "CWE CVE-2026-59998",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security"
+     ],
+     "explanation": "CWE در منابع متفاوت است (cve_program=CWE-573، nvd=CWE-573، redhat_security=CWE-909)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+    }
+   ]
+  },
+  {
+   "rank": 8,
+   "cve": "CVE-2025-32728",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 2.58,
+   "risk": 4.3,
+   "impact": "",
+   "why": "بسته نصب‌شده 1:8.9p1-3ubuntu0.10 < وصله Ubuntu jammy (1:8.9p1-3ubuntu0.13)",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-32728",
+     "chunk_id": "openssh:CVE-2025-32728::cve_program::ba6e74b3"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-32728",
+     "chunk_id": "openssh:CVE-2025-32728::nvd::cf875c11"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "openssh:CVE-2025-32728::alpine_secdb::ffdf7da4"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2025-1038.html",
+     "chunk_id": "openssh:CVE-2025-32728::amazon_linux::ae3991fe"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2025-32728",
+     "chunk_id": "openssh:CVE-2025-32728::debian_tracker::8276b350"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2025-32728",
+     "chunk_id": "openssh:CVE-2025-32728::redhat_security::b326b1ee"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2025-32728.html",
+     "chunk_id": "openssh:CVE-2025-32728::suse_security::bb631788"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2025-32728",
+     "chunk_id": "openssh:CVE-2025-32728::ubuntu_tracker::d1e983a5"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "شدت CVE-2025-32728",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security",
+      "suse_security",
+      "amazon_linux"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=MEDIUM، nvd=LOW، redhat_security=MEDIUM، suse_security=MEDIUM، amazon_linux=LOW)؛ مقدار مبنا: MEDIUM از منبع cve_program."
+    }
+   ]
+  },
+  {
+   "rank": 9,
+   "cve": "CVE-2026-106552",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 2.52,
+   "risk": 4.2,
+   "impact": "",
+   "why": "بسته نصب‌شده 1:8.9p1-3ubuntu0.10 < وصله Ubuntu jammy (1:8.9p1-3ubuntu0.18)",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-106552",
+     "chunk_id": "openssh:CVE-2026-106552::cve_program::562ceaa9"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-106552",
+     "chunk_id": "openssh:CVE-2026-106552::nvd::266d656c"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2026-102190.html",
+     "chunk_id": "openssh:CVE-2026-106552::almalinux_errata::63c8ddfa"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-3354.html",
+     "chunk_id": "openssh:CVE-2026-106552::amazon_linux::90504f00"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-106552",
+     "chunk_id": "openssh:CVE-2026-106552::debian_tracker::9e6b1af2"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-106552",
+     "chunk_id": "openssh:CVE-2026-106552::redhat_security::5d0ecda3"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-106552.html",
+     "chunk_id": "openssh:CVE-2026-106552::suse_security::3590da02"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-106552",
+     "chunk_id": "openssh:CVE-2026-106552::ubuntu_tracker::00a03cc7"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CWE CVE-2026-106552",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security"
+     ],
+     "explanation": "CWE در منابع متفاوت است (cve_program=CWE-23، nvd=CWE-23، redhat_security=CWE-22)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+    }
+   ]
+  },
+  {
+   "rank": 10,
+   "cve": "CVE-2026-35414",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 2.52,
+   "risk": 4.2,
+   "impact": "",
+   "why": "بسته نصب‌شده 1:8.9p1-3ubuntu0.10 < وصله Ubuntu jammy (1:8.9p1-3ubuntu0.15)",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-35414",
+     "chunk_id": "openssh:CVE-2026-35414::cve_program::47f46499"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-35414",
+     "chunk_id": "openssh:CVE-2026-35414::nvd::b5490f28"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2026-13383.html",
+     "chunk_id": "openssh:CVE-2026-35414::almalinux_errata::9fdc4bb0"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "openssh:CVE-2026-35414::alpine_secdb::ffdf7da4"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-1745.html",
+     "chunk_id": "openssh:CVE-2026-35414::amazon_linux::39297b77"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-35414",
+     "chunk_id": "openssh:CVE-2026-35414::debian_tracker::0651dc9d"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-35414",
+     "chunk_id": "openssh:CVE-2026-35414::redhat_security::81031c37"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-35414.html",
+     "chunk_id": "openssh:CVE-2026-35414::suse_security::b7c7816d"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-35414",
+     "chunk_id": "openssh:CVE-2026-35414::ubuntu_tracker::daaeed58"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2026-35414",
+     "between": [
+      "cve_program",
+      "nvd",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=4.2، nvd=4.2، suse_security=4.2، redhat_security=4.8)؛ مقدار مبنا: 4.2 از منبع cve_program."
+    },
+    {
+     "about": "شدت CVE-2026-35414",
+     "between": [
+      "cve_program",
+      "nvd",
+      "almalinux_errata",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=MEDIUM، nvd=HIGH، almalinux_errata=HIGH، suse_security=MEDIUM، redhat_security=MEDIUM، amazon_linux=MEDIUM)؛ مقدار مبنا: MEDIUM از منبع cve_program."
+    },
+    {
+     "about": "CWE CVE-2026-35414",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security"
+     ],
+     "explanation": "CWE در منابع متفاوت است (cve_program=CWE-670، nvd=CWE-670، redhat_security=CWE-168)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+    }
+   ]
+  },
+  {
+   "rank": 11,
+   "cve": "CVE-2026-59995",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 2.52,
+   "risk": 4.2,
+   "impact": "",
+   "why": "بسته نصب‌شده 1:8.9p1-3ubuntu0.10 < وصله Ubuntu jammy (1:8.9p1-3ubuntu0.16)",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-59995",
+     "chunk_id": "openssh:CVE-2026-59995::cve_program::a1ee3a48"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-59995",
+     "chunk_id": "openssh:CVE-2026-59995::nvd::15616809"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2026-69266.html",
+     "chunk_id": "openssh:CVE-2026-59995::almalinux_errata::d3aa655f"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "openssh:CVE-2026-59995::alpine_secdb::ffdf7da4"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-3354.html",
+     "chunk_id": "openssh:CVE-2026-59995::amazon_linux::90504f00"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-59995",
+     "chunk_id": "openssh:CVE-2026-59995::debian_tracker::2322c791"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-59995",
+     "chunk_id": "openssh:CVE-2026-59995::redhat_security::6fe439ca"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-59995.html",
+     "chunk_id": "openssh:CVE-2026-59995::suse_security::d5c70412"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-59995",
+     "chunk_id": "openssh:CVE-2026-59995::ubuntu_tracker::1956c923"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2026-59995",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security",
+      "suse_security"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=4.2، nvd=4.2، redhat_security=5.4، suse_security=4.2)؛ مقدار مبنا: 4.2 از منبع cve_program."
+    },
+    {
+     "about": "شدت CVE-2026-59995",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security",
+      "almalinux_errata",
+      "amazon_linux"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=MEDIUM، nvd=MEDIUM، redhat_security=MEDIUM، almalinux_errata=HIGH، amazon_linux=MEDIUM، suse_security=MEDIUM)؛ مقدار مبنا: MEDIUM از منبع cve_program."
+    },
+    {
+     "about": "CWE CVE-2026-59995",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security"
+     ],
+     "explanation": "CWE در منابع متفاوت است (cve_program=CWE-23، nvd=CWE-23، redhat_security=CWE-22)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+    }
+   ]
+  },
+  {
+   "rank": 12,
+   "cve": "CVE-2026-59996",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 2.52,
+   "risk": 4.2,
+   "impact": "",
+   "why": "بسته نصب‌شده 1:8.9p1-3ubuntu0.10 < وصله Ubuntu jammy (1:8.9p1-3ubuntu0.16)",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-59996",
+     "chunk_id": "openssh:CVE-2026-59996::cve_program::470f3f64"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-59996",
+     "chunk_id": "openssh:CVE-2026-59996::nvd::20397a65"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/9/ALSA-2026-47756.html",
+     "chunk_id": "openssh:CVE-2026-59996::almalinux_errata::8927c61c"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "openssh:CVE-2026-59996::alpine_secdb::ffdf7da4"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-2031.html",
+     "chunk_id": "openssh:CVE-2026-59996::amazon_linux::29c5542f"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-59996",
+     "chunk_id": "openssh:CVE-2026-59996::debian_tracker::04e2e62c"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-59996",
+     "chunk_id": "openssh:CVE-2026-59996::redhat_security::8c62e951"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-59996.html",
+     "chunk_id": "openssh:CVE-2026-59996::suse_security::bb7da3a0"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-59996",
+     "chunk_id": "openssh:CVE-2026-59996::ubuntu_tracker::f8f93635"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2026-59996",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security",
+      "suse_security"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=4.2، nvd=4.2، redhat_security=4.6، suse_security=4.2)؛ مقدار مبنا: 4.2 از منبع cve_program."
+    },
+    {
+     "about": "شدت CVE-2026-59996",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security",
+      "amazon_linux",
+      "suse_security"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=MEDIUM، nvd=MEDIUM، redhat_security=MEDIUM، amazon_linux=MEDIUM، suse_security=MEDIUM، almalinux_errata=HIGH)؛ مقدار مبنا: MEDIUM از منبع cve_program."
+    },
+    {
+     "about": "CWE CVE-2026-59996",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security"
+     ],
+     "explanation": "CWE در منابع متفاوت است (cve_program=CWE-23، nvd=CWE-23، redhat_security=CWE-22)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+    }
+   ]
+  },
+  {
+   "rank": 13,
+   "cve": "CVE-2026-59997",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 2.52,
+   "risk": 4.2,
+   "impact": "",
+   "why": "بسته نصب‌شده 1:8.9p1-3ubuntu0.10 < وصله Ubuntu jammy (1:8.9p1-3ubuntu0.16)",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-59997",
+     "chunk_id": "openssh:CVE-2026-59997::cve_program::31e8f854"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-59997",
+     "chunk_id": "openssh:CVE-2026-59997::nvd::16bf8945"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2026-88211.html",
+     "chunk_id": "openssh:CVE-2026-59997::almalinux_errata::b8c2240c"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "openssh:CVE-2026-59997::alpine_secdb::ffdf7da4"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-3354.html",
+     "chunk_id": "openssh:CVE-2026-59997::amazon_linux::90504f00"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-59997",
+     "chunk_id": "openssh:CVE-2026-59997::debian_tracker::77c39b79"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-59997",
+     "chunk_id": "openssh:CVE-2026-59997::redhat_security::864f52f6"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-59997.html",
+     "chunk_id": "openssh:CVE-2026-59997::suse_security::2e1a59b7"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-59997",
+     "chunk_id": "openssh:CVE-2026-59997::ubuntu_tracker::c4f20e68"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2026-59997",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security",
+      "suse_security"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=4.2، nvd=4.2، redhat_security=5.4، suse_security=4.2)؛ مقدار مبنا: 4.2 از منبع cve_program."
+    },
+    {
+     "about": "CWE CVE-2026-59997",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security"
+     ],
+     "explanation": "CWE در منابع متفاوت است (cve_program=CWE-1284، nvd=CWE-1284، redhat_security=CWE-88)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+    }
+   ]
+  },
+  {
+   "rank": 14,
+   "cve": "CVE-2026-106582",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 2.22,
+   "risk": 3.7,
+   "impact": "",
+   "why": "بسته نصب‌شده 1:8.9p1-3ubuntu0.10 < وصله Ubuntu jammy (1:8.9p1-3ubuntu0.18)",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-106582",
+     "chunk_id": "openssh:CVE-2026-106582::cve_program::ec9ad7f0"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-106582",
+     "chunk_id": "openssh:CVE-2026-106582::nvd::d6a1cd7d"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2026-102190.html",
+     "chunk_id": "openssh:CVE-2026-106582::almalinux_errata::63c8ddfa"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-3354.html",
+     "chunk_id": "openssh:CVE-2026-106582::amazon_linux::90504f00"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-106582",
+     "chunk_id": "openssh:CVE-2026-106582::debian_tracker::46b75a30"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-106582",
+     "chunk_id": "openssh:CVE-2026-106582::redhat_security::6cdc29b4"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-106582.html",
+     "chunk_id": "openssh:CVE-2026-106582::suse_security::1fd60fa5"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-106582",
+     "chunk_id": "openssh:CVE-2026-106582::ubuntu_tracker::c88e7f1b"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "شدت CVE-2026-106582",
+     "between": [
+      "cve_program",
+      "nvd",
+      "almalinux_errata",
+      "amazon_linux",
+      "redhat_security"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=LOW، nvd=LOW، almalinux_errata=MEDIUM، amazon_linux=MEDIUM، redhat_security=LOW، suse_security=LOW)؛ مقدار مبنا: LOW از منبع cve_program."
+    },
+    {
+     "about": "CWE CVE-2026-106582",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security"
+     ],
+     "explanation": "CWE در منابع متفاوت است (cve_program=CWE-514، nvd=CWE-514، redhat_security=CWE-205)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+    }
+   ]
+  },
+  {
+   "rank": 15,
+   "cve": "CVE-2025-61984",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 2.16,
+   "risk": 3.6,
+   "impact": "",
+   "why": "بسته نصب‌شده 1:8.9p1-3ubuntu0.10 < وصله Ubuntu jammy (1:8.9p1-3ubuntu0.14)",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-61984",
+     "chunk_id": "openssh:CVE-2025-61984::cve_program::da4e80b8"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2025-23481.html",
+     "chunk_id": "openssh:CVE-2025-61984::almalinux_errata::036f022e"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "openssh:CVE-2025-61984::alpine_secdb::ffdf7da4"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-1441.html",
+     "chunk_id": "openssh:CVE-2025-61984::amazon_linux::8c52da3a"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2025-61984",
+     "chunk_id": "openssh:CVE-2025-61984::debian_tracker::9119927c"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2025-61984",
+     "chunk_id": "openssh:CVE-2025-61984::redhat_security::24e0638e"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2025-61984",
+     "chunk_id": "openssh:CVE-2025-61984::ubuntu_tracker::91782859"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2025-61984",
+     "between": [
+      "cve_program",
+      "redhat_security"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=3.6، redhat_security=5.3)؛ مقدار مبنا: 3.6 از منبع cve_program."
+    },
+    {
+     "about": "شدت CVE-2025-61984",
+     "between": [
+      "cve_program",
+      "almalinux_errata",
+      "redhat_security",
+      "amazon_linux"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=LOW، almalinux_errata=MEDIUM، redhat_security=MEDIUM، amazon_linux=LOW)؛ مقدار مبنا: LOW از منبع cve_program."
+    }
+   ]
+  }
+ ],
+ "ruled_out": [
+  {
+   "cve": "CVE-2023-48795",
+   "reason": "بسته نصب‌شده 1:8.9p1-3ubuntu0.10 >= وصله Ubuntu jammy (1:8.9p1-3ubuntu0.5)",
+   "reason_key": "distro_fixed",
+   "evidence": [
+    "version_hint:distro_fixed"
+   ]
+  },
+  {
+   "cve": "CVE-2023-38408",
+   "reason": "بسته نصب‌شده 1:8.9p1-3ubuntu0.10 >= وصله Ubuntu jammy (1:8.9p1-3ubuntu0.3)",
+   "reason_key": "distro_fixed",
+   "evidence": [
+    "version_hint:distro_fixed"
+   ]
+  },
+  {
+   "cve": "CVE-2021-41617",
+   "reason": "Ubuntu tracker: این CVE روی jammy موثر نیست",
+   "reason_key": "distro_fixed",
+   "evidence": [
+    "version_hint:distro_fixed"
+   ]
+  },
+  {
+   "cve": "CVE-2023-28531",
+   "reason": "بسته نصب‌شده 1:8.9p1-3ubuntu0.10 >= وصله Ubuntu jammy (1:8.9p1-3ubuntu0.5)",
+   "reason_key": "distro_fixed",
+   "evidence": [
+    "version_hint:distro_fixed"
+   ]
+  }
+ ],
+ "changes": [
+  {
+   "cve": "CVE-2024-6387",
+   "reason": "رتبه با مقایسهٔ نسخه/بک‌پورت در این دور تغییر کرد",
+   "from_rank": 1,
+   "to_rank": 16
+  },
+  {
+   "cve": "CVE-2025-26465",
+   "reason": "رتبه با مقایسهٔ نسخه/بک‌پورت در این دور تغییر کرد",
+   "from_rank": 3,
+   "to_rank": 2
+  },
+  {
+   "cve": "CVE-2025-32728",
+   "reason": "رتبه با مقایسهٔ نسخه/بک‌پورت در این دور تغییر کرد",
+   "from_rank": 7,
+   "to_rank": 6
+  },
+  {
+   "cve": "CVE-2025-61984",
+   "reason": "رتبه با مقایسهٔ نسخه/بک‌پورت در این دور تغییر کرد",
+   "from_rank": 14,
+   "to_rank": 13
+  },
+  {
+   "cve": "CVE-2026-106552",
+   "reason": "رتبه با مقایسهٔ نسخه/بک‌پورت در این دور تغییر کرد",
+   "from_rank": 8,
+   "to_rank": 7
+  },
+  {
+   "cve": "CVE-2026-106582",
+   "reason": "رتبه با مقایسهٔ نسخه/بک‌پورت در این دور تغییر کرد",
+   "from_rank": 13,
+   "to_rank": 12
+  },
+  {
+   "cve": "CVE-2026-106585",
+   "reason": "رتبه با مقایسهٔ نسخه/بک‌پورت در این دور تغییر کرد",
+   "from_rank": 4,
+   "to_rank": 3
+  },
+  {
+   "cve": "CVE-2026-106587",
+   "reason": "رتبه با مقایسهٔ نسخه/بک‌پورت در این دور تغییر کرد",
+   "from_rank": 15,
+   "to_rank": 14
+  },
+  {
+   "cve": "CVE-2026-35385",
+   "reason": "رتبه با مقایسهٔ نسخه/بک‌پورت در این دور تغییر کرد",
+   "from_rank": 2,
+   "to_rank": 1
+  },
+  {
+   "cve": "CVE-2026-35386",
+   "reason": "رتبه با مقایسهٔ نسخه/بک‌پورت در این دور تغییر کرد",
+   "from_rank": 16,
+   "to_rank": 15
+  },
+  {
+   "cve": "CVE-2026-35414",
+   "reason": "رتبه با مقایسهٔ نسخه/بک‌پورت در این دور تغییر کرد",
+   "from_rank": 9,
+   "to_rank": 8
+  },
+  {
+   "cve": "CVE-2026-59995",
+   "reason": "رتبه با مقایسهٔ نسخه/بک‌پورت در این دور تغییر کرد",
+   "from_rank": 10,
+   "to_rank": 9
+  },
+  {
+   "cve": "CVE-2026-59996",
+   "reason": "رتبه با مقایسهٔ نسخه/بک‌پورت در این دور تغییر کرد",
+   "from_rank": 11,
+   "to_rank": 10
+  },
+  {
+   "cve": "CVE-2026-59997",
+   "reason": "رتبه با مقایسهٔ نسخه/بک‌پورت در این دور تغییر کرد",
+   "from_rank": 12,
+   "to_rank": 11
+  },
+  {
+   "cve": "CVE-2026-59998",
+   "reason": "رتبه با مقایسهٔ نسخه/بک‌پورت در این دور تغییر کرد",
+   "from_rank": 6,
+   "to_rank": 5
+  },
+  {
+   "cve": "CVE-2026-60001",
+   "reason": "رتبه با مقایسهٔ نسخه/بک‌پورت در این دور تغییر کرد",
+   "from_rank": 5,
+   "to_rank": 4
+  }
+ ],
+ "contradictions": [],
+ "notes": [],
+ "next_actions": [],
+ "usage": {
+  "tool_calls": 1,
+  "seconds": 0.5
+ }
+}

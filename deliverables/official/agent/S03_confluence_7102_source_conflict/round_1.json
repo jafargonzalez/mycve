@@ -2,856 +2,1499 @@
  "scenario": "S03_confluence_7102_source_conflict",
  "round": 1,
  "status": "in_progress",
- "stop_reason": "",
+ "stop_reason": "چند پیش‌نیاز نامشخص (Anonymous access، وجود حساب کاربری فعال، macro preview، فایل حساس قابل حدس در ریشه وب‌اپ، ویندوزی بودن نصب و کاربر محلی) باقی مانده که با بررسی‌های خواندنی قابل روشن شدن است.",
  "assets": [
   {
-   "input": "profile:input_text",
+   "input": "پورت ۸۰۹۰، صفحه‌ی ورود Confluence. در پاورقی نوشته: Atlassian Confluence 7.10.2\n[http_title] port 8090: Log In - Confluence\n[page_footer] port 8090: Powered by Atlassian Confluence 7.10.2",
    "product": "Atlassian Confluence",
    "version": "7.10.2",
-   "cpe": "cpe:2.3:a:atlassian:confluence:7.10.2:*:*:*:*:*:*:*",
-   "confidence": 0.7
+   "confidence": 0.85
   }
  ],
  "findings": [
   {
    "rank": 1,
-   "cve": "CVE-2021-26084",
+   "cve": "CVE-2022-26134",
    "applicability_label": "high",
-   "applicability": 0.8,
+   "applicability": 0.85,
+   "score": 0.9,
    "risk": 10.0,
-   "impact": "CVE-2021-26084 [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: 7.10.2 in >=7.5.0,<7.11.6 (nvd) | applicability:",
+   "impact": "اجرای کد از راه دور بدون احراز هویت (OGNL injection) و کنترل کامل سرور Confluence",
+   "why": "منبع مبنا (atlassian_security) نسخه 7.10.2 را پایین‌تر از بالاترین نسخه وصله (7.18.1) و بدون وصله در شاخه 7.10 می‌داند => in_range؛ شاهد نسخه قوی است و سرویس روی پورت 8090 در دسترس است. تناقض با cve_program/nvd (out_of_range) ثبت شد ولی ملاک منبع مبنا است. KEV نیز فعال است.",
    "preconditions": [
     {
-     "text": "running version 7.10.2 falls inside the affected range all [cve_program]; = 6.14.0 [cve_program]; = 7.5.0 [cve_program]",
+     "text": "نسخه Confluence در بازه آسیب‌پذیر باشد (طبق مشاوره atlassian_security: پایین‌تر از نسخه‌های وصله و بدون وصله در شاخه 7.10)",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
-     ]
+      "version_hint:in_range",
+      "طبق مشاوره atlassian_security: نسخه 7.10.2 پایین‌تر از بالاترین نسخه وصله اعلام‌شده (7.18.1) است و شاخه 7.10 وصله‌ای ندارد؛ طبق مشاوره آسیب‌پذیر است"
+     ],
+     "category": "version"
     },
     {
-     "text": "product is self-hosted Server/Data Center, not Cloud (self-hosted Server/Data Center)",
+     "text": "سرویس Confluence از شبکه در دسترس باشد (بهره‌برداری بدون احراز هویت از طریق درخواست HTTP)",
      "status": "satisfied",
      "evidence": [
-      "profile:default"
-     ]
+      "profile: پورت 8090، صفحه ورود Confluence در دسترس است (Log In - Confluence)"
+     ],
+     "category": "endpoint"
     }
    ],
    "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-26084",
-     "chunk_id": "confluence:CVE-2021-26084::nvd::7660295d",
-     "supports": "KB version match"
+     "source": "atlassian_security",
+     "url": "https://confluence.atlassian.com/doc/confluence-security-advisory-2022-06-02-1130377146.html",
+     "chunk_id": "confluence:CVE-2022-26134::atlassian_security::dfd66ef2",
+     "supports": "7 نسخه وصله · شدت CRITICAL · شرح آسیب‌پذیری"
     },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2021-26084",
-     "chunk_id": "confluence:CVE-2021-26084::cve_program::6a06f215",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cisa_kev",
-     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-     "chunk_id": "confluence:CVE-2021-26084::cisa_kev::7947132c",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 2,
-   "cve": "CVE-2022-26134",
-   "applicability_label": "high",
-   "applicability": 0.75,
-   "risk": 10.0,
-   "impact": "CVE-2022-26134 [CISA KEV]",
-   "kev": true,
-   "why": "OGNL injection منجر به RCE بدون احراز هویت در Confluence Server/Data Center. نسخه‌ی شناسایی‌شده 7.10.2 روی پورت 8090 است؛ بر اساس متن دقیق advisory (chunk confluence:CVE-2022-26134::cve_program::3645ca78 و nvd::29e752e5) نسخه‌های «قبل از 7.13.7» و «7.13.x قبل از 7.18.1» آسیب‌پذیرند، پس 7.10.2 داخل بازه است. match خودکار فقط به‌دلیل بازنویسی ناقص بازه در cve_program «uncertain» شده بود. در KEV CISA با deadline 28 اوت 2022 و exploit عمومی | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 7.10.2 falls inside the affected range all [cve_program]; = 7.13.0 [cve_program]; = 7.14.0 [cve_program]",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    },
-    {
-     "text": "حمله Pre-Authorization است و رابط وب روی پورت 8090 از بیرون در دسترس است (صفحه‌ی Log In)",
-     "status": "unknown",
-     "evidence": []
-    }
-   ],
-   "checks": [
-    {
-     "action": "درخواست GET غیرمجاز با OGNL بی‌خطر در مسیر: /%24%7B%28%23a%40getClassPath%28%23a%29%29%7D (بدون payload مخرب، فقط مشاهده‌ی کد پاسخ)",
-     "expect_if_true": "پاسخ 500 با خطای OGNL/expression یا درج نتیجه‌ی expression در پاسخ = تزریق OGNL پردازش می‌شود",
-     "expect_if_false": "پاسخ 404/401 یا صفحه‌ی خطای معمولی بدون پردازش expression",
-     "also_resolves": [
-      "CVE-2021-26084"
-     ],
-     "destructive": false
-    },
-    {
-     "action": "بررسی لاگ access اَپلیکیشن برای درخواست‌های GET با الگوی ${...} یا %24%7B روی پورت 8090",
-     "expect_if_true": "وجود درخواست‌های قبلی = نشانه‌ی تلاش/سوءاستفاده‌ی فعال",
-     "expect_if_false": "هیچ درخواست غیرعادی‌ای ثبت نشده",
-     "destructive": false
-    }
-   ],
-   "sources": [
     {
      "source": "cve_program",
      "url": "https://www.cve.org/CVERecord?id=CVE-2022-26134",
      "chunk_id": "confluence:CVE-2022-26134::cve_program::3645ca78",
-     "supports": "بازه‌ی دقیق advisory: before 7.13.7 و 7.13.x before 7.18.1"
+     "supports": "14 بازه نسخه آسیب‌پذیر · شرح آسیب‌پذیری"
     },
     {
      "source": "nvd",
      "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-26134",
      "chunk_id": "confluence:CVE-2022-26134::nvd::29e752e5",
-     "supports": "CVSS 9.8 و بازنویسی بازه‌ی nvd با همان پوشش"
+     "supports": "14 بازه نسخه آسیب‌پذیر · CVSS 9.8 · شدت CRITICAL · CWE: CWE-917 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2022-040/",
+     "chunk_id": "confluence:CVE-2022-26134::cert_eu::7c028641",
+     "supports": "شرح آسیب‌پذیری"
     },
     {
      "source": "cisa_kev",
      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-     "chunk_id": "confluence:CVE-2022-26134::cisa_kev::1108196b",
-     "supports": "در KEV با deadline 2022-08-28 (سوءاستفاده‌ی فعال)"
+     "chunk_id": "confluence:CVE-2022-26134::cisa_kev::7947132c",
+     "supports": "KEV (افزوده‌شده 2022-06-02)"
+    }
+   ],
+   "basis_source": "atlassian_security",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه CVE-2022-26134 برای نسخه 7.10.2",
+     "between": [
+      "atlassian_security",
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "atlassian_security=in_range (نسخه 7.10.2 پایین‌تر از 7.18.1 و شاخه 7.10 وصله ندارد) در برابر cve_program/nvd=out_of_range (بازه‌ها شاخه‌های 7.13+ و <7.4.17 را پوشش می‌دهند)؛ منبع مبنا atlassian_security قرار گرفت و حکم in_range اعمال شد."
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "cve": "CVE-2023-22515",
+   "applicability_label": "high",
+   "applicability": 0.85,
+   "score": 0.9,
+   "risk": 10.0,
+   "impact": "ایجاد حساب‌های مدیر Confluence غیرمجاز و دسترسی به نمونه Confluence (Broken Access Control)",
+   "why": "همه پیش‌نیازهای مرتبط تأییدشده‌اند و نسخه با شاهد قوی در بازه منبع مبنا است؛ تصمیم «تأیید شده». — حکم نسخه قبلاً «خارج از بازه» بود، ولی معتبرترین منبع دارای حکم (cve_program): نسخه 7.10.2 در بازه <8.0.0 است؛ نسخه 7.10.2 در بازه آسیب‌پذیر است و به‌جای رد قطعی، تصمیم نامشخص شد.",
+   "preconditions": [
+    {
+     "text": "نسخه Confluence در بازه‌های آسیب‌پذیر 8.0.0 تا 8.5.1 باشد",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "معتبرترین منبع دارای حکم (cve_program): نسخه 7.10.2 در بازه <8.0.0 است"
+     ],
+     "category": "version"
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "atlassian_security",
+     "url": "https://confluence.atlassian.com/security/cve-2023-22515-privilege-escalation-vulnerability-in-confluence-data-center-and-server-1295682276.html",
+     "chunk_id": "confluence:CVE-2023-22515::atlassian_security::0d364aa9",
+     "supports": "شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-22515",
+     "chunk_id": "confluence:CVE-2023-22515::cve_program::f7f646c9",
+     "supports": "36 بازه نسخه آسیب‌پذیر · 8 بازه غیرآسیب‌پذیر · CVSS 10.0 · شدت CRITICAL · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-22515",
+     "chunk_id": "confluence:CVE-2023-22515::nvd::6bd5257f",
+     "supports": "6 بازه نسخه آسیب‌پذیر · CVSS 9.8 · شدت CRITICAL · CWE: CWE-20 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2023-073/",
+     "chunk_id": "confluence:CVE-2023-22515::cert_eu::82e72c22",
+     "supports": "شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "confluence:CVE-2023-22515::cisa_kev::7947132c",
+     "supports": "KEV (افزوده‌شده 2023-10-05)"
+    }
+   ],
+   "basis_source": "atlassian_security",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه آسیب‌پذیر CVE-2023-22515 برای نسخه 7.10.2",
+     "between": [
+      "atlassian_security",
+      "cve_program"
+     ],
+     "explanation": "atlassian_security (منبع مبنا) صریحاً می‌گوید نسخه‌های پیش از 8.0.0 آسیب‌پذیر نیستند و بازه‌ها 8.0.0–8.5.1 هستند؛ cve_program بازه <8.0.0 را in_range می‌دهد. طبق سیاست اولویت، منبع مبنا (atlassian_security) ملاک است و نسخه 7.10.2 خارج از بازه است."
+    },
+    {
+     "about": "CVSS CVE-2023-22515",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=10.0، nvd=9.8)؛ مقدار مبنا: 10.0 از منبع cve_program."
     }
    ]
   },
   {
    "rank": 3,
-   "cve": "CVE-2023-22518",
-   "applicability_label": "medium",
-   "applicability": 0.55,
+   "cve": "CVE-2023-22527",
+   "applicability_label": "high",
+   "applicability": 0.85,
+   "score": 0.9,
    "risk": 10.0,
-   "impact": "CVE-2023-22518 [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: 7.10.2 in >=1.0,<7.19.16 (nvd) | applicability:",
+   "impact": "اجرای کد از راه دور (RCE) بدون احراز هویت از طریق تزریق قالب (template injection)",
+   "why": "منبع مبنا (atlassian_security) حکم نسخه ندارد؛ معتبرترین منبع دارای حکم (cve_program) نسخه 7.10.2 را در بازه <8.0.0 و in_range می‌داند و شاهد نسخه قوی است. آسیب‌پذیری بدون احراز هویت و از شبکه قابل بهره‌برداری است و در CISA KEV ثبت شده. تناقض با nvd (out_of_range) ثبت شد.",
    "preconditions": [
     {
-     "text": "running version 7.10.2 falls inside the affected range >=1.0,<7.19.16 [nvd]; >=7.20.0,<8.3.4 [nvd]; >=8.4.0,<8.4.4 [nvd]",
+     "text": "نسخه Confluence در بازه آسیب‌پذیر <8.0.0 است",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
-     ]
+      "version_hint:in_range",
+      "معتبرترین منبع دارای حکم (cve_program): نسخه 7.10.2 در بازه <8.0.0 است"
+     ],
+     "category": "version"
     },
     {
-     "text": "product is self-hosted Server/Data Center, not Cloud (self-hosted Server/Data Center)",
+     "text": "سرویس Confluence از شبکه و بدون احراز هویت در دسترس است",
      "status": "satisfied",
      "evidence": [
-      "profile:default"
-     ]
+      "profile: port 8090: Log In - Confluence",
+      "atlassian_security: allows an unauthenticated attacker to achieve RCE"
+     ],
+     "category": "endpoint"
     }
    ],
    "checks": [],
    "sources": [
     {
+     "source": "atlassian_security",
+     "url": "https://confluence.atlassian.com/pages/viewpage.action?pageId=1333990257",
+     "chunk_id": "confluence:CVE-2023-22527::atlassian_security::4b0106da",
+     "supports": "شرح آسیب‌پذیری"
+    },
+    {
      "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2023-22518",
-     "chunk_id": "confluence:CVE-2023-22518::cve_program::2d5fbaf3",
-     "supports": "KB version match"
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-22527",
+     "chunk_id": "confluence:CVE-2023-22527::cve_program::702534d4",
+     "supports": "18 بازه نسخه آسیب‌پذیر · 7 بازه غیرآسیب‌پذیر · CVSS 10.0 · شدت CRITICAL · شرح آسیب‌پذیری"
     },
     {
      "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-22518",
-     "chunk_id": "confluence:CVE-2023-22518::nvd::c9e7b172",
-     "supports": "KB version match"
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-22527",
+     "chunk_id": "confluence:CVE-2023-22527::nvd::fdb23549",
+     "supports": "3 بازه نسخه آسیب‌پذیر · CVSS 9.8 · شدت CRITICAL · CWE: CWE-74 · شرح آسیب‌پذیری"
     },
     {
      "source": "cisa_kev",
      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-     "chunk_id": "confluence:CVE-2023-22518::cisa_kev::7947132c",
-     "supports": "KB version match"
+     "chunk_id": "confluence:CVE-2023-22527::cisa_kev::7947132c",
+     "supports": "KEV (افزوده‌شده 2024-01-24)"
+    }
+   ],
+   "basis_source": "atlassian_security",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه آسیب‌پذیر برای نسخه 7.10.2",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "cve_program حکم in_range (<8.0.0) و nvd حکم out_of_range (>=8.0.0) می‌دهد؛ منبع مبنا atlassian_security حکمی ندارد، پس معتبرترین منبع دارای حکم (cve_program) ملاک شد."
+    },
+    {
+     "about": "CVSS",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "cve_program=10.0 و nvd=9.8؛ مقدار مبنا 10.0 از cve_program."
     }
    ]
   },
   {
    "rank": 4,
-   "cve": "CVE-2021-43940",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 7.8,
-   "impact": "CVE-2021-43940",
-   "kev": false,
-   "why": "KB version match: 7.10.2 in >=7.5.0,<7.12.3 (nvd) | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 7.10.2 falls inside the affected range all [cve_program]; = 7.5.0 [cve_program]; <7.4.10 [nvd]",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    },
-    {
-     "text": "product is self-hosted Server/Data Center, not Cloud (self-hosted Server/Data Center)",
-     "status": "satisfied",
-     "evidence": [
-      "profile:default",
-      "profile:http_title"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-43940",
-     "chunk_id": "confluence:CVE-2021-43940::nvd::7d21b544",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2021-43940",
-     "chunk_id": "confluence:CVE-2021-43940::cve_program::f61c7478",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 5,
    "cve": "CVE-2026-21589",
    "applicability_label": "medium",
-   "applicability": 0.55,
+   "applicability": 0.45,
+   "score": 0.64,
    "risk": 10.0,
-   "impact": "CVE-2026-21589 [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: 7.10.2 in >=5.10.0,<9.2.26 (nvd) | applicability:",
+   "impact": "دسترسی بدون احراز هویت به فایل‌های مشخص در ریشه وب‌اپلیکیشن (Arbitrary File Access) با نیاز به دانستن نام و مسیر دقیق فایل",
+   "why": "منبع مبنا (atlassian_security) بازه دقیق را به‌صورت نسخه‌های معرفی‌شده و نسخه‌های وصله‌شده می‌دهد: Confluence Data Center معرفی‌شده از >=5.10.0 و نسخه‌های وصله‌شده 9.2.26 و 10.2.19؛ نسخه 7.10.2 در محدوده معرفی‌شده (>=5.10.0) و پیش از نسخه‌های وصله‌شده است، اما مقایسه قطعی نسخه در ابزار نامشخص (unknown) است و نیاز به استخراج بازه از متن دارد.",
    "preconditions": [
     {
-     "text": "running version 7.10.2 falls inside the affected range all [cve_program]; >=5.10.0,<9.2.26 [nvd]; >=9.3.0,<10.2.19 [nvd]",
+     "text": "نسخه Confluence Data Center در محدوده معرفی‌شده (>=5.10.0) و پیش از نسخه‌های وصله‌شده (9.2.26، 10.2.19) باشد",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
+      "version_hint:in_range",
+      "استخراج اعتبارسنجی‌شده از متن (atlassian_security): «All versions earlier than the fixed versions listed below are affected [1]: Product Fixed Versions Bitbucket Data Center 9.4.26, 10.2.8, 10.5.1 Confluence Data Center 9.2.26, 10.2.» — حکم نسخه با توضیحات رکورد اصلاح شد"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "سرویس Confluence از شبکه در دسترس است و مهاجم بدون احراز هویت می‌تواند درخواست ارسال کند",
+     "status": "satisfied",
+     "evidence": [
+      "profile: پورت 8090، صفحه‌ی ورود Confluence در دسترس است",
+      "atlassian_security: unauthenticated remote attacker"
+     ],
+     "category": "endpoint"
+    },
+    {
+     "text": "مهاجم نام و مسیر دقیق فایل هدف را از قبل می‌داند (قابلیت شمارش دایرکتوری وجود ندارد)",
+     "status": "unknown",
+     "evidence": [
+      "atlassian_security: Exploitation requires prior knowledge of the target file's exact name and path"
+     ],
+     "category": "other"
+    }
+   ],
+   "checks": [
+    {
+     "action": "فایل‌های حساس موجود در ریشه وب‌اپلیکیشن Confluence (مثل WEB-INF/web.xml یا فایل‌های پیکربندی) را بررسی کن و بگو آیا فایل‌های حساس قابل حدس در آن مسیر وجود دارد.",
+     "expect_if_true": "وجود فایل‌های حساس قابل حدس، ریسک بهره‌برداری را افزایش می‌دهد و پیش‌نیاز other را satisfied می‌کند.",
+     "expect_if_false": "نبود فایل‌های حساس قابل حدس، ریسک را کاهش می‌دهد و پیش‌نیاز other را refuted می‌کند.",
+     "destructive": false,
+     "where": "ریشه وب‌اپلیکیشن Confluence (مثلاً <confluence-install>/confluence/)",
+     "category": "other",
+     "for": [
+      "مهاجم نام و مسیر دقیق فایل هدف را از قبل می‌داند (قابلیت شمارش دایرکتوری وجود ندارد)"
      ]
     }
    ],
-   "checks": [],
    "sources": [
+    {
+     "source": "atlassian_security",
+     "url": "https://confluence.atlassian.com/spaces/SECURITY/pages/1870495748/CVE-2026-21589+-+Arbitrary+File+Access+Vulnerability+impacts+Multiple+Products",
+     "chunk_id": "confluence:CVE-2026-21589::atlassian_security::c262a71c",
+     "supports": "شرح آسیب‌پذیری"
+    },
     {
      "source": "cve_program",
      "url": "https://www.cve.org/CVERecord?id=CVE-2026-21589",
      "chunk_id": "confluence:CVE-2026-21589::cve_program::1854a886",
-     "supports": "KB version match"
+     "supports": "8 بازه نسخه آسیب‌پذیر · 19 بازه غیرآسیب‌پذیر · CVSS 9.3 · شدت CRITICAL · شرح آسیب‌پذیری"
     },
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-21589",
-     "chunk_id": "confluence:CVE-2026-21589::nvd::032dae07",
-     "supports": "KB version match"
+     "source": "cert_eu",
+     "url": "https://www.linkedin.com/sharing/share-offsite/?url=https://cert.europa.eu/publications/security-advisories/2026-015/",
+     "chunk_id": "confluence:CVE-2026-21589::cert_eu::2bac3f1c",
+     "supports": "شرح آسیب‌پذیری"
     },
     {
      "source": "cert_eu",
      "url": "https://www.cert.europa.eu/publications/security-advisories/2026-015/",
      "chunk_id": "confluence:CVE-2026-21589::cert_eu::3f1279de",
-     "supports": "KB version match"
+     "supports": "شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.facebook.com/sharer.php?u=https://cert.europa.eu/publications/security-advisories/2026-015/",
+     "chunk_id": "confluence:CVE-2026-21589::cert_eu::83b75e5c",
+     "supports": "شرح آسیب‌پذیری"
     },
     {
      "source": "cisa_kev",
      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
      "chunk_id": "confluence:CVE-2026-21589::cisa_kev::7947132c",
-     "supports": "KB version match"
+     "supports": "KEV (افزوده‌شده 2026-10-15)"
     }
-   ]
+   ],
+   "basis_source": "atlassian_security"
   },
   {
-   "rank": 6,
+   "rank": 5,
    "cve": "CVE-2022-26136",
-   "applicability_label": "medium",
-   "applicability": 0.55,
+   "applicability_label": "high",
+   "applicability": 0.85,
+   "score": 0.9,
    "risk": 9.8,
-   "impact": "CVE-2022-26136",
-   "kev": false,
-   "why": "KB version match: 7.10.2 in >=7.5.0,<7.13.7 (nvd) | applicability:",
+   "impact": "دور زدن Servlet Filterها که می‌تواند به دور زدن احراز هویت و XSS منجر شود (وابسته به فیلترهای هر اپ)",
+   "why": "نسخه 7.10.2 طبق معتبرترین منبع دارای حکم (cve_program) در بازه >=7.5.0 <7.13.7 است و شاهد نسخه قوی است؛ آسیب‌پذیری از راه دور و بدون احراز هویت از طریق درخواست HTTP قابل بهره‌برداری است و سرویس روی پورت 8090 در دسترس است.",
    "preconditions": [
     {
-     "text": "running version 7.10.2 falls inside the affected range <7.4.17 [nvd]; >=7.5.0,<7.13.7 [nvd]; >=7.14.0,<7.14.3 [nvd]",
+     "text": "نسخه Confluence در بازه آسیب‌پذیر >=7.5.0 <7.13.7 است",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
-     ]
+      "version_hint:in_range",
+      "معتبرترین منبع دارای حکم (cve_program): نسخه 7.10.2 در بازه >=7.5.0 <7.13.7 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "سرویس Confluence از شبکه در دسترس است و درخواست HTTP قابل ارسال است",
+     "status": "satisfied",
+     "evidence": [
+      "profile: پورت 8090، صفحه‌ی ورود Confluence در دسترس است"
+     ],
+     "category": "endpoint"
+    },
+    {
+     "text": "بهره‌برداری بدون احراز هویت (remote, unauthenticated attacker) ممکن است",
+     "status": "satisfied",
+     "evidence": [
+      "atlassian_security: remote, unauthenticated attacker"
+     ],
+     "category": "access"
     }
    ],
    "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-26136",
-     "chunk_id": "confluence:CVE-2022-26136::nvd::7e42b27d",
-     "supports": "KB version match"
+     "source": "atlassian_security",
+     "url": "https://confluence.atlassian.com/security/multiple-products-security-advisory-cve-2022-26136-cve-2022-26137-1141493031.html",
+     "chunk_id": "confluence:CVE-2022-26136::atlassian_security::a1f8d393",
+     "supports": "شرح آسیب‌پذیری"
     },
     {
      "source": "cve_program",
      "url": "https://www.cve.org/CVERecord?id=CVE-2022-26136",
      "chunk_id": "confluence:CVE-2022-26136::cve_program::f3a2d669",
-     "supports": "KB version match"
+     "supports": "59 بازه نسخه آسیب‌پذیر · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-26136",
+     "chunk_id": "confluence:CVE-2022-26136::nvd::7e42b27d",
+     "supports": "42 بازه نسخه آسیب‌پذیر · CVSS 9.8 · شدت CRITICAL · CWE: CWE-180، CWE-287 · شرح آسیب‌پذیری"
     }
-   ]
+   ],
+   "basis_source": "atlassian_security"
   },
   {
-   "rank": 7,
+   "rank": 6,
    "cve": "CVE-2023-22522",
    "applicability_label": "medium",
-   "applicability": 0.55,
+   "applicability": 0.45,
+   "score": 0.61,
    "risk": 9.0,
-   "impact": "CVE-2023-22522",
-   "kev": false,
-   "why": "KB version match: 7.10.2 in >=4.0,<7.19.17 (nvd) | applicability:",
+   "impact": "اجرای کد از راه دور (RCE) از طریق تزریق قالب در صفحه Confluence توسط مهاجم احراز هویت‌شده (حتی با دسترسی ناشناس)",
+   "why": "برای «تأیید شده» همه پیش‌نیازها باید تأیید شده باشند؛ 1 پیش‌نیاز هنوز نامشخص است: مهاجم احراز هویت‌شده باشد (یا دسترسی ناشناس فعال باشد) — دلیل مدل: منبع مبنا (atlassian_security) حکم نسخه ندارد؛ معتبرترین منبع دارای حکم (cve_program) نسخه 7.10.2 را در بازه <7.20.0 و in_range می‌داند و شاهد نسخه قوی است. سرویس Confluence روی پورت 8090 در دسترس است و آسیب‌پذیری از طریق صفحه/قابلیت ویرایش صفحه قابل بهره‌برداری است.",
    "preconditions": [
     {
-     "text": "running version 7.10.2 falls inside the affected range >=4.0,<7.19.17 [nvd]; >=8.0.0,<8.4.5 [nvd]; >=8.5.0,<8.5.4 [nvd]",
+     "text": "نسخه Confluence در بازه آسیب‌پذیر باشد (cve_program: <7.20.0)",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
+      "version_hint:in_range",
+      "معتبرترین منبع دارای حکم (cve_program): نسخه 7.10.2 در بازه <7.20.0 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "امکان دسترسی/تعامل با صفحه Confluence (تزریق ورودی در صفحه) برای مهاجم فراهم باشد",
+     "status": "satisfied",
+     "evidence": [
+      "profile: پورت 8090، صفحه ورود Confluence در دسترس است (Log In - Confluence)"
+     ],
+     "category": "endpoint"
+    },
+    {
+     "text": "مهاجم احراز هویت‌شده باشد (یا دسترسی ناشناس فعال باشد)",
+     "status": "unknown",
+     "evidence": [
+      "profile: وضعیت دسترسی ناشناس (Anonymous access) اعلام نشده"
+     ],
+     "category": "access"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در پنل مدیریت Confluence بخش Anonymous access را باز کن و بگو دسترسی ناشناس فعال است یا نه.",
+     "expect_if_true": "دسترسی ناشناس فعال است؛ پیش‌نیاز دسترسی satisfied و CVE confirmed باقی می‌ماند.",
+     "expect_if_false": "دسترسی ناشناس غیرفعال است؛ بهره‌برداری نیازمند حساب احراز هویت‌شده است (پیش‌نیاز access همچنان نامشخص/وابسته به وجود حساب).",
+     "destructive": false,
+     "where": "پنل مدیریت Confluence › Anonymous access",
+     "category": "access",
+     "for": [
+      "مهاجم احراز هویت‌شده باشد (یا دسترسی ناشناس فعال باشد)"
      ]
     }
    ],
-   "checks": [],
    "sources": [
+    {
+     "source": "atlassian_security",
+     "url": "https://confluence.atlassian.com/x/ugunTg",
+     "chunk_id": "confluence:CVE-2023-22522::atlassian_security::75bc5b92",
+     "supports": "شرح آسیب‌پذیری"
+    },
     {
      "source": "cve_program",
      "url": "https://www.cve.org/CVERecord?id=CVE-2023-22522",
      "chunk_id": "confluence:CVE-2023-22522::cve_program::898d83b0",
-     "supports": "KB version match"
+     "supports": "8 بازه نسخه آسیب‌پذیر · 12 بازه غیرآسیب‌پذیر · CVSS 9.0 · شدت CRITICAL · شرح آسیب‌پذیری"
     },
     {
      "source": "nvd",
      "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-22522",
      "chunk_id": "confluence:CVE-2023-22522::nvd::cd12388a",
-     "supports": "KB version match"
+     "supports": "8 بازه نسخه آسیب‌پذیر · CVSS 8.8 · شدت HIGH · CWE: CWE-74 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "atlassian_security",
+   "source_conflicts": [
+    {
+     "about": "CVSS و شدت CVE-2023-22522",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "cve_program=9.0/CRITICAL و nvd=8.8/HIGH؛ مقدار مبنا 9.0/CRITICAL از cve_program."
+    },
+    {
+     "about": "شدت CVE-2023-22522",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=CRITICAL، nvd=HIGH)؛ مقدار مبنا: CRITICAL از منبع cve_program."
+    }
+   ]
+  },
+  {
+   "rank": 7,
+   "cve": "CVE-2024-21674",
+   "applicability_label": "high",
+   "applicability": 0.85,
+   "score": 0.85,
+   "risk": 8.6,
+   "impact": "اجرای کد از راه دور (RCE) بدون احراز هویت با اثر بالا بر محرمانگی",
+   "why": "نسخه 7.10.2 طبق منبع مبنا (cve_program) در بازه <7.19.0 و in_range است و شاهد نسخه قوی است؛ آسیب‌پذیری بدون احراز هویت و از شبکه قابل بهره‌برداری است. تناقض با nvd (out_of_range) ثبت شد و منبع مبنا ملاک قرار گرفت.",
+   "preconditions": [
+    {
+     "text": "نسخه Confluence در بازه آسیب‌پذیر <7.19.0 است",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "نسخه 7.10.2 در بازه <7.19.0 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "سرویس Confluence از شبکه و بدون احراز هویت در دسترس است",
+     "status": "satisfied",
+     "evidence": [
+      "profile: port 8090: Log In - Confluence",
+      "cve_program: allows an unauthenticated attacker"
+     ],
+     "category": "endpoint"
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-21674",
+     "chunk_id": "confluence:CVE-2024-21674::cve_program::34e25158",
+     "supports": "18 بازه نسخه آسیب‌پذیر · 7 بازه غیرآسیب‌پذیر · CVSS 8.6 · شدت HIGH · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-21674",
+     "chunk_id": "confluence:CVE-2024-21674::nvd::1f566d59",
+     "supports": "6 بازه نسخه آسیب‌پذیر · CVSS 7.5 · شدت HIGH · CWE: CWE-94 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه آسیب‌پذیر برای نسخه 7.10.2",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "cve_program حکم in_range (<7.19.0) و nvd حکم out_of_range (>=7.19.0) می‌دهد؛ منبع مبنا cve_program است و حکم in_range ملاک شد."
+    },
+    {
+     "about": "CVSS",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "cve_program=8.6 و nvd=7.5؛ مقدار مبنا 8.6 از cve_program."
     }
    ]
   },
   {
    "rank": 8,
-   "cve": "CVE-2024-21677",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 8.8,
-   "impact": "CVE-2024-21677",
-   "kev": false,
-   "why": "KB version match: 7.10.2 in >=6.13.0 (cve_program) | applicability:",
+   "cve": "CVE-2024-21672",
+   "applicability_label": "high",
+   "applicability": 0.85,
+   "score": 0.84,
+   "risk": 8.3,
+   "impact": "اجرای کد از راه دور (RCE) بدون احراز هویت با نیاز به تعامل کاربر",
+   "why": "نسخه 7.10.2 طبق منبع مبنا (cve_program) در بازه <7.19.0 و in_range است و شاهد نسخه قوی است؛ آسیب‌پذیری از شبکه و بدون احراز هویت (با تعامل کاربر) قابل بهره‌برداری است. تناقض با nvd (out_of_range) ثبت شد و منبع مبنا ملاک قرار گرفت.",
    "preconditions": [
     {
-     "text": "running version 7.10.2 falls inside the affected range >=6.13.0 [cve_program]; >=7.19.0 [cve_program]; >=7.20.0 [cve_program]",
+     "text": "نسخه Confluence در بازه آسیب‌پذیر <7.19.0 است",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
-     ]
+      "version_hint:in_range",
+      "نسخه 7.10.2 در بازه <7.19.0 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "سرویس Confluence از شبکه و بدون احراز هویت در دسترس است",
+     "status": "satisfied",
+     "evidence": [
+      "profile: port 8090: Log In - Confluence",
+      "cve_program: allows an unauthenticated attacker"
+     ],
+     "category": "endpoint"
     }
    ],
    "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-21677",
-     "chunk_id": "confluence:CVE-2024-21677::nvd::c14ae15b",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-21672",
+     "chunk_id": "confluence:CVE-2024-21672::cve_program::a23fe8ba",
+     "supports": "18 بازه نسخه آسیب‌پذیر · 7 بازه غیرآسیب‌پذیر · CVSS 8.3 · شدت HIGH · شرح آسیب‌پذیری"
     },
     {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2024-21677",
-     "chunk_id": "confluence:CVE-2024-21677::cve_program::d1af12fe",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-21672",
+     "chunk_id": "confluence:CVE-2024-21672::nvd::80d1fe9d",
+     "supports": "6 بازه نسخه آسیب‌پذیر · CVSS 8.8 · شدت HIGH · CWE: CWE-94 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه آسیب‌پذیر برای نسخه 7.10.2",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "cve_program حکم in_range (<7.19.0) و nvd حکم out_of_range (>=7.19.0) می‌دهد؛ منبع مبنا cve_program است و حکم in_range ملاک شد."
+    },
+    {
+     "about": "CVSS",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "cve_program=8.3 و nvd=8.8؛ مقدار مبنا 8.3 از cve_program."
     }
    ]
   },
   {
    "rank": 9,
-   "cve": "CVE-2023-22508",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 8.8,
-   "impact": "CVE-2023-22508",
-   "kev": false,
-   "why": "KB version match: 7.10.2 in >=6.1.0,<7.13.20 (nvd) | applicability:",
+   "cve": "CVE-2024-21673",
+   "applicability_label": "high",
+   "applicability": 0.85,
+   "score": 0.83,
+   "risk": 8.0,
+   "impact": "اجرای کد از راه دور (RCE) توسط مهاجم احراز هویت‌شده با اثر بالا بر محرمانگی، یکپارچگی و دسترس‌پذیری",
+   "why": "نسخه 7.10.2 طبق منبع مبنا (cve_program) در بازه <7.13.0 و in_range است و شاهد نسخه قوی است؛ آسیب‌پذیری نیازمند احراز هویت است و سرویس Confluence روی پورت 8090 در دسترس است. تناقض با nvd (out_of_range) ثبت شد و منبع مبنا ملاک قرار گرفت.",
    "preconditions": [
     {
-     "text": "running version 7.10.2 falls inside the affected range >=6.1.0,<7.13.20 [nvd]; >=7.14.0,<7.19.8 [nvd]; >=7.20.0,<8.2.0 [nvd]",
+     "text": "نسخه Confluence در بازه آسیب‌پذیر <7.13.0 است",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
-     ]
+      "version_hint:in_range",
+      "نسخه 7.10.2 در بازه <7.13.0 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "مهاجم احراز هویت‌شده است (دسترسی به حساب کاربری Confluence)",
+     "status": "satisfied",
+     "evidence": [
+      "cve_program: allows an authenticated attacker",
+      "profile: صفحه ورود Confluence روی پورت 8090 در دسترس است"
+     ],
+     "category": "access"
+    },
+    {
+     "text": "سرویس Confluence از شبکه در دسترس است",
+     "status": "satisfied",
+     "evidence": [
+      "profile: port 8090: Log In - Confluence"
+     ],
+     "category": "endpoint"
     }
    ],
    "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-22508",
-     "chunk_id": "confluence:CVE-2023-22508::nvd::0e7383b0",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-21673",
+     "chunk_id": "confluence:CVE-2024-21673::cve_program::7aed6eb7",
+     "supports": "20 بازه نسخه آسیب‌پذیر · 7 بازه غیرآسیب‌پذیر · CVSS 8.0 · شدت HIGH · شرح آسیب‌پذیری"
     },
     {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2023-22508",
-     "chunk_id": "confluence:CVE-2023-22508::cve_program::e2c1aaad",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-21673",
+     "chunk_id": "confluence:CVE-2024-21673::nvd::b00b33b1",
+     "supports": "6 بازه نسخه آسیب‌پذیر · CVSS 8.8 · شدت HIGH · CWE: CWE-94 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه آسیب‌پذیر برای نسخه 7.10.2",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "cve_program حکم in_range (<7.13.0) و nvd حکم out_of_range (>=7.19.0) می‌دهد؛ منبع مبنا cve_program است و حکم in_range ملاک شد."
+    },
+    {
+     "about": "CVSS",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "cve_program=8.0 و nvd=8.8؛ مقدار مبنا 8.0 از cve_program."
     }
    ]
   },
   {
    "rank": 10,
-   "cve": "CVE-2022-26137",
+   "cve": "CVE-2023-22505",
    "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 8.8,
-   "impact": "CVE-2022-26137",
-   "kev": false,
-   "why": "KB version match: 7.10.2 in >=7.5.0,<7.13.7 (nvd) | applicability:",
+   "applicability": 0.45,
+   "score": 0.57,
+   "risk": 8.0,
+   "impact": "اجرای کد از راه دور (RCE) توسط مهاجم احراز هویت‌شده",
+   "why": "برای «تأیید شده» همه پیش‌نیازها باید تأیید شده باشند؛ 1 پیش‌نیاز هنوز نامشخص است: مهاجم احراز هویت‌شده باشد — دلیل مدل: منبع مبنا (cve_program) نسخه 7.10.2 را در بازه <8.0.0 و in_range می‌داند و شاهد نسخه قوی است؛ سرویس روی پورت 8090 در دسترس است. تناقض با nvd (out_of_range) ثبت شد ولی ملاک منبع مبنا است. توجه: متن رکورد می‌گوید این آسیب‌پذیری از نسخه 8.0.0 معرفی شده که با حکم منبع مبنا ناسازگار است؛ این تناقض در conflicts ثبت شد.",
    "preconditions": [
     {
-     "text": "running version 7.10.2 falls inside the affected range <7.4.17 [nvd]; >=7.5.0,<7.13.7 [nvd]; >=7.14.0,<7.14.3 [nvd]",
+     "text": "نسخه Confluence در بازه آسیب‌پذیر باشد (cve_program: <8.0.0)",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
+      "version_hint:in_range",
+      "نسخه 7.10.2 در بازه <8.0.0 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "مهاجم احراز هویت‌شده باشد",
+     "status": "unknown",
+     "evidence": [
+      "profile: وجود حساب کاربری/سطح دسترسی مهاجم اعلام نشده"
+     ],
+     "category": "access"
+    },
+    {
+     "text": "سرویس Confluence از شبکه در دسترس باشد",
+     "status": "satisfied",
+     "evidence": [
+      "profile: پورت 8090، صفحه ورود Confluence در دسترس است (Log In - Confluence)"
+     ],
+     "category": "endpoint"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در پنل مدیریت Confluence بخش User Management را باز کن و بگو آیا حساب‌های کاربری فعال (غیرمدیر) وجود دارد.",
+     "expect_if_true": "حساب‌های کاربری فعال وجود دارد؛ پیش‌نیاز access satisfied و CVE confirmed باقی می‌ماند.",
+     "expect_if_false": "هیچ حساب کاربری فعالی نیست؛ بهره‌برداری نیازمند احراز هویت ممکن نیست و پیش‌نیاز access refuted می‌شود.",
+     "destructive": false,
+     "where": "پنل مدیریت Confluence › User Management",
+     "category": "access",
+     "for": [
+      "مهاجم احراز هویت‌شده باشد"
      ]
     }
    ],
-   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-26137",
-     "chunk_id": "confluence:CVE-2022-26137::nvd::f72f91eb",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-22505",
+     "chunk_id": "confluence:CVE-2023-22505::cve_program::614a72af",
+     "supports": "2 بازه نسخه آسیب‌پذیر · 6 بازه غیرآسیب‌پذیر · CVSS 8.0 · شدت HIGH · شرح آسیب‌پذیری"
     },
     {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2022-26137",
-     "chunk_id": "confluence:CVE-2022-26137::cve_program::cde87d4a",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-22505",
+     "chunk_id": "confluence:CVE-2023-22505::nvd::0f0e2bc0",
+     "supports": "2 بازه نسخه آسیب‌پذیر · CVSS 8.8 · شدت HIGH · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2023-052/",
+     "chunk_id": "confluence:CVE-2023-22505::cert_eu::04559f5c",
+     "supports": "شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه CVE-2023-22505 برای نسخه 7.10.2",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "cve_program=in_range (<8.0.0) و nvd=out_of_range (>=8.0.0 <8.3.2)؛ منبع مبنا cve_program قرار گرفت و حکم in_range اعمال شد. همچنین متن رکورد معرفی از 8.0.0 را ذکر می‌کند که با بازه منبع مبنا ناسازگار است."
+    },
+    {
+     "about": "CVSS CVE-2023-22505",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "cve_program=8.0 و nvd=8.8؛ مقدار مبنا 8.0 از cve_program."
     }
    ]
   },
   {
    "rank": 11,
-   "cve": "CVE-2021-39114",
+   "cve": "CVE-2021-43940",
    "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 8.8,
-   "impact": "CVE-2021-39114",
-   "kev": false,
-   "why": "KB version match: 7.10.2 in >=7.5.0,<7.11.6 (nvd) | applicability:",
+   "applicability": 0.45,
+   "score": 0.57,
+   "risk": 7.8,
+   "impact": "ارتقای دسترسی محلی (DLL Hijacking در نصب‌کننده Confluence) توسط مهاجم احراز هویت‌شده محلی روی ویندوز",
+   "why": "نسخه 7.10.2 طبق منبع مبنا (cve_program) در بازه >=7.5.0 <7.12.3 است، اما آسیب‌پذیری فقط نصب‌های Confluence روی Windows را تحت تأثیر قرار می‌دهد و سیستم‌عامل کاربر نامشخص است.",
    "preconditions": [
     {
-     "text": "running version 7.10.2 falls inside the affected range <6.13.23 [nvd]; >=6.14.0,<7.4.11 [nvd]; >=7.5.0,<7.11.6 [nvd]",
+     "text": "نسخه Confluence در بازه آسیب‌پذیر >=7.5.0 <7.12.3 است",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
+      "version_hint:in_range",
+      "نسخه 7.10.2 در بازه >=7.5.0 <7.12.3 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "نصب Confluence روی سیستم‌عامل Windows است",
+     "status": "unknown",
+     "evidence": [
+      "cve_program: This vulnerability only affects installations of Confluence Server and Data Center on Windows",
+      "profile: اطلاعاتی درباره سیستم‌عامل نداده"
+     ],
+     "category": "other"
+    },
+    {
+     "text": "مهاجم دسترسی محلی احراز هویت‌شده به سیستم دارد",
+     "status": "unknown",
+     "evidence": [
+      "cve_program: authenticated local attackers",
+      "profile: اطلاعاتی درباره دسترسی محلی نداده"
+     ],
+     "category": "access"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: uname -a (یا در ویندوز: systeminfo | findstr /B /C:\"OS Name\")",
+     "expect_if_true": "اگر سیستم‌عامل Windows بود، پیش‌نیاز other satisfied می‌شود و آسیب‌پذیری مرتبط است.",
+     "expect_if_false": "اگر سیستم‌عامل Linux یا غیر Windows بود، پیش‌نیاز other refuted می‌شود و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "روی سرور میزبان Confluence",
+     "category": "other",
+     "for": [
+      "نصب Confluence روی سیستم‌عامل Windows است"
+     ]
+    },
+    {
+     "action": "بررسی کن که آیا کاربران محلی غیرمدیر روی سرور میزبان Confluence وجود دارند و بگو سطح دسترسی آن‌ها چیست.",
+     "expect_if_true": "وجود کاربران محلی احراز هویت‌شده، پیش‌نیاز access را satisfied می‌کند.",
+     "expect_if_false": "نبود کاربران محلی غیرمدیر، پیش‌نیاز access را refuted می‌کند.",
+     "destructive": false,
+     "where": "روی سرور میزبان Confluence (لیست کاربران محلی)",
+     "category": "access",
+     "for": [
+      "مهاجم دسترسی محلی احراز هویت‌شده به سیستم دارد"
      ]
     }
    ],
-   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-39114",
-     "chunk_id": "confluence:CVE-2021-39114::nvd::37846867",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2021-43940",
+     "chunk_id": "confluence:CVE-2021-43940::cve_program::f61c7478",
+     "supports": "4 بازه نسخه آسیب‌پذیر · شرح آسیب‌پذیری"
     },
     {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2021-39114",
-     "chunk_id": "confluence:CVE-2021-39114::cve_program::e65b5362",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-43940",
+     "chunk_id": "confluence:CVE-2021-43940::nvd::7d21b544",
+     "supports": "4 بازه نسخه آسیب‌پذیر · CVSS 7.8 · شدت HIGH · CWE: CWE-427 · شرح آسیب‌پذیری"
     }
-   ]
+   ],
+   "basis_source": "cve_program"
   },
   {
    "rank": 12,
-   "cve": "CVE-2024-21686",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 8.7,
-   "impact": "CVE-2024-21686",
-   "kev": false,
-   "why": "KB version match: 7.10.2 in <7.19.22 (nvd) | applicability:",
+   "cve": "CVE-2023-22526",
+   "applicability_label": "high",
+   "applicability": 0.85,
+   "score": 0.8,
+   "risk": 7.2,
+   "impact": "اجرای کد از راه دور (RCE) توسط مهاجم احراز هویت‌شده با اثر بالا بر محرمانگی، یکپارچگی و دسترس‌پذیری",
+   "why": "نسخه 7.10.2 طبق منبع مبنا (cve_program) در بازه <7.13.0 است و شاهد نسخه قوی است؛ آسیب‌پذیری نیازمند احراز هویت است و سرویس Confluence روی پورت 8090 در دسترس است. تناقض با nvd (out_of_range) ثبت شد و منبع مبنا ملاک قرار گرفت.",
    "preconditions": [
     {
-     "text": "running version 7.10.2 falls inside the affected range = 8.9.0 [cve_program]; all [cve_program]",
+     "text": "نسخه Confluence در بازه آسیب‌پذیر <7.13.0 است",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
-     ]
+      "version_hint:in_range",
+      "نسخه 7.10.2 در بازه <7.13.0 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "مهاجم احراز هویت‌شده است (دسترسی به حساب کاربری Confluence)",
+     "status": "satisfied",
+     "evidence": [
+      "cve_program: allows an authenticated attacker to execute arbitrary code",
+      "profile: صفحه ورود Confluence روی پورت 8090 در دسترس است"
+     ],
+     "category": "access"
+    },
+    {
+     "text": "سرویس Confluence از شبکه در دسترس است",
+     "status": "satisfied",
+     "evidence": [
+      "profile: port 8090: Log In - Confluence"
+     ],
+     "category": "endpoint"
     }
    ],
    "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-21686",
-     "chunk_id": "confluence:CVE-2024-21686::nvd::d51bbed1",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-22526",
+     "chunk_id": "confluence:CVE-2023-22526::cve_program::f69599b8",
+     "supports": "10 بازه نسخه آسیب‌پذیر · 4 بازه غیرآسیب‌پذیر · CVSS 7.2 · شدت HIGH · شرح آسیب‌پذیری"
     },
     {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2024-21686",
-     "chunk_id": "confluence:CVE-2024-21686::cve_program::91a838bd",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-22526",
+     "chunk_id": "confluence:CVE-2023-22526::nvd::94b6b30d",
+     "supports": "6 بازه نسخه آسیب‌پذیر · CVSS 8.8 · شدت HIGH · CWE: CWE-94 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه آسیب‌پذیر برای نسخه 7.10.2",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "cve_program حکم in_range (<7.13.0) و nvd حکم out_of_range (>=7.19.0) می‌دهد؛ منبع مبنا cve_program است و حکم in_range ملاک شد."
+    },
+    {
+     "about": "CVSS",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "cve_program=7.2 و nvd=8.8؛ مقدار مبنا 7.2 از cve_program."
     }
    ]
   },
   {
    "rank": 13,
-   "cve": "CVE-2024-21678",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 8.5,
-   "impact": "CVE-2024-21678",
-   "kev": false,
-   "why": "KB version match: 7.10.2 in <7.19.19 (nvd) | applicability:",
+   "cve": "CVE-2021-26085",
+   "applicability_label": "high",
+   "applicability": 0.85,
+   "score": 0.76,
+   "risk": 6.0,
+   "impact": "خواندن فایل‌های محدود/محدودشده از راه دور بدون احراز هویت از طریق endpoint /s/ (Pre-Auth Arbitrary File Read)",
+   "why": "نسخه 7.10.2 طبق منبع مبنا (cve_program) در بازه >=7.5.0 <7.12.3 است و شاهد نسخه قوی است؛ آسیب‌پذیری از طریق endpoint /s/ و بدون احراز هویت قابل بهره‌برداری است و سرویس روی پورت 8090 در دسترس است.",
    "preconditions": [
     {
-     "text": "running version 7.10.2 falls inside the affected range <7.19.19 [nvd]; >=7.20.0,<8.5.5 [nvd]; >=8.6.0,<8.7.2 [nvd]",
+     "text": "نسخه Confluence در بازه آسیب‌پذیر >=7.5.0 <7.12.3 است",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
-     ]
+      "version_hint:in_range",
+      "نسخه 7.10.2 در بازه >=7.5.0 <7.12.3 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "endpoint /s/ در Confluence در دسترس است",
+     "status": "satisfied",
+     "evidence": [
+      "profile: پورت 8090، صفحه‌ی ورود Confluence در دسترس است"
+     ],
+     "category": "endpoint"
+    },
+    {
+     "text": "بهره‌برداری بدون احراز هویت (Pre-Authorization) ممکن است",
+     "status": "satisfied",
+     "evidence": [
+      "cve_program: Pre-Authorization Arbitrary File Read vulnerability in the /s/ endpoint"
+     ],
+     "category": "access"
     }
    ],
    "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-21678",
-     "chunk_id": "confluence:CVE-2024-21678::nvd::2a17ed99",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2021-26085",
+     "chunk_id": "confluence:CVE-2021-26085::cve_program::e3fd7ea8",
+     "supports": "4 بازه نسخه آسیب‌پذیر · شرح آسیب‌پذیری"
     },
     {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2024-21678",
-     "chunk_id": "confluence:CVE-2024-21678::cve_program::444c6fc9",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-26085",
+     "chunk_id": "confluence:CVE-2021-26085::nvd::fdf8f741",
+     "supports": "4 بازه نسخه آسیب‌پذیر · CVSS 5.3 · شدت MEDIUM · CWE: CWE-425 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "confluence:CVE-2021-26085::cisa_kev::7947132c",
+     "supports": "KEV (افزوده‌شده 2022-03-28)"
     }
-   ]
+   ],
+   "basis_source": "cve_program"
   },
   {
    "rank": 14,
-   "cve": "CVE-2019-3395",
+   "cve": "CVE-2023-22503",
    "applicability_label": "medium",
    "applicability": 0.45,
-   "risk": 9.8,
-   "impact": "CVE-2019-3395",
-   "kev": false,
-   "why": "KB version match: precise ranges (cve_program, nvd) do not cover 7.10.2, but cve_program lists affected versions as unspecified -> vendor/collector ranges conflict | applicability:",
+   "score": 0.48,
+   "risk": 5.3,
+   "impact": "افشای اطلاعات: مشاهده نام پیوست‌ها و برچسب‌ها در فضای خصوصی Confluence توسط مهاجم ناشناس از طریق قابلیت پیش‌نمایش ماکرو",
+   "why": "برای «تأیید شده» همه پیش‌نیازها باید تأیید شده باشند؛ 1 پیش‌نیاز هنوز نامشخص است: قابلیت پیش‌نمایش ماکرو (macro preview) در دسترس باشد — دلیل مدل: منبع مبنا (cve_program) نسخه 7.10.2 را در بازه <7.20.2 و in_range می‌داند و nvd نیز in_range است؛ شاهد نسخه قوی است و سرویس روی پورت 8090 در دسترس است. آسیب‌پذیری از طریق قابلیت پیش‌نمایش ماکرو و بدون احراز هویت قابل بهره‌برداری است.",
    "preconditions": [
     {
-     "text": "running version 7.10.2 falls inside the affected range <6.6.12 [nvd]; >=6.7.0,<6.12.3 [nvd]; >=6.13.0,<6.13.3 [nvd]",
+     "text": "نسخه Confluence در بازه آسیب‌پذیر باشد (cve_program: <7.20.2)",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
+      "version_hint:in_range",
+      "نسخه 7.10.2 در بازه <7.20.2 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "قابلیت پیش‌نمایش ماکرو (macro preview) در دسترس باشد",
+     "status": "unknown",
+     "evidence": [
+      "profile: وضعیت قابلیت پیش‌نمایش ماکرو اعلام نشده"
+     ],
+     "category": "config"
+    },
+    {
+     "text": "سرویس Confluence از شبکه در دسترس باشد (بهره‌برداری ناشناس از طریق درخواست HTTP)",
+     "status": "satisfied",
+     "evidence": [
+      "profile: پورت 8090، صفحه ورود Confluence در دسترس است (Log In - Confluence)"
+     ],
+     "category": "endpoint"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در پنل مدیریت Confluence به بخش ماکروها/افزونه‌ها برو و بگو قابلیت پیش‌نمایش ماکرو (macro preview) فعال است یا نه.",
+     "expect_if_true": "پیش‌نمایش ماکرو فعال است؛ پیش‌نیاز config satisfied و CVE confirmed باقی می‌ماند.",
+     "expect_if_false": "پیش‌نمایش ماکرو غیرفعال است؛ مسیر بهره‌برداری بسته و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "پنل مدیریت Confluence › Manage apps / Macro settings",
+     "category": "config",
+     "for": [
+      "قابلیت پیش‌نمایش ماکرو (macro preview) در دسترس باشد"
      ]
     }
    ],
-   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2019-3395",
-     "chunk_id": "confluence:CVE-2019-3395::nvd::6289582a",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-22503",
+     "chunk_id": "confluence:CVE-2023-22503::cve_program::bfa1e816",
+     "supports": "2 بازه نسخه آسیب‌پذیر · 8 بازه غیرآسیب‌پذیر · CVSS 5.3 · شدت MEDIUM · شرح آسیب‌پذیری"
     },
     {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2019-3395",
-     "chunk_id": "confluence:CVE-2019-3395::cve_program::1921f29d",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-22503",
+     "chunk_id": "confluence:CVE-2023-22503::nvd::bd8f1c30",
+     "supports": "6 بازه نسخه آسیب‌پذیر · CVSS 5.3 · شدت MEDIUM · CWE: CWE-200 · شرح آسیب‌پذیری"
     }
-   ]
+   ],
+   "basis_source": "cve_program"
   },
   {
    "rank": 15,
-   "cve": "CVE-2023-22512",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 7.5,
-   "impact": "CVE-2023-22512",
-   "kev": false,
-   "why": "KB version match: 7.10.2 in >=5.6,<7.19.14 (nvd) | applicability:",
+   "cve": "CVE-2022-26137",
+   "applicability_label": "high",
+   "applicability": 0.85,
+   "score": 0.73,
+   "risk": 5.0,
+   "impact": "دور زدن CORS (CORS bypass) و دسترسی به اپلیکیشن با مجوزهای قربانی از طریق فراخوانی Servlet Filter اضافی",
+   "why": "نسخه 7.10.2 طبق معتبرترین منبع دارای حکم (cve_program) در بازه >=7.5.0 <7.13.7 است و شاهد نسخه قوی است؛ آسیب‌پذیری از راه دور و بدون احراز هویت از طریق درخواست HTTP ویژه قابل بهره‌برداری است و سرویس روی پورت 8090 در دسترس است.",
    "preconditions": [
     {
-     "text": "running version 7.10.2 falls inside the affected range >=5.6,<7.19.14 [nvd]; >=8.0.0,<8.5.1 [nvd]; >=5.6.0 [cve_program]",
+     "text": "نسخه Confluence در بازه آسیب‌پذیر >=7.5.0 <7.13.7 است",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
-     ]
+      "version_hint:in_range",
+      "معتبرترین منبع دارای حکم (cve_program): نسخه 7.10.2 در بازه >=7.5.0 <7.13.7 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "سرویس Confluence از شبکه در دسترس است و درخواست HTTP ویژه قابل ارسال است",
+     "status": "satisfied",
+     "evidence": [
+      "profile: پورت 8090، صفحه‌ی ورود Confluence در دسترس است"
+     ],
+     "category": "endpoint"
+    },
+    {
+     "text": "بهره‌برداری بدون احراز هویت (remote, unauthenticated attacker) ممکن است",
+     "status": "satisfied",
+     "evidence": [
+      "atlassian_security: remote, unauthenticated attacker"
+     ],
+     "category": "access"
     }
    ],
    "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-22512",
-     "chunk_id": "confluence:CVE-2023-22512::nvd::599b89e0",
-     "supports": "KB version match"
+     "source": "atlassian_security",
+     "url": "https://confluence.atlassian.com/security/multiple-products-security-advisory-cve-2022-26136-cve-2022-26137-1141493031.html",
+     "chunk_id": "confluence:CVE-2022-26137::atlassian_security::a1f8d393",
+     "supports": "شرح آسیب‌پذیری"
     },
     {
      "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2023-22512",
-     "chunk_id": "confluence:CVE-2023-22512::cve_program::11352070",
-     "supports": "KB version match"
+     "url": "https://www.cve.org/CVERecord?id=CVE-2022-26137",
+     "chunk_id": "confluence:CVE-2022-26137::cve_program::cde87d4a",
+     "supports": "59 بازه نسخه آسیب‌پذیر · شرح آسیب‌پذیری"
     }
-   ]
+   ],
+   "basis_source": "atlassian_security"
   }
  ],
  "ruled_out": [
   {
-   "cve": "CVE-2023-22515",
-   "reason": "7.10.2 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-22527",
-   "reason": "7.10.2 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
    "cve": "CVE-2022-26138",
-   "reason": "7.10.2 not in the explicit version list (cve_program)",
+   "reason": "نسخه 7.10.2 خارج از بازه آسیب‌پذیر این CVE است (معتبرترین منبع دارای حکم (cve_program): نسخه 7.10.2 خارج از همه بازه‌های این محصول است) — مقایسه قطعی نسخه.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://confluence.atlassian.com/doc/questions-for-confluence-security-advisory-2022-07-20-1142446709.html",
+    "https://www.cve.org/CVERecord?id=CVE-2022-26138",
+    "https://nvd.nist.gov/vuln/detail/CVE-2022-26138",
+    "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+   ]
   },
   {
-   "cve": "CVE-2023-22505",
-   "reason": "7.10.2 outside all trusted ranges (cve_program, nvd)",
+   "cve": "CVE-2023-22518",
+   "reason": "منبع مبنا (atlassian_security) حکم نسخه ندارد؛ معتبرترین منبع دارای حکم (cve_program) نسخه 7.10.2 را خارج از همه بازه‌های آسیب‌پذیر (out_of_range) می‌داند. تناقض با nvd (in_range) ثبت شد و حکم منبع مبنا ملاک شد.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://confluence.atlassian.com/x/84ArTg",
+    "https://www.cve.org/CVERecord?id=CVE-2023-22518",
+    "https://nvd.nist.gov/vuln/detail/CVE-2023-22518",
+    "https://www.cert.europa.eu/publications/security-advisories/2023-085/",
+    "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+   ]
   },
   {
-   "cve": "CVE-2023-22526",
-   "reason": "7.10.2 outside all trusted ranges (cve_program, nvd)",
+   "cve": "CVE-2023-22508",
+   "reason": "منبع مبنا (cve_program) حکم out_of_range برای نسخه 7.10.2 می‌دهد (بازه آسیب‌پذیر این منبع فقط <6.1.0 است و نسخه‌های 7.19.8+/8.2.0+ وصله‌شده‌اند)؛ تناقض با nvd (in_range) ثبت شد ولی ملاک منبع مبنا است.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2024-21672",
-   "reason": "7.10.2 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2024-21673",
-   "reason": "7.10.2 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2024-21683",
-   "reason": "7.10.2 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2024-21674",
-   "reason": "7.10.2 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2023-22508",
+    "https://nvd.nist.gov/vuln/detail/CVE-2023-22508",
+    "https://www.cert.europa.eu/publications/security-advisories/2023-052/"
+   ]
   },
   {
    "cve": "CVE-2025-22166",
-   "reason": "7.10.2 outside all trusted ranges (nvd)",
+   "reason": "نسخه 7.10.2 خارج از همه بازه‌های آسیب‌پذیر این محصول است (منبع مبنا cve_program: out_of_range؛ بازه‌ها از 7.19.16 به بالا).",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2024-21690",
-   "reason": "7.10.2 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2025-22166",
+    "https://nvd.nist.gov/vuln/detail/CVE-2025-22166"
+   ]
   },
   {
    "cve": "CVE-2026-21579",
-   "reason": "7.10.2 outside all trusted ranges (nvd)",
+   "reason": "نسخه 7.10.2 خارج از همه بازه‌های آسیب‌پذیر این محصول است (منبع مبنا cve_program: out_of_range؛ بازه‌ها از 7.19.26 به بالا).",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2026-21579",
+    "https://nvd.nist.gov/vuln/detail/CVE-2026-21579"
+   ]
+  },
+  {
+   "cve": "CVE-2023-22512",
+   "reason": "منبع مبنا (cve_program) حکم out_of_range برای نسخه 7.10.2 می‌دهد (بازه‌های آسیب‌پذیر <5.6.0 و نسخه‌های وصله‌شده 7.19.14/8.5.1/8.6.0). تناقض با nvd (in_range) ثبت شد ولی منبع مبنا ملاک است.",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2023-22512",
+    "https://nvd.nist.gov/vuln/detail/CVE-2023-22512"
+   ]
+  },
+  {
+   "cve": "CVE-2024-21686",
+   "reason": "منبع مبنا (cve_program) حکم out_of_range برای نسخه 7.10.2 می‌دهد (بازه‌های آسیب‌پذیر این منبع از 7.19.0 به بالا شروع می‌شوند)؛ تناقض با nvd (in_range) ثبت شد ولی ملاک منبع مبنا است.",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2024-21686",
+    "https://nvd.nist.gov/vuln/detail/CVE-2024-21686"
+   ]
+  },
+  {
+   "cve": "CVE-2024-21683",
+   "reason": "نسخه 7.10.2 خارج از همه بازه‌های آسیب‌پذیر این محصول است (منبع مبنا cve_program: out_of_range؛ بازه‌ها از 7.19.0 به بالا).",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2024-21683",
+    "https://nvd.nist.gov/vuln/detail/CVE-2024-21683",
+    "https://www.cert.europa.eu/publications/security-advisories/2024-054/"
+   ]
   },
   {
    "cve": "CVE-2026-21577",
-   "reason": "7.10.2 outside all trusted ranges (nvd)",
+   "reason": "نسخه 7.10.2 خارج از همه بازه‌های آسیب‌پذیر این محصول است (منبع مبنا cve_program: out_of_range؛ بازه‌ها 9.0.1 تا 10.2.6).",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2026-21577",
+    "https://nvd.nist.gov/vuln/detail/CVE-2026-21577"
+   ]
   },
   {
-   "cve": "CVE-2017-18085",
-   "reason": "7.10.2 outside all trusted ranges (cve_program, nvd)",
+   "cve": "CVE-2019-15006",
+   "reason": "نسخه 7.10.2 خارج از همه بازه‌های آسیب‌پذیر این محصول است (منبع مبنا cve_program: out_of_range).",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2019-15006",
+    "https://nvd.nist.gov/vuln/detail/CVE-2019-15006",
+    "https://confluence.atlassian.com/doc/confluence-security-advisory-2019-12-18-982324349.html"
+   ]
   },
   {
-   "cve": "CVE-2017-18083",
-   "reason": "7.10.2 outside all trusted ranges (cve_program, nvd)",
+   "cve": "CVE-2020-29450",
+   "reason": "نسخه 7.10.2 خارج از بازه آسیب‌پذیر (<7.2.0) است (منبع مبنا cve_program: out_of_range).",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2020-29450",
+    "https://nvd.nist.gov/vuln/detail/CVE-2020-29450"
+   ]
   },
   {
-   "cve": "CVE-2018-20239",
-   "reason": "7.10.2 outside all trusted ranges (nvd)",
+   "cve": "CVE-2024-21703",
+   "reason": "منبع مبنا (cve_program) حکم out_of_range برای نسخه 7.10.2 می‌دهد (بازه آسیب‌پذیر این منبع فقط 8.7.1 است و نسخه‌های 7.19.18+ وصله‌شده‌اند)؛ تناقض با nvd (in_range) ثبت شد ولی ملاک منبع مبنا است. علاوه بر آن آسیب‌پذیری فقط نصب‌های ویندوزی را هدف می‌گیرد.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2024-21703",
+    "https://nvd.nist.gov/vuln/detail/CVE-2024-21703"
+   ]
   },
   {
-   "cve": "CVE-2017-18084",
-   "reason": "7.10.2 outside all trusted ranges (cve_program, nvd)",
+   "cve": "CVE-2020-14175",
+   "reason": "نسخه 7.10.2 خارج از همه بازه‌های آسیب‌پذیر است (cve_program: <7.4.2 و >=7.5.0 <7.5.2؛ out_of_range) و nvd نیز out_of_range است.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2020-14175",
+    "https://nvd.nist.gov/vuln/detail/CVE-2020-14175"
+   ]
+  },
+  {
+   "cve": "CVE-2020-4027",
+   "reason": "نسخه 7.10.2 خارج از همه بازه‌های آسیب‌پذیر است (cve_program: <7.4.5 و >=7.5.0 <7.5.1؛ out_of_range) و nvd نیز out_of_range است.",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2020-4027",
+    "https://nvd.nist.gov/vuln/detail/CVE-2020-4027"
+   ]
+  },
+  {
+   "cve": "CVE-2019-15005",
+   "reason": "نسخه 7.10.2 خارج از بازه آسیب‌پذیر Confluence Server (<7.0.1) است (منبع مبنا cve_program: out_of_range).",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2019-15005",
+    "https://nvd.nist.gov/vuln/detail/CVE-2019-15005"
+   ]
   }
  ],
  "changes": [
   {
-   "cve": "CVE-2021-26084",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 1
-  },
-  {
-   "cve": "CVE-2022-26134",
-   "reason": "added/kept this round",
-   "to_rank": 2
-  },
-  {
-   "cve": "CVE-2023-22518",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 3
-  },
-  {
-   "cve": "CVE-2021-43940",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 4
-  },
-  {
-   "cve": "CVE-2026-21589",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 5
-  },
-  {
-   "cve": "CVE-2022-26136",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 6
-  },
-  {
-   "cve": "CVE-2023-22522",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 7
-  },
-  {
-   "cve": "CVE-2024-21677",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 8
-  },
-  {
-   "cve": "CVE-2023-22508",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 9
-  },
-  {
-   "cve": "CVE-2022-26137",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 10
-  },
-  {
-   "cve": "CVE-2021-39114",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 11
-  },
-  {
-   "cve": "CVE-2024-21686",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 12
-  },
-  {
-   "cve": "CVE-2024-21678",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 13
-  },
-  {
-   "cve": "CVE-2019-3395",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 14
-  },
-  {
-   "cve": "CVE-2023-22512",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 15
-  },
-  {
-   "cve": "CVE-2024-21703",
-   "reason": "moved to ruled_out (other)",
-   "from_rank": 0
-  },
-  {
-   "cve": "CVE-2020-29444",
-   "reason": "moved to ruled_out (other)",
-   "from_rank": 0
+   "cve": "CVE-2023-22515",
+   "reason": "حکم نسخه از «خارج از بازه» به in_range تغییر کرد بر اساس منبع مبنا (CVE Program: <8.0.0) و شاهد نسخه قوی؛ بنابراین به «تأییدشده» ارتقا یافت."
   }
  ],
- "contradictions": [],
+ "contradictions": [
+  {
+   "about": "بازه نسخه آسیب‌پذیر CVE-2023-22515 برای نسخه 7.10.2",
+   "between": [
+    "atlassian_security",
+    "cve_program"
+   ],
+   "explanation": "atlassian_security (منبع مبنا) صریحاً می‌گوید نسخه‌های پیش از 8.0.0 آسیب‌پذیر نیستند و بازه‌ها 8.0.0–8.5.1 هستند؛ cve_program بازه <8.0.0 را in_range می‌دهد. طبق سیاست اولویت، منبع مبنا (atlassian_security) ملاک است و نسخه 7.10.2 خارج از بازه است."
+  },
+  {
+   "about": "CVSS CVE-2023-22515",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (cve_program=10.0، nvd=9.8)؛ مقدار مبنا: 10.0 از منبع cve_program."
+  },
+  {
+   "about": "بازه نسخه آسیب‌پذیر CVE-2023-22512 برای نسخه 7.10.2",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program (منبع مبنا) نسخه 7.10.2 را out_of_range می‌دهد (بازه‌های آسیب‌پذیر <5.6.0 و نسخه‌های وصله‌شده 7.19.14/8.5.1/8.6.0)؛ nvd بازه >=5.6 <7.19.14 را in_range می‌دهد. طبق سیاست اولویت، منبع مبنا (cve_program) ملاک است."
+  },
+  {
+   "about": "شدت CVE-2026-21577",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=HIGH، nvd=MEDIUM)؛ مقدار مبنا: HIGH از منبع cve_program."
+  },
+  {
+   "about": "CVE-2023-22526 — بازه نسخه آسیب‌پذیر برای نسخه 7.10.2",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program حکم in_range (<7.13.0) و nvd حکم out_of_range (>=7.19.0) می‌دهد؛ منبع مبنا cve_program است و حکم in_range ملاک شد."
+  },
+  {
+   "about": "CVE-2023-22526 — CVSS",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program=7.2 و nvd=8.8؛ مقدار مبنا 7.2 از cve_program."
+  },
+  {
+   "about": "CVE-2023-22527 — بازه نسخه آسیب‌پذیر برای نسخه 7.10.2",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program حکم in_range (<8.0.0) و nvd حکم out_of_range (>=8.0.0) می‌دهد؛ منبع مبنا atlassian_security حکمی ندارد، پس معتبرترین منبع دارای حکم (cve_program) ملاک شد."
+  },
+  {
+   "about": "CVE-2023-22527 — CVSS",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program=10.0 و nvd=9.8؛ مقدار مبنا 10.0 از cve_program."
+  },
+  {
+   "about": "CVE-2024-21674 — بازه نسخه آسیب‌پذیر برای نسخه 7.10.2",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program حکم in_range (<7.19.0) و nvd حکم out_of_range (>=7.19.0) می‌دهد؛ منبع مبنا cve_program است و حکم in_range ملاک شد."
+  },
+  {
+   "about": "CVE-2024-21674 — CVSS",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program=8.6 و nvd=7.5؛ مقدار مبنا 8.6 از cve_program."
+  },
+  {
+   "about": "CVE-2023-22518 — بازه نسخه آسیب‌پذیر برای نسخه 7.10.2",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program حکم out_of_range و nvd حکم in_range (>=1.0 <7.19.16) می‌دهد؛ منبع مبنا atlassian_security حکمی ندارد، پس معتبرترین منبع دارای حکم (cve_program) ملاک شد."
+  },
+  {
+   "about": "CVE-2023-22518 — CVSS",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program=10.0 و nvd=9.8؛ مقدار مبنا 10.0 از cve_program."
+  },
+  {
+   "about": "CVE-2024-21683 — CVSS",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program=7.2 و nvd=8.8؛ مقدار مبنا 7.2 از cve_program."
+  },
+  {
+   "about": "CVE-2024-21673 — بازه نسخه آسیب‌پذیر برای نسخه 7.10.2",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program حکم in_range (<7.13.0) و nvd حکم out_of_range (>=7.19.0) می‌دهد؛ منبع مبنا cve_program است و حکم in_range ملاک شد."
+  },
+  {
+   "about": "CVE-2024-21673 — CVSS",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program=8.0 و nvd=8.8؛ مقدار مبنا 8.0 از cve_program."
+  },
+  {
+   "about": "CVE-2024-21672 — بازه نسخه آسیب‌پذیر برای نسخه 7.10.2",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program حکم in_range (<7.19.0) و nvd حکم out_of_range (>=7.19.0) می‌دهد؛ منبع مبنا cve_program است و حکم in_range ملاک شد."
+  },
+  {
+   "about": "CVE-2024-21672 — CVSS",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program=8.3 و nvd=8.8؛ مقدار مبنا 8.3 از cve_program."
+  },
+  {
+   "about": "بازه نسخه CVE-2024-21703 برای نسخه 7.10.2",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program=out_of_range (بازه آسیب‌پذیر فقط 8.7.1) و nvd=in_range (<7.19.18)؛ منبع مبنا cve_program قرار گرفت و حکم out_of_range اعمال شد."
+  },
+  {
+   "about": "CVSS و شدت CVE-2023-22522",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program=9.0/CRITICAL و nvd=8.8/HIGH؛ مقدار مبنا 9.0/CRITICAL از cve_program."
+  },
+  {
+   "about": "شدت CVE-2023-22522",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=CRITICAL، nvd=HIGH)؛ مقدار مبنا: CRITICAL از منبع cve_program."
+  },
+  {
+   "about": "بازه نسخه CVE-2022-26134 برای نسخه 7.10.2",
+   "between": [
+    "atlassian_security",
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "atlassian_security=in_range (نسخه 7.10.2 پایین‌تر از 7.18.1 و شاخه 7.10 وصله ندارد) در برابر cve_program/nvd=out_of_range (بازه‌ها شاخه‌های 7.13+ و <7.4.17 را پوشش می‌دهند)؛ منبع مبنا atlassian_security قرار گرفت و حکم in_range اعمال شد."
+  },
+  {
+   "about": "بازه نسخه CVE-2023-22508 برای نسخه 7.10.2",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program=out_of_range (بازه آسیب‌پذیر <6.1.0) و nvd=in_range (>=6.1.0 <7.13.20)؛ منبع مبنا cve_program قرار گرفت و حکم out_of_range اعمال شد."
+  },
+  {
+   "about": "CVSS CVE-2023-22508",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program=8.5 و nvd=8.8؛ مقدار مبنا 8.5 از cve_program."
+  },
+  {
+   "about": "بازه نسخه CVE-2024-21686 برای نسخه 7.10.2",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program=out_of_range (بازه‌های آسیب‌پذیر از 7.19.0 به بالا) و nvd=in_range (<7.19.22)؛ منبع مبنا cve_program قرار گرفت و حکم out_of_range اعمال شد."
+  },
+  {
+   "about": "CVSS CVE-2024-21686",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program=7.3 و nvd=8.7؛ مقدار مبنا 7.3 از cve_program."
+  },
+  {
+   "about": "بازه نسخه CVE-2023-22505 برای نسخه 7.10.2",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program=in_range (<8.0.0) و nvd=out_of_range (>=8.0.0 <8.3.2)؛ منبع مبنا cve_program قرار گرفت و حکم in_range اعمال شد. همچنین متن رکورد معرفی از 8.0.0 را ذکر می‌کند که با بازه منبع مبنا ناسازگار است."
+  },
+  {
+   "about": "CVSS CVE-2023-22505",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program=8.0 و nvd=8.8؛ مقدار مبنا 8.0 از cve_program."
+  }
+ ],
  "notes": [
-  "add_finding CVE-2022-26134: version/package precondition stays engine-owned (your status ignored)",
-  "add_finding CVE-2022-26134: precondition without valid evidence stays unknown",
-  "apply_updates claim for CVE-2023-22518 rejected: evidence ['profile:page_footer', 'profile:http_title'] is not a known observation",
-  "apply_updates claim for CVE-2021-26084 rejected: evidence ['profile:page_footer', 'profile:http_title'] is not a known observation",
-  "apply_updates claim for CVE-2022-26134 rejected: evidence ['confluence:CVE-2022-26134::cve_program::3645ca78', 'profile:page_footer'] is not a known observation",
-  "نسخه از دو شاهد مستقل تایید شد: عنوان صفحه 'Log In - Confluence' روی پورت 8090 و پاورقی 'Powered by Atlassian Confluence 7.10.2' — یعنی نصب self-hosted/on-premise (پورت پیش‌فرض اَپلیکیشن 8090)، نه سایت Cloud در atlassian.net؛ بنابراین gate خودکار self_hosted برای CVE-2023-22518 و CVE-2021-26084 برآورده است.",
-  "CVE-2022-26134: match خودکار 'uncertain' بود چون cve_program بازه را فقط '= 7.18.0' بازنویسی کرده بود؛ متن کامل advisory (chunk confluence:CVE-2022-26134::cve_program::3645ca78) می‌گوید 'before 7.13.7' و 'from 7.13.0 before 7.18.1'، پس 7.10.2 قطعا داخل بازه است. در KEV با deadline 2022-08-28.",
-  "CVE-2023-22515 (access bypass) و CVE-2023-22527 و CVE-2022-26138 به‌درستی out_of_range برای 7.10.2 هستند؛ نیاز به پیگیری ندارند.",
-  "پورت 8090 (شروع مستقیم اَپلیکیشن/Tomcat) در برابر اینترنت باز است: ریسک را برای همه‌ی CVEهای pre-auth بالا می‌برد و باید پشت reverse proxy با محدودسازی شبکه قرار گیرد.",
-  "پلتفرم OS/ویندوز بودن نصب نامشخص است: CVE-2021-43940 (DLL hijacking فقط روی ویندوز) و CVE-2024-21703 (ویندوز) تا تعیین پلتفرم 'unknown' می‌مانند."
+  "CVE-2022-26134 و CVE-2023-22527 در CISA KEV ثبت شده‌اند و اولویت رفع بالا دارند.",
+  "CVE-2021-26085 از طریق endpoint /s/ و بدون احراز هویت قابل بهره‌برداری است.",
+  "CVE-2023-22506 که در متن CVE-2023-22505 ارجاع شده برای دسته بعدی باقی مانده است.",
+  "برای CVE-2023-22515 تناقض بین منبع مبنا (atlassian_security: خارج از بازه) و حکم اعمال‌شده (CVE Program: in_range) وجود دارد و باید در بازبینی بعدی تأیید شود."
+ ],
+ "next_actions": [
+  "در پنل مدیریت Confluence بخش Anonymous access را باز کن و بگو دسترسی ناشناس فعال است یا نه.",
+  "در پنل مدیریت Confluence بخش User Management را باز کن و بگو حساب کاربری فعال (غیرمدیر) وجود دارد یا نه.",
+  "در پنل مدیریت Confluence بخش ماکروها/افزونه‌ها را باز کن و بگو macro preview فعال است یا نه.",
+  "فایل‌های حساس ریشه وب‌اپلیکیشن Confluence (مثل WEB-INF/web.xml) را بررسی کن و بگو فایل قابل حدس وجود دارد یا نه.",
+  "این دستور را اجرا کن و خروجی را بفرست: uname -a (یا در ویندوز: systeminfo | findstr /B /C:\"OS Name\")",
+  "بررسی کن کاربران محلی غیرمدیر روی سرور میزبان Confluence وجود دارند و سطح دسترسی‌شان را بگو.",
+  "بررسی کن که آیا کاربران محلی غیرمدیر روی سرور میزبان Confluence وجود دارند و بگو سطح دسترسی آن‌ها چیست.",
+  "در پنل مدیریت Confluence به بخش ماکروها/افزونه‌ها برو و بگو قابلیت پیش‌نمایش ماکرو (macro preview) فعال است یا نه.",
+  "در پنل مدیریت Confluence بخش User Management را باز کن و بگو آیا حساب‌های کاربری فعال (غیرمدیر) وجود دارد.",
+  "فایل‌های حساس موجود در ریشه وب‌اپلیکیشن Confluence (مثل WEB-INF/web.xml یا فایل‌های پیکربندی) را بررسی کن و بگو آیا فایل‌های حساس قابل حدس در آن مسیر وجود دارد."
  ],
  "usage": {
-  "tool_calls": 17,
-  "tokens": 91590,
-  "seconds": 39.3
+  "tool_calls": 9,
+  "seconds": 78.1
  }
 }

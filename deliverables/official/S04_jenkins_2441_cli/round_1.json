@@ -1,0 +1,615 @@
+{
+ "scenario": "S04_jenkins_2441_cli",
+ "round": 1,
+ "status": "in_progress",
+ "stop_reason": "",
+ "assets": [
+  {
+   "input": "پورت ۸۰۸۰، Jenkins. هدرهای پاسخ:\nX-Jenkins: 2.441\nX-Hudson: 1.395\n[http_header] port 8080: X-Jenkins: 2.441",
+   "product": "Jenkins",
+   "version": "2.441",
+   "confidence": 0.7
+  }
+ ],
+ "findings": [
+  {
+   "rank": 1,
+   "cve": "CVE-2024-23897",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.88,
+   "risk": 9.8,
+   "impact": "",
+   "why": "نسخه 2.441 در بازه <2.442 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-23897",
+     "chunk_id": "jenkins:CVE-2024-23897::cve_program::50db8b14"
+    },
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-6f9g-cxwr-q5jr",
+     "chunk_id": "jenkins:CVE-2024-23897::github_ghsa::5f58f46f"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-23897",
+     "chunk_id": "jenkins:CVE-2024-23897::nvd::3ca4e956"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2024-014/",
+     "chunk_id": "jenkins:CVE-2024-23897::cert_eu::9e63e287"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "jenkins:CVE-2024-23897::cisa_kev::7947132c"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه CVE-2024-23897",
+     "between": [
+      "github_ghsa",
+      "nvd"
+     ],
+     "explanation": "منابع در بازه آسیب‌پذیر برای نسخه 2.441 اختلاف دارند (github_ghsa=out_of_range، nvd=in_range)؛ منبع مبنا (cve_program) درباره نسخه حکمی ندارد؛ معتبرترین منبع دارای حکم (github_ghsa) حکم «out_of_range» دارد."
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "cve": "CVE-2024-23898",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.28,
+   "risk": 8.8,
+   "impact": "",
+   "why": "نسخه 2.441 در بازه >=2.217 <=2.441 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-23898",
+     "chunk_id": "jenkins:CVE-2024-23898::cve_program::5561c3fa"
+    },
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-53ph-2r2x-vqw8",
+     "chunk_id": "jenkins:CVE-2024-23898::github_ghsa::90e56e29"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-23898",
+     "chunk_id": "jenkins:CVE-2024-23898::nvd::45a2392a"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه CVE-2024-23898",
+     "between": [
+      "github_ghsa",
+      "nvd"
+     ],
+     "explanation": "منابع در بازه آسیب‌پذیر برای نسخه 2.441 اختلاف دارند (github_ghsa=out_of_range، nvd=in_range)؛ منبع مبنا (cve_program) درباره نسخه حکمی ندارد؛ معتبرترین منبع دارای حکم (github_ghsa) حکم «out_of_range» دارد."
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "cve": "CVE-2026-117620",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.28,
+   "risk": 8.8,
+   "impact": "",
+   "why": "نسخه 2.441 در بازه <=2.587 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "jenkins_security",
+     "url": "https://www.jenkins.io/security/advisory/2026-10-28/",
+     "chunk_id": "jenkins:CVE-2026-117620::jenkins_security::b585d2d4"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-117620",
+     "chunk_id": "jenkins:CVE-2026-117620::cve_program::8e4c921b"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-117620",
+     "chunk_id": "jenkins:CVE-2026-117620::nvd::92f824d1"
+    }
+   ],
+   "basis_source": "jenkins_security"
+  },
+  {
+   "rank": 4,
+   "cve": "CVE-2026-27099",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 4.8,
+   "risk": 8.0,
+   "impact": "",
+   "why": "نسخه 2.441 در بازه <=2.550 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "jenkins_security",
+     "url": "https://www.jenkins.io/security/advisory/2026-02-18/",
+     "chunk_id": "jenkins:CVE-2026-27099::jenkins_security::b73b72fd"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-27099",
+     "chunk_id": "jenkins:CVE-2026-27099::cve_program::e74f5863"
+    },
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-85h6-5m3v-gx37",
+     "chunk_id": "jenkins:CVE-2026-27099::github_ghsa::3cce5ce3"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-27099",
+     "chunk_id": "jenkins:CVE-2026-27099::nvd::ee58f9db"
+    }
+   ],
+   "basis_source": "jenkins_security",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه CVE-2026-27099",
+     "between": [
+      "jenkins_security",
+      "github_ghsa",
+      "nvd"
+     ],
+     "explanation": "منابع در بازه آسیب‌پذیر برای نسخه 2.441 اختلاف دارند (jenkins_security=in_range، github_ghsa=out_of_range، nvd=out_of_range)؛ منبع مبنا (jenkins_security) مبنا قرار گرفت و حکم «in_range» دارد."
+    }
+   ]
+  },
+  {
+   "rank": 5,
+   "cve": "CVE-2026-117615",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 3.9,
+   "risk": 6.5,
+   "impact": "",
+   "why": "نسخه 2.441 در بازه <=2.587 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "jenkins_security",
+     "url": "https://www.jenkins.io/security/advisory/2026-10-28/",
+     "chunk_id": "jenkins:CVE-2026-117615::jenkins_security::b585d2d4"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-117615",
+     "chunk_id": "jenkins:CVE-2026-117615::cve_program::179be9ac"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-117615",
+     "chunk_id": "jenkins:CVE-2026-117615::nvd::669eba3b"
+    }
+   ],
+   "basis_source": "jenkins_security"
+  },
+  {
+   "rank": 6,
+   "cve": "CVE-2026-117625",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 3.0,
+   "risk": 5.0,
+   "impact": "",
+   "why": "نسخه 2.441 در بازه <=2.587 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "jenkins_security",
+     "url": "https://www.jenkins.io/security/advisory/2026-10-28/",
+     "chunk_id": "jenkins:CVE-2026-117625::jenkins_security::b585d2d4"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-117625",
+     "chunk_id": "jenkins:CVE-2026-117625::cve_program::6ee0975a"
+    }
+   ],
+   "basis_source": "jenkins_security"
+  },
+  {
+   "rank": 7,
+   "cve": "CVE-2026-57286",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 3.0,
+   "risk": 5.0,
+   "impact": "",
+   "why": "نسخه 2.441 در بازه <=462.vdcf3df2ed2ca_ است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-57286",
+     "chunk_id": "jenkins:CVE-2026-57286::cve_program::7362f005"
+    },
+    {
+     "source": "jenkins_security",
+     "url": "https://www.jenkins.io/security/advisory/2026-06-24/",
+     "chunk_id": "jenkins:CVE-2026-57286::jenkins_security::4ea1312f"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 8,
+   "cve": "CVE-2026-57297",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 3.0,
+   "risk": 5.0,
+   "impact": "",
+   "why": "نسخه 2.441 در بازه <=3.11 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-57297",
+     "chunk_id": "jenkins:CVE-2026-57297::cve_program::5d3495fb"
+    },
+    {
+     "source": "jenkins_security",
+     "url": "https://www.jenkins.io/security/advisory/2026-06-24/",
+     "chunk_id": "jenkins:CVE-2026-57297::jenkins_security::4ea1312f"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 9,
+   "cve": "CVE-2026-70426",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 3.0,
+   "risk": 5.0,
+   "impact": "",
+   "why": "نسخه 2.441 در بازه <=2.575 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "jenkins_security",
+     "url": "https://www.jenkins.io/security/advisory/2026-08-05/",
+     "chunk_id": "jenkins:CVE-2026-70426::jenkins_security::28c1bcd9"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-70426",
+     "chunk_id": "jenkins:CVE-2026-70426::cve_program::fc97e11c"
+    }
+   ],
+   "basis_source": "jenkins_security"
+  },
+  {
+   "rank": 10,
+   "cve": "CVE-2025-31721",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 2.58,
+   "risk": 4.3,
+   "impact": "",
+   "why": "نسخه 2.441 در بازه <2.492.3 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-31721",
+     "chunk_id": "jenkins:CVE-2025-31721::cve_program::ac096815"
+    },
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-wr6w-jxg7-qpfh",
+     "chunk_id": "jenkins:CVE-2025-31721::github_ghsa::990a30ca"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-31721",
+     "chunk_id": "jenkins:CVE-2025-31721::nvd::698873e7"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 11,
+   "cve": "CVE-2025-67636",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 2.58,
+   "risk": 4.3,
+   "impact": "",
+   "why": "نسخه 2.441 در بازه <=2.540 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "jenkins_security",
+     "url": "https://www.jenkins.io/security/advisory/2025-12-10/",
+     "chunk_id": "jenkins:CVE-2025-67636::jenkins_security::5bfeb9d7"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-67636",
+     "chunk_id": "jenkins:CVE-2025-67636::cve_program::a514e98e"
+    },
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-p3f5-98cv-562j",
+     "chunk_id": "jenkins:CVE-2025-67636::github_ghsa::a1994ef2"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-67636",
+     "chunk_id": "jenkins:CVE-2025-67636::nvd::b31c451b"
+    }
+   ],
+   "basis_source": "jenkins_security"
+  },
+  {
+   "rank": 12,
+   "cve": "CVE-2026-53438",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 2.58,
+   "risk": 4.3,
+   "impact": "",
+   "why": "نسخه 2.441 در بازه <=2.567 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "jenkins_security",
+     "url": "https://www.jenkins.io/security/advisory/2026-06-10/",
+     "chunk_id": "jenkins:CVE-2026-53438::jenkins_security::37223fa4"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-53438",
+     "chunk_id": "jenkins:CVE-2026-53438::cve_program::c49590ce"
+    },
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-mw82-xcg6-gx79",
+     "chunk_id": "jenkins:CVE-2026-53438::github_ghsa::4d8495d2"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-53438",
+     "chunk_id": "jenkins:CVE-2026-53438::nvd::96c9dcf5"
+    }
+   ],
+   "basis_source": "jenkins_security"
+  },
+  {
+   "rank": 13,
+   "cve": "CVE-2026-53439",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 2.58,
+   "risk": 4.3,
+   "impact": "",
+   "why": "نسخه 2.441 در بازه <=2.567 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "jenkins_security",
+     "url": "https://www.jenkins.io/security/advisory/2026-06-10/",
+     "chunk_id": "jenkins:CVE-2026-53439::jenkins_security::37223fa4"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-53439",
+     "chunk_id": "jenkins:CVE-2026-53439::cve_program::1c8a8589"
+    },
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-g28p-6mcc-v4rv",
+     "chunk_id": "jenkins:CVE-2026-53439::github_ghsa::8c0efbf6"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-53439",
+     "chunk_id": "jenkins:CVE-2026-53439::nvd::f1f91f54"
+    }
+   ],
+   "basis_source": "jenkins_security"
+  },
+  {
+   "rank": 14,
+   "cve": "CVE-2026-84656",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 2.58,
+   "risk": 4.3,
+   "impact": "",
+   "why": "نسخه 2.441 در بازه <=2.579 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "jenkins_security",
+     "url": "https://www.jenkins.io/security/advisory/2026-09-02/",
+     "chunk_id": "jenkins:CVE-2026-84656::jenkins_security::a524c5aa"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-84656",
+     "chunk_id": "jenkins:CVE-2026-84656::cve_program::728ca812"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-84656",
+     "chunk_id": "jenkins:CVE-2026-84656::nvd::dcfebc46"
+    }
+   ],
+   "basis_source": "jenkins_security"
+  }
+ ],
+ "ruled_out": [
+  {
+   "cve": "CVE-2021-21697",
+   "reason": "نسخه 2.441 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2022-34175",
+   "reason": "نسخه 2.441 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2024-9870",
+   "reason": "این رکورد برای محصول «gitlab» است، نه «jenkins»",
+   "reason_key": "product_mismatch",
+   "evidence": [
+    "version_hint:not_related"
+   ]
+  },
+  {
+   "cve": "CVE-2026-83548",
+   "reason": "این رکورد برای محصول «unmapped» است، نه «jenkins»",
+   "reason_key": "product_mismatch",
+   "evidence": [
+    "version_hint:not_related"
+   ]
+  },
+  {
+   "cve": "CVE-2021-21670",
+   "reason": "نسخه 2.441 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2026-93294",
+   "reason": "این رکورد برای محصول «grafana» است، نه «jenkins»",
+   "reason_key": "product_mismatch",
+   "evidence": [
+    "version_hint:not_related"
+   ]
+  },
+  {
+   "cve": "CVE-2026-107365",
+   "reason": "این رکورد برای محصول «grafana» است، نه «jenkins»",
+   "reason_key": "product_mismatch",
+   "evidence": [
+    "version_hint:not_related"
+   ]
+  },
+  {
+   "cve": "CVE-2026-3160",
+   "reason": "این رکورد برای محصول «gitlab» است، نه «jenkins»",
+   "reason_key": "product_mismatch",
+   "evidence": [
+    "version_hint:not_related"
+   ]
+  },
+  {
+   "cve": "CVE-2023-43497",
+   "reason": "نسخه 2.441 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2021-21688",
+   "reason": "نسخه 2.441 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2012-0785",
+   "reason": "نسخه 2.441 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2021-21609",
+   "reason": "نسخه 2.441 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2023-27902",
+   "reason": "نسخه 2.441 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2025-64142",
+   "reason": "نسخه 2.441 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2023-43494",
+   "reason": "نسخه 2.441 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2021-21602",
+   "reason": "نسخه 2.441 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  }
+ ],
+ "changes": [],
+ "contradictions": [],
+ "notes": [],
+ "next_actions": [],
+ "usage": {
+  "tool_calls": 1,
+  "seconds": 0.3
+ }
+}

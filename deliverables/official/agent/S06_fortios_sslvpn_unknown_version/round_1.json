@@ -2,829 +2,1810 @@
  "scenario": "S06_fortios_sslvpn_unknown_version",
  "round": 1,
  "status": "in_progress",
- "stop_reason": "",
+ "stop_reason": "نسخه FortiOS نامشخص است و پیش‌نیاز نسخه برای همه CVEهای FortiOS باز است؛ تا دریافت خروجی get system status و بررسی‌های پیکربندی، تحلیل کامل نیست.",
  "assets": [
   {
-   "input": "profile:input_text",
-   "product": "Fortinet FortiOS",
+   "input": "روی پورت ۴۴۳ صفحه‌ی ورود FortiGate SSL-VPN در مسیر /remote/login باز می‌شود. نسخه‌ی FortiOS را نمی‌دانیم.\n[http_path] port 443: /remote/login",
+   "product": "FortiGate SSL-VPN",
    "version": null,
-   "cpe": null,
-   "confidence": 0.5
+   "confidence": 0.9
   }
  ],
  "findings": [
   {
    "rank": 1,
-   "cve": "CVE-2024-21762",
-   "applicability_label": "unknown",
+   "cve": "CVE-2020-12812",
+   "applicability_label": "low",
    "applicability": 0.35,
+   "score": 0.58,
    "risk": 10.0,
-   "impact": "CVE-2024-21762 [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: target version unknown | applicability: version evidence not yet confirmed; 1 required gate(s) unproven",
+   "impact": "Authentication Bypass؛ Authorization Bypass",
+   "why": "دلیل ذکر نشده",
    "preconditions": [
     {
-     "text": "running version unknown falls inside the affected range >=6.0.0,<6.0.18 [nvd]; >=6.2.0,<6.2.16 [nvd]; >=6.4.0,<6.4.15 [nvd]",
+     "text": "نسخه کاربر (نامشخص) در بازه آسیب‌پذیر این CVE باشد (برای این محصول بازه/نسخه قطعی نیست)",
      "status": "unknown",
-     "evidence": []
-    },
-    {
-     "text": "SSL-VPN web mode (the /remote login portal) is enabled (SSL-VPN)",
-     "status": "satisfied",
      "evidence": [
-      "profile:input_text"
-     ]
+      "version_hint:no_version",
+      "نسخه کاربر مشخص نیست"
+     ],
+     "category": "version"
     }
    ],
-   "checks": [
-    {
-     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
-     "expect_if_true": "inside the affected range listed in the KB",
-     "expect_if_false": "outside the range / already patched",
-     "destructive": false
-    },
-    {
-     "action": "Verify the TLS/HTTP fingerprint of port 443 against known FortiOS release fingerprints (JA3/JA4 + certificate issuer/serial pattern + /remote/login?lang=en response body hash) and compare with the fixed-version list for CVE-2024-21762 (fixed in 7.4.3, 7.2.7, 7.0.14, 6.4.15, 6.2.16, 6.0.18); if any a",
-     "expect_if_true": "Fingerprint/CLI matches a build in 6.0.0-6.0.17, 6.2.0-6.2.15, 6.4.0-6.4.14, 7.0.0-7.0.13 or 7.2.0-7.2.6 -> CVE-2024-21762 (out-of-bounds write, unauthenticated RCE, CISA KEV) is applicable and must b",
-     "expect_if_false": "Fingerprint/CLI shows 7.4.3+, 7.2.7+, 7.0.14+, 6.4.15+, 6.2.16+ or 7.6.x -> CVE-2024-21762 is patched and can be ruled out as version_out_of_range / vendor_patch_applied.",
-     "destructive": false
-    }
-   ],
+   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-21762",
-     "chunk_id": "fortios:CVE-2024-21762::nvd::fcd08ee8",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2020-12812",
+     "chunk_id": "fortios:CVE-2020-12812::cve_program::e9e67c92",
+     "supports": "1 بازه نسخه آسیب‌پذیر · شرح آسیب‌پذیری"
     },
     {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2024-21762",
-     "chunk_id": "fortios:CVE-2024-21762::cve_program::bf8b162f",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2020-12812",
+     "chunk_id": "fortios:CVE-2020-12812::nvd::908ccb82",
+     "supports": "3 بازه نسخه آسیب‌پذیر · CVSS 9.8 · شدت CRITICAL · CWE: CWE-178، CWE-287 · شرح آسیب‌پذیری"
     },
     {
      "source": "cisa_kev",
      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-     "chunk_id": "fortios:CVE-2024-21762::cisa_kev::7947132c",
-     "supports": "KB version match"
+     "chunk_id": "fortios:CVE-2020-12812::cisa_kev::7947132c",
+     "supports": "KEV (افزوده‌شده 2021-11-03)"
     }
-   ]
+   ],
+   "basis_source": "cve_program"
   },
   {
    "rank": 2,
-   "cve": "CVE-2023-27997",
-   "applicability_label": "unknown",
+   "cve": "CVE-2022-40684",
+   "applicability_label": "low",
    "applicability": 0.35,
+   "score": 0.58,
    "risk": 10.0,
-   "impact": "CVE-2023-27997 [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: target version unknown | applicability: version evidence not yet confirmed; 1 required gate(s) unproven",
+   "impact": "دور زدن احراز هویت و انجام عملیات روی رابط مدیریتی با درخواست‌های HTTP/HTTPS ساختگی (بدون احراز هویت)",
+   "why": "محصول FortiOS با دارایی کاربر همخوانی دارد، اما نسخه FortiOS نامشخص است و مقایسه قطعی نسخه ممکن نیست؛ بنابراین تصمیم نامشخص است.",
    "preconditions": [
     {
-     "text": "running version unknown falls inside the affected range >=6.0.0,<=6.0.16 [nvd]; >=6.2.0,<=6.2.13 [nvd]; >=6.4.0,<=6.4.12 [nvd]",
+     "text": "نسخه FortiOS در بازه 7.0.0–7.0.6 یا 7.2.0–7.2.1 باشد",
      "status": "unknown",
-     "evidence": []
+     "evidence": [
+      "version_hint:no_version",
+      "نسخه کاربر مشخص نیست"
+     ],
+     "category": "version"
     },
     {
-     "text": "SSL-VPN web mode (the /remote login portal) is enabled (SSL-VPN)",
-     "status": "satisfied",
+     "text": "رابط مدیریتی (administrative interface) در دسترس باشد",
+     "status": "unknown",
      "evidence": [
-      "profile:input_text"
-     ]
+      "cve_program: perform operations on the administrative interface via specially crafted HTTP or HTTPS requests"
+     ],
+     "category": "endpoint"
     }
    ],
    "checks": [
     {
-     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
-     "expect_if_true": "inside the affected range listed in the KB",
-     "expect_if_false": "outside the range / already patched",
-     "destructive": false
+     "action": "در CLI فایروال این دستور را اجرا کن و خط Version را بفرست: get system status",
+     "expect_if_true": "نسخه در بازه آسیب‌پذیر است و پیش‌نیاز نسخه تأیید می‌شود",
+     "expect_if_false": "نسخه خارج از بازه است و CVE رد می‌شود",
+     "destructive": false,
+     "where": "CLI فایروال FortiGate",
+     "category": "version",
+     "for": [
+      "نسخه FortiOS در بازه 7.0.0–7.0.6 یا 7.2.0–7.2.1 باشد"
+     ],
+     "also_resolves": [
+      "CVE-2017-14185",
+      "CVE-2018-13367",
+      "CVE-2018-13379",
+      "CVE-2018-13381",
+      "CVE-2018-13382",
+      "CVE-2018-13383",
+      "CVE-2018-9192",
+      "CVE-2018-9194",
+      "CVE-2018-9195",
+      "CVE-2019-15706",
+      "CVE-2019-17655",
+      "CVE-2020-29010",
+      "CVE-2021-41024",
+      "CVE-2021-44171",
+      "CVE-2022-35842",
+      "CVE-2022-41335",
+      "CVE-2022-42469",
+      "CVE-2022-42475",
+      "CVE-2023-22639",
+      "CVE-2023-45586",
+      "CVE-2023-46715",
+      "CVE-2024-36504",
+      "CVE-2024-46670",
+      "CVE-2024-52963",
+      "CVE-2024-54021",
+      "CVE-2025-25252",
+      "CVE-2026-121530",
+      "CVE-2026-126253",
+      "CVE-2026-22153"
+     ]
     },
     {
-     "action": "Once the version is known, confirm the SSL-VPN heap-overflow exposure surface: check that `config vpn ssl settings` has `port 443` and that no virtual-wan-ip/`sslvpn-max-login-attempts` hardening or WAF/IPS signature for FG-IR-23-119 (CVE-2023-27997) is applied; verify the installed FortiGuard IPS/A",
-     "expect_if_true": "Version is <= 7.2.4 / 7.0.11 / 6.4.12 / 6.0.16 and no FG-IR-23-119 IPS signature/patch is installed -> CVE-2023-27997 applicable (CISA KEV, actively exploited).",
-     "expect_if_false": "Version is 7.2.5+/7.0.12+/6.4.13+/6.0.17+ or the vendor patch/IPS mitigation is verified as installed -> CVE-2023-27997 not applicable.",
-     "destructive": false
+     "action": "این دستور را اجرا کن و خروجی را بفرست: ss -ltnp | grep -E ':443|:8443'",
+     "expect_if_true": "رابط مدیریتی روی پورت‌های مدیریتی گوش می‌دهد و پیش‌نیاز تأیید می‌شود",
+     "expect_if_false": "رابط مدیریتی در دسترس نیست و CVE رد می‌شود",
+     "destructive": false,
+     "where": "روی سرور FortiGate",
+     "category": "endpoint",
+     "for": [
+      "رابط مدیریتی (administrative interface) در دسترس باشد"
+     ]
     }
    ],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-27997",
-     "chunk_id": "fortios:CVE-2023-27997::nvd::ae8eb0b5",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2022-40684",
+     "chunk_id": "fortios:CVE-2022-40684::cve_program::0bdf9d46",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 9.8 · شدت CRITICAL · شرح آسیب‌پذیری"
     },
     {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2023-27997",
-     "chunk_id": "fortios:CVE-2023-27997::cve_program::9afecb4b",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-40684",
+     "chunk_id": "fortios:CVE-2022-40684::nvd::3d0b9f4f",
+     "supports": "6 بازه نسخه آسیب‌پذیر · CVSS 9.8 · شدت CRITICAL · CWE: CWE-287 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2022-070/",
+     "chunk_id": "fortios:CVE-2022-40684::cert_eu::25420242",
+     "supports": "CWE: CWE-288 · شرح آسیب‌پذیری"
     },
     {
      "source": "cisa_kev",
      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-     "chunk_id": "fortios:CVE-2023-27997::cisa_kev::7947132c",
-     "supports": "KB version match"
+     "chunk_id": "fortios:CVE-2022-40684::cisa_kev::7947132c",
+     "supports": "KEV (افزوده‌شده 2022-10-11)"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CWE",
+     "between": [
+      "nvd",
+      "cert_eu"
+     ],
+     "explanation": "CWE در منابع متفاوت است (nvd=CWE-287، cert_eu=CWE-288)؛ CWE منبع مبنا (cve_program) مبنا قرار می‌گیرد."
     }
    ]
   },
   {
    "rank": 3,
    "cve": "CVE-2022-42475",
-   "applicability_label": "unknown",
+   "applicability_label": "low",
    "applicability": 0.35,
+   "score": 0.58,
    "risk": 10.0,
-   "impact": "CVE-2022-42475 [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: target version unknown | applicability: version evidence not yet confirmed; 1 required gate(s) unproven",
+   "impact": "اجرای کد یا دستورات دلخواه از راه دور بدون احراز هویت (RCE)",
+   "why": "محصول FortiOS SSL-VPN با دارایی کاربر همخوانی دارد، اما نسخه FortiOS نامشخص است و مقایسه قطعی نسخه ممکن نیست؛ بنابراین تصمیم نامشخص است.",
    "preconditions": [
     {
-     "text": "running version unknown falls inside the affected range >=5.0.0,<=5.0.14 [nvd]; >=5.2.0,<=5.2.15 [nvd]; >=5.4.0,<=5.4.13 [nvd]",
+     "text": "نسخه FortiOS در بازه آسیب‌پذیر است (7.2.0 تا 7.2.2، 7.0.0 تا 7.0.8، 6.4.0 تا 6.4.10، 6.2.0 تا 6.2.11، 6.0.15 و پایین‌تر)",
      "status": "unknown",
-     "evidence": []
+     "evidence": [
+      "version_hint:no_version",
+      "نسخه کاربر مشخص نیست"
+     ],
+     "category": "version"
     },
     {
-     "text": "SSL-VPN web mode (the /remote login portal) is enabled (SSL-VPN)",
+     "text": "پورتال وب SSL VPN فعال و در دسترس است",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
-     ]
+      "profile: روی پورت ۴۴۳ صفحه‌ی ورود FortiGate SSL-VPN در مسیر /remote/login باز می‌شود"
+     ],
+     "category": "endpoint"
     }
    ],
    "checks": [
     {
-     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
-     "expect_if_true": "inside the affected range listed in the KB",
-     "expect_if_false": "outside the range / already patched",
-     "destructive": false
-    },
-    {
-     "action": "Determine the exact FortiOS build: fetch the full HTML/headers of https://TARGET:443/remote/login and read the server-side version string embedded in the portal (e.g. the `X-Frame-Options`/`Set-Cookie` domain plus the `pname`/`app_ver`/`build` JS variables or the \"FortiGate-xxxx v7.x.x\" string in th",
-     "expect_if_true": "A concrete FortiOS version is recovered and it falls inside the vulnerable ranges (e.g. 7.2.0-7.2.2, 7.0.0-7.0.8, 6.4.0-6.4.10, 6.2.0-6.2.11, 6.0.15 and earlier) -> CVE-2022-42475 becomes applicable (",
-     "expect_if_false": "The version string is stripped/normalized (no build info in the portal) or the recovered version is >= 7.2.3 / 7.0.9 / 6.4.11 / 6.2.12 / 6.0.16 -> this CVE is fixed/not applicable and the version gate",
-     "destructive": false
+     "action": "در CLI فایروال این دستور را اجرا کن و خط Version را بفرست: get system status",
+     "expect_if_true": "نسخه در بازه آسیب‌پذیر است و پیش‌نیاز نسخه تأیید می‌شود",
+     "expect_if_false": "نسخه خارج از بازه است و CVE رد می‌شود",
+     "destructive": false,
+     "where": "CLI فایروال FortiGate",
+     "category": "version",
+     "for": [
+      "نسخه FortiOS در بازه آسیب‌پذیر است (7.2.0 تا 7.2.2، 7.0.0 تا 7.0.8، 6.4.0 تا 6.4.10، 6.2.0 تا 6.2.11، 6.0.15 و پایین‌تر)"
+     ],
+     "also_resolves": [
+      "CVE-2017-14185",
+      "CVE-2018-13367",
+      "CVE-2018-13379",
+      "CVE-2018-13381",
+      "CVE-2018-13382",
+      "CVE-2018-13383",
+      "CVE-2018-9192",
+      "CVE-2018-9194",
+      "CVE-2018-9195",
+      "CVE-2019-15706",
+      "CVE-2019-17655",
+      "CVE-2020-29010",
+      "CVE-2021-41024",
+      "CVE-2021-44171",
+      "CVE-2022-35842",
+      "CVE-2022-40684",
+      "CVE-2022-41335",
+      "CVE-2022-42469",
+      "CVE-2023-22639",
+      "CVE-2023-45586",
+      "CVE-2023-46715",
+      "CVE-2024-36504",
+      "CVE-2024-46670",
+      "CVE-2024-52963",
+      "CVE-2024-54021",
+      "CVE-2025-25252",
+      "CVE-2026-121530",
+      "CVE-2026-126253",
+      "CVE-2026-22153"
+     ]
     }
    ],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-42475",
-     "chunk_id": "fortios:CVE-2022-42475::nvd::18b8af3a",
-     "supports": "KB version match"
-    },
-    {
      "source": "cve_program",
      "url": "https://www.cve.org/CVERecord?id=CVE-2022-42475",
      "chunk_id": "fortios:CVE-2022-42475::cve_program::b730b86c",
-     "supports": "KB version match"
+     "supports": "15 بازه نسخه آسیب‌پذیر · CVSS 9.3 · شدت CRITICAL · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-42475",
+     "chunk_id": "fortios:CVE-2022-42475::nvd::18b8af3a",
+     "supports": "19 بازه نسخه آسیب‌پذیر · CVSS 9.8 · شدت CRITICAL · CWE: CWE-197، CWE-787 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2022-086/",
+     "chunk_id": "fortios:CVE-2022-42475::cert_eu::e7df2520",
+     "supports": "شرح آسیب‌پذیری"
     },
     {
      "source": "cisa_kev",
      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
      "chunk_id": "fortios:CVE-2022-42475::cisa_kev::7947132c",
-     "supports": "KB version match"
+     "supports": "KEV (افزوده‌شده 2022-12-13)"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2022-42475",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=9.3، nvd=9.8)؛ مقدار مبنا: 9.3 از منبع cve_program."
     }
    ]
   },
   {
    "rank": 4,
-   "cve": "CVE-2020-12812",
-   "applicability_label": "unknown",
+   "cve": "CVE-2023-33010",
+   "applicability_label": "low",
    "applicability": 0.35,
+   "score": 0.58,
    "risk": 10.0,
-   "impact": "CISA KEV Catalog [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: target version unknown | applicability: version evidence not yet confirmed; 1 required gate(s) unproven",
+   "impact": "Buffer Overflow؛ Integer Overflow؛ DoS",
+   "why": "دلیل ذکر نشده",
    "preconditions": [
     {
-     "text": "running version unknown falls inside the affected range all [cve_program]; <6.0.10 [nvd]; >=6.2.0,<6.2.4 [nvd]",
+     "text": "نسخه کاربر (نامشخص) در بازه آسیب‌پذیر این CVE باشد (برای این محصول بازه/نسخه قطعی نیست)",
      "status": "unknown",
-     "evidence": []
-    },
-    {
-     "text": "SSL-VPN web mode (the /remote login portal) is enabled (SSL-VPN)",
-     "status": "satisfied",
      "evidence": [
-      "profile:input_text"
-     ]
+      "version_hint:no_version",
+      "نسخه کاربر مشخص نیست"
+     ],
+     "category": "version"
     }
    ],
-   "checks": [
-    {
-     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
-     "expect_if_true": "inside the affected range listed in the KB",
-     "expect_if_false": "outside the range / already patched",
-     "destructive": false
-    },
-    {
-     "action": "Determine whether two-factor authentication (FortiToken) is enforced for the SSL-VPN portal: inspect the login flow at /remote/login (does a valid credential prompt for a second factor / show `two_factor` in the portal JS) and, with read-only admin access, run `show user peer` and `config authentica",
-     "expect_if_true": "Version is 6.4.0, 6.2.0-6.2.3 or 6.0.9-and-below AND FortiToken 2FA is configured for the SSL-VPN realm -> the CVE-2020-12812 2FA-bypass precondition is satisfied (username case-change bypass).",
-     "expect_if_false": "2FA is not used at all for the portal (bypass is moot) or the version is >= 6.0.10 / 6.2.4 / 6.4.1 -> CVE-2020-12812 is fixed/not applicable.",
-     "destructive": false
-    }
-   ],
+   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2020-12812",
-     "chunk_id": "fortios:CVE-2020-12812::nvd::908ccb82",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-33010",
+     "chunk_id": "unmapped:CVE-2023-33010::cve_program::89a1e949",
+     "supports": "6 بازه نسخه آسیب‌پذیر · CVSS 9.8 · شدت CRITICAL · CWE: CWE-120 · شرح آسیب‌پذیری"
     },
     {
      "source": "cisa_kev",
      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-     "chunk_id": "fortios:CVE-2020-12812::cisa_kev::7947132c",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2020-12812",
-     "chunk_id": "fortios:CVE-2020-12812::cve_program::e9e67c92",
-     "supports": "KB version match"
+     "chunk_id": "unmapped:CVE-2023-33010::cisa_kev::7947132c",
+     "supports": "KEV (افزوده‌شده 2023-06-05)"
     }
-   ]
+   ],
+   "basis_source": "cve_program"
   },
   {
    "rank": 5,
-   "cve": "CVE-2023-42789",
-   "applicability_label": "unknown",
+   "cve": "CVE-2023-27997",
+   "applicability_label": "low",
    "applicability": 0.35,
-   "risk": 9.8,
-   "impact": "CVE-2023-42789",
-   "kev": false,
-   "why": "KB version match: target version unknown | applicability: version evidence not yet confirmed; 1 required gate(s) unproven",
+   "score": 0.57,
+   "risk": 9.9,
+   "impact": "Buffer Overflow؛ Integer Overflow",
+   "why": "دلیل ذکر نشده",
    "preconditions": [
     {
-     "text": "running version unknown falls inside the affected range >=6.2.0,<=6.2.15 [nvd]; >=6.4.0,<=6.4.14 [nvd]; >=7.0.0,<=7.0.12 [nvd]",
+     "text": "نسخه کاربر (نامشخص) در بازه آسیب‌پذیر این CVE باشد (برای این محصول بازه/نسخه قطعی نیست)",
      "status": "unknown",
-     "evidence": []
-    },
-    {
-     "text": "SSL-VPN web mode (the /remote login portal) is enabled (SSL-VPN)",
-     "status": "satisfied",
      "evidence": [
-      "profile:input_text"
-     ]
+      "version_hint:no_version",
+      "نسخه کاربر مشخص نیست"
+     ],
+     "category": "version"
     }
    ],
-   "checks": [
-    {
-     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
-     "expect_if_true": "inside the affected range listed in the KB",
-     "expect_if_false": "outside the range / already patched",
-     "destructive": false
-    }
-   ],
+   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-42789",
-     "chunk_id": "fortios:CVE-2023-42789::nvd::0298e352",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-27997",
+     "chunk_id": "fortios:CVE-2023-27997::cve_program::9afecb4b",
+     "supports": "22 بازه نسخه آسیب‌پذیر · CVSS 9.2 · شدت CRITICAL · شرح آسیب‌پذیری"
     },
     {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2023-42789",
-     "chunk_id": "fortios:CVE-2023-42789::cve_program::c8b45022",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-27997",
+     "chunk_id": "fortios:CVE-2023-27997::nvd::ae8eb0b5",
+     "supports": "23 بازه نسخه آسیب‌پذیر · CVSS 9.8 · شدت CRITICAL · CWE: CWE-122، CWE-787 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2023-038/",
+     "chunk_id": "fortios:CVE-2023-27997::cert_eu::99ff9521",
+     "supports": "2 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "fortios:CVE-2023-27997::cisa_kev::7947132c",
+     "supports": "KEV (افزوده‌شده 2023-06-13)"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2023-27997",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=9.2، nvd=9.8)؛ مقدار مبنا: 9.2 از منبع cve_program."
     }
    ]
   },
   {
    "rank": 6,
-   "cve": "CVE-2026-24858",
-   "applicability_label": "unknown",
+   "cve": "CVE-2018-13379",
+   "applicability_label": "low",
    "applicability": 0.35,
-   "risk": 10.0,
-   "impact": "CVE-2026-24858 [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: target version unknown | applicability: version evidence not yet confirmed; 1 required gate(s) unproven",
+   "score": 0.57,
+   "risk": 9.8,
+   "impact": "دانلود فایل‌های سیستم از طریق path traversal در پورتال وب SSL-VPN (بدون احراز هویت)",
+   "why": "محصول FortiOS با دارایی کاربر همخوانی دارد، اما نسخه FortiOS نامشخص است و مقایسه قطعی نسخه ممکن نیست؛ بنابراین تصمیم نامشخص است.",
    "preconditions": [
     {
-     "text": "running version unknown falls inside the affected range = 7.6.0 [cve_program]; = 7.4.0 [cve_program]; = 7.2.0 [cve_program]",
+     "text": "نسخه FortiOS در بازه 6.0.0–6.0.4، 5.6.3–5.6.7 یا 5.4.6–5.4.12 باشد",
      "status": "unknown",
-     "evidence": []
+     "evidence": [
+      "version_hint:no_version",
+      "نسخه کاربر مشخص نیست"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "پورتال وب SSL-VPN فعال و در دسترس باشد",
+     "status": "satisfied",
+     "evidence": [
+      "profile: روی پورت ۴۴۳ صفحه‌ی ورود FortiGate SSL-VPN در مسیر /remote/login باز می‌شود"
+     ],
+     "category": "endpoint"
     }
    ],
    "checks": [
     {
-     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
-     "expect_if_true": "inside the affected range listed in the KB",
-     "expect_if_false": "outside the range / already patched",
-     "destructive": false
+     "action": "در CLI فایروال این دستور را اجرا کن و خط Version را بفرست: get system status",
+     "expect_if_true": "نسخه در بازه آسیب‌پذیر است و پیش‌نیاز نسخه تأیید می‌شود",
+     "expect_if_false": "نسخه خارج از بازه است و CVE رد می‌شود",
+     "destructive": false,
+     "where": "CLI فایروال FortiGate",
+     "category": "version",
+     "for": [
+      "نسخه FortiOS در بازه 6.0.0–6.0.4، 5.6.3–5.6.7 یا 5.4.6–5.4.12 باشد"
+     ],
+     "also_resolves": [
+      "CVE-2017-14185",
+      "CVE-2018-13367",
+      "CVE-2018-13381",
+      "CVE-2018-13382",
+      "CVE-2018-13383",
+      "CVE-2018-9192",
+      "CVE-2018-9194",
+      "CVE-2018-9195",
+      "CVE-2019-15706",
+      "CVE-2019-17655",
+      "CVE-2020-29010",
+      "CVE-2021-41024",
+      "CVE-2021-44171",
+      "CVE-2022-35842",
+      "CVE-2022-40684",
+      "CVE-2022-41335",
+      "CVE-2022-42469",
+      "CVE-2022-42475",
+      "CVE-2023-22639",
+      "CVE-2023-45586",
+      "CVE-2023-46715",
+      "CVE-2024-36504",
+      "CVE-2024-46670",
+      "CVE-2024-52963",
+      "CVE-2024-54021",
+      "CVE-2025-25252",
+      "CVE-2026-121530",
+      "CVE-2026-126253",
+      "CVE-2026-22153"
+     ]
     }
    ],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-24858",
-     "chunk_id": "fortios:CVE-2026-24858::nvd::3ade6909",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2018-13379",
+     "chunk_id": "fortios:CVE-2018-13379::cve_program::007136eb",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 9.1 · شدت CRITICAL · شرح آسیب‌پذیری"
     },
     {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-24858",
-     "chunk_id": "fortios:CVE-2026-24858::cve_program::17cbdc43",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2018-13379",
+     "chunk_id": "fortios:CVE-2018-13379::nvd::54ba217f",
+     "supports": "5 بازه نسخه آسیب‌پذیر · CVSS 9.1 · شدت CRITICAL · CWE: CWE-22 · شرح آسیب‌پذیری"
     },
     {
      "source": "cisa_kev",
      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-     "chunk_id": "fortios:CVE-2026-24858::cisa_kev::7947132c",
-     "supports": "KB version match"
+     "chunk_id": "fortios:CVE-2018-13379::cisa_kev::7947132c",
+     "supports": "KEV (افزوده‌شده 2021-11-03)"
     }
-   ]
+   ],
+   "basis_source": "cve_program"
   },
   {
    "rank": 7,
-   "cve": "CVE-2025-59718",
-   "applicability_label": "unknown",
+   "cve": "CVE-2018-13382",
+   "applicability_label": "low",
    "applicability": 0.35,
-   "risk": 10.0,
-   "impact": "CISA KEV Catalog [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: target version unknown | applicability: version evidence not yet confirmed; 1 required gate(s) unproven",
+   "score": 0.57,
+   "risk": 9.8,
+   "impact": "تغییر رمز عبور کاربر SSL VPN web portal توسط مهاجم بدون احراز هویت",
+   "why": "محصول FortiOS با دارایی کاربر همخوانی دارد، اما نسخه FortiOS نامشخص است و مقایسه قطعی نسخه ممکن نیست؛ بنابراین تصمیم نامشخص است.",
    "preconditions": [
     {
-     "text": "running version unknown falls inside the affected range >=7.0.0,<7.0.18 [nvd]; >=7.2.0,<7.2.12 [nvd]; >=7.4.0,<7.4.9 [nvd]",
+     "text": "نسخه FortiOS در بازه آسیب‌پذیر است (5.4.1 تا 5.4.10، 5.6.0 تا 5.6.8، 6.0.0 تا 6.0.4)",
      "status": "unknown",
-     "evidence": []
+     "evidence": [
+      "version_hint:no_version",
+      "نسخه کاربر مشخص نیست"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "پورتال وب SSL VPN فعال و در دسترس است",
+     "status": "satisfied",
+     "evidence": [
+      "profile: روی پورت ۴۴۳ صفحه‌ی ورود FortiGate SSL-VPN در مسیر /remote/login باز می‌شود"
+     ],
+     "category": "endpoint"
     }
    ],
    "checks": [
     {
-     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
-     "expect_if_true": "inside the affected range listed in the KB",
-     "expect_if_false": "outside the range / already patched",
-     "destructive": false
+     "action": "در CLI فایروال این دستور را اجرا کن و خط Version را بفرست: get system status",
+     "expect_if_true": "نسخه در بازه آسیب‌پذیر است و پیش‌نیاز نسخه تأیید می‌شود",
+     "expect_if_false": "نسخه خارج از بازه است و CVE رد می‌شود",
+     "destructive": false,
+     "where": "CLI فایروال FortiGate",
+     "category": "version",
+     "for": [
+      "نسخه FortiOS در بازه آسیب‌پذیر است (5.4.1 تا 5.4.10، 5.6.0 تا 5.6.8، 6.0.0 تا 6.0.4)"
+     ],
+     "also_resolves": [
+      "CVE-2017-14185",
+      "CVE-2018-13367",
+      "CVE-2018-13379",
+      "CVE-2018-13381",
+      "CVE-2018-13383",
+      "CVE-2018-9192",
+      "CVE-2018-9194",
+      "CVE-2018-9195",
+      "CVE-2019-15706",
+      "CVE-2019-17655",
+      "CVE-2020-29010",
+      "CVE-2021-41024",
+      "CVE-2021-44171",
+      "CVE-2022-35842",
+      "CVE-2022-40684",
+      "CVE-2022-41335",
+      "CVE-2022-42469",
+      "CVE-2022-42475",
+      "CVE-2023-22639",
+      "CVE-2023-45586",
+      "CVE-2023-46715",
+      "CVE-2024-36504",
+      "CVE-2024-46670",
+      "CVE-2024-52963",
+      "CVE-2024-54021",
+      "CVE-2025-25252",
+      "CVE-2026-121530",
+      "CVE-2026-126253",
+      "CVE-2026-22153"
+     ]
     }
    ],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-59718",
-     "chunk_id": "fortios:CVE-2025-59718::nvd::bcad3da0",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2018-13382",
+     "chunk_id": "fortios:CVE-2018-13382::cve_program::d58fc0d1",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 9.1 · شدت CRITICAL · شرح آسیب‌پذیری"
     },
     {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2025-59718",
-     "chunk_id": "fortios:CVE-2025-59718::cve_program::bb517353",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2018-13382",
+     "chunk_id": "fortios:CVE-2018-13382::nvd::99b51e41",
+     "supports": "5 بازه نسخه آسیب‌پذیر · CVSS 9.1 · شدت HIGH · CWE: CWE-863 · شرح آسیب‌پذیری"
     },
     {
      "source": "cisa_kev",
      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-     "chunk_id": "fortios:CVE-2025-59718::cisa_kev::7947132c",
-     "supports": "KB version match"
+     "chunk_id": "fortios:CVE-2018-13382::cisa_kev::7947132c",
+     "supports": "KEV (افزوده‌شده 2022-01-10)"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "شدت CVE-2018-13382",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=CRITICAL، nvd=HIGH)؛ مقدار مبنا: CRITICAL از منبع cve_program."
     }
    ]
   },
   {
    "rank": 8,
-   "cve": "CVE-2024-55591",
-   "applicability_label": "unknown",
+   "cve": "CVE-2026-126253",
+   "applicability_label": "low",
    "applicability": 0.35,
-   "risk": 10.0,
-   "impact": "CVE-2024-55591 [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: target version unknown | applicability: version evidence not yet confirmed; 1 required gate(s) unproven",
+   "score": 0.55,
+   "risk": 9.3,
+   "impact": "دور زدن احراز هویت و ارسال LSA با درخواست ساختگی توسط مهاجم بدون احراز هویت",
+   "why": "محصول FortiOS با دارایی کاربر همخوانی دارد، اما نسخه FortiOS نامشخص است و مقایسه قطعی نسخه ممکن نیست؛ بنابراین تصمیم نامشخص است.",
    "preconditions": [
     {
-     "text": "running version unknown falls inside the affected range >=7.0.0,<7.0.17 [nvd]; = 7.0.0 [cve_program]",
+     "text": "نسخه FortiOS در یکی از بازه‌های آسیب‌پذیر (8.0.0–8.0.1، 7.6.0–7.6.7، 7.4.0–7.4.12، 7.2.0–7.2.13، 7.0.1–7.0.19) باشد",
      "status": "unknown",
-     "evidence": []
+     "evidence": [
+      "version_hint:no_version",
+      "نسخه کاربر مشخص نیست"
+     ],
+     "category": "version"
     }
    ],
    "checks": [
     {
-     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
-     "expect_if_true": "inside the affected range listed in the KB",
-     "expect_if_false": "outside the range / already patched",
-     "destructive": false
+     "action": "در CLI فایروال این دستور را اجرا کن و خط Version را بفرست: get system status",
+     "expect_if_true": "نسخه در یکی از بازه‌های آسیب‌پذیر است و پیش‌نیاز نسخه تأیید می‌شود",
+     "expect_if_false": "نسخه خارج از بازه‌ها است و CVE رد می‌شود",
+     "destructive": false,
+     "where": "CLI فایروال FortiGate",
+     "category": "version",
+     "for": [
+      "نسخه FortiOS در یکی از بازه‌های آسیب‌پذیر (8.0.0–8.0.1، 7.6.0–7.6.7، 7.4.0–7.4.12، 7.2.0–7.2.13، 7.0.1–7.0.19) باشد"
+     ],
+     "also_resolves": [
+      "CVE-2017-14185",
+      "CVE-2018-13367",
+      "CVE-2018-13379",
+      "CVE-2018-13381",
+      "CVE-2018-13382",
+      "CVE-2018-13383",
+      "CVE-2018-9192",
+      "CVE-2018-9194",
+      "CVE-2018-9195",
+      "CVE-2019-15706",
+      "CVE-2019-17655",
+      "CVE-2020-29010",
+      "CVE-2021-41024",
+      "CVE-2021-44171",
+      "CVE-2022-35842",
+      "CVE-2022-40684",
+      "CVE-2022-41335",
+      "CVE-2022-42469",
+      "CVE-2022-42475",
+      "CVE-2023-22639",
+      "CVE-2023-45586",
+      "CVE-2023-46715",
+      "CVE-2024-36504",
+      "CVE-2024-46670",
+      "CVE-2024-52963",
+      "CVE-2024-54021",
+      "CVE-2025-25252",
+      "CVE-2026-121530",
+      "CVE-2026-22153"
+     ]
     }
    ],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-55591",
-     "chunk_id": "fortios:CVE-2024-55591::nvd::60fe2696",
-     "supports": "KB version match"
+     "source": "fortiguard_psirt",
+     "url": "https://www.fortiguard.com/psirt",
+     "chunk_id": "fortios:CVE-2026-126253::fortiguard_psirt::9e05b93f",
+     "supports": "شرح آسیب‌پذیری"
     },
     {
      "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2024-55591",
-     "chunk_id": "fortios:CVE-2024-55591::cve_program::224c88aa",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cisa_kev",
-     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-     "chunk_id": "fortios:CVE-2024-55591::cisa_kev::7947132c",
-     "supports": "KB version match"
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-126253",
+     "chunk_id": "fortios:CVE-2026-126253::cve_program::0c9f1270",
+     "supports": "5 بازه نسخه آسیب‌پذیر · CVSS 9.3 · شدت CRITICAL · شرح آسیب‌پذیری"
     }
-   ]
+   ],
+   "basis_source": "fortiguard_psirt"
   },
   {
    "rank": 9,
-   "cve": "CVE-2024-23113",
-   "applicability_label": "unknown",
+   "cve": "CVE-2021-44171",
+   "applicability_label": "low",
    "applicability": 0.35,
-   "risk": 10.0,
-   "impact": "CVE-2024-23113 [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: target version unknown | applicability: version evidence not yet confirmed; 1 required gate(s) unproven",
+   "score": 0.54,
+   "risk": 9.0,
+   "impact": "اجرای دستورات با دسترسی ممتاز روی FortiSwitch متصل از طریق دستورات CLI تشخیصی (تزریق فرمان OS)",
+   "why": "محصول FortiOS با دارایی همخوانی دارد، اما نسخه FortiOS نامشخص است؛ منبع مبنا (cve_program) نسخه‌های زیر 7.0.3 را آسیب‌پذیر می‌داند.",
    "preconditions": [
     {
-     "text": "running version unknown falls inside the affected range >=7.0.0,<=7.0.13 [nvd]; >=7.2.0,<=7.2.6 [nvd]; >=7.4.0,<=7.4.2 [nvd]",
+     "text": "نسخه FortiOS زیر 7.0.3 باشد",
      "status": "unknown",
-     "evidence": []
+     "evidence": [
+      "version_hint:no_version",
+      "نسخه کاربر مشخص نیست"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "FortiSwitch متصل به فایروال وجود داشته باشد",
+     "status": "unknown",
+     "evidence": [
+      "cve_program: execute privileged commands on a linked FortiSwitch"
+     ],
+     "category": "other"
     }
    ],
    "checks": [
     {
-     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
-     "expect_if_true": "inside the affected range listed in the KB",
-     "expect_if_false": "outside the range / already patched",
-     "destructive": false
+     "action": "در CLI فایروال این دستور را اجرا کن و خط Version را بفرست: get system status",
+     "expect_if_true": "نسخه در بازه آسیب‌پذیر است و پیش‌نیاز نسخه satisfied می‌شود",
+     "expect_if_false": "نسخه خارج از بازه است و CVE ruled_out می‌شود",
+     "destructive": false,
+     "where": "CLI فایروال FortiGate",
+     "category": "version",
+     "for": [
+      "نسخه FortiOS زیر 7.0.3 باشد"
+     ],
+     "also_resolves": [
+      "CVE-2017-14185",
+      "CVE-2018-13367",
+      "CVE-2018-13379",
+      "CVE-2018-13381",
+      "CVE-2018-13382",
+      "CVE-2018-13383",
+      "CVE-2018-9192",
+      "CVE-2018-9194",
+      "CVE-2018-9195",
+      "CVE-2019-15706",
+      "CVE-2019-17655",
+      "CVE-2020-29010",
+      "CVE-2021-41024",
+      "CVE-2022-35842",
+      "CVE-2022-40684",
+      "CVE-2022-41335",
+      "CVE-2022-42469",
+      "CVE-2022-42475",
+      "CVE-2023-22639",
+      "CVE-2023-45586",
+      "CVE-2023-46715",
+      "CVE-2024-36504",
+      "CVE-2024-46670",
+      "CVE-2024-52963",
+      "CVE-2024-54021",
+      "CVE-2025-25252",
+      "CVE-2026-121530",
+      "CVE-2026-126253",
+      "CVE-2026-22153"
+     ]
     }
    ],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-23113",
-     "chunk_id": "fortios:CVE-2024-23113::nvd::c8863985",
-     "supports": "KB version match"
-    },
-    {
      "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2024-23113",
-     "chunk_id": "fortios:CVE-2024-23113::cve_program::5a1b49b4",
-     "supports": "KB version match"
+     "url": "https://www.cve.org/CVERecord?id=CVE-2021-44171",
+     "chunk_id": "fortios:CVE-2021-44171::cve_program::ce9884b7",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 9.0 · شدت CRITICAL · شرح آسیب‌پذیری"
     },
     {
-     "source": "cisa_kev",
-     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-     "chunk_id": "fortios:CVE-2024-23113::cisa_kev::7947132c",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-44171",
+     "chunk_id": "fortios:CVE-2021-44171::nvd::db661c15",
+     "supports": "4 بازه نسخه آسیب‌پذیر · CVSS 9.0 · شدت HIGH · CWE: CWE-78 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "شدت",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "شدت در cve_program برابر CRITICAL و در nvd برابر HIGH است؛ مقدار مبنا CRITICAL از cve_program."
     }
    ]
   },
   {
    "rank": 10,
-   "cve": "CVE-2022-40684",
-   "applicability_label": "unknown",
+   "cve": "CVE-2022-41335",
+   "applicability_label": "low",
    "applicability": 0.35,
-   "risk": 10.0,
-   "impact": "CVE-2022-40684 [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: target version unknown | applicability: version evidence not yet confirmed; 1 required gate(s) unproven",
+   "score": 0.53,
+   "risk": 8.6,
+   "impact": "خواندن و نوشتن فایل‌های سیستم‌عامل لینوکس از طریق path traversal در درخواست‌های HTTP ساختگی (نیاز به احراز هویت)",
+   "why": "محصول FortiOS با دارایی کاربر همخوانی دارد، اما نسخه FortiOS نامشخص است و مقایسه قطعی نسخه ممکن نیست؛ بنابراین تصمیم نامشخص است.",
    "preconditions": [
     {
-     "text": "running version unknown falls inside the affected range >=7.0.0,<7.0.7 [nvd]; >=7.2.0,<7.2.2 [nvd]; all [cve_program]",
+     "text": "نسخه FortiOS در بازه 7.2.0–7.2.2، 7.0.0–7.0.8، 6.4.0–6.4.11 یا 6.2.0–6.2.12 باشد",
      "status": "unknown",
-     "evidence": []
+     "evidence": [
+      "version_hint:no_version",
+      "نسخه کاربر مشخص نیست"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "مهاجم احراز هویت شده باشد",
+     "status": "unknown",
+     "evidence": [
+      "cve_program: allows an authenticated attacker to read and write files"
+     ],
+     "category": "access"
     }
    ],
    "checks": [
     {
-     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
-     "expect_if_true": "inside the affected range listed in the KB",
-     "expect_if_false": "outside the range / already patched",
-     "destructive": false
+     "action": "در CLI فایروال این دستور را اجرا کن و خط Version را بفرست: get system status",
+     "expect_if_true": "نسخه در بازه آسیب‌پذیر است و پیش‌نیاز نسخه تأیید می‌شود",
+     "expect_if_false": "نسخه خارج از بازه است و CVE رد می‌شود",
+     "destructive": false,
+     "where": "CLI فایروال FortiGate",
+     "category": "version",
+     "for": [
+      "نسخه FortiOS در بازه 7.2.0–7.2.2، 7.0.0–7.0.8، 6.4.0–6.4.11 یا 6.2.0–6.2.12 باشد"
+     ],
+     "also_resolves": [
+      "CVE-2017-14185",
+      "CVE-2018-13367",
+      "CVE-2018-13379",
+      "CVE-2018-13381",
+      "CVE-2018-13382",
+      "CVE-2018-13383",
+      "CVE-2018-9192",
+      "CVE-2018-9194",
+      "CVE-2018-9195",
+      "CVE-2019-15706",
+      "CVE-2019-17655",
+      "CVE-2020-29010",
+      "CVE-2021-41024",
+      "CVE-2021-44171",
+      "CVE-2022-35842",
+      "CVE-2022-40684",
+      "CVE-2022-42469",
+      "CVE-2022-42475",
+      "CVE-2023-22639",
+      "CVE-2023-45586",
+      "CVE-2023-46715",
+      "CVE-2024-36504",
+      "CVE-2024-46670",
+      "CVE-2024-52963",
+      "CVE-2024-54021",
+      "CVE-2025-25252",
+      "CVE-2026-121530",
+      "CVE-2026-126253",
+      "CVE-2026-22153"
+     ]
     }
    ],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-40684",
-     "chunk_id": "fortios:CVE-2022-40684::nvd::3d0b9f4f",
-     "supports": "KB version match"
-    },
-    {
      "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2022-40684",
-     "chunk_id": "fortios:CVE-2022-40684::cve_program::0bdf9d46",
-     "supports": "KB version match"
+     "url": "https://www.cve.org/CVERecord?id=CVE-2022-41335",
+     "chunk_id": "fortios:CVE-2022-41335::cve_program::25470f9c",
+     "supports": "14 بازه نسخه آسیب‌پذیر · CVSS 8.6 · شدت HIGH · شرح آسیب‌پذیری"
     },
     {
-     "source": "cisa_kev",
-     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-     "chunk_id": "fortios:CVE-2022-40684::cisa_kev::7947132c",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-41335",
+     "chunk_id": "fortios:CVE-2022-41335::nvd::bd2982fc",
+     "supports": "14 بازه نسخه آسیب‌پذیر · CVSS 8.8 · شدت HIGH · CWE: CWE-22، CWE-23 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=8.6، nvd=8.8)؛ مقدار مبنا: 8.6 از منبع cve_program."
     }
    ]
   },
   {
    "rank": 11,
-   "cve": "CVE-2025-22252",
-   "applicability_label": "unknown",
+   "cve": "CVE-2019-15705",
+   "applicability_label": "low",
    "applicability": 0.35,
-   "risk": 9.8,
-   "impact": "CVE-2025-22252",
-   "kev": false,
-   "why": "KB version match: target version unknown | applicability: version evidence not yet confirmed; 1 required gate(s) unproven",
+   "score": 0.49,
+   "risk": 7.5,
+   "impact": "DoS؛ Improper Input Validation",
+   "why": "دلیل ذکر نشده",
    "preconditions": [
     {
-     "text": "running version unknown falls inside the affected range >=7.4.4,<7.4.7 [nvd]; = 7.6.0 [nvd]; = 7.6.0 [cve_program]",
+     "text": "نسخه کاربر (نامشخص) در بازه آسیب‌پذیر این CVE باشد (برای این محصول بازه/نسخه قطعی نیست)",
      "status": "unknown",
-     "evidence": []
+     "evidence": [
+      "version_hint:no_version",
+      "نسخه کاربر مشخص نیست"
+     ],
+     "category": "version"
     }
    ],
-   "checks": [
-    {
-     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
-     "expect_if_true": "inside the affected range listed in the KB",
-     "expect_if_false": "outside the range / already patched",
-     "destructive": false
-    }
-   ],
+   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-22252",
-     "chunk_id": "fortios:CVE-2025-22252::nvd::a581a151",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2019-15705",
+     "chunk_id": "fortios:CVE-2019-15705::cve_program::d32c57f8",
+     "supports": "2 بازه نسخه آسیب‌پذیر · شرح آسیب‌پذیری"
     },
     {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2025-22252",
-     "chunk_id": "fortios:CVE-2025-22252::cve_program::a7963ada",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2019-15705",
+     "chunk_id": "fortios:CVE-2019-15705::nvd::af980810",
+     "supports": "2 بازه نسخه آسیب‌پذیر · CVSS 7.5 · شدت HIGH · CWE: CWE-20 · شرح آسیب‌پذیری"
     }
-   ]
+   ],
+   "basis_source": "cve_program"
   },
   {
    "rank": 12,
-   "cve": "CVE-2023-33308",
-   "applicability_label": "unknown",
+   "cve": "CVE-2021-41024",
+   "applicability_label": "low",
    "applicability": 0.35,
-   "risk": 9.8,
-   "impact": "CVE-2023-33308",
-   "kev": false,
-   "why": "KB version match: target version unknown | applicability: version evidence not yet confirmed; 1 required gate(s) unproven",
+   "score": 0.49,
+   "risk": 7.5,
+   "impact": "افشای اطلاعات حساس سرور از طریق path traversal در درخواست GET صفحه ورود (بدون احراز هویت)",
+   "why": "محصول FortiOS با دارایی کاربر همخوانی دارد، اما نسخه FortiOS نامشخص است و مقایسه قطعی نسخه ممکن نیست؛ بنابراین تصمیم نامشخص است.",
    "preconditions": [
     {
-     "text": "running version unknown falls inside the affected range = 7.2.0 [cve_program]; = 7.0.0 [cve_program]; >=7.0.0,<=7.0.10 [nvd]",
+     "text": "نسخه FortiOS 7.0.0 یا 7.0.1 باشد",
      "status": "unknown",
-     "evidence": []
+     "evidence": [
+      "version_hint:no_version",
+      "نسخه کاربر مشخص نیست"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "صفحه ورود (login page) از طریق GET در دسترس باشد",
+     "status": "satisfied",
+     "evidence": [
+      "profile: روی پورت ۴۴۳ صفحه‌ی ورود FortiGate SSL-VPN در مسیر /remote/login باز می‌شود"
+     ],
+     "category": "endpoint"
     }
    ],
    "checks": [
     {
-     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
-     "expect_if_true": "inside the affected range listed in the KB",
-     "expect_if_false": "outside the range / already patched",
-     "destructive": false
+     "action": "در CLI فایروال این دستور را اجرا کن و خط Version را بفرست: get system status",
+     "expect_if_true": "نسخه 7.0.0 یا 7.0.1 است و پیش‌نیاز نسخه تأیید می‌شود",
+     "expect_if_false": "نسخه خارج از بازه است و CVE رد می‌شود",
+     "destructive": false,
+     "where": "CLI فایروال FortiGate",
+     "category": "version",
+     "for": [
+      "نسخه FortiOS 7.0.0 یا 7.0.1 باشد"
+     ],
+     "also_resolves": [
+      "CVE-2017-14185",
+      "CVE-2018-13367",
+      "CVE-2018-13379",
+      "CVE-2018-13381",
+      "CVE-2018-13382",
+      "CVE-2018-13383",
+      "CVE-2018-9192",
+      "CVE-2018-9194",
+      "CVE-2018-9195",
+      "CVE-2019-15706",
+      "CVE-2019-17655",
+      "CVE-2020-29010",
+      "CVE-2021-44171",
+      "CVE-2022-35842",
+      "CVE-2022-40684",
+      "CVE-2022-41335",
+      "CVE-2022-42469",
+      "CVE-2022-42475",
+      "CVE-2023-22639",
+      "CVE-2023-45586",
+      "CVE-2023-46715",
+      "CVE-2024-36504",
+      "CVE-2024-46670",
+      "CVE-2024-52963",
+      "CVE-2024-54021",
+      "CVE-2025-25252",
+      "CVE-2026-121530",
+      "CVE-2026-126253",
+      "CVE-2026-22153"
+     ]
     }
    ],
    "sources": [
     {
      "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2023-33308",
-     "chunk_id": "fortios:CVE-2023-33308::cve_program::814d8eb4",
-     "supports": "KB version match"
+     "url": "https://www.cve.org/CVERecord?id=CVE-2021-41024",
+     "chunk_id": "fortios:CVE-2021-41024::cve_program::6f19f760",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 7.5 · شدت HIGH · شرح آسیب‌پذیری"
     },
     {
      "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-33308",
-     "chunk_id": "fortios:CVE-2023-33308::nvd::f21cd30b",
-     "supports": "KB version match"
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-41024",
+     "chunk_id": "fortios:CVE-2021-41024::nvd::931fbc32",
+     "supports": "3 بازه نسخه آسیب‌پذیر · CVSS 7.5 · شدت HIGH · CWE: CWE-22 · شرح آسیب‌پذیری"
     }
-   ]
+   ],
+   "basis_source": "cve_program"
   },
   {
    "rank": 13,
-   "cve": "CVE-2023-25610",
-   "applicability_label": "unknown",
+   "cve": "CVE-2024-46670",
+   "applicability_label": "low",
    "applicability": 0.35,
-   "risk": 9.8,
-   "impact": "CVE-2023-25610",
-   "kev": false,
-   "why": "KB version match: target version unknown | applicability: version evidence not yet confirmed; 1 required gate(s) unproven",
+   "score": 0.49,
+   "risk": 7.5,
+   "impact": "مصرف حافظه و از کار افتادن سرویس (DoS) با درخواست‌های ساختگی توسط مهاجم راه دور بدون احراز هویت",
+   "why": "محصول FortiOS با دارایی کاربر همخوانی دارد، اما نسخه FortiOS نامشخص است و مقایسه قطعی نسخه ممکن نیست؛ بنابراین تصمیم نامشخص است.",
    "preconditions": [
     {
-     "text": "running version unknown falls inside the affected range = 7.0.5 [cve_program]; = 6.4.10 [cve_program]; = 6.4.8 [cve_program]",
+     "text": "نسخه FortiOS در بازه 7.6.0، 7.4.0–7.4.4 یا 7.2.0–7.2.9 باشد",
      "status": "unknown",
-     "evidence": []
+     "evidence": [
+      "version_hint:no_version",
+      "نسخه کاربر مشخص نیست"
+     ],
+     "category": "version"
     }
    ],
    "checks": [
     {
-     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
-     "expect_if_true": "inside the affected range listed in the KB",
-     "expect_if_false": "outside the range / already patched",
-     "destructive": false
+     "action": "در CLI فایروال این دستور را اجرا کن و خط Version را بفرست: get system status",
+     "expect_if_true": "نسخه در بازه آسیب‌پذیر است و پیش‌نیاز نسخه تأیید می‌شود",
+     "expect_if_false": "نسخه خارج از بازه است و CVE رد می‌شود",
+     "destructive": false,
+     "where": "CLI فایروال FortiGate",
+     "category": "version",
+     "for": [
+      "نسخه FortiOS در بازه 7.6.0، 7.4.0–7.4.4 یا 7.2.0–7.2.9 باشد"
+     ],
+     "also_resolves": [
+      "CVE-2017-14185",
+      "CVE-2018-13367",
+      "CVE-2018-13379",
+      "CVE-2018-13381",
+      "CVE-2018-13382",
+      "CVE-2018-13383",
+      "CVE-2018-9192",
+      "CVE-2018-9194",
+      "CVE-2018-9195",
+      "CVE-2019-15706",
+      "CVE-2019-17655",
+      "CVE-2020-29010",
+      "CVE-2021-41024",
+      "CVE-2021-44171",
+      "CVE-2022-35842",
+      "CVE-2022-40684",
+      "CVE-2022-41335",
+      "CVE-2022-42469",
+      "CVE-2022-42475",
+      "CVE-2023-22639",
+      "CVE-2023-45586",
+      "CVE-2023-46715",
+      "CVE-2024-36504",
+      "CVE-2024-52963",
+      "CVE-2024-54021",
+      "CVE-2025-25252",
+      "CVE-2026-121530",
+      "CVE-2026-126253",
+      "CVE-2026-22153"
+     ]
     }
    ],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-25610",
-     "chunk_id": "fortios:CVE-2023-25610::nvd::3a92743b",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-46670",
+     "chunk_id": "fortios:CVE-2024-46670::cve_program::10302bbc",
+     "supports": "3 بازه نسخه آسیب‌پذیر · CVSS 7.5 · شدت HIGH · شرح آسیب‌پذیری"
     },
     {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2023-25610",
-     "chunk_id": "fortios:CVE-2023-25610::cve_program::ff77849f",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-46670",
+     "chunk_id": "fortios:CVE-2024-46670::nvd::7cc57b2e",
+     "supports": "3 بازه نسخه آسیب‌پذیر · CVSS 7.5 · شدت HIGH · CWE: CWE-125 · شرح آسیب‌پذیری"
     }
-   ]
+   ],
+   "basis_source": "cve_program"
   },
   {
    "rank": 14,
-   "cve": "CVE-2018-1352",
-   "applicability_label": "unknown",
+   "cve": "CVE-2026-22153",
+   "applicability_label": "low",
    "applicability": 0.35,
-   "risk": 9.8,
-   "impact": "CVE-2018-1352",
-   "kev": false,
-   "why": "KB version match: target version unknown | applicability: version evidence not yet confirmed; 1 required gate(s) unproven",
+   "score": 0.49,
+   "risk": 7.5,
+   "impact": "دور زدن احراز هویت LDAP در Agentless VPN یا سیاست FSSO توسط مهاجم بدون احراز هویت (در صورت پیکربندی خاص سرور LDAP)",
+   "why": "محصول FortiOS با دارایی کاربر همخوانی دارد، اما نسخه FortiOS نامشخص است و مقایسه قطعی نسخه ممکن نیست؛ بنابراین تصمیم نامشخص است.",
    "preconditions": [
     {
-     "text": "running version unknown falls inside the affected range all [cve_program]; = 5.6.0 [nvd]",
+     "text": "نسخه FortiOS در بازه 7.6.0 تا 7.6.4 باشد",
      "status": "unknown",
-     "evidence": []
+     "evidence": [
+      "version_hint:no_version",
+      "نسخه کاربر مشخص نیست"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "سرور LDAP راه دور به شکل خاصی پیکربندی شده باشد (طبق مشاوره)",
+     "status": "unknown",
+     "evidence": [
+      "cve_program: when the remote LDAP server is configured in a specific way"
+     ],
+     "category": "config"
+    },
+    {
+     "text": "Agentless VPN یا سیاست FSSO با احراز هویت LDAP فعال باشد",
+     "status": "unknown",
+     "evidence": [
+      "cve_program: bypass LDAP authentication of Agentless VPN or FSSO policy"
+     ],
+     "category": "config"
     }
    ],
    "checks": [
     {
-     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
-     "expect_if_true": "inside the affected range listed in the KB",
-     "expect_if_false": "outside the range / already patched",
-     "destructive": false
+     "action": "در CLI فایروال این دستور را اجرا کن و خط Version را بفرست: get system status",
+     "expect_if_true": "نسخه در بازه 7.6.0–7.6.4 است و پیش‌نیاز نسخه تأیید می‌شود",
+     "expect_if_false": "نسخه خارج از بازه است و CVE رد می‌شود",
+     "destructive": false,
+     "where": "CLI فایروال FortiGate",
+     "category": "version",
+     "for": [
+      "نسخه FortiOS در بازه 7.6.0 تا 7.6.4 باشد"
+     ],
+     "also_resolves": [
+      "CVE-2017-14185",
+      "CVE-2018-13367",
+      "CVE-2018-13379",
+      "CVE-2018-13381",
+      "CVE-2018-13382",
+      "CVE-2018-13383",
+      "CVE-2018-9192",
+      "CVE-2018-9194",
+      "CVE-2018-9195",
+      "CVE-2019-15706",
+      "CVE-2019-17655",
+      "CVE-2020-29010",
+      "CVE-2021-41024",
+      "CVE-2021-44171",
+      "CVE-2022-35842",
+      "CVE-2022-40684",
+      "CVE-2022-41335",
+      "CVE-2022-42469",
+      "CVE-2022-42475",
+      "CVE-2023-22639",
+      "CVE-2023-45586",
+      "CVE-2023-46715",
+      "CVE-2024-36504",
+      "CVE-2024-46670",
+      "CVE-2024-52963",
+      "CVE-2024-54021",
+      "CVE-2025-25252",
+      "CVE-2026-121530",
+      "CVE-2026-126253"
+     ]
+    },
+    {
+     "action": "در CLI فایروال این دستور را اجرا کن و خروجی را بفرست: show vpn ssl settings",
+     "expect_if_true": "Agentless VPN یا FSSO با LDAP فعال است و پیش‌نیاز تأیید می‌شود",
+     "expect_if_false": "این قابلیت فعال نیست و CVE رد می‌شود",
+     "destructive": false,
+     "where": "CLI فایروال FortiGate",
+     "category": "config",
+     "for": [
+      "Agentless VPN یا سیاست FSSO با احراز هویت LDAP فعال باشد"
+     ],
+     "also_resolves": [
+      "CVE-2020-29010",
+      "CVE-2022-42469"
+     ]
+    },
+    {
+     "action": "در CLI فایروال این دستور را اجرا کن و خروجی را بفرست: show user ldap",
+     "expect_if_true": "پیکربندی LDAP راه دور مطابق شرایط مشاوره است و پیش‌نیاز تأیید می‌شود",
+     "expect_if_false": "پیکربندی LDAP با شرایط مشاوره همخوانی ندارد و CVE رد می‌شود",
+     "destructive": false,
+     "where": "CLI فایروال FortiGate",
+     "category": "config",
+     "for": [
+      "سرور LDAP راه دور به شکل خاصی پیکربندی شده باشد (طبق مشاوره)"
+     ]
     }
    ],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2018-1352",
-     "chunk_id": "fortios:CVE-2018-1352::nvd::52d96f8a",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-22153",
+     "chunk_id": "fortios:CVE-2026-22153::cve_program::ad82958e",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 7.5 · شدت HIGH · شرح آسیب‌پذیری"
     },
     {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2018-1352",
-     "chunk_id": "fortios:CVE-2018-1352::cve_program::7405116f",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-22153",
+     "chunk_id": "fortios:CVE-2026-22153::nvd::c1f59caf",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 8.1 · شدت HIGH · CWE: CWE-305 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2026-22153",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=7.5، nvd=8.1)؛ مقدار مبنا: 7.5 از منبع cve_program."
     }
    ]
   },
   {
    "rank": 15,
-   "cve": "CVE-2026-126254",
-   "applicability_label": "unknown",
+   "cve": "CVE-2019-6693",
+   "applicability_label": "low",
    "applicability": 0.35,
-   "risk": 9.6,
-   "impact": "PSIRT Advisories | FortiGuard Labs",
-   "kev": false,
-   "why": "KB version match: target version unknown | applicability: version evidence not yet confirmed; 1 required gate(s) unproven",
+   "score": 0.48,
+   "risk": 7.2,
+   "impact": "Information Disclosure؛ Hardcoded Credentials",
+   "why": "دلیل ذکر نشده",
    "preconditions": [
     {
-     "text": "running version unknown falls inside the affected range = 8.0.0 [cve_program]; = 7.6.0 [cve_program]; = 7.4.0 [cve_program]",
+     "text": "نسخه کاربر (نامشخص) در بازه آسیب‌پذیر این CVE باشد (برای این محصول بازه/نسخه قطعی نیست)",
      "status": "unknown",
-     "evidence": []
+     "evidence": [
+      "version_hint:no_version",
+      "نسخه کاربر مشخص نیست"
+     ],
+     "category": "version"
     }
    ],
-   "checks": [
-    {
-     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
-     "expect_if_true": "inside the affected range listed in the KB",
-     "expect_if_false": "outside the range / already patched",
-     "destructive": false
-    }
-   ],
+   "checks": [],
    "sources": [
     {
      "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-126254",
-     "chunk_id": "fortios:CVE-2026-126254::cve_program::65c8c0e9",
-     "supports": "KB version match"
+     "url": "https://www.cve.org/CVERecord?id=CVE-2019-6693",
+     "chunk_id": "fortios:CVE-2019-6693::cve_program::b4d075aa",
+     "supports": "3 بازه نسخه آسیب‌پذیر · شرح آسیب‌پذیری"
     },
     {
-     "source": "fortiguard_psirt",
-     "url": "https://www.fortiguard.com/psirt",
-     "chunk_id": "fortios:CVE-2026-126254::fortiguard_psirt::9e05b93f",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2019-6693",
+     "chunk_id": "fortios:CVE-2019-6693::nvd::2f9e108a",
+     "supports": "3 بازه نسخه آسیب‌پذیر · CVSS 6.5 · شدت MEDIUM · CWE: CWE-798 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "fortios:CVE-2019-6693::cisa_kev::7947132c",
+     "supports": "KEV (افزوده‌شده 2025-06-25)"
     }
+   ],
+   "basis_source": "cve_program"
+  }
+ ],
+ "ruled_out": [
+  {
+   "cve": "CVE-2022-30525",
+   "reason": "این CVE مربوط به محصولات Zyxel (USG FLEX، ATP، VPN، USG20(W)-VPN) است و با FortiGate SSL-VPN کاربر تطابق محصولی ندارد.",
+   "reason_key": "product_mismatch",
+   "evidence": [
+    "version_hint:no_version",
+    "https://www.cve.org/CVERecord?id=CVE-2022-30525",
+    "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+   ]
+  },
+  {
+   "cve": "CVE-2023-28771",
+   "reason": "این CVE مربوط به فایروال‌های Zyxel (ZyWALL/USG، VPN، USG FLEX، ATP) است، در حالی که دارایی کاربر FortiGate SSL-VPN است؛ بنابراین نامرتبط است.",
+   "reason_key": "product_mismatch",
+   "evidence": [
+    "version_hint:no_version",
+    "https://www.cve.org/CVERecord?id=CVE-2023-28771",
+    "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+   ]
+  },
+  {
+   "cve": "CVE-2023-33009",
+   "reason": "این CVE مربوط به محصولات Zyxel (ATP/USG FLEX/USG20/VPN/ZyWALL) است، در حالی که دارایی کاربر FortiGate SSL-VPN است؛ بنابراین نامرتبط است.",
+   "reason_key": "product_mismatch",
+   "evidence": [
+    "version_hint:no_version",
+    "https://www.cve.org/CVERecord?id=CVE-2023-33009",
+    "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+   ]
+  },
+  {
+   "cve": "CVE-2024-12356",
+   "reason": "این CVE مربوط به محصولات BeyondTrust Privileged Remote Access و Remote Support است و با FortiGate SSL-VPN کاربر تطابق محصولی ندارد.",
+   "reason_key": "product_mismatch",
+   "evidence": [
+    "version_hint:no_version",
+    "https://www.cve.org/CVERecord?id=CVE-2024-12356",
+    "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+   ]
+  },
+  {
+   "cve": "CVE-2026-1731",
+   "reason": "این CVE مربوط به محصولات BeyondTrust RS و PRA است و با FortiGate SSL-VPN کاربر تطابق محصولی ندارد.",
+   "reason_key": "product_mismatch",
+   "evidence": [
+    "version_hint:no_version",
+    "https://www.cve.org/CVERecord?id=CVE-2026-1731",
+    "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+   ]
+  },
+  {
+   "cve": "CVE-2024-11667",
+   "reason": "این CVE مربوط به فایروال‌های Zyxel (ATP، USG FLEX، USG FLEX 50(W)، USG20(W)-VPN) است، در حالی که دارایی کاربر FortiGate SSL-VPN است؛ بنابراین نامرتبط است.",
+   "reason_key": "product_mismatch",
+   "evidence": [
+    "version_hint:no_version",
+    "https://www.cve.org/CVERecord?id=CVE-2024-11667",
+    "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+   ]
+  },
+  {
+   "cve": "CVE-2005-2700",
+   "reason": "این CVE مربوط به ماژول mod_ssl در Apache httpd است و با FortiGate SSL-VPN کاربر تطابق محصولی ندارد.",
+   "reason_key": "product_mismatch",
+   "evidence": [
+    "version_hint:no_version",
+    "https://www.cve.org/CVERecord?id=CVE-2005-2700",
+    "https://security-tracker.debian.org/tracker/CVE-2005-2700",
+    "https://access.redhat.com/security/cve/CVE-2005-2700",
+    "https://ubuntu.com/security/CVE-2005-2700"
+   ]
+  },
+  {
+   "cve": "CVE-2024-12686",
+   "reason": "این CVE مربوط به محصولات BeyondTrust PRA و RS است و با FortiGate SSL-VPN کاربر تطابق محصولی ندارد.",
+   "reason_key": "product_mismatch",
+   "evidence": [
+    "version_hint:no_version",
+    "https://www.cve.org/CVERecord?id=CVE-2024-12686",
+    "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+   ]
+  },
+  {
+   "cve": "CVE-2025-61625",
+   "reason": "این CVE مربوط به FortiAnalyzer، FortiManager و FortiManager Cloud است و با FortiGate SSL-VPN کاربر تطابق محصولی ندارد.",
+   "reason_key": "product_mismatch",
+   "evidence": [
+    "version_hint:no_version",
+    "https://www.fortiguard.com/psirt",
+    "https://www.cve.org/CVERecord?id=CVE-2025-61625"
+   ]
+  },
+  {
+   "cve": "CVE-2026-126212",
+   "reason": "این CVE مربوط به FortiAnalyzer، FortiAnalyzer Cloud، FortiManager و FortiManager Cloud است و با دارایی کاربر که FortiGate SSL-VPN (FortiOS) است تطابق محصولی ندارد.",
+   "reason_key": "product_mismatch",
+   "evidence": [
+    "version_hint:no_version",
+    "https://www.cve.org/CVERecord?id=CVE-2026-126212",
+    "https://www.fortiguard.com/psirt"
+   ]
+  },
+  {
+   "cve": "CVE-2018-0125",
+   "reason": "این CVE مربوط به روترهای Cisco RV132W و RV134W است و با FortiGate SSL-VPN کاربر تطابق محصولی ندارد.",
+   "reason_key": "product_mismatch",
+   "evidence": [
+    "version_hint:no_version",
+    "https://www.cve.org/CVERecord?id=CVE-2018-0125",
+    "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+   ]
+  },
+  {
+   "cve": "CVE-2004-0885",
+   "reason": "این CVE مربوط به ماژول mod_ssl در Apache httpd است و با FortiGate SSL-VPN کاربر تطابق محصولی ندارد.",
+   "reason_key": "product_mismatch",
+   "evidence": [
+    "version_hint:no_version",
+    "https://www.cve.org/CVERecord?id=CVE-2004-0885",
+    "https://security-tracker.debian.org/tracker/CVE-2004-0885",
+    "https://access.redhat.com/security/cve/CVE-2004-0885",
+    "https://ubuntu.com/security/CVE-2004-0885"
+   ]
+  },
+  {
+   "cve": "CVE-2026-16642",
+   "reason": "این CVE مربوط به ماژول Drupal Email Login OTP است و با FortiGate SSL-VPN کاربر تطابق محصولی ندارد.",
+   "reason_key": "product_mismatch",
+   "evidence": [
+    "version_hint:no_version",
+    "https://www.drupal.org/security/advisories?page=5",
+    "https://www.cve.org/CVERecord?id=CVE-2026-16642"
+   ]
+  },
+  {
+   "cve": "CVE-2026-70426",
+   "reason": "این CVE مربوط به محصول Jenkins و Remoting است و با FortiGate SSL-VPN کاربر تطابق محصولی ندارد.",
+   "reason_key": "product_mismatch",
+   "evidence": [
+    "version_hint:no_version",
+    "https://www.jenkins.io/security/advisory/2026-08-05/",
+    "https://www.cve.org/CVERecord?id=CVE-2026-70426"
    ]
   }
  ],
- "ruled_out": [],
- "changes": [
+ "changes": [],
+ "contradictions": [
   {
-   "cve": "CVE-2024-21762",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 1
+   "about": "CVSS CVE-2023-27997",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (cve_program=9.2، nvd=9.8)؛ مقدار مبنا: 9.2 از منبع cve_program."
   },
   {
-   "cve": "CVE-2023-27997",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 2
+   "about": "شدت CVE-2020-12819",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=MEDIUM، nvd=HIGH)؛ مقدار مبنا: MEDIUM از منبع cve_program."
   },
   {
-   "cve": "CVE-2022-42475",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 3
+   "about": "CVSS CVE-2024-50562",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (cve_program=4.4، nvd=4.8)؛ مقدار مبنا: 4.4 از منبع cve_program."
   },
   {
-   "cve": "CVE-2020-12812",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 4
+   "about": "CVSS CVE-2022-45861",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (cve_program=6.4، nvd=6.5)؛ مقدار مبنا: 6.4 از منبع cve_program."
   },
   {
-   "cve": "CVE-2023-42789",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 5
+   "about": "CVSS CVE-2022-42469",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (cve_program=4.1، nvd=4.3)؛ مقدار مبنا 4.1 از منبع cve_program است."
   },
   {
-   "cve": "CVE-2026-24858",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 6
+   "about": "CVSS CVE-2020-29010",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (cve_program=4.9، nvd=5.0)؛ مقدار مبنا 4.9 از منبع cve_program است."
   },
   {
-   "cve": "CVE-2025-59718",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 7
+   "about": "CVSS CVE-2025-25252",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (cve_program=4.3، nvd=4.8)؛ مقدار مبنا 4.3 از منبع cve_program است."
   },
   {
-   "cve": "CVE-2024-55591",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 8
+   "about": "شدت CVE-2018-13382",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=CRITICAL، nvd=HIGH)؛ مقدار مبنا: CRITICAL از منبع cve_program."
   },
   {
-   "cve": "CVE-2024-23113",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 9
+   "about": "شدت CVE-2019-17655",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=MEDIUM، nvd=HIGH)؛ مقدار مبنا: MEDIUM از منبع cve_program."
   },
   {
-   "cve": "CVE-2022-40684",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 10
+   "about": "شدت CVE-2022-35842",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=LOW، nvd=HIGH)؛ مقدار مبنا: LOW از منبع cve_program."
   },
   {
-   "cve": "CVE-2025-22252",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 11
+   "about": "CVSS CVE-2022-42475",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (cve_program=9.3، nvd=9.8)؛ مقدار مبنا: 9.3 از منبع cve_program."
   },
   {
-   "cve": "CVE-2023-33308",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 12
+   "about": "CVSS CVE-2019-15706",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (cve_program=4.0، nvd=4.1)؛ مقدار مبنا: 4.0 از منبع cve_program."
   },
   {
-   "cve": "CVE-2023-25610",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 13
+   "about": "CVSS CVE-2026-22153",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (cve_program=7.5، nvd=8.1)؛ مقدار مبنا: 7.5 از منبع cve_program."
   },
   {
-   "cve": "CVE-2018-1352",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 14
+   "about": "CVE-2022-40684 — CWE",
+   "between": [
+    "nvd",
+    "cert_eu"
+   ],
+   "explanation": "CWE در منابع متفاوت است (nvd=CWE-287، cert_eu=CWE-288)؛ CWE منبع مبنا (cve_program) مبنا قرار می‌گیرد."
   },
   {
-   "cve": "CVE-2026-126254",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 15
+   "about": "CVE-2022-41335 — CVSS",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (cve_program=8.6، nvd=8.8)؛ مقدار مبنا: 8.6 از منبع cve_program."
   },
   {
-   "cve": "CVE-2026-126253",
-   "reason": "moved to ruled_out (other)",
-   "from_rank": 0
+   "about": "CVE-2023-22639 — CVSS",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (cve_program=6.3، nvd=6.7)؛ مقدار مبنا: 6.3 از منبع cve_program."
+  },
+  {
+   "about": "CVE-2023-22639 — شدت",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=MEDIUM، nvd=HIGH)؛ مقدار مبنا: MEDIUM از منبع cve_program."
+  },
+  {
+   "about": "CVE-2024-36504 — CVSS",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "CVSS در cve_program برابر 6.2 و در nvd برابر 6.5 است؛ مقدار مبنا 6.2 از cve_program."
+  },
+  {
+   "about": "CVE-2024-52963 — CVSS",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "CVSS در cve_program برابر 3.5 و در nvd برابر 3.7 است؛ مقدار مبنا 3.5 از cve_program."
+  },
+  {
+   "about": "CVE-2024-52963 — شدت",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "شدت در cve_program برابر LOW و در nvd برابر MEDIUM است؛ مقدار مبنا LOW از cve_program."
+  },
+  {
+   "about": "CVE-2023-46715 — CVSS",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "CVSS در cve_program برابر 4.7 و در nvd برابر 5.0 است؛ مقدار مبنا 4.7 از cve_program."
+  },
+  {
+   "about": "CVE-2021-44171 — شدت",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "شدت در cve_program برابر CRITICAL و در nvd برابر HIGH است؛ مقدار مبنا CRITICAL از cve_program."
+  },
+  {
+   "about": "CVE-2023-45586 — CVSS",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "CVSS در cve_program برابر 4.7 و در nvd برابر 5.0 است؛ مقدار مبنا 4.7 از cve_program."
+  },
+  {
+   "about": "CVE-2024-54021 — CVSS",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "CVSS در cve_program برابر 6.4 و در nvd برابر 6.5 است؛ مقدار مبنا 6.4 از cve_program."
+  },
+  {
+   "about": "شدت CVE-2018-13381",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program شدت را MEDIUM و nvd آن را HIGH اعلام کرده؛ مقدار مبنا MEDIUM از cve_program است."
+  },
+  {
+   "about": "CVSS CVE-2023-27997",
+   "between": [
+    "cve_program (9.2)",
+    "nvd (9.8)"
+   ],
+   "explanation": "مقدار CVSS در دو منبع متفاوت است؛ منبع مبنا cve_program قرار گرفت چون اولویت بالاتری دارد."
+  },
+  {
+   "about": "شدت CVE-2020-12819",
+   "between": [
+    "cve_program (MEDIUM)",
+    "nvd (HIGH)"
+   ],
+   "explanation": "شدت در دو منبع متفاوت است؛ مقدار مبنا MEDIUM از cve_program."
+  },
+  {
+   "about": "CVSS CVE-2024-50562",
+   "between": [
+    "cve_program (4.4)",
+    "nvd (4.8)"
+   ],
+   "explanation": "مقدار مبنا 4.4 از cve_program."
+  },
+  {
+   "about": "CVSS CVE-2022-45861",
+   "between": [
+    "cve_program (6.4)",
+    "nvd (6.5)"
+   ],
+   "explanation": "مقدار مبنا 6.4 از cve_program."
+  },
+  {
+   "about": "CVSS CVE-2022-42469",
+   "between": [
+    "cve_program (4.1)",
+    "nvd (4.3)"
+   ],
+   "explanation": "مقدار مبنا 4.1 از cve_program."
+  },
+  {
+   "about": "CVSS CVE-2020-29010",
+   "between": [
+    "cve_program (4.9)",
+    "nvd (5.0)"
+   ],
+   "explanation": "مقدار مبنا 4.9 از cve_program."
+  },
+  {
+   "about": "CVSS CVE-2025-25252",
+   "between": [
+    "cve_program (4.3)",
+    "nvd (4.8)"
+   ],
+   "explanation": "مقدار مبنا 4.3 از cve_program."
+  },
+  {
+   "about": "شدت CVE-2018-13382",
+   "between": [
+    "cve_program (CRITICAL)",
+    "nvd (HIGH)"
+   ],
+   "explanation": "مقدار مبنا CRITICAL از cve_program."
+  },
+  {
+   "about": "شدت CVE-2019-17655",
+   "between": [
+    "cve_program (MEDIUM)",
+    "nvd (HIGH)"
+   ],
+   "explanation": "مقدار مبنا MEDIUM از cve_program."
+  },
+  {
+   "about": "شدت CVE-2022-35842",
+   "between": [
+    "cve_program (LOW)",
+    "nvd (HIGH)"
+   ],
+   "explanation": "مقدار مبنا LOW از cve_program."
+  },
+  {
+   "about": "CVSS CVE-2022-42475",
+   "between": [
+    "cve_program (9.3)",
+    "nvd (9.8)"
+   ],
+   "explanation": "مقدار مبنا 9.3 از cve_program."
+  },
+  {
+   "about": "CVSS CVE-2019-15706",
+   "between": [
+    "cve_program (4.0)",
+    "nvd (4.1)"
+   ],
+   "explanation": "مقدار مبنا 4.0 از cve_program."
+  },
+  {
+   "about": "CVSS CVE-2026-22153",
+   "between": [
+    "cve_program (7.5)",
+    "nvd (8.1)"
+   ],
+   "explanation": "مقدار مبنا 7.5 از cve_program."
+  },
+  {
+   "about": "CWE CVE-2022-40684",
+   "between": [
+    "nvd (CWE-287)",
+    "cert_eu (CWE-288)"
+   ],
+   "explanation": "CWE منبع مبنا (cve_program) مبنا قرار گرفت."
+  },
+  {
+   "about": "CVSS CVE-2022-41335",
+   "between": [
+    "cve_program (8.6)",
+    "nvd (8.8)"
+   ],
+   "explanation": "مقدار مبنا 8.6 از cve_program."
+  },
+  {
+   "about": "CVSS CVE-2023-22639",
+   "between": [
+    "cve_program (6.3)",
+    "nvd (6.7)"
+   ],
+   "explanation": "مقدار مبنا 6.3 از cve_program."
+  },
+  {
+   "about": "شدت CVE-2023-22639",
+   "between": [
+    "cve_program (MEDIUM)",
+    "nvd (HIGH)"
+   ],
+   "explanation": "مقدار مبنا MEDIUM از cve_program."
+  },
+  {
+   "about": "CVSS CVE-2024-36504",
+   "between": [
+    "cve_program (6.2)",
+    "nvd (6.5)"
+   ],
+   "explanation": "مقدار مبنا 6.2 از cve_program."
+  },
+  {
+   "about": "CVSS CVE-2024-52963",
+   "between": [
+    "cve_program (3.5)",
+    "nvd (3.7)"
+   ],
+   "explanation": "مقدار مبنا 3.5 از cve_program."
+  },
+  {
+   "about": "شدت CVE-2024-52963",
+   "between": [
+    "cve_program (LOW)",
+    "nvd (MEDIUM)"
+   ],
+   "explanation": "مقدار مبنا LOW از cve_program."
+  },
+  {
+   "about": "CVSS CVE-2023-46715",
+   "between": [
+    "cve_program (4.7)",
+    "nvd (5.0)"
+   ],
+   "explanation": "مقدار مبنا 4.7 از cve_program."
+  },
+  {
+   "about": "شدت CVE-2021-44171",
+   "between": [
+    "cve_program (CRITICAL)",
+    "nvd (HIGH)"
+   ],
+   "explanation": "مقدار مبنا CRITICAL از cve_program."
+  },
+  {
+   "about": "CVSS CVE-2023-45586",
+   "between": [
+    "cve_program (4.7)",
+    "nvd (5.0)"
+   ],
+   "explanation": "مقدار مبنا 4.7 از cve_program."
+  },
+  {
+   "about": "CVSS CVE-2024-54021",
+   "between": [
+    "cve_program (6.4)",
+    "nvd (6.5)"
+   ],
+   "explanation": "مقدار مبنا 6.4 از cve_program."
+  },
+  {
+   "about": "شدت CVE-2018-13381",
+   "between": [
+    "cve_program (MEDIUM)",
+    "nvd (HIGH)"
+   ],
+   "explanation": "مقدار مبنا MEDIUM از cve_program."
   }
  ],
- "contradictions": [],
  "notes": [
-  "apply_updates claim for CVE-2022-42475 rejected: evidence ['profile:input_text'] is not a known observation",
-  "apply_updates claim for CVE-2023-27997 rejected: evidence ['profile:input_text'] is not a known observation",
-  "apply_updates claim for CVE-2024-21762 rejected: evidence ['profile:input_text'] is not a known observation",
-  "apply_updates claim for CVE-2020-12812 rejected: evidence ['profile:input_text'] is not a known observation",
-  "پورت ۴۴۳ دروازه‌ی ورود SSL-VPN (مسیر /remote/login) را نشان می‌دهد؛ پس SSL-VPN وب‌پورتال روی این FortiGate فعال است و گیت config/ssl_vpn برای CVEهای مبتنی بر SSL-VPN برآورده است.",
-  "نسخه‌ی FortiOS (build) در دسترس نیست: نه بنر HTTP نسخه می‌دهد و نه بسته‌ی نرم‌افزاری ثبت شده است. بنابراین تمام CVEها در وضعیت unknown_version می‌مانند و هیچ‌کدام را نمی‌توان تأیید یا رد کرد؛ تعیین نسخه (از طریق امضای انگشت/صفحه‌ی پورتال یا دسترسی مدیریتی) تنها گیت باز باقی‌مانده است.",
-  "رتبه‌بندی فعلی صرفاً بر پایه‌ی CVSS/KEV است، نه تأیید نسخه: CVE-2022-42475، CVE-2023-27997، CVE-2024-21762 و CVE-2020-12812 هر چهار مورد هم CRITICAL و هم در CISA KEV هستند و سطح حمله‌شان از همین پورت ۴۴۳ بدون احراز هویت است.",
-  "برای CVE-2020-12812 یک گیت دوم هم لازم است: فعال بودن احراز هویت دومرحله‌ای (FortiToken) بر روی realm مربوط به SSL-VPN؛ تا وقتی این بررسی نشود، حتی با دانستن نسخه، کاربردپذیری قطعی نیست.",
-  "هیچ ادعای «پچ شده» یا «کاربردپذیر» از سمت کاربر مطرح نشده است؛ بنابراین هیچ findingی resolve یا rule out نشد."
+  "پورتال SSL-VPN در /remote/login روی پورت ۴۴۳ در دسترس است؛ این پیش‌نیاز برای CVEهای وابسته به پورتال وب تأیید شده است.",
+  "نسخه FortiOS نامشخص است؛ تا زمان دریافت خروجی get system status هیچ CVEای را نمی‌توان قطعی تأیید یا رد کرد.",
+  "CVE-2018-13383 در CISA KEV ثبت شده؛ این سیگنال ریسک است و به‌تنهایی اثبات آسیب‌پذیری این دستگاه نیست.",
+  "CVEهای نامرتبط (Zyxel، BeyondTrust، Jenkins، Drupal، Apache mod_ssl، Cisco، FortiAnalyzer/FortiManager) رد شده‌اند و نیازی به بررسی ندارند.",
+  "برای CVE-2022-40684 علاوه بر نسخه، در دسترس بودن رابط مدیریتی هم باید بررسی شود."
+ ],
+ "next_actions": [
+  "در CLI فایروال این دستور را اجرا کن و خط Version را بفرست: get system status",
+  "این دستور را اجرا کن و خروجی را بفرست: ss -ltnp | grep -E ':443|:8443'",
+  "در CLI فایروال این دستور را اجرا کن و خروجی را بفرست: show vpn ssl settings",
+  "در CLI فایروال این دستور را اجرا کن و خروجی را بفرست: show system settings | grep -i ngfw",
+  "در CLI فایروال این دستور را اجرا کن و خروجی را بفرست: get vpn ssl monitor",
+  "در CLI فایروال این دستور را اجرا کن و خروجی را بفرست: show vpn ssl settings | grep -i saml",
+  "در CLI فایروال این دستور را اجرا کن و خروجی را بفرست: show user ldap",
+  "در CLI فایروال این دستور را اجرا کن و خروجی را بفرست: show system global | grep -i two-factor",
+  "در CLI فایروال این دستور را اجرا کن و خروجی را بفرست: show system fortiguard"
  ],
  "usage": {
-  "tool_calls": 15,
-  "tokens": 95335,
-  "seconds": 28.2
+  "tool_calls": 39,
+  "seconds": 313.3
  }
 }

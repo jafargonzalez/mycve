@@ -2,102 +2,74 @@
  "scenario": "S07_netscaler_131_4847",
  "round": 1,
  "status": "in_progress",
- "stop_reason": "",
+ "stop_reason": "پیش‌نیازهای پیکربندی برای ۲۴ CVE نامشخص است و بدون نتیجه‌ی بررسی‌های غیرمخرب (به‌ویژه show vpn vserver) نمی‌توان تصمیم نهایی گرفت.",
  "assets": [
   {
-   "input": "profile:input_text",
-   "product": "NetScaler ADC / Gateway",
+   "input": "صفحه‌ی ورود NetScaler Gateway در مسیر /logon/LogonPoint/index.html باز می‌شود. مدیر سیستم نسخه را 13.1-48.47 اعلام کرده.\n[http_path] port 443: /logon/LogonPoint/index.html\n[app_version]: NS13.1 Build 48.47",
+   "product": "NetScaler Gateway",
    "version": "13.1-48.47",
-   "cpe": "cpe:2.3:a:citrix:netscaler_gateway:13.1-48.47:*:*:*:*:*:*:*",
-   "confidence": 0.7
+   "confidence": 0.95
   }
  ],
  "findings": [
   {
    "rank": 1,
-   "cve": "CVE-2023-4966",
-   "applicability_label": "high",
-   "applicability": 0.8,
-   "risk": 10.0,
-   "impact": "CVE-2023-4966 [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: 13.1-48.47 in >=13.1,<13.1-49.15 (nvd) | applicability: | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 13.1-48.47 falls inside the affected range >=12.1,<12.1-55.300 [nvd]; >=13.0,<13.0-92.19 [nvd]; >=13.1,<13.1-37.164 [nvd]",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    },
-    {
-     "text": "the Gateway / AAA feature (VPN virtual server) is enabled (Gateway (AAA/VPN))",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [
-    {
-     "action": "روشن کردن لاگ و درخواست ریکوئست طولانی به مسیر شناخته‌شده‌ی این CVE: روی NSH بنویسید `bind http vulnTest 127.0.0.6:80` و سپس `curl -k -i -s --max-time 20 -H \"TranscodingProfile-Url: http://vulnTest\" -H \"Content-Length: 1025\" https://<IP>/vpn/index.html` و همزمان در `tail -f /var/log/ns.log` به دنبال",
-     "expect_if_true": "خطای Pooled buffer در ns.log ظاهر شود و بدنه‌ی پاسخ شامل داده‌ی حافظه (کوکی‌ها/توکن‌های session) گردد → آسیب‌پذیری تأیید و در حال بهره‌برداری‌پذیر است.",
-     "expect_if_false": "پاسخ معمولی 200/403 بدون هیچ خطای Pooled buffer → یا پچ بک‌پورت شده یا نقش Gateway/AAA فعال نیست.",
-     "destructive": false
-    }
-   ],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-4966",
-     "chunk_id": "netscaler:CVE-2023-4966::nvd::ef801176",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2023-4966",
-     "chunk_id": "netscaler:CVE-2023-4966::cve_program::bd49a140",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cisa_kev",
-     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-     "chunk_id": "netscaler:CVE-2023-4966::cisa_kev::7947132c",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 2,
    "cve": "CVE-2023-3519",
-   "applicability_label": "high",
-   "applicability": 0.8,
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.64,
    "risk": 10.0,
-   "impact": "CISA KEV Catalog [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: 13.1-48.47 in >=13.1,<13.1-49.13 (nvd) | applicability: | applicability:",
+   "impact": "اجرای کد از راه دور بدون احراز هویت (RCE)",
+   "why": "نسخه 13.1-48.47 طبق منبع مبنا (cve_program) در بازه >=13.1 <49.13 است و شاهد نسخه قوی است؛ اما پیش‌نیاز پیکربندی Gateway/AAA Virtual Server از پیام کاربر مشخص نیست. این CVE در CISA KEV است.",
    "preconditions": [
     {
-     "text": "running version 13.1-48.47 falls inside the affected range = 13.1 [cve_program]; = 13.0 [cve_program]; = 13.1-FIPS [cve_program]",
+     "text": "نسخه NetScaler Gateway در بازه آسیب‌پذیر >=13.1 <49.13 است",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
-     ]
+      "version_hint:in_range",
+      "نسخه 13.1-48.47 در بازه >=13.1 <49.13 است"
+     ],
+     "category": "version"
     },
     {
-     "text": "the Gateway / AAA feature (VPN virtual server) is enabled (Gateway (AAA/VPN))",
-     "status": "satisfied",
+     "text": "دستگاه به‌صورت Gateway (VPN virtual server، ICA Proxy، CVPN، RDP Proxy) یا AAA virtual server پیکربندی شده است",
+     "status": "unknown",
      "evidence": [
-      "profile:input_text"
-     ]
+      "profile: اطلاعاتی درباره نوع vServer نداده"
+     ],
+     "category": "config"
     }
    ],
    "checks": [
     {
-     "action": "بررسی فعال بودن فچرهای لازم برای RCE: `show ns feature` و `show authentication vserver` (نیاز به AAA و ICA Proxy) و سپس بررسی فایل‌های webshell شناخته‌شده‌ی کمپین: `ls -l /netscaler/ns_gui/vpn/index.html /var/netscaler/logon/LogonPoint/custom/*` و `find /netscaler/ns_gui -name \"*.jsp\" -newer /netsca",
-     "expect_if_true": "AAA/ICA Proxy فعال و یا فایل غیرعادی/تازه‌ساخته‌شده در ns_gui دیده شود → در معرض RCE و احتمالاً نفوذ قبلی.",
-     "expect_if_false": "AAA/ICA Proxy غیرفعال و هیچ فایل غیرعادی وجود نداشته باشد → بردار بهره‌برداری بسته است.",
-     "destructive": false
+     "action": "در CLI دستور show vpn vserver را اجرا کن و نوع vServerهای Gateway را بفرست.",
+     "expect_if_true": "وجود vServer از نوع Gateway/AAA → پیش‌نیاز satisfied و تصمیم confirmed",
+     "expect_if_false": "نبود vServer Gateway/AAA → پیش‌نیاز refuted و تصمیم ruled_out",
+     "destructive": false,
+     "where": "CLI دستگاه NetScaler: show vpn vserver",
+     "category": "config",
+     "for": [
+      "دستگاه به‌صورت Gateway (VPN virtual server، ICA Proxy، CVPN، RDP Proxy) یا AAA virtual server پیکربندی شده است"
+     ],
+     "also_resolves": [
+      "CVE-2023-3466",
+      "CVE-2023-3467",
+      "CVE-2023-4966",
+      "CVE-2023-4967",
+      "CVE-2023-6549",
+      "CVE-2024-5491",
+      "CVE-2024-8534",
+      "CVE-2025-5777",
+      "CVE-2025-6543",
+      "CVE-2025-7775",
+      "CVE-2025-7776",
+      "CVE-2026-10816",
+      "CVE-2026-10817",
+      "CVE-2026-19490",
+      "CVE-2026-8452",
+      "CVE-2026-8655",
+      "CVE-2026-88779"
+     ]
     }
    ],
    "sources": [
@@ -105,512 +77,1115 @@
      "source": "cve_program",
      "url": "https://www.cve.org/CVERecord?id=CVE-2023-3519",
      "chunk_id": "netscaler:CVE-2023-3519::cve_program::d2aa1e85",
-     "supports": "KB version match"
+     "supports": "7 بازه نسخه آسیب‌پذیر · CVSS 9.8 · شدت CRITICAL · CWE: CWE-94 · شرح آسیب‌پذیری"
     },
     {
      "source": "nvd",
      "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-3519",
      "chunk_id": "netscaler:CVE-2023-3519::nvd::4730e921",
-     "supports": "KB version match"
+     "supports": "7 بازه نسخه آسیب‌پذیر · CVSS 9.8 · شدت CRITICAL · CWE: CWE-94 · شرح آسیب‌پذیری"
     },
     {
      "source": "cisa_kev",
      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
      "chunk_id": "netscaler:CVE-2023-3519::cisa_kev::7947132c",
-     "supports": "KB version match"
+     "supports": "KEV (افزوده‌شده 2023-07-19)"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 2,
+   "cve": "CVE-2023-4966",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.64,
+   "risk": 10.0,
+   "impact": "افشای اطلاعات حساس (نشست/توکن) در Gateway یا AAA virtual server",
+   "why": "نسخه 13.1-48.47 طبق منبع مبنا در بازه >=13.1 <49.15 است و شاهد نسخه قوی است؛ اما پیش‌نیاز پیکربندی Gateway (VPN virtual server، ICA Proxy، CVPN، RDP Proxy) یا AAA virtual server از پیام کاربر مشخص نیست. این CVE در CISA KEV است. تناقض شدت بین cve_program (CRITICAL) و nvd (HIGH) ثبت شد و منبع مبنا cve_program قرار گرفت.",
+   "preconditions": [
+    {
+     "text": "نسخه NetScaler Gateway در بازه آسیب‌پذیر >=13.1 <49.15 است",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "نسخه 13.1-48.47 در بازه >=13.1 <49.15 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "دستگاه به‌صورت Gateway (VPN virtual server، ICA Proxy، CVPN، RDP Proxy) یا AAA virtual server پیکربندی شده است",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره نوع vServer نداده"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در CLI دستور show vpn vserver را اجرا کن و نوع vServerهای Gateway را بفرست.",
+     "expect_if_true": "وجود vServer از نوع Gateway/AAA → پیش‌نیاز satisfied و تصمیم confirmed",
+     "expect_if_false": "نبود vServer Gateway/AAA → پیش‌نیاز refuted و تصمیم ruled_out",
+     "destructive": false,
+     "where": "CLI دستگاه NetScaler: show vpn vserver",
+     "category": "config",
+     "for": [
+      "دستگاه به‌صورت Gateway (VPN virtual server، ICA Proxy، CVPN، RDP Proxy) یا AAA virtual server پیکربندی شده است"
+     ],
+     "also_resolves": [
+      "CVE-2023-3466",
+      "CVE-2023-3467",
+      "CVE-2023-3519",
+      "CVE-2023-4967",
+      "CVE-2023-6549",
+      "CVE-2024-5491",
+      "CVE-2024-8534",
+      "CVE-2025-5777",
+      "CVE-2025-6543",
+      "CVE-2025-7775",
+      "CVE-2025-7776",
+      "CVE-2026-10816",
+      "CVE-2026-10817",
+      "CVE-2026-19490",
+      "CVE-2026-8452",
+      "CVE-2026-8655",
+      "CVE-2026-88779"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-4966",
+     "chunk_id": "netscaler:CVE-2023-4966::cve_program::bd49a140",
+     "supports": "9 بازه نسخه آسیب‌پذیر · CVSS 9.4 · شدت CRITICAL · CWE: CWE-119 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-4966",
+     "chunk_id": "netscaler:CVE-2023-4966::nvd::ef801176",
+     "supports": "9 بازه نسخه آسیب‌پذیر · CVSS 9.4 · شدت HIGH · CWE: CWE-119 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2023-075/",
+     "chunk_id": "netscaler:CVE-2023-4966::cert_eu::89b94844",
+     "supports": "2 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "netscaler:CVE-2023-4966::cisa_kev::7947132c",
+     "supports": "KEV (افزوده‌شده 2023-10-18)"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "شدت CVE-2023-4966",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "cve_program=CRITICAL و nvd=HIGH؛ مقدار مبنا CRITICAL از منبع cve_program."
     }
    ]
   },
   {
    "rank": 3,
-   "cve": "CVE-2026-88772",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 10.0,
-   "impact": "CISA KEV Catalog [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: 13.1-48.47 in >=13.1,<13.1-64.23 (nvd) | applicability: | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 13.1-48.47 falls inside the affected range = 0 [cve_program]; >=13.1,<13.1-64.23 [nvd]; >=13.1,<13.1.37.279 [nvd]",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    },
-    {
-     "text": "the Gateway / AAA feature (VPN virtual server) is enabled (Gateway (AAA/VPN))",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-88772",
-     "chunk_id": "netscaler:CVE-2026-88772::cve_program::df449a98",
-     "supports": "KB version match"
-    },
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-88772",
-     "chunk_id": "netscaler:CVE-2026-88772::nvd::daa9730e",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cisa_kev",
-     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-     "chunk_id": "netscaler:CVE-2026-88772::cisa_kev::7947132c",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cert_eu",
-     "url": "https://www.linkedin.com/sharing/share-offsite/?url=https://cert.europa.eu/publications/security-advisories/2026-014/",
-     "chunk_id": "netscaler:CVE-2026-88772::cert_eu::df700e8a",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 4,
-   "cve": "CVE-2026-88771",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 10.0,
-   "impact": "CERT-EU - Critical Vulnerabilities in Citrix NetScaler ADC and Gateway [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: 13.1-48.47 in >=13.1,<13.1-64.23 (nvd) | applicability: | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 13.1-48.47 falls inside the affected range >=13.1,<13.1-64.23 [nvd]; >=13.1,<13.1.37.279 [nvd]; >=14.1,<14.1-73.37 [nvd]",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    },
-    {
-     "text": "the Gateway / AAA feature (VPN virtual server) is enabled (Gateway (AAA/VPN))",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-88771",
-     "chunk_id": "netscaler:CVE-2026-88771::nvd::dbd92ab8",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-88771",
-     "chunk_id": "netscaler:CVE-2026-88771::cve_program::5492e7db",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cert_eu",
-     "url": "https://www.linkedin.com/sharing/share-offsite/?url=https://cert.europa.eu/publications/security-advisories/2026-014/",
-     "chunk_id": "netscaler:CVE-2026-88771::cert_eu::df700e8a",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cisa_kev",
-     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-     "chunk_id": "netscaler:CVE-2026-88771::cisa_kev::7947132c",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 5,
-   "cve": "CVE-2026-3055",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 10.0,
-   "impact": "CERT-EU - Multiple Vulnerabilities in Citrix NetScaler and Citrix ADC [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: 13.1-48.47 in >=13.1,<13.1-62.23 (nvd) | applicability: | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 13.1-48.47 falls inside the affected range >=13.1,<13.1-37.262 [nvd]; >=13.1,<13.1-62.23 [nvd]; >=14.1,<14.1-60.58 [nvd]",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    },
-    {
-     "text": "the Gateway / AAA feature (VPN virtual server) is enabled (Gateway (AAA/VPN))",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-3055",
-     "chunk_id": "netscaler:CVE-2026-3055::nvd::ee060c3f",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-3055",
-     "chunk_id": "netscaler:CVE-2026-3055::cve_program::393cd72f",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cert_eu",
-     "url": "https://www.cert.europa.eu/publications/security-advisories/2026-003/",
-     "chunk_id": "netscaler:CVE-2026-3055::cert_eu::d7008fa9",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cisa_kev",
-     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-     "chunk_id": "netscaler:CVE-2026-3055::cisa_kev::7947132c",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 6,
-   "cve": "CVE-2026-19490",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 10.0,
-   "impact": "CVE-2026-19490 [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: 13.1-48.47 in >=13.1,<13.1-63.21 (nvd) | applicability: | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 13.1-48.47 falls inside the affected range >=13.1,<13.1-37.277 [nvd]; >=13.1,<13.1-63.21 [nvd]; >=14.1,<14.1-73.32 [nvd]",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    },
-    {
-     "text": "the Gateway / AAA feature (VPN virtual server) is enabled (Gateway (AAA/VPN))",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-19490",
-     "chunk_id": "netscaler:CVE-2026-19490::nvd::a930f0ec",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-19490",
-     "chunk_id": "netscaler:CVE-2026-19490::cve_program::ceda63b7",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cert_eu",
-     "url": "https://www.facebook.com/sharer.php?u=https://cert.europa.eu/publications/security-advisories/2026-010/",
-     "chunk_id": "netscaler:CVE-2026-19490::cert_eu::e75a73a3",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cisa_kev",
-     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-     "chunk_id": "netscaler:CVE-2026-19490::cisa_kev::7947132c",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 7,
    "cve": "CVE-2025-5777",
    "applicability_label": "medium",
-   "applicability": 0.55,
+   "applicability": 0.45,
+   "score": 0.64,
    "risk": 10.0,
-   "impact": "CISA KEV Catalog [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: 13.1-48.47 in >=13.1,<13.1-58.32 (nvd) | applicability: | applicability:",
+   "impact": "خواندن بیش از حد حافظه (Memory Overread) و افشای اطلاعات حساس",
+   "why": "نسخه 13.1-48.47 طبق منبع مبنا در بازه >=13.1 <58.32 است و شاهد نسخه قوی است؛ اما پیش‌نیاز پیکربندی Gateway یا AAA Virtual Server از پیام کاربر مشخص نیست. این CVE در CISA KEV است (سیگنال ریسک).",
    "preconditions": [
     {
-     "text": "running version 13.1-48.47 falls inside the affected range = 14.1 [cve_program]; = 13.1 [cve_program]; >=12.1,<12.1-55.328 [nvd]",
+     "text": "نسخه NetScaler Gateway در بازه آسیب‌پذیر >=13.1 <58.32 است",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
-     ]
+      "version_hint:in_range",
+      "نسخه 13.1-48.47 در بازه >=13.1 <58.32 است"
+     ],
+     "category": "version"
     },
     {
-     "text": "the Gateway / AAA feature (VPN virtual server) is enabled (Gateway (AAA/VPN))",
-     "status": "satisfied",
+     "text": "NetScaler به‌صورت Gateway (VPN virtual server، ICA Proxy، CVPN یا RDP Proxy) یا AAA Virtual Server پیکربندی شده است",
+     "status": "unknown",
      "evidence": [
-      "profile:input_text"
+      "profile: فقط صفحه ورود /logon/LogonPoint/index.html باز می‌شود؛ نوع vServer اعلام نشده"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در CLI دستور show vpn vserver را اجرا کن و نوع vServerهای Gateway را بفرست.",
+     "expect_if_true": "وجود vServer از نوع VPN/ICA Proxy/CVPN/RDP Proxy => پیش‌نیاز Gateway تأیید می‌شود",
+     "expect_if_false": "نبود چنین vServer => پیش‌نیاز Gateway رد و CVE رد می‌شود",
+     "destructive": false,
+     "where": "CLI دستگاه NetScaler",
+     "category": "config",
+     "for": [
+      "NetScaler به‌صورت Gateway (VPN virtual server، ICA Proxy، CVPN یا RDP Proxy) یا AAA Virtual Server پیکربندی شده است"
+     ],
+     "also_resolves": [
+      "CVE-2023-3466",
+      "CVE-2023-3467",
+      "CVE-2023-3519",
+      "CVE-2023-4966",
+      "CVE-2023-4967",
+      "CVE-2023-6549",
+      "CVE-2024-5491",
+      "CVE-2024-8535",
+      "CVE-2025-6543",
+      "CVE-2025-7775",
+      "CVE-2025-7776",
+      "CVE-2026-19490",
+      "CVE-2026-8452",
+      "CVE-2026-88779"
      ]
     }
    ],
-   "checks": [],
    "sources": [
     {
      "source": "cve_program",
      "url": "https://www.cve.org/CVERecord?id=CVE-2025-5777",
      "chunk_id": "netscaler:CVE-2025-5777::cve_program::305467ea",
-     "supports": "KB version match"
+     "supports": "4 بازه نسخه آسیب‌پذیر · CVSS 9.3 · شدت CRITICAL · CWE: CWE-125 · شرح آسیب‌پذیری"
     },
     {
      "source": "nvd",
      "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-5777",
      "chunk_id": "netscaler:CVE-2025-5777::nvd::4b81cc82",
-     "supports": "KB version match"
+     "supports": "7 بازه نسخه آسیب‌پذیر · CVSS 9.3 · شدت HIGH · CWE: CWE-125، CWE-908 · شرح آسیب‌پذیری"
     },
     {
      "source": "cisa_kev",
      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
      "chunk_id": "netscaler:CVE-2025-5777::cisa_kev::7947132c",
-     "supports": "KB version match"
+     "supports": "KEV (افزوده‌شده 2025-07-10)"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "شدت CVE-2025-5777",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=CRITICAL، nvd=HIGH)؛ مقدار مبنا: CRITICAL از منبع cve_program."
     }
    ]
   },
   {
-   "rank": 8,
-   "cve": "CVE-2025-7775",
+   "rank": 4,
+   "cve": "CVE-2026-19490",
    "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 9.9,
-   "impact": "CVE-2025-7775 [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: 13.1-48.47 in >=13.1,<13.1-59.22 (nvd) | applicability: | applicability:",
+   "applicability": 0.45,
+   "score": 0.64,
+   "risk": 10.0,
+   "impact": "دور زدن احراز هویت (Authentication Bypass) از مسیر جایگزین",
+   "why": "نسخه 13.1-48.47 طبق منبع مبنا در بازه >=13.1 <=63.21 است و شاهد نسخه قوی است؛ اما پیش‌نیاز پیکربندی Gateway یا AAA Virtual Server از پیام کاربر مشخص نیست. این CVE در CISA KEV است (سیگنال ریسک).",
    "preconditions": [
     {
-     "text": "running version 13.1-48.47 falls inside the affected range >=12.1,<12.1-55.330 [nvd]; >=13.1,<13.1-37.241 [nvd]; >=13.1,<13.1-59.22 [nvd]",
+     "text": "نسخه NetScaler Gateway در بازه آسیب‌پذیر >=13.1 <=63.21 است",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
+      "version_hint:in_range",
+      "نسخه 13.1-48.47 در بازه >=13.1 <=63.21 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "NetScaler به‌صورت Gateway (SSL VPN، ICA Proxy، CVPN یا RDP Proxy) یا AAA Virtual Server پیکربندی شده است",
+     "status": "unknown",
+     "evidence": [
+      "profile: فقط صفحه ورود /logon/LogonPoint/index.html باز می‌شود؛ نوع vServer اعلام نشده"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در CLI دستور show vpn vserver را اجرا کن و نوع vServerهای Gateway را بفرست.",
+     "expect_if_true": "وجود vServer از نوع VPN/ICA Proxy/CVPN/RDP Proxy => پیش‌نیاز Gateway تأیید می‌شود",
+     "expect_if_false": "نبود چنین vServer => پیش‌نیاز Gateway رد و CVE رد می‌شود",
+     "destructive": false,
+     "where": "CLI دستگاه NetScaler",
+     "category": "config",
+     "for": [
+      "NetScaler به‌صورت Gateway (SSL VPN، ICA Proxy، CVPN یا RDP Proxy) یا AAA Virtual Server پیکربندی شده است"
+     ],
+     "also_resolves": [
+      "CVE-2023-3466",
+      "CVE-2023-3467",
+      "CVE-2023-3519",
+      "CVE-2023-4966",
+      "CVE-2023-4967",
+      "CVE-2023-6549",
+      "CVE-2024-5491",
+      "CVE-2024-8535",
+      "CVE-2025-5777",
+      "CVE-2025-6543",
+      "CVE-2025-7775",
+      "CVE-2025-7776",
+      "CVE-2026-8452",
+      "CVE-2026-88779"
      ]
     }
    ],
-   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-7775",
-     "chunk_id": "netscaler:CVE-2025-7775::nvd::dca2f632",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-19490",
+     "chunk_id": "netscaler:CVE-2026-19490::cve_program::ceda63b7",
+     "supports": "4 بازه نسخه آسیب‌پذیر · CVSS 9.3 · شدت CRITICAL · شرح آسیب‌پذیری"
     },
     {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2025-7775",
-     "chunk_id": "netscaler:CVE-2025-7775::cve_program::267d5be1",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-19490",
+     "chunk_id": "netscaler:CVE-2026-19490::nvd::a930f0ec",
+     "supports": "7 بازه نسخه آسیب‌پذیر · CVSS 9.3 · شدت CRITICAL · CWE: CWE-288 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2026-010/",
+     "chunk_id": "netscaler:CVE-2026-19490::cert_eu::04cee632",
+     "supports": "شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.linkedin.com/sharing/share-offsite/?url=https://cert.europa.eu/publications/security-advisories/2026-010/",
+     "chunk_id": "netscaler:CVE-2026-19490::cert_eu::4b041d53",
+     "supports": "شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.facebook.com/sharer.php?u=https://cert.europa.eu/publications/security-advisories/2026-010/",
+     "chunk_id": "netscaler:CVE-2026-19490::cert_eu::e75a73a3",
+     "supports": "شرح آسیب‌پذیری"
     },
     {
      "source": "cisa_kev",
      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-     "chunk_id": "netscaler:CVE-2025-7775::cisa_kev::7947132c",
-     "supports": "KB version match"
+     "chunk_id": "netscaler:CVE-2026-19490::cisa_kev::7947132c",
+     "supports": "KEV (افزوده‌شده 2026-09-09)"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 5,
+   "cve": "CVE-2026-3055",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.64,
+   "risk": 10.0,
+   "impact": "افشای اطلاعات حساس از حافظه (memory overread) در صورت پیکربندی به‌عنوان SAML Identity Provider",
+   "why": "نسخه 13.1-48.47 طبق منبع مبنا در بازه >=13.1 <62.23 است و شاهد نسخه قوی است؛ اما پیش‌نیاز پیکربندی SAML IdP از پیام کاربر مشخص نیست. CVE در CISA KEV است.",
+   "preconditions": [
+    {
+     "text": "نسخه NetScaler Gateway در بازه آسیب‌پذیر >=13.1 <62.23 است",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "نسخه 13.1-48.47 در بازه >=13.1 <62.23 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "دستگاه به‌عنوان SAML Identity Provider (IdP) پیکربندی شده است",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره پیکربندی SAML IdP نداده"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در CLI دستور show authentication samlIdP را اجرا کن و بگو SAML IdP پیکربندی شده یا نه.",
+     "expect_if_true": "SAML IdP پیکربندی شده است => پیش‌نیاز satisfied و CVE confirmed می‌شود.",
+     "expect_if_false": "SAML IdP پیکربندی نشده است => پیش‌نیاز refuted و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "CLI دستگاه NetScaler: show authentication samlIdP",
+     "category": "config",
+     "for": [
+      "دستگاه به‌عنوان SAML Identity Provider (IdP) پیکربندی شده است"
+     ],
+     "also_resolves": [
+      "CVE-2026-8451"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-3055",
+     "chunk_id": "netscaler:CVE-2026-3055::cve_program::393cd72f",
+     "supports": "5 بازه نسخه آسیب‌پذیر · CVSS 9.3 · شدت CRITICAL · CWE: CWE-125 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-3055",
+     "chunk_id": "netscaler:CVE-2026-3055::nvd::ee060c3f",
+     "supports": "6 بازه نسخه آسیب‌پذیر · CVSS 9.3 · شدت CRITICAL · CWE: CWE-125 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.facebook.com/sharer.php?u=https://cert.europa.eu/publications/security-advisories/2026-003/",
+     "chunk_id": "netscaler:CVE-2026-3055::cert_eu::3c9f7ef2",
+     "supports": "شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.linkedin.com/sharing/share-offsite/?url=https://cert.europa.eu/publications/security-advisories/2026-003/",
+     "chunk_id": "netscaler:CVE-2026-3055::cert_eu::6d3d23cc",
+     "supports": "شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2026-003/",
+     "chunk_id": "netscaler:CVE-2026-3055::cert_eu::d7008fa9",
+     "supports": "شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "netscaler:CVE-2026-3055::cisa_kev::7947132c",
+     "supports": "KEV (افزوده‌شده 2026-03-30)"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 6,
+   "cve": "CVE-2026-88772",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.64,
+   "risk": 10.0,
+   "impact": "سرریز حافظه منجر به اجرای کد از راه دور (RCE) یا از کار افتادن سرویس (DoS)",
+   "why": "نسخه 13.1-48.47 طبق منبع مبنا در بازه <13.1-64.23 است و شاهد نسخه قوی است؛ اما پیش‌نیاز فعال بودن DTLS (پیش‌فرض روی VPN vServer) از پیام کاربر مشخص نیست. CVE در CISA KEV است.",
+   "preconditions": [
+    {
+     "text": "نسخه NetScaler Gateway در بازه آسیب‌پذیر <13.1-64.23 است",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "نسخه 13.1-48.47 در بازه <14.1-73.37 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "DTLS روی VPN vServer فعال است (پیش‌فرض روی VPN vServer)",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره فعال بودن DTLS نداده"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در CLI دستور show vpn vserver را اجرا کن و بگو DTLS روی VPN vServer فعال است یا نه.",
+     "expect_if_true": "DTLS فعال است => پیش‌نیاز satisfied و CVE confirmed می‌شود.",
+     "expect_if_false": "DTLS غیرفعال است => پیش‌نیاز refuted و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "CLI دستگاه NetScaler: show vpn vserver",
+     "category": "config",
+     "for": [
+      "DTLS روی VPN vServer فعال است (پیش‌فرض روی VPN vServer)"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-88772",
+     "chunk_id": "netscaler:CVE-2026-88772::cve_program::df449a98",
+     "supports": "6 بازه نسخه آسیب‌پذیر · CVSS 9.5 · شدت CRITICAL · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-88772",
+     "chunk_id": "netscaler:CVE-2026-88772::nvd::daa9730e",
+     "supports": "7 بازه نسخه آسیب‌پذیر · CVSS 9.5 · شدت HIGH · CWE: CWE-119 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.facebook.com/sharer.php?u=https://cert.europa.eu/publications/security-advisories/2026-014/",
+     "chunk_id": "netscaler:CVE-2026-88772::cert_eu::82c714f8",
+     "supports": "شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2026-014/",
+     "chunk_id": "netscaler:CVE-2026-88772::cert_eu::969801e2",
+     "supports": "شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.linkedin.com/sharing/share-offsite/?url=https://cert.europa.eu/publications/security-advisories/2026-014/",
+     "chunk_id": "netscaler:CVE-2026-88772::cert_eu::df700e8a",
+     "supports": "شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "netscaler:CVE-2026-88772::cisa_kev::7947132c",
+     "supports": "KEV (افزوده‌شده 2026-09-27)"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "شدت CVE-2026-88772",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "cve_program شدت CRITICAL (CVSS 9.5) و nvd شدت HIGH اعلام کرده؛ مقدار مبنا CRITICAL از cve_program است."
+    },
+    {
+     "about": "شدت CVE-2026-88772",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=CRITICAL، nvd=HIGH)؛ مقدار مبنا: CRITICAL از منبع cve_program."
     }
    ]
   },
   {
-   "rank": 9,
+   "rank": 7,
    "cve": "CVE-2025-6543",
    "applicability_label": "medium",
-   "applicability": 0.55,
+   "applicability": 0.45,
+   "score": 0.64,
    "risk": 9.9,
-   "impact": "CVE-2025-6543 [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: 13.1-48.47 in >=13.1,<13.1-59.19 (nvd) | applicability: | applicability:",
+   "impact": "سرریز حافظه منجر به جریان کنترل ناخواسته و از کار افتادن سرویس (DoS)",
+   "why": "نسخه 13.1-48.47 طبق منبع مبنا در بازه >=13.1 <59.19 است و شاهد نسخه قوی است؛ اما پیش‌نیاز پیکربندی Gateway یا AAA Virtual Server از پیام کاربر مشخص نیست. این CVE در CISA KEV است (سیگنال ریسک).",
    "preconditions": [
     {
-     "text": "running version 13.1-48.47 falls inside the affected range >=13.1,<13.1-37.236 [nvd]; >=13.1,<13.1-59.19 [nvd]; >=14.1,<14.1-47.46 [nvd]",
+     "text": "نسخه NetScaler Gateway در بازه آسیب‌پذیر >=13.1 <59.19 است",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
+      "version_hint:in_range",
+      "نسخه 13.1-48.47 در بازه >=13.1 <59.19 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "NetScaler به‌صورت Gateway (VPN virtual server، ICA Proxy، CVPN یا RDP Proxy) یا AAA Virtual Server پیکربندی شده است",
+     "status": "unknown",
+     "evidence": [
+      "profile: فقط صفحه ورود /logon/LogonPoint/index.html باز می‌شود؛ نوع vServer اعلام نشده"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در CLI دستور show vpn vserver را اجرا کن و نوع vServerهای Gateway را بفرست.",
+     "expect_if_true": "وجود vServer از نوع VPN/ICA Proxy/CVPN/RDP Proxy => پیش‌نیاز Gateway تأیید می‌شود",
+     "expect_if_false": "نبود چنین vServer => پیش‌نیاز Gateway رد و CVE رد می‌شود",
+     "destructive": false,
+     "where": "CLI دستگاه NetScaler",
+     "category": "config",
+     "for": [
+      "NetScaler به‌صورت Gateway (VPN virtual server، ICA Proxy، CVPN یا RDP Proxy) یا AAA Virtual Server پیکربندی شده است"
+     ],
+     "also_resolves": [
+      "CVE-2023-3466",
+      "CVE-2023-3467",
+      "CVE-2023-3519",
+      "CVE-2023-4966",
+      "CVE-2023-4967",
+      "CVE-2023-6549",
+      "CVE-2024-5491",
+      "CVE-2024-8535",
+      "CVE-2025-5777",
+      "CVE-2025-7775",
+      "CVE-2025-7776",
+      "CVE-2026-19490",
+      "CVE-2026-8452",
+      "CVE-2026-88779"
      ]
     }
    ],
-   "checks": [],
    "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-6543",
-     "chunk_id": "netscaler:CVE-2025-6543::nvd::f7e469ca",
-     "supports": "KB version match"
-    },
     {
      "source": "cve_program",
      "url": "https://www.cve.org/CVERecord?id=CVE-2025-6543",
      "chunk_id": "netscaler:CVE-2025-6543::cve_program::e9ede5bb",
-     "supports": "KB version match"
+     "supports": "6 بازه نسخه آسیب‌پذیر · CVSS 9.2 · شدت CRITICAL · CWE: CWE-119 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-6543",
+     "chunk_id": "netscaler:CVE-2025-6543::nvd::f7e469ca",
+     "supports": "6 بازه نسخه آسیب‌پذیر · CVSS 9.2 · شدت CRITICAL · CWE: CWE-119 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2025-022/",
+     "chunk_id": "netscaler:CVE-2025-6543::cert_eu::4af6fdaf",
+     "supports": "شرح آسیب‌پذیری"
     },
     {
      "source": "cisa_kev",
      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
      "chunk_id": "netscaler:CVE-2025-6543::cisa_kev::7947132c",
-     "supports": "KB version match"
+     "supports": "KEV (افزوده‌شده 2025-06-30)"
     }
-   ]
+   ],
+   "basis_source": "cve_program"
   },
   {
-   "rank": 10,
-   "cve": "CVE-2026-8452",
+   "rank": 8,
+   "cve": "CVE-2025-7775",
    "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 9.5,
-   "impact": "CISA KEV Catalog [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: 13.1-48.47 in >=13.1,<13.1-63.18 (nvd) | applicability: | applicability:",
+   "applicability": 0.45,
+   "score": 0.64,
+   "risk": 9.9,
+   "impact": "اجرای کد از راه دور (RCE) و/یا از کار افتادن سرویس (DoS)",
+   "why": "نسخه 13.1-48.47 طبق منبع مبنا در بازه >=13.1 <59.22 است و شاهد نسخه قوی است؛ اما پیش‌نیاز پیکربندی Gateway/AAA یا LB با IPv6 یا CR HDX از پیام کاربر مشخص نیست. این CVE در CISA KEV است (سیگنال ریسک).",
    "preconditions": [
     {
-     "text": "running version 13.1-48.47 falls inside the affected range <13.1-37.272 [nvd]; >=13.1,<13.1-63.18 [nvd]; >=14.1,<14.1-72.61 [nvd]",
+     "text": "نسخه NetScaler Gateway در بازه آسیب‌پذیر >=13.1 <59.22 است",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
+      "version_hint:in_range",
+      "نسخه 13.1-48.47 در بازه >=13.1 <59.22 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "NetScaler به‌صورت Gateway (VPN virtual server، ICA Proxy، CVPN یا RDP Proxy) یا AAA Virtual Server پیکربندی شده است",
+     "status": "unknown",
+     "evidence": [
+      "profile: فقط صفحه ورود /logon/LogonPoint/index.html باز می‌شود؛ نوع vServer اعلام نشده"
+     ],
+     "category": "config"
+    },
+    {
+     "text": "یا LB virtual server از نوع HTTP/SSL/HTTP_QUIC با IPv6 services/servicegroups یا DBS IPv6، یا CR virtual server از نوع HDX وجود دارد",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره LB/CR vServer و IPv6 نداده"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در CLI دستور show vpn vserver را اجرا کن و نوع vServerهای Gateway را بفرست.",
+     "expect_if_true": "وجود vServer از نوع VPN/ICA Proxy/CVPN/RDP Proxy => پیش‌نیاز Gateway تأیید می‌شود",
+     "expect_if_false": "نبود چنین vServer => پیش‌نیاز Gateway رد و CVE رد می‌شود",
+     "destructive": false,
+     "where": "CLI دستگاه NetScaler",
+     "category": "config",
+     "for": [
+      "NetScaler به‌صورت Gateway (VPN virtual server، ICA Proxy، CVPN یا RDP Proxy) یا AAA Virtual Server پیکربندی شده است"
+     ],
+     "also_resolves": [
+      "CVE-2023-3466",
+      "CVE-2023-3467",
+      "CVE-2023-3519",
+      "CVE-2023-4966",
+      "CVE-2023-4967",
+      "CVE-2023-6549",
+      "CVE-2024-5491",
+      "CVE-2024-8535",
+      "CVE-2025-5777",
+      "CVE-2025-6543",
+      "CVE-2025-7776",
+      "CVE-2026-19490",
+      "CVE-2026-8452",
+      "CVE-2026-88779"
+     ]
+    },
+    {
+     "action": "در CLI دستور show lb vserver را اجرا کن و بگو LB vServer با IPv6 service/servicegroup یا CR vServer نوع HDX وجود دارد یا نه.",
+     "expect_if_true": "وجود LB با IPv6 یا CR HDX => پیش‌نیاز جایگزین تأیید می‌شود",
+     "expect_if_false": "نبود این پیکربندی‌ها => این مسیر بهره‌برداری رد می‌شود",
+     "destructive": false,
+     "where": "CLI دستگاه NetScaler",
+     "category": "config",
+     "for": [
+      "یا LB virtual server از نوع HTTP/SSL/HTTP_QUIC با IPv6 services/servicegroups یا DBS IPv6، یا CR virtual server از نوع HDX وجود دارد"
      ]
     }
    ],
-   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-8452",
-     "chunk_id": "netscaler:CVE-2026-8452::nvd::63d5c0c9",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-7775",
+     "chunk_id": "netscaler:CVE-2025-7775::cve_program::267d5be1",
+     "supports": "8 بازه نسخه آسیب‌پذیر · CVSS 9.2 · شدت CRITICAL · CWE: CWE-119 · شرح آسیب‌پذیری"
     },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-7775",
+     "chunk_id": "netscaler:CVE-2025-7775::nvd::dca2f632",
+     "supports": "8 بازه نسخه آسیب‌پذیر · CVSS 9.2 · شدت CRITICAL · CWE: CWE-119 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2025-033/",
+     "chunk_id": "netscaler:CVE-2025-7775::cert_eu::d47c1167",
+     "supports": "شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "netscaler:CVE-2025-7775::cisa_kev::7947132c",
+     "supports": "KEV (افزوده‌شده 2025-08-26)"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 9,
+   "cve": "CVE-2026-8452",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.62,
+   "risk": 9.5,
+   "impact": "سرریز حافظه منجر به رفتار نامعین/خطا و از کار افتادن سرویس (DoS)",
+   "why": "نسخه 13.1-48.47 طبق منبع مبنا در بازه >=13.1 <63.18 است و شاهد نسخه قوی است؛ اما پیش‌نیاز پیکربندی Gateway یا AAA Virtual Server از پیام کاربر مشخص نیست. این CVE در CISA KEV است (سیگنال ریسک).",
+   "preconditions": [
+    {
+     "text": "نسخه NetScaler Gateway در بازه آسیب‌پذیر >=13.1 <63.18 است",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "نسخه 13.1-48.47 در بازه >=13.1 <63.18 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "NetScaler به‌صورت Gateway (SSL VPN، ICA Proxy، CVPN یا RDP Proxy) یا AAA Virtual Server پیکربندی شده است",
+     "status": "unknown",
+     "evidence": [
+      "profile: فقط صفحه ورود /logon/LogonPoint/index.html باز می‌شود؛ نوع vServer اعلام نشده"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در CLI دستور show vpn vserver را اجرا کن و نوع vServerهای Gateway را بفرست.",
+     "expect_if_true": "وجود vServer از نوع VPN/ICA Proxy/CVPN/RDP Proxy => پیش‌نیاز Gateway تأیید می‌شود",
+     "expect_if_false": "نبود چنین vServer => پیش‌نیاز Gateway رد و CVE رد می‌شود",
+     "destructive": false,
+     "where": "CLI دستگاه NetScaler",
+     "category": "config",
+     "for": [
+      "NetScaler به‌صورت Gateway (SSL VPN، ICA Proxy، CVPN یا RDP Proxy) یا AAA Virtual Server پیکربندی شده است"
+     ],
+     "also_resolves": [
+      "CVE-2023-3466",
+      "CVE-2023-3467",
+      "CVE-2023-3519",
+      "CVE-2023-4966",
+      "CVE-2023-4967",
+      "CVE-2023-6549",
+      "CVE-2024-5491",
+      "CVE-2024-8535",
+      "CVE-2025-5777",
+      "CVE-2025-6543",
+      "CVE-2025-7775",
+      "CVE-2025-7776",
+      "CVE-2026-19490",
+      "CVE-2026-88779"
+     ]
+    }
+   ],
+   "sources": [
     {
      "source": "cve_program",
      "url": "https://www.cve.org/CVERecord?id=CVE-2026-8452",
      "chunk_id": "netscaler:CVE-2026-8452::cve_program::91c78533",
-     "supports": "KB version match"
+     "supports": "6 بازه نسخه آسیب‌پذیر · CVSS 8.8 · شدت HIGH · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-8452",
+     "chunk_id": "netscaler:CVE-2026-8452::nvd::63d5c0c9",
+     "supports": "7 بازه نسخه آسیب‌پذیر · CVSS 8.8 · شدت CRITICAL · CWE: CWE-119 · شرح آسیب‌پذیری"
     },
     {
      "source": "cisa_kev",
      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
      "chunk_id": "netscaler:CVE-2026-8452::cisa_kev::7947132c",
-     "supports": "KB version match"
+     "supports": "KEV (افزوده‌شده 2026-08-26)"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "شدت CVE-2026-8452",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=HIGH، nvd=CRITICAL)؛ مقدار مبنا: HIGH از منبع cve_program."
     }
    ]
+  },
+  {
+   "rank": 10,
+   "cve": "CVE-2026-88779",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.62,
+   "risk": 9.4,
+   "impact": "آسیب‌پذیری حافظه در NetScaler ADC و Gateway (CWE-119)",
+   "why": "نسخه 13.1-48.47 طبق منبع مبنا در بازه <13.1-64.28 است و شاهد نسخه قوی است؛ اما پیش‌نیاز پیکربندی Gateway/AAA از پیام کاربر مشخص نیست. این CVE در CISA KEV است.",
+   "preconditions": [
+    {
+     "text": "نسخه NetScaler Gateway در بازه آسیب‌پذیر <13.1-64.28 است",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "نسخه 13.1-48.47 در بازه <14.1-73.41 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "دستگاه به‌صورت Gateway یا AAA virtual server پیکربندی شده است",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره نوع vServer نداده"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در CLI دستور show vpn vserver را اجرا کن و نوع vServerهای Gateway را بفرست.",
+     "expect_if_true": "وجود vServer از نوع Gateway/AAA → پیش‌نیاز satisfied و تصمیم confirmed",
+     "expect_if_false": "نبود vServer Gateway/AAA → پیش‌نیاز refuted و تصمیم ruled_out",
+     "destructive": false,
+     "where": "CLI دستگاه NetScaler: show vpn vserver",
+     "category": "config",
+     "for": [
+      "دستگاه به‌صورت Gateway یا AAA virtual server پیکربندی شده است"
+     ],
+     "also_resolves": [
+      "CVE-2023-3466",
+      "CVE-2023-3467",
+      "CVE-2023-3519",
+      "CVE-2023-4966",
+      "CVE-2023-4967",
+      "CVE-2023-6549",
+      "CVE-2024-5491",
+      "CVE-2024-8534",
+      "CVE-2025-5777",
+      "CVE-2025-6543",
+      "CVE-2025-7775",
+      "CVE-2025-7776",
+      "CVE-2026-10816",
+      "CVE-2026-10817",
+      "CVE-2026-19490",
+      "CVE-2026-8452",
+      "CVE-2026-8655"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-88779",
+     "chunk_id": "netscaler:CVE-2026-88779::cve_program::a556d01e",
+     "supports": "6 بازه نسخه آسیب‌پذیر · CVSS 8.7 · شدت HIGH · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-88779",
+     "chunk_id": "netscaler:CVE-2026-88779::nvd::6ea61715",
+     "supports": "7 بازه نسخه آسیب‌پذیر · CVSS 8.7 · شدت HIGH · CWE: CWE-119 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "netscaler:CVE-2026-88779::cisa_kev::7947132c",
+     "supports": "KEV (افزوده‌شده 2026-10-04)"
+    }
+   ],
+   "basis_source": "cve_program"
   },
   {
    "rank": 11,
    "cve": "CVE-2026-88773",
    "applicability_label": "medium",
-   "applicability": 0.55,
+   "applicability": 0.45,
+   "score": 0.62,
    "risk": 9.3,
-   "impact": "CVE-2026-88773",
-   "kev": false,
-   "why": "KB version match: 13.1-48.47 in >=13.1,<13.1-64.23 (nvd) | applicability: | applicability:",
+   "impact": "HTTP Request Smuggling (CWE-444) با شدت CRITICAL",
+   "why": "نسخه 13.1-48.47 طبق منبع مبنا در بازه <13.1-64.23 است و شاهد نسخه قوی است؛ اما پیش‌نیاز پیکربندی HTTP URL-based policy expression از پیام کاربر مشخص نیست.",
    "preconditions": [
     {
-     "text": "running version 13.1-48.47 falls inside the affected range = 0 [cve_program]; >=13.1,<13.1-64.23 [nvd]; >=13.1,<13.1.37.279 [nvd]",
+     "text": "نسخه NetScaler Gateway در بازه آسیب‌پذیر <13.1-64.23 است",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
+      "version_hint:in_range",
+      "نسخه 13.1-48.47 در بازه <14.1-73.37 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "یک HTTP URL-based policy expression پیکربندی شده است",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره policy expression مبتنی بر HTTP URL نداده"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در CLI دستور show policy httpReqExpr را اجرا کن و بگو policy expression مبتنی بر HTTP URL وجود دارد یا نه.",
+     "expect_if_true": "policy expression مبتنی بر HTTP URL وجود دارد => پیش‌نیاز satisfied و CVE confirmed می‌شود.",
+     "expect_if_false": "چنین policy expression وجود ندارد => پیش‌نیاز refuted و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "CLI دستگاه NetScaler: show policy httpReqExpr",
+     "category": "config",
+     "for": [
+      "یک HTTP URL-based policy expression پیکربندی شده است"
+     ],
+     "also_resolves": [
+      "CVE-2026-88774"
      ]
     }
    ],
-   "checks": [],
    "sources": [
     {
      "source": "cve_program",
      "url": "https://www.cve.org/CVERecord?id=CVE-2026-88773",
      "chunk_id": "netscaler:CVE-2026-88773::cve_program::b71f9199",
-     "supports": "KB version match"
+     "supports": "6 بازه نسخه آسیب‌پذیر · CVSS 9.3 · شدت CRITICAL · CWE: CWE-444 · شرح آسیب‌پذیری"
     },
     {
      "source": "nvd",
      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-88773",
      "chunk_id": "netscaler:CVE-2026-88773::nvd::40ae46ef",
-     "supports": "KB version match"
+     "supports": "7 بازه نسخه آسیب‌پذیر · CVSS 9.3 · شدت CRITICAL · CWE: CWE-444 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.facebook.com/sharer.php?u=https://cert.europa.eu/publications/security-advisories/2026-014/",
+     "chunk_id": "netscaler:CVE-2026-88773::cert_eu::82c714f8",
+     "supports": "شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2026-014/",
+     "chunk_id": "netscaler:CVE-2026-88773::cert_eu::969801e2",
+     "supports": "شرح آسیب‌پذیری"
     },
     {
      "source": "cert_eu",
      "url": "https://www.linkedin.com/sharing/share-offsite/?url=https://cert.europa.eu/publications/security-advisories/2026-014/",
      "chunk_id": "netscaler:CVE-2026-88773::cert_eu::df700e8a",
-     "supports": "KB version match"
+     "supports": "شرح آسیب‌پذیری"
     }
-   ]
+   ],
+   "basis_source": "cve_program"
   },
   {
    "rank": 12,
-   "cve": "CVE-2026-88775",
+   "cve": "CVE-2023-6549",
    "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 8.8,
-   "impact": "CERT-EU - Critical Vulnerabilities in Citrix NetScaler ADC and Gateway",
-   "kev": false,
-   "why": "KB version match: 13.1-48.47 in >=13.1,<13.1-64.23 (nvd) | applicability: | applicability:",
+   "applicability": 0.45,
+   "score": 0.6,
+   "risk": 8.9,
+   "impact": "از کار افتادن سرویس (DoS) و خواندن حافظه خارج از محدوده بدون احراز هویت",
+   "why": "نسخه 13.1-48.47 طبق منبع مبنا در بازه >=13.1 <51.15 است و شاهد نسخه قوی است؛ اما پیش‌نیاز پیکربندی Gateway یا AAA virtual server از پیام کاربر مشخص نیست. این CVE در CISA KEV است.",
    "preconditions": [
     {
-     "text": "running version 13.1-48.47 falls inside the affected range >=13.1,<13.1-64.23 [nvd]; >=13.1,<13.1.37.279 [nvd]; >=14.1,<14.1-73.37 [nvd]",
+     "text": "نسخه NetScaler Gateway در بازه آسیب‌پذیر >=13.1 <51.15 است",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
+      "version_hint:in_range",
+      "نسخه 13.1-48.47 در بازه >=13.1 <51.15 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "دستگاه به‌صورت Gateway (VPN، ICA Proxy، CVPN، RDP Proxy) یا AAA virtual server پیکربندی شده است",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره نوع vServer نداده"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در CLI دستور show vpn vserver را اجرا کن و نوع vServerهای Gateway را بفرست.",
+     "expect_if_true": "وجود vServer از نوع Gateway/AAA → پیش‌نیاز satisfied و تصمیم confirmed",
+     "expect_if_false": "نبود vServer Gateway/AAA → پیش‌نیاز refuted و تصمیم ruled_out",
+     "destructive": false,
+     "where": "CLI دستگاه NetScaler: show vpn vserver",
+     "category": "config",
+     "for": [
+      "دستگاه به‌صورت Gateway (VPN، ICA Proxy، CVPN، RDP Proxy) یا AAA virtual server پیکربندی شده است"
+     ],
+     "also_resolves": [
+      "CVE-2023-3466",
+      "CVE-2023-3467",
+      "CVE-2023-3519",
+      "CVE-2023-4966",
+      "CVE-2023-4967",
+      "CVE-2024-5491",
+      "CVE-2024-8534",
+      "CVE-2025-5777",
+      "CVE-2025-6543",
+      "CVE-2025-7775",
+      "CVE-2025-7776",
+      "CVE-2026-10816",
+      "CVE-2026-10817",
+      "CVE-2026-19490",
+      "CVE-2026-8452",
+      "CVE-2026-8655",
+      "CVE-2026-88779"
      ]
     }
    ],
-   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-88775",
-     "chunk_id": "netscaler:CVE-2026-88775::nvd::33188cdb",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-6549",
+     "chunk_id": "netscaler:CVE-2023-6549::cve_program::ae94b87c",
+     "supports": "6 بازه نسخه آسیب‌پذیر · CVSS 8.2 · شدت HIGH · CWE: CWE-119 · شرح آسیب‌پذیری"
     },
     {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-88775",
-     "chunk_id": "netscaler:CVE-2026-88775::cve_program::1d1ddbf1",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-6549",
+     "chunk_id": "netscaler:CVE-2023-6549::nvd::c5969bdd",
+     "supports": "9 بازه نسخه آسیب‌پذیر · CVSS 8.2 · شدت HIGH · CWE: CWE-119 · شرح آسیب‌پذیری"
     },
     {
      "source": "cert_eu",
-     "url": "https://www.linkedin.com/sharing/share-offsite/?url=https://cert.europa.eu/publications/security-advisories/2026-014/",
-     "chunk_id": "netscaler:CVE-2026-88775::cert_eu::df700e8a",
-     "supports": "KB version match"
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2024-010/",
+     "chunk_id": "netscaler:CVE-2023-6549::cert_eu::7abde74a",
+     "supports": "شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "netscaler:CVE-2023-6549::cisa_kev::7947132c",
+     "supports": "KEV (افزوده‌شده 2024-01-17)"
     }
-   ]
+   ],
+   "basis_source": "cve_program"
   },
   {
    "rank": 13,
-   "cve": "CVE-2026-8655",
+   "cve": "CVE-2025-7776",
    "applicability_label": "medium",
-   "applicability": 0.55,
+   "applicability": 0.45,
+   "score": 0.6,
    "risk": 8.8,
-   "impact": "CVE-2026-8655",
-   "kev": false,
-   "why": "KB version match: 13.1-48.47 in >=13.1,<13.1-63.18 (nvd) | applicability: | applicability:",
+   "impact": "سرریز حافظه منجر به رفتار نامعین/خطا و از کار افتادن سرویس (DoS)",
+   "why": "نسخه 13.1-48.47 طبق منبع مبنا (cve_program) در بازه آسیب‌پذیر >=13.1 <59.22 است و شاهد نسخه قوی است؛ اما پیش‌نیاز پیکربندی Gateway با PCoIP Profile وابسته به آن از پیام کاربر مشخص نیست.",
    "preconditions": [
     {
-     "text": "running version 13.1-48.47 falls inside the affected range = 14.1 [cve_program]; = 13.1 [cve_program]; all [cve_program]",
+     "text": "نسخه NetScaler Gateway در بازه آسیب‌پذیر >=13.1 <59.22 است",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
+      "version_hint:in_range",
+      "نسخه 13.1-48.47 در بازه >=13.1 <59.22 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "NetScaler به‌صورت Gateway (VPN virtual server، ICA Proxy، CVPN یا RDP Proxy) پیکربندی شده است",
+     "status": "unknown",
+     "evidence": [
+      "profile: فقط صفحه ورود /logon/LogonPoint/index.html باز می‌شود؛ نوع vServer اعلام نشده"
+     ],
+     "category": "config"
+    },
+    {
+     "text": "یک PCoIP Profile به Gateway متصل (bound) است",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره PCoIP Profile نداده"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در CLI دستور show vpn vserver را اجرا کن و نوع vServerهای Gateway را بفرست.",
+     "expect_if_true": "وجود vServer از نوع VPN/ICA Proxy/CVPN/RDP Proxy => پیش‌نیاز Gateway تأیید می‌شود",
+     "expect_if_false": "نبود چنین vServer => پیش‌نیاز Gateway رد و CVE رد می‌شود",
+     "destructive": false,
+     "where": "CLI دستگاه NetScaler",
+     "category": "config",
+     "for": [
+      "NetScaler به‌صورت Gateway (VPN virtual server، ICA Proxy، CVPN یا RDP Proxy) پیکربندی شده است"
+     ],
+     "also_resolves": [
+      "CVE-2023-3466",
+      "CVE-2023-3467",
+      "CVE-2023-3519",
+      "CVE-2023-4966",
+      "CVE-2023-4967",
+      "CVE-2023-6549",
+      "CVE-2024-5491",
+      "CVE-2024-8535",
+      "CVE-2025-5777",
+      "CVE-2025-6543",
+      "CVE-2025-7775",
+      "CVE-2026-19490",
+      "CVE-2026-8452",
+      "CVE-2026-88779"
+     ]
+    },
+    {
+     "action": "در CLI دستور show vpn vserver <نام vServer> را اجرا کن و بگو PCoIP Profile به آن bound است یا نه.",
+     "expect_if_true": "نمایش PCoIP Profile در خروجی => پیش‌نیاز PCoIP تأیید می‌شود",
+     "expect_if_false": "نبود PCoIP Profile => پیش‌نیاز رد و CVE رد می‌شود",
+     "destructive": false,
+     "where": "CLI دستگاه NetScaler",
+     "category": "config",
+     "for": [
+      "یک PCoIP Profile به Gateway متصل (bound) است"
      ]
     }
    ],
-   "checks": [],
    "sources": [
     {
      "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-8655",
-     "chunk_id": "netscaler:CVE-2026-8655::cve_program::8a9bab0c",
-     "supports": "KB version match"
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-7776",
+     "chunk_id": "netscaler:CVE-2025-7776::cve_program::f877a03b",
+     "supports": "8 بازه نسخه آسیب‌پذیر · CVSS 8.8 · شدت HIGH · CWE: CWE-119 · شرح آسیب‌پذیری"
     },
     {
      "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-8655",
-     "chunk_id": "netscaler:CVE-2026-8655::nvd::ceb1801a",
-     "supports": "KB version match"
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-7776",
+     "chunk_id": "netscaler:CVE-2025-7776::nvd::f45c7920",
+     "supports": "8 بازه نسخه آسیب‌پذیر · CVSS 8.8 · شدت CRITICAL · CWE: CWE-119 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "شدت CVE-2025-7776",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=HIGH، nvd=CRITICAL)؛ مقدار مبنا: HIGH از منبع cve_program."
     }
    ]
   },
@@ -618,242 +1193,363 @@
    "rank": 14,
    "cve": "CVE-2026-8451",
    "applicability_label": "medium",
-   "applicability": 0.55,
+   "applicability": 0.45,
+   "score": 0.6,
    "risk": 8.8,
-   "impact": "CVE-2026-8451",
-   "kev": false,
-   "why": "KB version match: 13.1-48.47 in >=13.1,<13.1-63.18 (nvd) | applicability: | applicability:",
+   "impact": "افشای اطلاعات حساس از حافظه (memory overread) در صورت پیکربندی به‌عنوان SAML Identity Provider",
+   "why": "نسخه 13.1-48.47 طبق منبع مبنا در بازه >=13.1 <63.18 است و شاهد نسخه قوی است؛ اما پیش‌نیاز پیکربندی SAML IdP از پیام کاربر مشخص نیست.",
    "preconditions": [
     {
-     "text": "running version 13.1-48.47 falls inside the affected range = 14.1 [cve_program]; = 13.1 [cve_program]; all [cve_program]",
+     "text": "نسخه NetScaler Gateway در بازه آسیب‌پذیر >=13.1 <63.18 است",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
+      "version_hint:in_range",
+      "نسخه 13.1-48.47 در بازه >=13.1 <63.18 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "دستگاه به‌عنوان SAML Identity Provider (IdP) پیکربندی شده است",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره پیکربندی SAML IdP نداده"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در CLI دستور show authentication samlIdP را اجرا کن و بگو SAML IdP پیکربندی شده یا نه.",
+     "expect_if_true": "SAML IdP پیکربندی شده است => پیش‌نیاز satisfied و CVE confirmed می‌شود.",
+     "expect_if_false": "SAML IdP پیکربندی نشده است => پیش‌نیاز refuted و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "CLI دستگاه NetScaler: show authentication samlIdP",
+     "category": "config",
+     "for": [
+      "دستگاه به‌عنوان SAML Identity Provider (IdP) پیکربندی شده است"
+     ],
+     "also_resolves": [
+      "CVE-2026-3055"
      ]
     }
    ],
-   "checks": [],
    "sources": [
     {
      "source": "cve_program",
      "url": "https://www.cve.org/CVERecord?id=CVE-2026-8451",
      "chunk_id": "netscaler:CVE-2026-8451::cve_program::8343ca03",
-     "supports": "KB version match"
+     "supports": "6 بازه نسخه آسیب‌پذیر · CVSS 8.8 · شدت HIGH · شرح آسیب‌پذیری"
     },
     {
      "source": "nvd",
      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-8451",
      "chunk_id": "netscaler:CVE-2026-8451::nvd::33d201cd",
-     "supports": "KB version match"
+     "supports": "7 بازه نسخه آسیب‌پذیر · CVSS 8.8 · شدت HIGH · CWE: CWE-125 · شرح آسیب‌پذیری"
     }
-   ]
+   ],
+   "basis_source": "cve_program"
   },
   {
    "rank": 15,
-   "cve": "CVE-2025-7776",
+   "cve": "CVE-2026-8655",
    "applicability_label": "medium",
-   "applicability": 0.55,
+   "applicability": 0.45,
+   "score": 0.6,
    "risk": 8.8,
-   "impact": "CVE-2025-7776",
-   "kev": false,
-   "why": "KB version match: 13.1-48.47 in >=13.1,<13.1-59.22 (nvd) | applicability: | applicability:",
+   "impact": "سرریز حافظه و از کار افتادن سرویس (DoS) در صورت پیکربندی LB نوع Oracle، DNS Proxy یا DNS recursive resolver",
+   "why": "نسخه 13.1-48.47 طبق منبع مبنا در بازه >=13.1 <63.18 است و شاهد نسخه قوی است؛ اما پیش‌نیاز پیکربندی LB نوع Oracle یا DNS Proxy یا DNS recursive resolver از پیام کاربر مشخص نیست. تناقض شدت بین cve_program (HIGH) و nvd (CRITICAL) ثبت شد و منبع مبنا cve_program قرار گرفت.",
    "preconditions": [
     {
-     "text": "running version 13.1-48.47 falls inside the affected range >=12.1,<12.1-55.330 [nvd]; >=13.1,<13.1-37.241 [nvd]; >=13.1,<13.1-59.22 [nvd]",
+     "text": "نسخه NetScaler Gateway در بازه آسیب‌پذیر >=13.1 <63.18 است",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
+      "version_hint:in_range",
+      "نسخه 13.1-48.47 در بازه >=13.1 <63.18 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "دستگاه به‌صورت LB نوع Oracle یا DNS Proxy یا DNS recursive resolver پیکربندی شده است",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره پیکربندی LB/DNS نداده"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در CLI دستور show lb vserver را اجرا کن و بگو LB نوع Oracle یا DNS Proxy یا DNS recursive resolver وجود دارد یا نه.",
+     "expect_if_true": "وجود پیکربندی LB Oracle/DNS Proxy/DNS resolver → پیش‌نیاز satisfied و تصمیم confirmed",
+     "expect_if_false": "نبود این پیکربندی‌ها → پیش‌نیاز refuted و تصمیم ruled_out",
+     "destructive": false,
+     "where": "CLI دستگاه NetScaler: show lb vserver",
+     "category": "config",
+     "for": [
+      "دستگاه به‌صورت LB نوع Oracle یا DNS Proxy یا DNS recursive resolver پیکربندی شده است"
      ]
     }
    ],
-   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-7776",
-     "chunk_id": "netscaler:CVE-2025-7776::nvd::f45c7920",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-8655",
+     "chunk_id": "netscaler:CVE-2026-8655::cve_program::8a9bab0c",
+     "supports": "6 بازه نسخه آسیب‌پذیر · CVSS 8.8 · شدت HIGH · شرح آسیب‌پذیری"
     },
     {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2025-7776",
-     "chunk_id": "netscaler:CVE-2025-7776::cve_program::f877a03b",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-8655",
+     "chunk_id": "netscaler:CVE-2026-8655::nvd::ceb1801a",
+     "supports": "7 بازه نسخه آسیب‌پذیر · CVSS 8.8 · شدت CRITICAL · CWE: CWE-119 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "شدت CVE-2026-8655",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "cve_program=HIGH و nvd=CRITICAL؛ مقدار مبنا HIGH از منبع cve_program."
     }
    ]
   }
  ],
  "ruled_out": [
   {
-   "cve": "CVE-2020-8247",
-   "reason": "13.1-48.47 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
    "cve": "CVE-2021-22927",
-   "reason": "13.1-48.47 outside all trusted ranges (nvd)",
+   "reason": "نسخه 13.1-48.47 خارج از همه بازه‌های آسیب‌پذیر این محصول است (nvd: out_of_range؛ بازه‌ها فقط تا 13.0-82.45).",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2020-8246",
-   "reason": "13.1-48.47 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2021-22927",
+    "https://nvd.nist.gov/vuln/detail/CVE-2021-22927"
+   ]
   },
   {
    "cve": "CVE-2021-22919",
-   "reason": "13.1-48.47 outside all trusted ranges (nvd)",
+   "reason": "نسخه 13.1-48.47 خارج از همه بازه‌های آسیب‌پذیر این محصول است (nvd: out_of_range؛ بازه‌ها فقط تا 13.0-82.45).",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2020-8299",
-   "reason": "13.1-48.47 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2020-8300",
-   "reason": "13.1-48.47 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2021-22919",
+    "https://nvd.nist.gov/vuln/detail/CVE-2021-22919"
+   ]
   },
   {
    "cve": "CVE-2020-8245",
-   "reason": "13.1-48.47 outside all trusted ranges (nvd)",
+   "reason": "نسخه 13.1-48.47 خارج از همه بازه‌های آسیب‌پذیر این محصول است (nvd: out_of_range؛ بازه‌ها فقط تا 13.0-64.35).",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2020-8245",
+    "https://nvd.nist.gov/vuln/detail/CVE-2020-8245"
+   ]
+  }
+ ],
+ "changes": [],
+ "contradictions": [
+  {
+   "about": "شدت CVE-2025-7776",
+   "between": [
+    "cve_program",
+    "nvd"
    ],
-   "reason_key": "version_out_of_range"
+   "explanation": "شدت در منابع متفاوت است (cve_program=HIGH، nvd=CRITICAL)؛ مقدار مبنا: HIGH از منبع cve_program."
+  },
+  {
+   "about": "شدت CVE-2026-8452",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=HIGH، nvd=CRITICAL)؛ مقدار مبنا: HIGH از منبع cve_program."
+  },
+  {
+   "about": "شدت CVE-2025-5777",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=CRITICAL، nvd=HIGH)؛ مقدار مبنا: CRITICAL از منبع cve_program."
+  },
+  {
+   "about": "شدت CVE-2024-8535",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=MEDIUM، nvd=HIGH)؛ مقدار مبنا: MEDIUM از منبع cve_program."
+  },
+  {
+   "about": "شدت CVE-2023-3466",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program=HIGH و nvd=MEDIUM؛ مقدار مبنا HIGH از منبع cve_program."
+  },
+  {
+   "about": "شدت CVE-2023-4966",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program=CRITICAL و nvd=HIGH؛ مقدار مبنا CRITICAL از منبع cve_program."
+  },
+  {
+   "about": "شدت CVE-2026-10817",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program=MEDIUM و nvd=HIGH؛ مقدار مبنا MEDIUM از منبع cve_program."
+  },
+  {
+   "about": "شدت CVE-2026-8655",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program=HIGH و nvd=CRITICAL؛ مقدار مبنا HIGH از منبع cve_program."
+  },
+  {
+   "about": "شدت CVE-2023-6548",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program شدت MEDIUM (CVSS 5.5) و nvd شدت HIGH اعلام کرده؛ مقدار مبنا MEDIUM از cve_program است."
+  },
+  {
+   "about": "شدت CVE-2023-6548",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=MEDIUM، nvd=HIGH)؛ مقدار مبنا: MEDIUM از منبع cve_program."
+  },
+  {
+   "about": "شدت CVE-2026-88772",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program شدت CRITICAL (CVSS 9.5) و nvd شدت HIGH اعلام کرده؛ مقدار مبنا CRITICAL از cve_program است."
+  },
+  {
+   "about": "شدت CVE-2026-88772",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=CRITICAL، nvd=HIGH)؛ مقدار مبنا: CRITICAL از منبع cve_program."
+  },
+  {
+   "about": "شدت CVE-2023-4966",
+   "between": [
+    "cve_program (CRITICAL)",
+    "nvd (HIGH)"
+   ],
+   "explanation": "منبع مبنا cve_program قرار گرفت چون CNA/برنامه CVE بالاتر از aggregator (NVD) است و حکم مشخص دارد."
+  },
+  {
+   "about": "شدت CVE-2025-5777",
+   "between": [
+    "cve_program (CRITICAL)",
+    "nvd (HIGH)"
+   ],
+   "explanation": "منبع مبنا cve_program؛ NVD پایین‌تر است."
+  },
+  {
+   "about": "شدت CVE-2023-6548",
+   "between": [
+    "cve_program (MEDIUM، CVSS 5.5)",
+    "nvd (HIGH)"
+   ],
+   "explanation": "منبع مبنا cve_program؛ NVD پایین‌تر است."
+  },
+  {
+   "about": "شدت CVE-2026-8452",
+   "between": [
+    "cve_program (HIGH)",
+    "nvd (CRITICAL)"
+   ],
+   "explanation": "منبع مبنا cve_program؛ NVD پایین‌تر است."
+  },
+  {
+   "about": "شدت CVE-2026-88772",
+   "between": [
+    "cve_program (CRITICAL، CVSS 9.5)",
+    "nvd (HIGH)"
+   ],
+   "explanation": "منبع مبنا cve_program؛ NVD پایین‌تر است."
+  },
+  {
+   "about": "شدت CVE-2023-3466",
+   "between": [
+    "cve_program (HIGH)",
+    "nvd (MEDIUM)"
+   ],
+   "explanation": "منبع مبنا cve_program؛ NVD پایین‌تر است."
+  },
+  {
+   "about": "شدت CVE-2024-8535",
+   "between": [
+    "cve_program (MEDIUM)",
+    "nvd (HIGH)"
+   ],
+   "explanation": "منبع مبنا cve_program؛ NVD پایین‌تر است."
+  },
+  {
+   "about": "شدت CVE-2026-10817",
+   "between": [
+    "cve_program (MEDIUM)",
+    "nvd (HIGH)"
+   ],
+   "explanation": "منبع مبنا cve_program؛ NVD پایین‌تر است."
+  },
+  {
+   "about": "شدت CVE-2026-8655",
+   "between": [
+    "cve_program (HIGH)",
+    "nvd (CRITICAL)"
+   ],
+   "explanation": "منبع مبنا cve_program؛ NVD پایین‌تر است."
+  },
+  {
+   "about": "شدت CVE-2025-7776",
+   "between": [
+    "cve_program (HIGH)",
+    "nvd (CRITICAL)"
+   ],
+   "explanation": "منبع مبنا cve_program؛ NVD پایین‌تر است."
   }
  ],
- "changes": [
-  {
-   "cve": "CVE-2023-4966",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 1
-  },
-  {
-   "cve": "CVE-2023-3519",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 2
-  },
-  {
-   "cve": "CVE-2026-88772",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 3
-  },
-  {
-   "cve": "CVE-2026-88771",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 4
-  },
-  {
-   "cve": "CVE-2026-3055",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 5
-  },
-  {
-   "cve": "CVE-2026-19490",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 6
-  },
-  {
-   "cve": "CVE-2025-5777",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 7
-  },
-  {
-   "cve": "CVE-2025-7775",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 8
-  },
-  {
-   "cve": "CVE-2025-6543",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 9
-  },
-  {
-   "cve": "CVE-2026-8452",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 10
-  },
-  {
-   "cve": "CVE-2026-88773",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 11
-  },
-  {
-   "cve": "CVE-2026-88775",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 12
-  },
-  {
-   "cve": "CVE-2026-8655",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 13
-  },
-  {
-   "cve": "CVE-2026-8451",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 14
-  },
-  {
-   "cve": "CVE-2025-7776",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 15
-  },
-  {
-   "cve": "CVE-2018-5314",
-   "reason": "moved to ruled_out (other)",
-   "from_rank": 0
-  }
- ],
- "contradictions": [],
  "notes": [
-  "apply_updates claim for CVE-2023-4966 rejected: evidence ['profile:app_version', 'profile:http_path'] is not a known observation",
-  "apply_updates claim for CVE-2023-3519 rejected: evidence ['profile:app_version', 'profile:http_path'] is not a known observation",
-  "apply_updates claim for CVE-2025-5777 rejected: evidence ['profile:app_version', 'profile:http_path'] is not a known observation",
-  "apply_updates claim for CVE-2026-88771 rejected: evidence ['profile:app_version', 'profile:http_path'] is not a known observation",
-  "apply_updates claim for CVE-2026-88772 rejected: evidence ['profile:app_version', 'profile:http_path'] is not a known observation",
-  "apply_updates claim for CVE-2026-19490 rejected: evidence ['profile:app_version', 'profile:http_path'] is not a known observation",
-  "apply_updates claim for CVE-2026-3055 rejected: evidence ['profile:app_version', 'profile:http_path'] is not a known observation",
-  "apply_updates claim for CVE-2026-88773 rejected: evidence ['profile:app_version', 'profile:http_path'] is not a known observation",
-  "apply_updates claim for CVE-2025-6543 rejected: evidence ['profile:app_version', 'profile:http_path'] is not a known observation",
-  "apply_updates claim for CVE-2025-7775 rejected: evidence ['profile:app_version', 'profile:http_path'] is not a known observation"
+  "نسخه 13.1-48.47 با شاهد قوی (log) تأیید شده و در بازه‌ی آسیب‌پذیر ۲۴ CVE قرار دارد؛ اما تصمیم همه به‌دلیل نامشخص بودن پیش‌نیازهای پیکربندی «unknown» است.",
+  "سه CVE (CVE-2021-22919، CVE-2020-8245، CVE-2021-22927) به‌دلیل خارج بودن نسخه از بازه‌ی آسیب‌پذیر رد شدند.",
+  "CVE-2023-6548، CVE-2023-3519، CVE-2023-4966، CVE-2023-6549، CVE-2025-5777، CVE-2025-6543، CVE-2025-7775، CVE-2026-19490، CVE-2026-8452، CVE-2026-3055، CVE-2026-88772 و CVE-2026-88779 در CISA KEV هستند (سیگنال ریسک).",
+  "بررسی «show vpn vserver» هم‌زمان پیش‌نیاز Gateway/AAA را برای اکثر CVEها روشن می‌کند."
+ ],
+ "next_actions": [
+  "در CLI دستور show vpn vserver را اجرا کن و نوع vServerهای Gateway را بفرست.",
+  "در CLI دستور show ns ip را اجرا کن و وضعیت Management Access را بگو.",
+  "در CLI دستور show authentication samlIdP را اجرا کن و بگو SAML IdP پیکربندی شده یا نه.",
+  "در CLI دستور show policy httpReqExpr را اجرا کن و بگو HTTP URL-based policy expression وجود دارد یا نه.",
+  "در CLI دستور show ns httpProfile را اجرا کن و وضعیت HTTP/2 را بگو.",
+  "در CLI دستور show ns tcpProfile را اجرا کن و وضعیت TCP TimeStamp را بگو.",
+  "در CLI دستور show vpn vserver را اجرا کن و وضعیت DTLS را بگو.",
+  "در CLI دستور show vpn vserver <نام vServer> را اجرا کن و بگو PCoIP Profile bound است یا نه.",
+  "در CLI دستور show vpn vserver را اجرا کن و وضعیت RDP Feature/Profile را بگو.",
+  "در CLI دستور show vpn vserver را اجرا کن و بگو KCDAccount برای Kerberos SSO هست یا نه.",
+  "در CLI دستور show lb vserver را اجرا کن و وجود LB با IPv6 یا CR HDX را بگو.",
+  "در CLI دستور show lb vserver را اجرا کن و وجود LB نوع Oracle/DNS را بگو."
  ],
  "usage": {
-  "tool_calls": 16,
-  "tokens": 108309,
-  "seconds": 34.1
+  "tool_calls": 5,
+  "seconds": 94.3
  }
 }

@@ -5,757 +5,574 @@
  "stop_reason": "",
  "assets": [
   {
-   "input": "profile:input_text",
+   "input": "روی پورت ۴۴۳ صفحه‌ی ورود FortiGate SSL-VPN در مسیر /remote/login باز می‌شود. نسخه‌ی FortiOS را نمی‌دانیم.\n[http_path] port 443: /remote/login",
    "product": "Fortinet FortiOS",
    "version": null,
-   "cpe": null,
    "confidence": 0.5
   }
  ],
  "findings": [
   {
    "rank": 1,
-   "cve": "CVE-2026-24858",
+   "cve": "CVE-2018-13382",
    "applicability_label": "unknown",
-   "applicability": 0.35,
-   "risk": 10.0,
-   "impact": "CVE-2026-24858 [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: target version unknown | applicability: version evidence not yet confirmed; 1 required gate(s) unproven",
-   "preconditions": [
-    {
-     "text": "running version unknown falls inside the affected range = 7.6.0 [cve_program]; = 7.4.0 [cve_program]; = 7.2.0 [cve_program]",
-     "status": "unknown",
-     "evidence": []
-    }
-   ],
-   "checks": [
-    {
-     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
-     "expect_if_true": "inside the affected range listed in the KB",
-     "expect_if_false": "outside the range / already patched",
-     "destructive": false
-    }
-   ],
+   "applicability": 0.2,
+   "score": 1.82,
+   "risk": 9.1,
+   "impact": "",
+   "why": "نسخه کاربر مشخص نیست",
+   "preconditions": [],
+   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-24858",
-     "chunk_id": "fortios:CVE-2026-24858::nvd::3ade6909",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2018-13382",
+     "chunk_id": "fortios:CVE-2018-13382::cve_program::d58fc0d1"
     },
     {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-24858",
-     "chunk_id": "fortios:CVE-2026-24858::cve_program::17cbdc43",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2018-13382",
+     "chunk_id": "fortios:CVE-2018-13382::nvd::99b51e41"
     },
     {
      "source": "cisa_kev",
      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-     "chunk_id": "fortios:CVE-2026-24858::cisa_kev::7947132c",
-     "supports": "KB version match"
+     "chunk_id": "fortios:CVE-2018-13382::cisa_kev::7947132c"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "شدت CVE-2018-13382",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=CRITICAL، nvd=HIGH)؛ مقدار مبنا: CRITICAL از منبع cve_program."
     }
    ]
   },
   {
    "rank": 2,
-   "cve": "CVE-2025-59718",
+   "cve": "CVE-2023-29181",
    "applicability_label": "unknown",
-   "applicability": 0.35,
-   "risk": 10.0,
-   "impact": "CISA KEV Catalog [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: target version unknown | applicability: version evidence not yet confirmed; 1 required gate(s) unproven",
-   "preconditions": [
-    {
-     "text": "running version unknown falls inside the affected range >=7.0.0,<7.0.18 [nvd]; >=7.2.0,<7.2.12 [nvd]; >=7.4.0,<7.4.9 [nvd]",
-     "status": "unknown",
-     "evidence": []
-    }
-   ],
-   "checks": [
-    {
-     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
-     "expect_if_true": "inside the affected range listed in the KB",
-     "expect_if_false": "outside the range / already patched",
-     "destructive": false
-    }
-   ],
+   "applicability": 0.2,
+   "score": 1.66,
+   "risk": 8.3,
+   "impact": "",
+   "why": "نسخه کاربر مشخص نیست",
+   "preconditions": [],
+   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-59718",
-     "chunk_id": "fortios:CVE-2025-59718::nvd::bcad3da0",
-     "supports": "KB version match"
-    },
-    {
      "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2025-59718",
-     "chunk_id": "fortios:CVE-2025-59718::cve_program::bb517353",
-     "supports": "KB version match"
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-29181",
+     "chunk_id": "fortios:CVE-2023-29181::cve_program::713ca765"
     },
     {
-     "source": "cisa_kev",
-     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-     "chunk_id": "fortios:CVE-2025-59718::cisa_kev::7947132c",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-29181",
+     "chunk_id": "fortios:CVE-2023-29181::nvd::115a5adb"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2023-29181",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=8.3، nvd=8.8)؛ مقدار مبنا: 8.3 از منبع cve_program."
     }
    ]
   },
   {
    "rank": 3,
-   "cve": "CVE-2024-55591",
+   "cve": "CVE-2018-9185",
    "applicability_label": "unknown",
-   "applicability": 0.35,
-   "risk": 10.0,
-   "impact": "CVE-2024-55591 [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: target version unknown | applicability: version evidence not yet confirmed; 1 required gate(s) unproven",
-   "preconditions": [
-    {
-     "text": "running version unknown falls inside the affected range >=7.0.0,<7.0.17 [nvd]; = 7.0.0 [cve_program]",
-     "status": "unknown",
-     "evidence": []
-    }
-   ],
-   "checks": [
-    {
-     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
-     "expect_if_true": "inside the affected range listed in the KB",
-     "expect_if_false": "outside the range / already patched",
-     "destructive": false
-    }
-   ],
+   "applicability": 0.2,
+   "score": 1.62,
+   "risk": 8.1,
+   "impact": "",
+   "why": "نسخه کاربر مشخص نیست",
+   "preconditions": [],
+   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-55591",
-     "chunk_id": "fortios:CVE-2024-55591::nvd::60fe2696",
-     "supports": "KB version match"
-    },
-    {
      "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2024-55591",
-     "chunk_id": "fortios:CVE-2024-55591::cve_program::224c88aa",
-     "supports": "KB version match"
+     "url": "https://www.cve.org/CVERecord?id=CVE-2018-9185",
+     "chunk_id": "fortios:CVE-2018-9185::cve_program::0377b1f2"
     },
     {
-     "source": "cisa_kev",
-     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-     "chunk_id": "fortios:CVE-2024-55591::cisa_kev::7947132c",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2018-9185",
+     "chunk_id": "fortios:CVE-2018-9185::nvd::faa23fe4"
     }
-   ]
+   ],
+   "basis_source": "cve_program"
   },
   {
    "rank": 4,
-   "cve": "CVE-2024-23113",
+   "cve": "CVE-2023-42790",
    "applicability_label": "unknown",
-   "applicability": 0.35,
-   "risk": 10.0,
-   "impact": "CVE-2024-23113 [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: target version unknown | applicability: version evidence not yet confirmed; 1 required gate(s) unproven",
-   "preconditions": [
-    {
-     "text": "running version unknown falls inside the affected range >=7.0.0,<=7.0.13 [nvd]; >=7.2.0,<=7.2.6 [nvd]; >=7.4.0,<=7.4.2 [nvd]",
-     "status": "unknown",
-     "evidence": []
-    }
-   ],
-   "checks": [
-    {
-     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
-     "expect_if_true": "inside the affected range listed in the KB",
-     "expect_if_false": "outside the range / already patched",
-     "destructive": false
-    }
-   ],
+   "applicability": 0.2,
+   "score": 1.54,
+   "risk": 7.7,
+   "impact": "",
+   "why": "نسخه کاربر مشخص نیست",
+   "preconditions": [],
+   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-23113",
-     "chunk_id": "fortios:CVE-2024-23113::nvd::c8863985",
-     "supports": "KB version match"
-    },
-    {
      "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2024-23113",
-     "chunk_id": "fortios:CVE-2024-23113::cve_program::5a1b49b4",
-     "supports": "KB version match"
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-42790",
+     "chunk_id": "fortios:CVE-2023-42790::cve_program::14831930"
     },
     {
-     "source": "cisa_kev",
-     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-     "chunk_id": "fortios:CVE-2024-23113::cisa_kev::7947132c",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-42790",
+     "chunk_id": "fortios:CVE-2023-42790::nvd::188d6807"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2023-42790",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=7.7، nvd=8.1)؛ مقدار مبنا: 7.7 از منبع cve_program."
     }
    ]
   },
   {
    "rank": 5,
-   "cve": "CVE-2024-21762",
+   "cve": "CVE-2023-41677",
    "applicability_label": "unknown",
-   "applicability": 0.35,
-   "risk": 10.0,
-   "impact": "CVE-2024-21762 [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: target version unknown | applicability: version evidence not yet confirmed; 1 required gate(s) unproven",
-   "preconditions": [
-    {
-     "text": "running version unknown falls inside the affected range >=6.0.0,<6.0.18 [nvd]; >=6.2.0,<6.2.16 [nvd]; >=6.4.0,<6.4.15 [nvd]",
-     "status": "unknown",
-     "evidence": []
-    }
-   ],
-   "checks": [
-    {
-     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
-     "expect_if_true": "inside the affected range listed in the KB",
-     "expect_if_false": "outside the range / already patched",
-     "destructive": false
-    }
-   ],
+   "applicability": 0.2,
+   "score": 1.5,
+   "risk": 7.5,
+   "impact": "",
+   "why": "نسخه کاربر مشخص نیست",
+   "preconditions": [],
+   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-21762",
-     "chunk_id": "fortios:CVE-2024-21762::nvd::fcd08ee8",
-     "supports": "KB version match"
-    },
-    {
      "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2024-21762",
-     "chunk_id": "fortios:CVE-2024-21762::cve_program::bf8b162f",
-     "supports": "KB version match"
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-41677",
+     "chunk_id": "fortios:CVE-2023-41677::cve_program::1ae5ccbd"
     },
     {
-     "source": "cisa_kev",
-     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-     "chunk_id": "fortios:CVE-2024-21762::cisa_kev::7947132c",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-41677",
+     "chunk_id": "fortios:CVE-2023-41677::nvd::5c7e3d4e"
     }
-   ]
+   ],
+   "basis_source": "cve_program"
   },
   {
    "rank": 6,
-   "cve": "CVE-2023-27997",
+   "cve": "CVE-2024-23110",
    "applicability_label": "unknown",
-   "applicability": 0.35,
-   "risk": 10.0,
-   "impact": "CVE-2023-27997 [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: target version unknown | applicability: version evidence not yet confirmed; 1 required gate(s) unproven",
-   "preconditions": [
-    {
-     "text": "running version unknown falls inside the affected range >=6.0.0,<=6.0.16 [nvd]; >=6.2.0,<=6.2.13 [nvd]; >=6.4.0,<=6.4.12 [nvd]",
-     "status": "unknown",
-     "evidence": []
-    }
-   ],
-   "checks": [
-    {
-     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
-     "expect_if_true": "inside the affected range listed in the KB",
-     "expect_if_false": "outside the range / already patched",
-     "destructive": false
-    }
-   ],
+   "applicability": 0.2,
+   "score": 1.48,
+   "risk": 7.4,
+   "impact": "",
+   "why": "نسخه کاربر مشخص نیست",
+   "preconditions": [],
+   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-27997",
-     "chunk_id": "fortios:CVE-2023-27997::nvd::ae8eb0b5",
-     "supports": "KB version match"
-    },
-    {
      "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2023-27997",
-     "chunk_id": "fortios:CVE-2023-27997::cve_program::9afecb4b",
-     "supports": "KB version match"
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-23110",
+     "chunk_id": "fortios:CVE-2024-23110::cve_program::5ef08cb8"
     },
     {
-     "source": "cisa_kev",
-     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-     "chunk_id": "fortios:CVE-2023-27997::cisa_kev::7947132c",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-23110",
+     "chunk_id": "fortios:CVE-2024-23110::nvd::83387147"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2024-059/",
+     "chunk_id": "fortios:CVE-2024-23110::cert_eu::cc3d3481"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2024-23110",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=7.4، nvd=7.8)؛ مقدار مبنا: 7.4 از منبع cve_program."
     }
    ]
   },
   {
    "rank": 7,
-   "cve": "CVE-2022-42475",
+   "cve": "CVE-2025-25249",
    "applicability_label": "unknown",
-   "applicability": 0.35,
-   "risk": 10.0,
-   "impact": "CVE-2022-42475 [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: target version unknown | applicability: version evidence not yet confirmed; 1 required gate(s) unproven",
-   "preconditions": [
-    {
-     "text": "running version unknown falls inside the affected range >=5.0.0,<=5.0.14 [nvd]; >=5.2.0,<=5.2.15 [nvd]; >=5.4.0,<=5.4.13 [nvd]",
-     "status": "unknown",
-     "evidence": []
-    }
-   ],
-   "checks": [
-    {
-     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
-     "expect_if_true": "inside the affected range listed in the KB",
-     "expect_if_false": "outside the range / already patched",
-     "destructive": false
-    }
-   ],
+   "applicability": 0.2,
+   "score": 1.48,
+   "risk": 7.4,
+   "impact": "",
+   "why": "نسخه کاربر مشخص نیست",
+   "preconditions": [],
+   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-42475",
-     "chunk_id": "fortios:CVE-2022-42475::nvd::18b8af3a",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-25249",
+     "chunk_id": "fortios:CVE-2025-25249::cve_program::a7af0d83"
     },
     {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2022-42475",
-     "chunk_id": "fortios:CVE-2022-42475::cve_program::b730b86c",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-25249",
+     "chunk_id": "fortios:CVE-2025-25249::nvd::4066ec55"
     },
     {
      "source": "cisa_kev",
      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-     "chunk_id": "fortios:CVE-2022-42475::cisa_kev::7947132c",
-     "supports": "KB version match"
+     "chunk_id": "fortios:CVE-2025-25249::cisa_kev::7947132c"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2025-25249",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=7.4، nvd=8.1)؛ مقدار مبنا: 7.4 از منبع cve_program."
+    },
+    {
+     "about": "شدت CVE-2025-25249",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=HIGH، nvd=CRITICAL)؛ مقدار مبنا: HIGH از منبع cve_program."
     }
    ]
   },
   {
    "rank": 8,
-   "cve": "CVE-2022-40684",
+   "cve": "CVE-2025-58413",
    "applicability_label": "unknown",
-   "applicability": 0.35,
-   "risk": 10.0,
-   "impact": "CVE-2022-40684 [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: target version unknown | applicability: version evidence not yet confirmed; 1 required gate(s) unproven",
-   "preconditions": [
-    {
-     "text": "running version unknown falls inside the affected range >=7.0.0,<7.0.7 [nvd]; >=7.2.0,<7.2.2 [nvd]; all [cve_program]",
-     "status": "unknown",
-     "evidence": []
-    }
-   ],
-   "checks": [
-    {
-     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
-     "expect_if_true": "inside the affected range listed in the KB",
-     "expect_if_false": "outside the range / already patched",
-     "destructive": false
-    }
-   ],
+   "applicability": 0.2,
+   "score": 1.38,
+   "risk": 6.9,
+   "impact": "",
+   "why": "نسخه کاربر مشخص نیست",
+   "preconditions": [],
+   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-40684",
-     "chunk_id": "fortios:CVE-2022-40684::nvd::3d0b9f4f",
-     "supports": "KB version match"
-    },
-    {
      "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2022-40684",
-     "chunk_id": "fortios:CVE-2022-40684::cve_program::0bdf9d46",
-     "supports": "KB version match"
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-58413",
+     "chunk_id": "fortios:CVE-2025-58413::cve_program::101582ce"
     },
     {
-     "source": "cisa_kev",
-     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-     "chunk_id": "fortios:CVE-2022-40684::cisa_kev::7947132c",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-58413",
+     "chunk_id": "fortios:CVE-2025-58413::nvd::cb5c43f6"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2025-58413",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=6.9، nvd=7.5)؛ مقدار مبنا: 6.9 از منبع cve_program."
+    },
+    {
+     "about": "شدت CVE-2025-58413",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=MEDIUM، nvd=HIGH)؛ مقدار مبنا: MEDIUM از منبع cve_program."
     }
    ]
   },
   {
    "rank": 9,
-   "cve": "CVE-2020-12812",
+   "cve": "CVE-2024-26010",
    "applicability_label": "unknown",
-   "applicability": 0.35,
-   "risk": 10.0,
-   "impact": "CISA KEV Catalog [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: target version unknown | applicability: version evidence not yet confirmed; 1 required gate(s) unproven",
-   "preconditions": [
-    {
-     "text": "running version unknown falls inside the affected range all [cve_program]; <6.0.10 [nvd]; >=6.2.0,<6.2.4 [nvd]",
-     "status": "unknown",
-     "evidence": []
-    }
-   ],
-   "checks": [
-    {
-     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
-     "expect_if_true": "inside the affected range listed in the KB",
-     "expect_if_false": "outside the range / already patched",
-     "destructive": false
-    }
-   ],
+   "applicability": 0.2,
+   "score": 1.34,
+   "risk": 6.7,
+   "impact": "",
+   "why": "نسخه کاربر مشخص نیست",
+   "preconditions": [],
+   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2020-12812",
-     "chunk_id": "fortios:CVE-2020-12812::nvd::908ccb82",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cisa_kev",
-     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-     "chunk_id": "fortios:CVE-2020-12812::cisa_kev::7947132c",
-     "supports": "KB version match"
-    },
-    {
      "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2020-12812",
-     "chunk_id": "fortios:CVE-2020-12812::cve_program::e9e67c92",
-     "supports": "KB version match"
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-26010",
+     "chunk_id": "fortios:CVE-2024-26010::cve_program::1e35864c"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-26010",
+     "chunk_id": "fortios:CVE-2024-26010::nvd::eb1e5c47"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2024-26010",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=6.7، nvd=7.5)؛ مقدار مبنا: 6.7 از منبع cve_program."
+    },
+    {
+     "about": "شدت CVE-2024-26010",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=MEDIUM، nvd=HIGH)؛ مقدار مبنا: MEDIUM از منبع cve_program."
     }
    ]
   },
   {
    "rank": 10,
-   "cve": "CVE-2025-22252",
+   "cve": "CVE-2019-5587",
    "applicability_label": "unknown",
-   "applicability": 0.35,
-   "risk": 9.8,
-   "impact": "CVE-2025-22252",
-   "kev": false,
-   "why": "KB version match: target version unknown | applicability: version evidence not yet confirmed; 1 required gate(s) unproven",
-   "preconditions": [
-    {
-     "text": "running version unknown falls inside the affected range >=7.4.4,<7.4.7 [nvd]; = 7.6.0 [nvd]; = 7.6.0 [cve_program]",
-     "status": "unknown",
-     "evidence": []
-    }
-   ],
-   "checks": [
-    {
-     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
-     "expect_if_true": "inside the affected range listed in the KB",
-     "expect_if_false": "outside the range / already patched",
-     "destructive": false
-    }
-   ],
+   "applicability": 0.2,
+   "score": 1.3,
+   "risk": 6.5,
+   "impact": "",
+   "why": "نسخه کاربر مشخص نیست",
+   "preconditions": [],
+   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-22252",
-     "chunk_id": "fortios:CVE-2025-22252::nvd::a581a151",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2019-5587",
+     "chunk_id": "fortios:CVE-2019-5587::cve_program::9f623713"
     },
     {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2025-22252",
-     "chunk_id": "fortios:CVE-2025-22252::cve_program::a7963ada",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2019-5587",
+     "chunk_id": "fortios:CVE-2019-5587::nvd::e3d2bc3a"
     }
-   ]
+   ],
+   "basis_source": "cve_program"
   },
   {
    "rank": 11,
-   "cve": "CVE-2023-42789",
+   "cve": "CVE-2019-5591",
    "applicability_label": "unknown",
-   "applicability": 0.35,
-   "risk": 9.8,
-   "impact": "CVE-2023-42789",
-   "kev": false,
-   "why": "KB version match: target version unknown | applicability: version evidence not yet confirmed; 1 required gate(s) unproven",
-   "preconditions": [
-    {
-     "text": "running version unknown falls inside the affected range >=6.2.0,<=6.2.15 [nvd]; >=6.4.0,<=6.4.14 [nvd]; >=7.0.0,<=7.0.12 [nvd]",
-     "status": "unknown",
-     "evidence": []
-    }
-   ],
-   "checks": [
-    {
-     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
-     "expect_if_true": "inside the affected range listed in the KB",
-     "expect_if_false": "outside the range / already patched",
-     "destructive": false
-    }
-   ],
+   "applicability": 0.2,
+   "score": 1.3,
+   "risk": 6.5,
+   "impact": "",
+   "why": "نسخه کاربر مشخص نیست",
+   "preconditions": [],
+   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-42789",
-     "chunk_id": "fortios:CVE-2023-42789::nvd::0298e352",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2019-5591",
+     "chunk_id": "fortios:CVE-2019-5591::cve_program::26c11433"
     },
     {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2023-42789",
-     "chunk_id": "fortios:CVE-2023-42789::cve_program::c8b45022",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2019-5591",
+     "chunk_id": "fortios:CVE-2019-5591::nvd::cb2947dc"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "fortios:CVE-2019-5591::cisa_kev::7947132c"
     }
-   ]
+   ],
+   "basis_source": "cve_program"
   },
   {
    "rank": 12,
-   "cve": "CVE-2023-33308",
+   "cve": "CVE-2021-42757",
    "applicability_label": "unknown",
-   "applicability": 0.35,
-   "risk": 9.8,
-   "impact": "CVE-2023-33308",
-   "kev": false,
-   "why": "KB version match: target version unknown | applicability: version evidence not yet confirmed; 1 required gate(s) unproven",
-   "preconditions": [
-    {
-     "text": "running version unknown falls inside the affected range = 7.2.0 [cve_program]; = 7.0.0 [cve_program]; >=7.0.0,<=7.0.10 [nvd]",
-     "status": "unknown",
-     "evidence": []
-    }
-   ],
-   "checks": [
-    {
-     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
-     "expect_if_true": "inside the affected range listed in the KB",
-     "expect_if_false": "outside the range / already patched",
-     "destructive": false
-    }
-   ],
+   "applicability": 0.2,
+   "score": 1.26,
+   "risk": 6.3,
+   "impact": "",
+   "why": "نسخه کاربر مشخص نیست",
+   "preconditions": [],
+   "checks": [],
    "sources": [
     {
      "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2023-33308",
-     "chunk_id": "fortios:CVE-2023-33308::cve_program::814d8eb4",
-     "supports": "KB version match"
+     "url": "https://www.cve.org/CVERecord?id=CVE-2021-42757",
+     "chunk_id": "fortios:CVE-2021-42757::cve_program::162d0df9"
     },
     {
      "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-33308",
-     "chunk_id": "fortios:CVE-2023-33308::nvd::f21cd30b",
-     "supports": "KB version match"
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-42757",
+     "chunk_id": "fortios:CVE-2021-42757::nvd::b45f325c"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2021-42757",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=6.3، nvd=6.7)؛ مقدار مبنا: 6.3 از منبع cve_program."
     }
    ]
   },
   {
    "rank": 13,
-   "cve": "CVE-2023-25610",
+   "cve": "CVE-2023-46718",
    "applicability_label": "unknown",
-   "applicability": 0.35,
-   "risk": 9.8,
-   "impact": "CVE-2023-25610",
-   "kev": false,
-   "why": "KB version match: target version unknown | applicability: version evidence not yet confirmed; 1 required gate(s) unproven",
-   "preconditions": [
-    {
-     "text": "running version unknown falls inside the affected range = 7.0.5 [cve_program]; = 6.4.10 [cve_program]; = 6.4.8 [cve_program]",
-     "status": "unknown",
-     "evidence": []
-    }
-   ],
-   "checks": [
-    {
-     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
-     "expect_if_true": "inside the affected range listed in the KB",
-     "expect_if_false": "outside the range / already patched",
-     "destructive": false
-    }
-   ],
+   "applicability": 0.2,
+   "score": 1.26,
+   "risk": 6.3,
+   "impact": "",
+   "why": "نسخه کاربر مشخص نیست",
+   "preconditions": [],
+   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-25610",
-     "chunk_id": "fortios:CVE-2023-25610::nvd::3a92743b",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-46718",
+     "chunk_id": "fortios:CVE-2023-46718::cve_program::5f83b8c7"
     },
     {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2023-25610",
-     "chunk_id": "fortios:CVE-2023-25610::cve_program::ff77849f",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-46718",
+     "chunk_id": "fortios:CVE-2023-46718::nvd::bc8926bf"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2023-46718",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=6.3، nvd=6.7)؛ مقدار مبنا: 6.3 از منبع cve_program."
+    },
+    {
+     "about": "شدت CVE-2023-46718",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=MEDIUM، nvd=HIGH)؛ مقدار مبنا: MEDIUM از منبع cve_program."
     }
    ]
   },
   {
    "rank": 14,
-   "cve": "CVE-2018-1352",
+   "cve": "CVE-2023-46720",
    "applicability_label": "unknown",
-   "applicability": 0.35,
-   "risk": 9.8,
-   "impact": "CVE-2018-1352",
-   "kev": false,
-   "why": "KB version match: target version unknown | applicability: version evidence not yet confirmed; 1 required gate(s) unproven",
-   "preconditions": [
-    {
-     "text": "running version unknown falls inside the affected range all [cve_program]; = 5.6.0 [nvd]",
-     "status": "unknown",
-     "evidence": []
-    }
-   ],
-   "checks": [
-    {
-     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
-     "expect_if_true": "inside the affected range listed in the KB",
-     "expect_if_false": "outside the range / already patched",
-     "destructive": false
-    }
-   ],
+   "applicability": 0.2,
+   "score": 1.26,
+   "risk": 6.3,
+   "impact": "",
+   "why": "نسخه کاربر مشخص نیست",
+   "preconditions": [],
+   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2018-1352",
-     "chunk_id": "fortios:CVE-2018-1352::nvd::52d96f8a",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-46720",
+     "chunk_id": "fortios:CVE-2023-46720::cve_program::b7fc2a13"
     },
     {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2018-1352",
-     "chunk_id": "fortios:CVE-2018-1352::cve_program::7405116f",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-46720",
+     "chunk_id": "fortios:CVE-2023-46720::nvd::9097bcb6"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2023-46720",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=6.3، nvd=6.7)؛ مقدار مبنا: 6.3 از منبع cve_program."
+    },
+    {
+     "about": "شدت CVE-2023-46720",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=MEDIUM، nvd=HIGH)؛ مقدار مبنا: MEDIUM از منبع cve_program."
     }
    ]
   },
   {
    "rank": 15,
-   "cve": "CVE-2026-126254",
+   "cve": "CVE-2025-53847",
    "applicability_label": "unknown",
-   "applicability": 0.35,
-   "risk": 9.6,
-   "impact": "PSIRT Advisories | FortiGuard Labs",
-   "kev": false,
-   "why": "KB version match: target version unknown | applicability: version evidence not yet confirmed; 1 required gate(s) unproven",
-   "preconditions": [
-    {
-     "text": "running version unknown falls inside the affected range = 8.0.0 [cve_program]; = 7.6.0 [cve_program]; = 7.4.0 [cve_program]",
-     "status": "unknown",
-     "evidence": []
-    }
-   ],
-   "checks": [
-    {
-     "action": "confirm the exact running/package version of Fortinet FortiOS from its own version page, status command or package manager",
-     "expect_if_true": "inside the affected range listed in the KB",
-     "expect_if_false": "outside the range / already patched",
-     "destructive": false
-    }
-   ],
+   "applicability": 0.2,
+   "score": 1.24,
+   "risk": 6.2,
+   "impact": "",
+   "why": "نسخه کاربر مشخص نیست",
+   "preconditions": [],
+   "checks": [],
    "sources": [
     {
      "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-126254",
-     "chunk_id": "fortios:CVE-2026-126254::cve_program::65c8c0e9",
-     "supports": "KB version match"
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-53847",
+     "chunk_id": "fortios:CVE-2025-53847::cve_program::77a7b2e8"
     },
     {
-     "source": "fortiguard_psirt",
-     "url": "https://www.fortiguard.com/psirt",
-     "chunk_id": "fortios:CVE-2026-126254::fortiguard_psirt::9e05b93f",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-53847",
+     "chunk_id": "fortios:CVE-2025-53847::nvd::2912e21c"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2025-53847",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=6.2، nvd=6.5)؛ مقدار مبنا: 6.2 از منبع cve_program."
+    },
+    {
+     "about": "شدت CVE-2025-53847",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=MEDIUM، nvd=HIGH)؛ مقدار مبنا: MEDIUM از منبع cve_program."
     }
    ]
   }
  ],
  "ruled_out": [],
- "changes": [
-  {
-   "cve": "CVE-2026-24858",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 1
-  },
-  {
-   "cve": "CVE-2025-59718",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 2
-  },
-  {
-   "cve": "CVE-2024-55591",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 3
-  },
-  {
-   "cve": "CVE-2024-23113",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 4
-  },
-  {
-   "cve": "CVE-2024-21762",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 5
-  },
-  {
-   "cve": "CVE-2023-27997",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 6
-  },
-  {
-   "cve": "CVE-2022-42475",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 7
-  },
-  {
-   "cve": "CVE-2022-40684",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 8
-  },
-  {
-   "cve": "CVE-2020-12812",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 9
-  },
-  {
-   "cve": "CVE-2025-22252",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 10
-  },
-  {
-   "cve": "CVE-2023-42789",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 11
-  },
-  {
-   "cve": "CVE-2023-33308",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 12
-  },
-  {
-   "cve": "CVE-2023-25610",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 13
-  },
-  {
-   "cve": "CVE-2018-1352",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 14
-  },
-  {
-   "cve": "CVE-2026-126254",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 15
-  },
-  {
-   "cve": "CVE-2026-126253",
-   "reason": "moved to ruled_out (other)",
-   "from_rank": 0
-  }
- ],
+ "changes": [],
  "contradictions": [],
  "notes": [],
+ "next_actions": [],
  "usage": {
-  "tool_calls": 0,
-  "tokens": 0,
-  "seconds": 0.0
+  "tool_calls": 1,
+  "seconds": 0.3
  }
 }

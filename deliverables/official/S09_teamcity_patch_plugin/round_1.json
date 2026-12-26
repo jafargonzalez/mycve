@@ -1,0 +1,497 @@
+{
+ "scenario": "S09_teamcity_patch_plugin",
+ "round": 1,
+ "status": "in_progress",
+ "stop_reason": "",
+ "assets": [
+  {
+   "input": "TeamCity روی پورت ۸۱۱۱. پاورقی صفحه‌ی ورود: Version 2023.11.3\n[page_footer] port 8111: Version 2023.11.3",
+   "product": "JetBrains TeamCity",
+   "version": "2023.11.3",
+   "confidence": 0.7
+  }
+ ],
+ "findings": [
+  {
+   "rank": 1,
+   "cve": "CVE-2026-59793",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.28,
+   "risk": 8.8,
+   "impact": "",
+   "why": "نسخه 2023.11.3 در بازه <2026.1.2 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-59793",
+     "chunk_id": "teamcity:CVE-2026-59793::cve_program::4c6da56a"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-59793",
+     "chunk_id": "teamcity:CVE-2026-59793::nvd::4724feaf"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 2,
+   "cve": "CVE-2024-36365",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 4.08,
+   "risk": 6.8,
+   "impact": "",
+   "why": "نسخه 2023.11.3 در بازه >=2023.11 <2023.11.5 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-36365",
+     "chunk_id": "teamcity:CVE-2024-36365::cve_program::aa960b11"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-36365",
+     "chunk_id": "teamcity:CVE-2024-36365::nvd::ccaa7fb8"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "شدت CVE-2024-36365",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=MEDIUM، nvd=HIGH)؛ مقدار مبنا: MEDIUM از منبع cve_program."
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "cve": "CVE-2024-36362",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 3.9,
+   "risk": 6.5,
+   "impact": "",
+   "why": "نسخه 2023.11.3 در بازه >=2023.11 <2023.11.5 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-36362",
+     "chunk_id": "teamcity:CVE-2024-36362::cve_program::ef7ab76e"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-36362",
+     "chunk_id": "teamcity:CVE-2024-36362::nvd::8cef24b4"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 4,
+   "cve": "CVE-2024-36364",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 3.9,
+   "risk": 6.5,
+   "impact": "",
+   "why": "نسخه 2023.11.3 در بازه >=2023.11 <2023.11.5 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-36364",
+     "chunk_id": "teamcity:CVE-2024-36364::cve_program::8c4fd696"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-36364",
+     "chunk_id": "teamcity:CVE-2024-36364::nvd::b4b256de"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 5,
+   "cve": "CVE-2024-28174",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 3.48,
+   "risk": 5.8,
+   "impact": "",
+   "why": "نسخه 2023.11.3 در بازه <2023.11.4 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-28174",
+     "chunk_id": "teamcity:CVE-2024-28174::cve_program::c8d8b8ad"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-28174",
+     "chunk_id": "teamcity:CVE-2024-28174::nvd::25d31f27"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 6,
+   "cve": "CVE-2024-36366",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 3.24,
+   "risk": 5.4,
+   "impact": "",
+   "why": "نسخه 2023.11.3 در بازه >=2023.11 <2023.11.5 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-36366",
+     "chunk_id": "teamcity:CVE-2024-36366::cve_program::90b2cf3d"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-36366",
+     "chunk_id": "teamcity:CVE-2024-36366::nvd::f8b90761"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 7,
+   "cve": "CVE-2024-36363",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 2.76,
+   "risk": 4.6,
+   "impact": "",
+   "why": "نسخه 2023.11.3 در بازه >=2023.11 <2023.11.5 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-36363",
+     "chunk_id": "teamcity:CVE-2024-36363::cve_program::dfe14d91"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-36363",
+     "chunk_id": "teamcity:CVE-2024-36363::nvd::a28a2ce5"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 8,
+   "cve": "CVE-2024-36367",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 2.76,
+   "risk": 4.6,
+   "impact": "",
+   "why": "نسخه 2023.11.3 در بازه >=2023.11 <2023.11.5 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-36367",
+     "chunk_id": "teamcity:CVE-2024-36367::cve_program::f4d8cca4"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-36367",
+     "chunk_id": "teamcity:CVE-2024-36367::nvd::be2ebcc8"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 9,
+   "cve": "CVE-2024-36368",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 2.76,
+   "risk": 4.6,
+   "impact": "",
+   "why": "نسخه 2023.11.3 در بازه >=2023.11 <2023.11.5 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-36368",
+     "chunk_id": "teamcity:CVE-2024-36368::cve_program::08fb1ffd"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-36368",
+     "chunk_id": "teamcity:CVE-2024-36368::nvd::be578c50"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 10,
+   "cve": "CVE-2024-36369",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 2.76,
+   "risk": 4.6,
+   "impact": "",
+   "why": "نسخه 2023.11.3 در بازه >=2023.11 <2023.11.5 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-36369",
+     "chunk_id": "teamcity:CVE-2024-36369::cve_program::8ea830db"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-36369",
+     "chunk_id": "teamcity:CVE-2024-36369::nvd::6955c998"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 11,
+   "cve": "CVE-2024-36370",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 2.76,
+   "risk": 4.6,
+   "impact": "",
+   "why": "نسخه 2023.11.3 در بازه >=2023.11 <2023.11.5 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-36370",
+     "chunk_id": "teamcity:CVE-2024-36370::cve_program::2d7be53d"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-36370",
+     "chunk_id": "teamcity:CVE-2024-36370::nvd::17be1851"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 12,
+   "cve": "CVE-2024-36371",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 2.76,
+   "risk": 4.6,
+   "impact": "",
+   "why": "نسخه 2023.11.3 در بازه >=2023.11 <2023.11.5 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-36371",
+     "chunk_id": "teamcity:CVE-2024-36371::cve_program::d016d577"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-36371",
+     "chunk_id": "teamcity:CVE-2024-36371::nvd::ba2967c7"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 13,
+   "cve": "CVE-2024-28173",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 2.58,
+   "risk": 4.3,
+   "impact": "",
+   "why": "نسخه 2023.11.3 در بازه >=2023.11 <2023.11.4 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-28173",
+     "chunk_id": "teamcity:CVE-2024-28173::cve_program::d7a5de4d"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-28173",
+     "chunk_id": "teamcity:CVE-2024-28173::nvd::c1edce0e"
+    }
+   ],
+   "basis_source": "cve_program"
+  }
+ ],
+ "ruled_out": [
+  {
+   "cve": "CVE-2021-43201",
+   "reason": "نسخه 2023.11.3 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2022-24337",
+   "reason": "نسخه 2023.11.3 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2022-46831",
+   "reason": "نسخه 2023.11.3 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2022-24330",
+   "reason": "نسخه 2023.11.3 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2023-50870",
+   "reason": "نسخه 2023.11.3 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2021-31907",
+   "reason": "نسخه 2023.11.3 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2021-25778",
+   "reason": "نسخه 2023.11.3 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2021-43199",
+   "reason": "نسخه 2023.11.3 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2024-24936",
+   "reason": "نسخه 2023.11.3 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2021-25777",
+   "reason": "نسخه 2023.11.3 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2023-39173",
+   "reason": "نسخه 2023.11.3 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2022-24336",
+   "reason": "نسخه 2023.11.3 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2021-43195",
+   "reason": "نسخه 2023.11.3 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2021-31914",
+   "reason": "نسخه 2023.11.3 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2021-37547",
+   "reason": "نسخه 2023.11.3 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2023-34228",
+   "reason": "نسخه 2023.11.3 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2023-39174",
+   "reason": "نسخه 2023.11.3 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  }
+ ],
+ "changes": [],
+ "contradictions": [],
+ "notes": [],
+ "next_actions": [],
+ "usage": {
+  "tool_calls": 1,
+  "seconds": 0.3
+ }
+}

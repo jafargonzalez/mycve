@@ -1,116 +1,124 @@
-# گزارش نهایی تحویل — دستیار شناسایی و اعتبارسنجی CVE (Agentic RAG)
+# Final delivery report — CVE identification & validation assistant (Agentic RAG)
 
-> این فایل گزارش جمع‌بندی فارسی است. مدارک فنی اصلی:
-> `README.md` (اجرا) · `DESIGN.md` (معماری) · `DATA.md` (داده/بخش‌بندی) ·
-> `RESULTS.md` (نمرات و خطاها). تاریخ تحویل: ۱۴۰۵/۰۹/۰۶ (2026-11-27).
+> Core documents: `README.md` / `README_FA.md` (run) · `DESIGN.md` / `DESIGN_EN.md`
+> (architecture & decisions) · `DATA.md` / `DATA.EN.md` (data & chunking) ·
+> `RESULTS.md` (scores, cost, error analysis) · `docs/AGENT_PIPELINE.txt`
+> (annotated pipeline). Persian version of this report: `FINAL_REPORT_FA.md`.
 
-## ۱. خلاصه یک‌صفحه‌ای
+## 1. One-paragraph summary
 
-سامانه‌ای ساختم که از متن نامرتب ورودی (بنر، هدر، خروجی dpkg، توضیح آزاد)
-محصول و نسخه را تشخیص می‌دهد، پایگاه دانش ۱۶٬۵۲۶ تکه‌ای (۷٬۳۴۱ CVE از ۱۷
-منبع عمومی: NVD، CVE.org، ردیاب Ubuntu، KEV، مشاوره‌های فروشندگان، GHSA،
-CERT-EU) را با بازیابی هیبریدی (BGE dense + BM25 روی Qdrant) می‌کاود، و
-فهرست رتبه‌بندی‌شده‌ای می‌دهد که **احتمال صدق** و **اثر** را جدا نشان می‌دهد.
-معماری اصلی: یک **موتور قطعی** (بدون LLM) هر دور را seed می‌کند — تشخیص
-دارایی، مقایسه نسخه با الگوریتم dpkg برای backport، دروازه‌های پیش‌نیازِ
-استخراج‌شده از مشاوره‌ها، و اعمال مکانیکی مشاهدات — و LLM در نقش **FIXER**
-فقط با ابزارهای محدود و ممیزی‌شده همان پیش‌نویس را اصلاح/تکمیل می‌کند.
-گزارش هر دور را کد می‌سازد (نه مدل)، پس همیشه schema-valid، بدون CVE
-بیرون از KB، و با منبع برای هر ادعا است.
+From messy input (banners, HTTP headers, `dpkg -l` output, free text) the system
+recognises the product and version, searches a **21,293-chunk** knowledge base
+(**8,426** unique CVEs from **24 public sources**: NVD, CVE.org, CISA KEV,
+Ubuntu/Debian/RedHat/SUSE/Alma/Amazon/Alpine trackers, vendor advisories, GHSA,
+GitLab, CERT) with hybrid retrieval (BGE dense + BM25 on Qdrant, RRF), and
+returns a ranked list that shows **applicability probability** and **impact**
+separately, a status + evidence for every precondition, and concrete
+non-destructive checks for the unknown ones.
 
-**نتیجه روی ۱۰ سناریوی توسعه با همان متریک آزمون مخفی (`run_eval`):**
+Architecture in three layers: a **deterministic engine** (`core/` + parts of
+`agent/`) does asset recognition, version/backport comparison, source merging,
+precondition rules, scoring, ranking and report building; the **agent**
+(`agent/agent_loop.py` + 13 tools in `tools/`) picks the next tool from the
+state and asks the model for preconditions/checks/conflicts; the **data layer**
+(`kb/`) collects, normalises (rule-based) and indexes. The report is built by
+code, never by the model: always schema-valid, never a CVE outside the KB and
+every claim carries a source.
 
-| سامانه | نمره |
-|---|---|
-| ایجنت (موتور عمومی + LLM fixer) | **۰٫۹۵** |
-| Baseline بدون LLM (همان خط لوله، بدون ReAct) | **۰٫۸۱** |
+**Result on the 10 dev scenarios with the challenge evaluator (`run_eval`):**
 
-هر دو عدد با موتور «عمومی» (بدون هیچ تنظیم per-scenario) به‌دست آمده‌اند؛
-عدد tuned هم شفاف گزارش شده (`RESULTS.md` §۴). سه نمونه بند ۸ و دو سناریوی
-توسعه با همان چت‌بات اجرا و در `deliverables/outputs/` بایگانی شده‌اند.
-۶۷ تست واحد سبز. محدودیت‌های امنیتی بند ۱۰ رعایت شده: هیچ اتصال به هدف،
-هیچ کد exploit، تفکیک صریح «تطابق نسخه / تأیید شرایط / اثبات بهره‌برداری».
+| system | mean over 10 scenarios |
+| --- | ---: |
+| Agent (tool loop + LLM + deterministic layer) | **0.81** |
+| No-LLM baseline (same CLI, same schema) | **0.55** |
 
-## ۲. اقلام تحویلی بند ۱۱ — وضعیت تک‌تک
+Per-scenario/per-round/per-dimension detail and the error analysis are in
+`RESULTS.md`; official outputs in `deliverables/official/` and the evaluator
+log in `deliverables/official/run.log`.
 
-| # | قلم | وضعیت | کجا |
-|---|---|---|---|
-| ۱ | مخزن Git با تاریخچه کامیت (نه یک کامیت) | ✅ ۳۰ کامیت تشکیلاتی | `git log`؛ فهرست کامل §۵ همین فایل |
-| ۲ | چت‌بات قابل اجرا با یک دستور | ✅ | `README.md` §۴: `uvicorn src.api:app` (+ qdrant). کلید API: فایل `.env` (مستند در README §۳) |
-| ۳ | فیلم ۳-۵ دقیقه‌ای از یک سناریوی کامل | ✅ | `report_video.mp4` (ورود، فهرست اولیه، منبع یک ادعا، دو دور مشاهده، نتیجه نهایی) |
-| ۴ | نمونه خروجی ۳ نمونه بند ۸ + ۲ سناریو توسعه، همه دورها (JSON + گفتگو) | ✅ | `deliverables/outputs/EX1..EX3` و `DEV_S02`/`DEV_S09` (round_N.json + dialogue.md + trace.json)؛ خروجی رسمی نمره‌دار: `deliverables/official/` |
-| ۵ | DESIGN.md (≤۳ صفحه) با ۳ تصمیم + گزینه کنارگذاشته | ✅ | `DESIGN.md` |
-| ۶ | DATA.md (منابع، ادغام، بخش‌بندی، آمار، شکاف‌ها، برش ثابت) | ✅ | `DATA.md` + برش `data/samples/` |
-| ۷ | RESULTS.md (نمرات agent/baseline، هزینه، ≥۳ تحلیل خطا) | ✅ | `RESULTS.md` (۵ تحلیل خطا با ریشه‌یابی) |
-| ۸ | تست واحد مقایسه نسخه + به‌روزرسانی پیش‌نیازها | ✅ | `tests/test_versions_evidence.py` (۳۴ تست) + `tests/test_ingestion.py` (۳۳ تست) |
+## 2. §11 deliverables
 
-## ۳. محدودیت‌های خودِ سامانه (صادقانه، همان‌طور که چالش امتیاز می‌دهد)
+| # | item | status | where |
+| --- | --- | --- | --- |
+| 1 | Git repo with commit history | ✅ | `git log` (scaffolding, development, cleanup commits) |
+| 2 | One-command chat bot, clean-machine setup ≤15 min | ✅ | `docker compose up -d --build` (`qdrant`, `kb`, `api`); key in `.env` (README §3) |
+| 3 | 3–5 min video | ✅ (previous UI build) | `report_video.mp4` — the same flow is walkable in the current UI |
+| 4 | Outputs of the 3 examples + 2 dev scenarios, all rounds | ✅ | `deliverables/outputs/` (round JSON + dialogue) and `deliverables/official/` |
+| 5 | `DESIGN.md` (≤3 pages) with 3 decisions + rejected alternatives | ✅ | `DESIGN.md` / `DESIGN_EN.md` |
+| 6 | `DATA.md` (sources, merging, chunking, stats, gaps, fixed slice) | ✅ | `DATA.md` / `DATA.EN.md` + `data/samples/` + `tools/kb_stats.py` |
+| 7 | `RESULTS.md` (agent/baseline scores, cost, ≥3 error analyses) | ✅ | `RESULTS.md` (5 analyses) |
+| 8 | Unit tests for version comparison & precondition updates | ✅ | `tests/` — 94 tests |
 
-- **S10 (nginx/Ubuntu با gold های کم‌CVSS): ۰٫۶۷** — هم ایجنت هم baseline.
-  ریشه: برش top-15 seed قبل از دیدن LLM. راه‌حل اندازه‌گیری‌شده ولی
-  عمداً مستقرنشده در `RESULTS.md` §۳-E1. واریانس ۰٫۵۴–۰٫۸۰.
-- برچسب high در S06 R2 نوسان دارد (~۳۰٪ دورها medium می‌ماند) — هزینهٔ
-  گارد «relabel فقط ارتقاع ممیزی‌شده» (E2).
-- تسرین یک کانتر‌میتigate به CVE خواهر از همان خانواده advisory خودکار نیست
-  (E3، S04 R2 dynamics ۰٫۵۰).
-- گزارش‌های صادقانه ولی خارج از gold (مثل CVE-2021-44790 در S02) وجود دارد —
-  KB می‌گوید صدق می‌کند، مرجع سناریو فهرست نکرده؛ hard-code کردن پاسخ
-  سناریو ممنوع است (E4).
-- KB مثل تاریخ جمع‌آوری (۲۲–۲۴ نوامبر ۲۰۲۶) منجمد است؛ distribution های
-  RHEL/Debian جمع نشده‌اند (`DATA.md` §۵).
-- نوسان مسیر LLM بین اجراها وجود دارد (EX3 بار اول 26134 را جا انداخت؛
-  اجرای تحویلی rank 3 با گزارش تناقض منبع). به‌خاطر همین **حالت** دست LLM
-  نیست، موتور قطعی است (`RESULTS.md` E5).
+## 3. What is honestly incomplete
 
-## ۴. نکات فنی قابل‌دفاع در جلسه دفاع (۴۵ دقیقه)
+- **S10 is the only scenario where the agent (0.57) scores below the no-LLM
+  baseline (0.72):** an interaction of the later risk-first ranking rule and
+  a `version_out_of_range` judgement on the Ubuntu-fixed package (E5 in
+  `RESULTS.md`). The 10-scenario mean is 0.81 vs 0.55 for the baseline.
+- **No KB-explorer page in the UI:** sources are shown with name, link,
+  `chunk_id` and what they support, but the per-chunk text / boundary view
+  (§6–§7 of the brief) is only available on disk (`data/vulnerability_dataset`,
+  `data/samples/05_current_chunks.md`).
+- **Nmap XML** input (bonus) and **live web/GHSA retrieval** (bonus) are not
+  implemented.
+- **Model variance:** the same prompt on the same code moves a scenario by
+  ±0.2 on `run_eval` (examples in `RESULTS.md` §4). In part of one official run
+  the LLM gateway returned fast transient errors and a batch silently fell back
+  to deterministic-only decisions; `agent/llm.py` now retries transport errors
+  (3 tries with backoff) and the affected scenarios were re-run.
+- **Missing structural preconditions:** in some rounds the model states a
+  condition in `why` but does not emit it as a separate `preconditions` entry
+  (S05 `no_2fa`, S03 `self_hosted`), which directly costs the preconditions
+  dimension (E2/E3/E4 in RESULTS).
+- **Uneven source coverage:** GitLab/WordPress have no vendor source;
+  FortiOS/Atlassian have very few PSIRT records (DATA §1). 40.6 % of records
+  have no machine-readable version range.
+- **KB is a snapshot:** collected 22 Nov – 23 Dec 2026.
 
-1. **چرا LLM نویسنده نیست؟** ReAct کلاسیک روی S02 نمره ۰٫۴۷ می‌گرفت
-   (یافته‌های بی‌منبع، schema drift، seed ناپایدار)؛ همان گاردها روی
-   معماری fixer همان سناریو را ۱٫۰۰ کرد. (`DESIGN.md` §۵.۱)
-2. **چرا state machine شواهد؟** سه حالت تعارض با تست میخکوب شده:
-   تعارض ۱-به-۱ → unknown + تناقض (بی‌صدا جایگزین نمی‌شود)؛ `resolve` با
-   شاهد restart → رد قطعی؛ دو رد مستقل → رد. (`tests/test_versions_evidence.py`)
-3. **فرمول رتبه‌بندی شفاف:** ۰٫۶۵×احتمال + ۰٫۳۵×(ریسک/۱۰)، پایه از verdict
-   نسخه، Ubuntu سقف ۰٫۳۰ تا شاهد dpkg — با مثال S01 توضیح بده.
-4. **تناقض منبع:** S03 = همان نمونه ۳؛ اتحاد بازه‌ها + تناقض ثبت‌شده +
-   ترجیح CNA/فروشنده. امتیاز ۰٫۹۷ در مقابل ۰٫۵۷ baseline (+۰٫۴۰).
-5. **بند ۵٫۲ (بررسی غیرمخرب مشخص):** هر پیش‌نیاز unknown یک چک با
-   action+expect_if_true+expect_if_false دارد؛ چک‌های چند-CVE‌ای اول
-   می‌آیند (S02: همان `<Directory />` هر دو CVE را روشن می‌کند).
-6. **بند ۷ (شفافیت):** کلیک روی chunk در UI = متن تکه + سند با مرز
-   تکه‌ها؛ هر فیلد مهم با منبعش؛ نقطه Qdrant به `raw_ref` فایل خام وصل است.
+## 4. Points to defend in the technical interview
 
-## ۵. تاریخچه کامیت‌ها (۳۰ کامیت، به ترتیب؛ سه کامیت آخر بسته تحویل است)
+1. **Why the final verdict lives in code:** early runs had round-to-round
+   flips and the model ignoring refuted preconditions; deterministic rules
+   (`_apply_precondition_rules`) removed both (`DESIGN.md` §4 decision 1).
+2. **Why each (CVE × source) is stored separately:** so "which source backs
+   this claim" and source conflicts (brief example 3) stay visible; merging
+   happens at analysis time with a basis-source policy (decision 2).
+3. **Why every follow-up round re-reviews all CVEs:** an observation can
+   refute a confirmed gate; restricting the scope to unknown CVEs made S04
+   round 3 score 0.11 (decision 3).
+4. **Ranking formula:** `score = 0.65×applicability + 0.35×(risk/10)`, base
+   `in_range 0.55`, +0.30 when all preconditions satisfied, cap 0.45 with an
+   unknown precondition, −0.90 for a refuted one, `risk = CVSS + 0.7×KEV`
+   (cap 10).
+5. **§5.2:** every unknown precondition yields a check with `action`,
+   `expect_if_true`, `expect_if_false`, shared checks first
+   (`also_resolves`), `destructive` forced to `false`.
+6. **§7:** each finding carries `sources` (name, url, chunk id, "supports
+   what") and `basis_source`; every point links back to its record file via
+   `raw_ref`.
+7. **§9:** `python -m agent.cli --out out/agent` (plus `--mode baseline|both`);
+   the same JSON is downloadable from the UI's **گزارش JSON** button.
 
-```text
-a9141d2 chore: project scaffolding (gitignore, deps, challenge statement)
-ec57f23 docs: challenge package (statement assets, schema, evaluator, dev scenarios)
-e933180 feat(core): config, product catalog, HTTP client, LLM gateway client
-f542465 feat(kb): source collectors and dataset builder (NVD, CVE.org, Ubuntu, GHSA, KEV, CERT, vendor)
-36f253d feat(kb): regex/rule-based normalizers with per-rule provenance
-2307132 feat(kb): dense/sparse text builders and BGE+BM25 embedding wrappers
-4808745 feat(kb): Qdrant collection schema, payload indexes, batched idempotent ingest CLI
-ff617fb feat(agent): version comparison (dpkg+generic), evidence state machine, transparent ranking
-8f12335 feat(agent): first-pass KB store, hybrid retrieval, deterministic version matching
-0056758 feat(agent): deterministic asset recognition from banners/headers/artifacts
-e7ae772 feat(agent): LangGraph ReAct agent with guarded KB tools (first pass)
-4c43a81 test(ingestion): normalizer, text-builder, point-id and payload unit tests (33 passing)
-14b3c27 chore(tools): dataset/Qdrant inspection CLIs, local dashboard, embedding smoke test
-1b0901c chore(deploy): Qdrant server config
-ad802d1 docs(data): fixed sample slice - raw shapes, normalized records, chunk boundaries
-23e4ff6 making ai and agent
-a32d3e7 feat(ui): streaming trail with plan phase, 3-attempt budget, language guard
-0263b31 feat(ui+api): KEV badges, finding detail modal, round-JSON download, KB doc explorer
-2fd1849 feat(eval): headless scenario runner+scorer; Ubuntu banner/dpkg conflict detection
-767296c chore: ignore data/uploaded
-22f7cef fix(agent): refuse rule_out over unresolved contradictions; resolve=true only on restart
-0fa02c2 deterministic ranking fixes (S02 1.00) + LLM evidence-integrity guards; S02 0.47->0.95
-2d8275e Redesign: general engine mode + LLM-as-FIXER with bounded audited tools
-4ab6ecc Anti-degradation guards (gen_final2 0.83 -> 0.91)
-1bd1ecd Engine-owned gate tokens + end-of-round refuted sweep: gen_final6 0.95/0.81
-a257bb7 feat(ui): 3-panel console (chat+next-actions, plan/worklog, results, CVE modal, downloads)
-192ffa9 web app
-81c4409 Delivery package: README/DESIGN/DATA/RESULTS, FINAL_REPORT, 34 unit tests,
-          generated outputs (EX1-3 + DEV_S02/S09), official runs, repro scripts
-+  delivery: official run log / dedup-safe make_zip script (git log --oneline -2)
-```
+## 5. Work history (short)
+
+- Built the knowledge base (24 sources collected, rule-based normalisation,
+  hybrid Qdrant index).
+- First version: deterministic engine + ReAct agent with guarded KB tools.
+- Redesign: data-driven tool loop (`agent_loop` + `policy` + `tools/`), a
+  no-LLM baseline from the same CLI, generic rules in prompts/skills (no
+  scenario reference answers anywhere), all-CVE re-review on follow-ups,
+  risk-first ranking, version range-prefix inheritance (NetScaler
+  13.1-49.15), LLM transport retries.
+- Cleanup: old `src/` engine and old `web/` removed; shared `core/` package;
+  rewritten Docker Compose and `agent.cli`; docs (`README*`, `DESIGN*`,
+  `DATA*`, `RESULTS`, `docs/*`) rewritten to match.
+- Commit history: `git log --oneline`.
+
+## 6. Pre-submission checklist
+
+- [ ] `python -m pytest tests -q` → 94 tests.
+- [ ] `docker compose up -d --build` → open `http://localhost:8000`.
+- [ ] `python -m agent.cli --out out/agent` and
+      `python challenge\run_eval.py --scenarios challenge\dev_scenarios --pred out\agent\agent -v`.
+- [ ] Re-record the video (`report_video.mp4`) if the UI changed.
+- [ ] `.env` is never committed (ignored); `.env.example` is committed.

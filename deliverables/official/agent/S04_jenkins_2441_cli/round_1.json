@@ -2,88 +2,86 @@
  "scenario": "S04_jenkins_2441_cli",
  "round": 1,
  "status": "in_progress",
- "stop_reason": "",
+ "stop_reason": "چند CVE Jenkins (از جمله CVE-2024-43044، CVE-2026-117612، CVE-2026-117614، CVE-2026-117616، CVE-2026-117620، CVE-2026-33001، CVE-2026-53435، CVE-2026-84650، CVE-2026-84652، CVE-2026-117618، CVE-2026-117619، CVE-2026-27099، CVE-2025-67635، CVE-2026-33002، CVE-2026-84656، CVE-2026-117613، CVE-2026-117623، CVE-2025-59476، CVE-2026-117626، CVE-2026-57287، CVE-2026-70426، CVE-2026-70438، CVE-2026-84666، CVE-2026-84675، CVE-2026-84676، CVE-2026-92131، CVE-2025-59475، CVE-2025-67636، CVE-2026-27100، CVE-2026-70428، CVE-2026-70430) در وضعیت unknown هستند و پیش‌نیاز بهره‌برداری آن‌ها (مجوز کاربر، افزونه، agent، CLI/WebSocket، setup wizard) با بررسی‌های غیرمخرب قابل روشن شدن است؛ بنابراین تحلیل ادامه دارد.",
  "assets": [
   {
-   "input": "profile:input_text",
+   "input": "پورت ۸۰۸۰، Jenkins. هدرهای پاسخ:\nX-Jenkins: 2.441\nX-Hudson: 1.395\n[http_header] port 8080: X-Jenkins: 2.441",
    "product": "Jenkins",
    "version": "2.441",
-   "cpe": "cpe:2.3:a:jenkins:jenkins:2.441:*:*:*:*:*:*:*",
-   "confidence": 0.7
+   "confidence": 0.95
   }
  ],
  "findings": [
   {
    "rank": 1,
    "cve": "CVE-2024-23897",
-   "applicability_label": "medium",
-   "applicability": 0.45,
+   "applicability_label": "high",
+   "applicability": 0.85,
+   "score": 0.9,
    "risk": 10.0,
-   "impact": "CISA KEV Catalog [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: 2.441 in <2.442 (nvd) | applicability: 1 required gate(s) unproven",
+   "impact": "خواندن فایل دلخواه از طریق CLI و در شرایط خاص ارتقای دسترسی/اجرای کد از راه دور (RCE)",
+   "why": "همه پیش‌نیازهای مرتبط تأییدشده‌اند و نسخه با شاهد قوی در بازه منبع مبنا است؛ تصمیم «تأیید شده». — حکم نسخه قبلاً «خارج از بازه» بود، ولی استخراج اعتبارسنجی‌شده از متن (cve_program): «Jenkins 2.441 and earlier, LTS 2.426.2 and earlier does not disable a feature of its CLI command parser that replaces an '@' character followed by a file path in an argument with t» — حکم نسخه با توضیحات رکورد اصلاح شد؛ نسخه 2.441 در بازه آسیب‌پذیر است و به‌جای رد قطعی، تصمیم نامشخص شد.",
    "preconditions": [
     {
-     "text": "running version 2.441 is older than the fixed version 2.426.3, 2.442, 2.440.1",
+     "text": "نسخه Jenkins در بازه آسیب‌پذیر (2.441 و پایین‌تر یا LTS 2.426.2 و پایین‌تر) باشد",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
-     ]
-    },
-    {
-     "text": "the /cli endpoint is enabled (CLI)",
-     "status": "satisfied",
-     "evidence": [
-      "profile:default",
-      "o1"
-     ]
-    },
-    {
-     "text": "anonymous Overall/Read access is granted (anonymous Overall/Read access)",
-     "status": "unknown",
-     "evidence": [
-      "o1"
-     ]
+      "version_hint:in_range",
+      "استخراج اعتبارسنجی‌شده از متن (cve_program): «Jenkins 2.441 and earlier, LTS 2.426.2 and earlier does not disable a feature of its CLI command parser that replaces an '@' character followed by a file path in an argument with t» — حکم نسخه با توضیحات رکورد اصلاح شد"
+     ],
+     "category": "version"
     }
    ],
-   "checks": [
-    {
-     "action": "verify on the target: anonymous Overall/Read access is granted (anonymous Overall/Read access)",
-     "expect_if_true": "precondition holds -> CVE applies",
-     "expect_if_false": "precondition fails -> CVE does not apply",
-     "destructive": false
-    },
-    {
-     "action": "بررسی فعال بودن CLI روی HTTP: `curl -s http://TARGET:8080/cli` و در صورت فعال بودن، تست غیرمخرب expandAtFiles با `java -jar jenkins-cli.jar -s http://TARGET:8080/ help \"@/etc/passwd\"` (فقط خواندن فایل بی‌خطر) — یا بررسی پارامتر جاوا `-Dorg.kohsuke.args4j.CmdLineParser=disabled` / غیرفعال‌سازی 'Enabl",
-     "expect_if_true": "CLI فعال و expandAtFiles باز است → خواندن دلخواه فایل‌ها بدون احرازهویت و زنجیره RCE (KEV) تأیید می‌شود؛ فوراً به 2.442/2.426.3 ارتقا یا CLI غیرفعال شود",
-     "expect_if_false": "پیام 'You must enable the CLI over HTTP' یا خطای non-interactive → بردار حمله CLI بسته است؛ CVE-2024-23897 و CVE-2024-23898 عملاً بی‌اثر (پیش‌نیاز refuted)",
-     "destructive": false
-    }
-   ],
+   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-23897",
-     "chunk_id": "jenkins:CVE-2024-23897::nvd::3ca4e956",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-23897",
+     "chunk_id": "jenkins:CVE-2024-23897::cve_program::50db8b14",
+     "supports": "4 بازه غیرآسیب‌پذیر · شرح آسیب‌پذیری"
     },
     {
      "source": "github_ghsa",
      "url": "https://github.com/advisories/GHSA-6f9g-cxwr-q5jr",
      "chunk_id": "jenkins:CVE-2024-23897::github_ghsa::5f58f46f",
-     "supports": "KB version match"
+     "supports": "3 بازه نسخه آسیب‌پذیر · 3 نسخه وصله · CVSS 9.8 · شدت CRITICAL · CWE: CWE-22، CWE-27 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-23897",
+     "chunk_id": "jenkins:CVE-2024-23897::nvd::3ca4e956",
+     "supports": "2 بازه نسخه آسیب‌پذیر · CVSS 9.8 · شدت CRITICAL · CWE: CWE-22، CWE-27 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2024-014/",
+     "chunk_id": "jenkins:CVE-2024-23897::cert_eu::9e63e287",
+     "supports": "شرح آسیب‌پذیری"
     },
     {
      "source": "cisa_kev",
      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
      "chunk_id": "jenkins:CVE-2024-23897::cisa_kev::7947132c",
-     "supports": "KB version match"
+     "supports": "KEV (افزوده‌شده 2024-08-19)"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه آسیب‌پذیر CVE-2024-23897 برای نسخه 2.441",
+     "between": [
+      "github_ghsa",
+      "nvd"
+     ],
+     "explanation": "github_ghsa نسخه 2.441 را out_of_range می‌داند (بازه‌ها: >=1.606 <=2.426.2، >=2.427 <2.440.1، >2.441؛ وصله 2.442)، ولی NVD بازه <2.442 را آسیب‌پذیر می‌داند. منبع مبنا (cve_program) حکمی درباره نسخه ندارد؛ حکم معتبرترین منبع دارای حکم (github_ghsa) مبنا شد."
     },
     {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2024-23897",
-     "chunk_id": "jenkins:CVE-2024-23897::cve_program::50db8b14",
-     "supports": "KB version match"
+     "about": "بازه نسخه آسیب‌پذیر CVE-2024-23897",
+     "between": [
+      "cve_program",
+      "cve_program"
+     ],
+     "explanation": "حکم قبلی مقایسه نسخه out_of_range بود، ولی نقل‌قول معتبر از متن توضیحات in_range را نشان می‌دهد: «Jenkins 2.441 and earlier, LTS 2.426.2 and earlier does not disable a feature of its CLI command parser that replaces an '@' character followed by a file path in an argument with the file's contents, »"
     }
    ]
   },
@@ -92,1466 +90,1633 @@
    "cve": "CVE-2024-43044",
    "applicability_label": "medium",
    "applicability": 0.45,
+   "score": 0.61,
    "risk": 9.0,
-   "impact": "CVE-2024-43044",
-   "kev": false,
-   "why": "KB version match: 2.441 in <2.452.4 (nvd) | applicability: 1 required gate(s) unproven",
+   "impact": "خواندن فایل‌های دلخواه از فایل‌سیستم کنترلر Jenkins توسط agentها یا مهاجم با مجوز Agent/Connect (path traversal در Remoting)",
+   "why": "نسخه 2.441 طبق منبع مبنا (cve_program: Jenkins 2.470 و قبل‌تر، LTS 2.452.3 و قبل‌تر) در بازه آسیب‌پذیر است و شاهد نسخه قوی است؛ اما پیش‌نیاز وجود agent متصل یا مهاجم با مجوز Agent/Connect نامشخص است. تناقض CVSS بین github_ghsa (9.0) و nvd (8.8) ثبت شد.",
    "preconditions": [
     {
-     "text": "running version 2.441 is older than the fixed version 3206.3208, 3248.3250, 3256.3258",
+     "text": "نسخه Jenkins در بازه آسیب‌پذیر (<=2.470 یا LTS <=2.452.3) است",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
-     ]
+      "version_hint:in_range",
+      "معتبرترین منبع دارای حکم (github_ghsa): نسخه 2.441 در بازه <3206.3208 است"
+     ],
+     "category": "version"
     },
     {
-     "text": "anonymous Overall/Read access is granted (anonymous Overall/Read access)",
+     "text": "agent متصل وجود دارد یا مهاجم مجوز Agent/Connect دارد",
      "status": "unknown",
      "evidence": [
-      "o1"
-     ]
+      "profile: اطلاعاتی درباره agentها یا مجوز Agent/Connect نداده"
+     ],
+     "category": "access"
     }
    ],
    "checks": [
     {
-     "action": "verify on the target: anonymous Overall/Read access is granted (anonymous Overall/Read access)",
-     "expect_if_true": "precondition holds -> CVE applies",
-     "expect_if_false": "precondition fails -> CVE does not apply",
-     "destructive": false
+     "action": "در Jenkins به Manage Jenkins › Nodes برو و بگو چند agent متصل است.",
+     "expect_if_true": "وجود agent متصل => پیش‌نیاز satisfied و CVE confirmed",
+     "expect_if_false": "هیچ agent متصل نیست => پیش‌نیاز refuted و CVE ruled_out",
+     "destructive": false,
+     "where": "Jenkins › Manage Jenkins › Nodes",
+     "category": "access",
+     "for": [
+      "agent متصل وجود دارد یا مهاجم مجوز Agent/Connect دارد"
+     ],
+     "also_resolves": [
+      "CVE-2026-70426"
+     ]
     }
    ],
    "sources": [
     {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-43044",
+     "chunk_id": "jenkins:CVE-2024-43044::cve_program::37ec2f1d",
+     "supports": "3 بازه غیرآسیب‌پذیر · شرح آسیب‌پذیری"
+    },
+    {
      "source": "github_ghsa",
      "url": "https://github.com/advisories/GHSA-h856-ffvv-xvr4",
      "chunk_id": "jenkins:CVE-2024-43044::github_ghsa::99ddd958",
-     "supports": "KB version match"
+     "supports": "6 بازه نسخه آسیب‌پذیر · 6 نسخه وصله · CVSS 9.0 · شدت HIGH · CWE: CWE-22، CWE-754 · شرح آسیب‌پذیری"
     },
     {
      "source": "nvd",
      "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-43044",
      "chunk_id": "jenkins:CVE-2024-43044::nvd::7897d935",
-     "supports": "KB version match"
-    },
+     "supports": "2 بازه نسخه آسیب‌پذیر · CVSS 8.8 · شدت HIGH · CWE: CWE-754 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
     {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2024-43044",
-     "chunk_id": "jenkins:CVE-2024-43044::cve_program::37ec2f1d",
-     "supports": "KB version match"
+     "about": "CVSS CVE-2024-43044",
+     "between": [
+      "github_ghsa",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (github_ghsa=9.0، nvd=8.8)؛ مقدار مبنا 9.0 از github_ghsa است."
     }
    ]
   },
   {
    "rank": 3,
    "cve": "CVE-2024-23898",
-   "applicability_label": "medium",
-   "applicability": 0.45,
+   "applicability_label": "high",
+   "applicability": 0.85,
+   "score": 0.86,
    "risk": 8.8,
-   "impact": "CVE-2024-23898",
-   "kev": false,
-   "why": "Jenkins 2.217 تا 2.441 (موجود در 2.441) اعتبارسنجی Origin را روی endpoint WebSocket کلی انجام نمی‌دهد → cross-site WebSocket hijacking و اجرای دستورات CLI روی کنترلر. نسخه 2.441 دقیقاً در بازه NVD (>=2.217,<=2.441) است؛ رفع در 2.442 / 2.426.3 | applicability: 1 required gate(s) unproven",
+   "impact": "ربایش WebSocket بین‌سایتی (CSWSH) و اجرای دستورات CLI روی کنترلر Jenkins",
+   "why": "همه پیش‌نیازهای مرتبط تأییدشده‌اند و نسخه با شاهد قوی در بازه منبع مبنا است؛ تصمیم «تأیید شده». — حکم نسخه قبلاً «خارج از بازه» بود، ولی استخراج اعتبارسنجی‌شده از متن (cve_program): «Jenkins 2.217 through 2.441 (both inclusive), LTS 2.222.1 through 2.426.2 (both inclusive) does not perform origin validation of requests made through the CLI WebSocket endpoint, r» — حکم نسخه با توضیحات رکورد اصلاح شد؛ نسخه 2.441 در بازه آسیب‌پذیر است و به‌جای رد قطعی، تصمیم نامشخص شد.",
    "preconditions": [
     {
-     "text": "running version 2.441 is older than the fixed version 2.426.3, 2.442",
+     "text": "نسخه Jenkins در بازه آسیب‌پذیر (2.217 تا 2.441 یا LTS 2.222.1 تا 2.426.2) باشد",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
-     ]
-    },
-    {
-     "text": "the /cli endpoint is enabled (CLI)",
-     "status": "satisfied",
-     "evidence": [
-      "profile:default",
-      "o1"
-     ]
-    },
-    {
-     "text": "anonymous Overall/Read access is granted (anonymous Overall/Read access)",
-     "status": "unknown",
-     "evidence": []
+      "version_hint:in_range",
+      "استخراج اعتبارسنجی‌شده از متن (cve_program): «Jenkins 2.217 through 2.441 (both inclusive), LTS 2.222.1 through 2.426.2 (both inclusive) does not perform origin validation of requests made through the CLI WebSocket endpoint, r» — حکم نسخه با توضیحات رکورد اصلاح شد"
+     ],
+     "category": "version"
     }
    ],
-   "checks": [
-    {
-     "action": "بررسی فعال بودن endpoint CLI: GET /cli و بررسی پیام 'You must enable the CLI over HTTP'; همچنین بررسی Jetty version در /manage",
-     "expect_if_true": "CLI over HTTP/WebSocket فعال است و CVE-2024-23898 قابل بهره‌برداری (با تعامل کاربر احرازهویت‌شده)",
-     "expect_if_false": "CLI غیرفعال است؛ CVE-2024-23898 و CVE-2024-23897 بی‌اثر می‌شوند",
-     "destructive": false
-    },
-    {
-     "action": "تست اعتبارسنجی Origin: ارسال درخواست WebSocket به /cli?protocol=... با هدر Origin دلخواه (مثلاً https://evil.example) و بررسی پاسخ",
-     "expect_if_true": "عدم اعتبارسنجی Origin → آسیب‌پذیری تأیید می‌شود",
-     "expect_if_false": "درخواست‌های با Origin نامعتبر رد می‌شوند → پچ/محافظت اعمال شده",
-     "destructive": false
-    }
-   ],
+   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-23898",
-     "chunk_id": "jenkins:CVE-2024-23898::nvd::45a2392a",
-     "supports": "بازه >=2.217,<=2.441 و نبود اعتبارسنجی Origin در CLI WebSocket"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-23898",
+     "chunk_id": "jenkins:CVE-2024-23898::cve_program::5561c3fa",
+     "supports": "4 بازه غیرآسیب‌پذیر · شرح آسیب‌پذیری"
     },
     {
      "source": "github_ghsa",
      "url": "https://github.com/advisories/GHSA-53ph-2r2x-vqw8",
      "chunk_id": "jenkins:CVE-2024-23898::github_ghsa::90e56e29",
-     "supports": "شرح CSWSH و وابستگی به احرازهویت پیش‌فرض وب"
+     "supports": "3 بازه نسخه آسیب‌پذیر · 2 نسخه وصله · CVSS 8.8 · شدت HIGH · CWE: CWE-346 · شرح آسیب‌پذیری"
     },
     {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2024-23898",
-     "chunk_id": "jenkins:CVE-2024-23898::cve_program::5561c3fa",
-     "supports": "تأیید رسمی CVE و بازه نسخه"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-23898",
+     "chunk_id": "jenkins:CVE-2024-23898::nvd::45a2392a",
+     "supports": "2 بازه نسخه آسیب‌پذیر · CVSS 8.8 · شدت HIGH · CWE: CWE-346 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه آسیب‌پذیر CVE-2024-23898 برای نسخه 2.441",
+     "between": [
+      "github_ghsa",
+      "nvd"
+     ],
+     "explanation": "github_ghsa نسخه 2.441 را out_of_range می‌داند (بازه‌ها: >=2.217 <=2.426.2، >=2.427 <=2.440، >2.441؛ وصله 2.442)، ولی NVD بازه >=2.217 <=2.441 را آسیب‌پذیر می‌داند. منبع مبنا (cve_program) حکمی درباره نسخه ندارد؛ حکم معتبرترین منبع دارای حکم (github_ghsa) مبنا شد."
+    },
+    {
+     "about": "بازه نسخه آسیب‌پذیر CVE-2024-23898",
+     "between": [
+      "cve_program",
+      "cve_program"
+     ],
+     "explanation": "حکم قبلی مقایسه نسخه out_of_range بود، ولی نقل‌قول معتبر از متن توضیحات in_range را نشان می‌دهد: «Jenkins 2.217 through 2.441 (both inclusive), LTS 2.222.1 through 2.426.2 (both inclusive) does not perform origin validation of requests made through the CLI WebSocket endpoint, resulting in a cross-»"
     }
    ]
   },
   {
    "rank": 4,
-   "cve": "CVE-2026-84650",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 8.8,
-   "impact": "CVE-2026-84650",
-   "kev": false,
-   "why": "KB version match: 2.441 in <=2.579 (jenkins_security) | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 2.441 falls inside the affected range <=2.579 [jenkins_security]; <=2.568.2 [jenkins_security]; <2.568.3 [nvd]",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-84650",
-     "chunk_id": "jenkins:CVE-2026-84650::nvd::4372cf54",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-84650",
-     "chunk_id": "jenkins:CVE-2026-84650::cve_program::49764ff2",
-     "supports": "KB version match"
-    },
-    {
-     "source": "jenkins_security",
-     "url": "https://www.jenkins.io/security/advisory/2026-09-02/",
-     "chunk_id": "jenkins:CVE-2026-84650::jenkins_security::a524c5aa",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 5,
-   "cve": "CVE-2026-84648",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 8.8,
-   "impact": "Jenkins Security Advisory 2026-09-02",
-   "kev": false,
-   "why": "KB version match: 2.441 in <=2.579 (jenkins_security) | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 2.441 falls inside the affected range <=2.579 [jenkins_security]; <=2.568.2 [jenkins_security]; <2.568.3 [nvd]",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-84648",
-     "chunk_id": "jenkins:CVE-2026-84648::nvd::ec0d754c",
-     "supports": "KB version match"
-    },
-    {
-     "source": "jenkins_security",
-     "url": "https://www.jenkins.io/security/advisory/2026-09-02/",
-     "chunk_id": "jenkins:CVE-2026-84648::jenkins_security::a524c5aa",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-84648",
-     "chunk_id": "jenkins:CVE-2026-84648::cve_program::48b4c789",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 6,
-   "cve": "CVE-2026-84645",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 8.8,
-   "impact": "Jenkins Security Advisory 2026-09-02",
-   "kev": false,
-   "why": "KB version match: 2.441 in <=2.579 (jenkins_security) | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 2.441 falls inside the affected range <=2.579 [jenkins_security]; <=2.568.2 [jenkins_security]; <2.568.3 [nvd]",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-84645",
-     "chunk_id": "jenkins:CVE-2026-84645::nvd::0cb8a837",
-     "supports": "KB version match"
-    },
-    {
-     "source": "jenkins_security",
-     "url": "https://www.jenkins.io/security/advisory/2026-09-02/",
-     "chunk_id": "jenkins:CVE-2026-84645::jenkins_security::a524c5aa",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-84645",
-     "chunk_id": "jenkins:CVE-2026-84645::cve_program::639b03b5",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 7,
-   "cve": "CVE-2026-53435",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 8.8,
-   "impact": "CVE-2026-53435",
-   "kev": false,
-   "why": "KB version match: 2.441 in <2.555.3 (nvd) | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 2.441 is older than the fixed version 2.555.3, 2.568",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-53435",
-     "chunk_id": "jenkins:CVE-2026-53435::nvd::67c3cc5d",
-     "supports": "KB version match"
-    },
-    {
-     "source": "github_ghsa",
-     "url": "https://github.com/advisories/GHSA-g2xq-2v27-4rh3",
-     "chunk_id": "jenkins:CVE-2026-53435::github_ghsa::a9a88714",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-53435",
-     "chunk_id": "jenkins:CVE-2026-53435::cve_program::27c6e293",
-     "supports": "KB version match"
-    },
-    {
-     "source": "jenkins_security",
-     "url": "https://www.jenkins.io/security/advisory/2026-06-10/",
-     "chunk_id": "jenkins:CVE-2026-53435::jenkins_security::37223fa4",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 8,
-   "cve": "CVE-2026-33001",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 8.8,
-   "impact": "CVE-2026-33001",
-   "kev": false,
-   "why": "KB version match: 2.441 in <=2.554 (github_ghsa) | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 2.441 is older than the fixed version 2.555",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "github_ghsa",
-     "url": "https://github.com/advisories/GHSA-r6qv-frpc-q66c",
-     "chunk_id": "jenkins:CVE-2026-33001::github_ghsa::15a239e5",
-     "supports": "KB version match"
-    },
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-33001",
-     "chunk_id": "jenkins:CVE-2026-33001::nvd::56230e71",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-33001",
-     "chunk_id": "jenkins:CVE-2026-33001::cve_program::943281de",
-     "supports": "KB version match"
-    },
-    {
-     "source": "jenkins_security",
-     "url": "https://www.jenkins.io/security/advisory/2026-03-18/",
-     "chunk_id": "jenkins:CVE-2026-33001::jenkins_security::34aab402",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 9,
-   "cve": "CVE-2026-117624",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 8.8,
-   "impact": "CVE-2026-117624",
-   "kev": false,
-   "why": "KB version match: 2.441 in <2.580.2 (nvd) | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 2.441 falls inside the affected range <2.580.2 [nvd]; <2.588 [nvd]; <=2.587 [jenkins_security]",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-117624",
-     "chunk_id": "jenkins:CVE-2026-117624::nvd::f5823883",
-     "supports": "KB version match"
-    },
-    {
-     "source": "jenkins_security",
-     "url": "https://www.jenkins.io/security/advisory/2026-10-28/",
-     "chunk_id": "jenkins:CVE-2026-117624::jenkins_security::b585d2d4",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-117624",
-     "chunk_id": "jenkins:CVE-2026-117624::cve_program::64b502e2",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 10,
-   "cve": "CVE-2026-117620",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 8.8,
-   "impact": "Jenkins Security Advisory 2026-10-28",
-   "kev": false,
-   "why": "KB version match: 2.441 in <=2.587 (jenkins_security) | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 2.441 falls inside the affected range <=2.587 [jenkins_security]; <=2.580.1 [jenkins_security]; <2.580.2 [nvd]",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-117620",
-     "chunk_id": "jenkins:CVE-2026-117620::nvd::92f824d1",
-     "supports": "KB version match"
-    },
-    {
-     "source": "jenkins_security",
-     "url": "https://www.jenkins.io/security/advisory/2026-10-28/",
-     "chunk_id": "jenkins:CVE-2026-117620::jenkins_security::b585d2d4",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-117620",
-     "chunk_id": "jenkins:CVE-2026-117620::cve_program::8e4c921b",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 11,
-   "cve": "CVE-2026-117616",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 8.8,
-   "impact": "CVE-2026-117616",
-   "kev": false,
-   "why": "KB version match: 2.441 in <2.580.2 (nvd) | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 2.441 falls inside the affected range <2.580.2 [nvd]; <2.588 [nvd]; <=2.587 [jenkins_security]",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-117616",
-     "chunk_id": "jenkins:CVE-2026-117616::nvd::0a6bb8ee",
-     "supports": "KB version match"
-    },
-    {
-     "source": "jenkins_security",
-     "url": "https://www.jenkins.io/security/advisory/2026-10-28/",
-     "chunk_id": "jenkins:CVE-2026-117616::jenkins_security::b585d2d4",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-117616",
-     "chunk_id": "jenkins:CVE-2026-117616::cve_program::285e64c9",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 12,
-   "cve": "CVE-2026-117614",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 8.8,
-   "impact": "CVE-2026-117614",
-   "kev": false,
-   "why": "KB version match: 2.441 in <2.580.2 (nvd) | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 2.441 falls inside the affected range <2.580.2 [nvd]; <2.588 [nvd]; <=2.587 [jenkins_security]",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-117614",
-     "chunk_id": "jenkins:CVE-2026-117614::nvd::b4d7aa34",
-     "supports": "KB version match"
-    },
-    {
-     "source": "jenkins_security",
-     "url": "https://www.jenkins.io/security/advisory/2026-10-28/",
-     "chunk_id": "jenkins:CVE-2026-117614::jenkins_security::b585d2d4",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-117614",
-     "chunk_id": "jenkins:CVE-2026-117614::cve_program::0bbe0885",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 13,
    "cve": "CVE-2026-117612",
    "applicability_label": "medium",
-   "applicability": 0.55,
+   "applicability": 0.45,
+   "score": 0.6,
    "risk": 8.8,
-   "impact": "CVE-2026-117612",
-   "kev": false,
-   "why": "KB version match: 2.441 in <2.580.2 (nvd) | applicability:",
+   "impact": "دور زدن فیلتر deserialization و امکان deserialization کلاس‌های دلخواه (احتمالاً RCE)",
+   "why": "نسخه 2.441 طبق منبع مبنا (jenkins_security: <=2.587) در بازه آسیب‌پذیر است و شاهد نسخه قوی است؛ اما پیش‌نیاز توانایی مهاجم برای ارسال داده XStream دستکاری‌شده (مثلاً از طریق config.xml یا API) نامشخص است.",
    "preconditions": [
     {
-     "text": "running version 2.441 falls inside the affected range <2.580.2 [nvd]; <2.588 [nvd]; <=2.587 [jenkins_security]",
+     "text": "نسخه کاربر (2.441) در بازه آسیب‌پذیر این CVE باشد",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
+      "version_hint:in_range",
+      "نسخه 2.441 در بازه <=2.587 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "مهاجم می‌تواند داده XStream دستکاری‌شده (مثلاً config.xml) را به Jenkins ارسال کند",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره سطح دسترسی مهاجم نداده"
+     ],
+     "category": "access"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در Jenkins به Manage Jenkins › Security › Authorization Strategy برو و بگو کدام کاربران/گروه‌ها مجوز Item/Configure دارند.",
+     "expect_if_true": "کاربران غیرمدیر می‌توانند داده XStream ارسال کنند => پیش‌نیاز دسترسی satisfied می‌شود.",
+     "expect_if_false": "فقط مدیران این امکان را دارند => پیش‌نیاز دسترسی refuted و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "Jenkins › Manage Jenkins › Security › Authorization Strategy",
+     "category": "access",
+     "for": [
+      "مهاجم می‌تواند داده XStream دستکاری‌شده (مثلاً config.xml) را به Jenkins ارسال کند"
+     ],
+     "also_resolves": [
+      "CVE-2026-117613",
+      "CVE-2026-33001",
+      "CVE-2026-53435"
      ]
     }
    ],
-   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-117612",
-     "chunk_id": "jenkins:CVE-2026-117612::nvd::b6c472f1",
-     "supports": "KB version match"
+     "source": "jenkins_security",
+     "url": "https://www.jenkins.io/security/advisory/2026-10-28/",
+     "chunk_id": "jenkins:CVE-2026-117612::jenkins_security::b585d2d4",
+     "supports": "2 بازه نسخه آسیب‌پذیر · شرح آسیب‌پذیری"
     },
     {
      "source": "cve_program",
      "url": "https://www.cve.org/CVERecord?id=CVE-2026-117612",
      "chunk_id": "jenkins:CVE-2026-117612::cve_program::dd6ac4a3",
-     "supports": "KB version match"
+     "supports": "2 بازه غیرآسیب‌پذیر · شرح آسیب‌پذیری"
     },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-117612",
+     "chunk_id": "jenkins:CVE-2026-117612::nvd::b6c472f1",
+     "supports": "2 بازه نسخه آسیب‌پذیر · CVSS 8.8 · شدت HIGH · CWE: CWE-502 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "jenkins_security"
+  },
+  {
+   "rank": 5,
+   "cve": "CVE-2026-117614",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.6,
+   "risk": 8.8,
+   "impact": "اجرای کد دلخواه در بستر JVM کنترلر Jenkins (RCE)",
+   "why": "نسخه 2.441 طبق منبع مبنا (jenkins_security: <=2.587) در بازه آسیب‌پذیر است و شاهد نسخه قوی است؛ اما پیش‌نیاز داشتن مجوز Agent/Configure برای مهاجم نامشخص است.",
+   "preconditions": [
+    {
+     "text": "نسخه کاربر (2.441) در بازه آسیب‌پذیر این CVE باشد",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "نسخه 2.441 در بازه <=2.587 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "مهاجم مجوز Agent/Configure دارد",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره سطح دسترسی مهاجم نداده"
+     ],
+     "category": "access"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در Jenkins به Manage Jenkins › Security › Authorization Strategy برو و بگو کدام کاربران/گروه‌ها مجوز Agent/Configure دارند.",
+     "expect_if_true": "کاربران غیرمدیر مجوز Agent/Configure دارند => پیش‌نیاز دسترسی satisfied می‌شود.",
+     "expect_if_false": "فقط مدیران این مجوز را دارند => پیش‌نیاز دسترسی refuted و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "Jenkins › Manage Jenkins › Security › Authorization Strategy",
+     "category": "access",
+     "for": [
+      "مهاجم مجوز Agent/Configure دارد"
+     ]
+    }
+   ],
+   "sources": [
     {
      "source": "jenkins_security",
      "url": "https://www.jenkins.io/security/advisory/2026-10-28/",
-     "chunk_id": "jenkins:CVE-2026-117612::jenkins_security::b585d2d4",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 14,
-   "cve": "CVE-2017-1000353",
-   "applicability_label": "medium",
-   "applicability": 0.45,
-   "risk": 10.0,
-   "impact": "CISA KEV Catalog [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: precise ranges (nvd) do not cover 2.441, but cve_program lists affected versions as unspecified -> vendor/collector ranges conflict | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 2.441 falls inside the affected range <=2.56 [nvd]; <=2.46.1 [nvd]; all [cve_program]",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2017-1000353",
-     "chunk_id": "jenkins:CVE-2017-1000353::nvd::770c003b",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cisa_kev",
-     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-     "chunk_id": "jenkins:CVE-2017-1000353::cisa_kev::7947132c",
-     "supports": "KB version match"
+     "chunk_id": "jenkins:CVE-2026-117614::jenkins_security::b585d2d4",
+     "supports": "2 بازه نسخه آسیب‌پذیر · شرح آسیب‌پذیری"
     },
     {
      "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2017-1000353",
-     "chunk_id": "jenkins:CVE-2017-1000353::cve_program::afe21ec4",
-     "supports": "KB version match"
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-117614",
+     "chunk_id": "jenkins:CVE-2026-117614::cve_program::0bbe0885",
+     "supports": "2 بازه غیرآسیب‌پذیر · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-117614",
+     "chunk_id": "jenkins:CVE-2026-117614::nvd::b4d7aa34",
+     "supports": "2 بازه نسخه آسیب‌پذیر · CVSS 8.8 · شدت HIGH · CWE: CWE-862 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "jenkins_security"
+  },
+  {
+   "rank": 6,
+   "cve": "CVE-2026-117616",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.6,
+   "risk": 8.8,
+   "impact": "Path traversal در endpoint بارگذاری agent: بارگذاری هر فایل config.xml به‌عنوان پیکربندی agent و بازنویسی فایل config.xml دلخواه، با احتمال اجرای کد دلخواه (RCE)",
+   "why": "نسخه 2.441 طبق منبع مبنا (jenkins_security: <=2.587) در بازه آسیب‌پذیر است و شاهد نسخه قوی است؛ اما پیش‌نیاز داشتن مجوز Overall/Read برای مهاجم نامشخص است.",
+   "preconditions": [
+    {
+     "text": "نسخه Jenkins در بازه آسیب‌پذیر (<=2.587 یا LTS <=2.580.1) باشد",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "نسخه 2.441 در بازه <=2.587 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "مهاجم مجوز Overall/Read داشته باشد",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره مجوزها/کاربران داده نشده",
+      "jenkins_security: attackers with Overall/Read permission"
+     ],
+     "category": "access"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در Jenkins به Manage Jenkins › Security › Authorization Strategy برو و بگو کدام کاربران/گروه‌ها مجوز Overall/Read دارند.",
+     "expect_if_true": "اگر کاربران غیرمدیر مجوز Overall/Read دارند، پیش‌نیاز تأیید و CVE محتمل confirmed می‌شود.",
+     "expect_if_false": "اگر فقط مدیران این مجوز را دارند یا Overall/Read به کاربران غیرمدیر داده نشده، پیش‌نیاز رد و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "Jenkins › Manage Jenkins › Security › Authorization Strategy (یا Matrix-based security)",
+     "category": "access",
+     "for": [
+      "مهاجم مجوز Overall/Read داشته باشد"
+     ],
+     "also_resolves": [
+      "CVE-2026-117620",
+      "CVE-2026-117623",
+      "CVE-2026-70438"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "jenkins_security",
+     "url": "https://www.jenkins.io/security/advisory/2026-10-28/",
+     "chunk_id": "jenkins:CVE-2026-117616::jenkins_security::b585d2d4",
+     "supports": "2 بازه نسخه آسیب‌پذیر · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-117616",
+     "chunk_id": "jenkins:CVE-2026-117616::cve_program::285e64c9",
+     "supports": "2 بازه غیرآسیب‌پذیر · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-117616",
+     "chunk_id": "jenkins:CVE-2026-117616::nvd::0a6bb8ee",
+     "supports": "2 بازه نسخه آسیب‌پذیر · CVSS 8.8 · شدت HIGH · CWE: CWE-22 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "jenkins_security"
+  },
+  {
+   "rank": 7,
+   "cve": "CVE-2026-117620",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.6,
+   "risk": 8.8,
+   "impact": "تزریق دادهٔ کنترل‌شدهٔ مهاجم از طریق هشدارهای Manage Old Data و بازنویسی اطلاعات حساب کاربری از جمله رمز عبور (CWE-94، CVSS 8.8)",
+   "why": "نسخه 2.441 طبق منبع مبنا (jenkins_security: <=2.587) در بازه آسیب‌پذیر است و شاهد نسخه قوی است؛ اما پیش‌نیاز داشتن مجوز Overall/Read برای مهاجم نامشخص است.",
+   "preconditions": [
+    {
+     "text": "نسخه Jenkins در بازه آسیب‌پذیر است (<=2.587)",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "نسخه 2.441 در بازه <=2.587 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "مهاجم مجوز Overall/Read دارد",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی دربارهٔ Authorization Strategy نداده"
+     ],
+     "category": "access"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در Jenkins به Manage Jenkins › Security › Authorization Strategy برو و بگو کدام کاربران/گروه‌ها مجوز Overall/Read دارند.",
+     "expect_if_true": "کاربران غیرمدیر دارای Overall/Read هستند => پیش‌نیاز satisfied",
+     "expect_if_false": "هیچ کاربر غیرمدیری Overall/Read ندارد => پیش‌نیاز refuted و CVE ruled_out",
+     "destructive": false,
+     "where": "Jenkins › Manage Jenkins › Security › Authorization Strategy",
+     "category": "access",
+     "for": [
+      "مهاجم مجوز Overall/Read دارد"
+     ],
+     "also_resolves": [
+      "CVE-2026-117616",
+      "CVE-2026-117623",
+      "CVE-2026-117626",
+      "CVE-2026-70438"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "jenkins_security",
+     "url": "https://www.jenkins.io/security/advisory/2026-10-28/",
+     "chunk_id": "jenkins:CVE-2026-117620::jenkins_security::b585d2d4",
+     "supports": "2 بازه نسخه آسیب‌پذیر · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-117620",
+     "chunk_id": "jenkins:CVE-2026-117620::cve_program::8e4c921b",
+     "supports": "2 بازه غیرآسیب‌پذیر · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-117620",
+     "chunk_id": "jenkins:CVE-2026-117620::nvd::92f824d1",
+     "supports": "2 بازه نسخه آسیب‌پذیر · CVSS 8.8 · شدت HIGH · CWE: CWE-94 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "jenkins_security"
+  },
+  {
+   "rank": 8,
+   "cve": "CVE-2026-33001",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.6,
+   "risk": 8.8,
+   "impact": "نوشتن فایل در مسیرهای دلخواه روی فایل‌سیستم کنترلر و استقرار اسکریپت/افزونه مخرب (link following در استخراج tar)",
+   "why": "نسخه 2.441 طبق منبع مبنا (jenkins_security: <=2.554) در بازه آسیب‌پذیر است و شاهد نسخه قوی است؛ اما پیش‌نیاز داشتن مجوز Item/Configure یا کنترل agent نامشخص است. تناقض CWE بین github_ghsa و nvd ثبت شد.",
+   "preconditions": [
+    {
+     "text": "نسخه Jenkins در بازه آسیب‌پذیر (<=2.554 یا LTS <=2.541.2) است",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "نسخه 2.441 در بازه <=2.554 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "مهاجم مجوز Item/Configure دارد یا می‌تواند agent processes را کنترل کند",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره مجوزهای کاربران یا کنترل agent نداده"
+     ],
+     "category": "access"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در Jenkins به Manage Jenkins › Security › Authorization Strategy برو و بگو کدام کاربران/گروه‌ها مجوز Item/Configure دارند.",
+     "expect_if_true": "وجود کاربر با Item/Configure یا کنترل agent => پیش‌نیاز satisfied و CVE confirmed",
+     "expect_if_false": "هیچ کاربری این مجوز را ندارد و agent کنترل‌پذیر نیست => پیش‌نیاز refuted و CVE ruled_out",
+     "destructive": false,
+     "where": "Jenkins › Manage Jenkins › Security › Authorization Strategy",
+     "category": "access",
+     "for": [
+      "مهاجم مجوز Item/Configure دارد یا می‌تواند agent processes را کنترل کند"
+     ],
+     "also_resolves": [
+      "CVE-2026-117612",
+      "CVE-2026-117613",
+      "CVE-2026-53435"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "jenkins_security",
+     "url": "https://www.jenkins.io/security/advisory/2026-03-18/",
+     "chunk_id": "jenkins:CVE-2026-33001::jenkins_security::34aab402",
+     "supports": "2 بازه نسخه آسیب‌پذیر · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-33001",
+     "chunk_id": "jenkins:CVE-2026-33001::cve_program::943281de",
+     "supports": "2 بازه غیرآسیب‌پذیر · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-r6qv-frpc-q66c",
+     "chunk_id": "jenkins:CVE-2026-33001::github_ghsa::15a239e5",
+     "supports": "1 بازه نسخه آسیب‌پذیر · 1 نسخه وصله · CVSS 8.8 · شدت HIGH · CWE: CWE-59، CWE-61 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-33001",
+     "chunk_id": "jenkins:CVE-2026-33001::nvd::56230e71",
+     "supports": "2 بازه نسخه آسیب‌پذیر · CVSS 8.8 · شدت HIGH · CWE: CWE-22، CWE-59 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "jenkins_security",
+   "source_conflicts": [
+    {
+     "about": "CWE CVE-2026-33001",
+     "between": [
+      "github_ghsa",
+      "nvd"
+     ],
+     "explanation": "CWE در منابع متفاوت است (github_ghsa=CWE-59، CWE-61، nvd=CWE-22، CWE-59)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
     }
    ]
   },
   {
-   "rank": 15,
-   "cve": "CVE-2026-117618",
+   "rank": 9,
+   "cve": "CVE-2026-53435",
    "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 8.1,
-   "impact": "Jenkins Security Advisory 2026-10-28",
-   "kev": false,
-   "why": "KB version match: 2.441 in <=2.587 (jenkins_security) | applicability:",
+   "applicability": 0.45,
+   "score": 0.6,
+   "risk": 8.8,
+   "impact": "جعل هویت هر کاربر و ارسال درخواست HTTP به‌جای او، تا اجرای کد از طریق Script Console یا خواندن فایل‌های دلخواه کنترلر (RCE)",
+   "why": "نسخه 2.441 طبق منبع مبنا (jenkins_security: <=2.567) در بازه آسیب‌پذیر است و شاهد نسخه قوی است؛ اما پیش‌نیاز توانایی مهاجم برای ارسال config.xml دستکاری‌شده به endpoint پیکربندی نامشخص است.",
    "preconditions": [
     {
-     "text": "running version 2.441 falls inside the affected range <=2.587 [jenkins_security]; <=2.580.1 [jenkins_security]; <2.580.2 [nvd]",
+     "text": "نسخه کاربر (2.441) در بازه آسیب‌پذیر این CVE باشد",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
+      "version_hint:in_range",
+      "نسخه 2.441 در بازه <=2.567 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "مهاجم می‌تواند config.xml دستکاری‌شده را به endpoint پیکربندی ارسال کند (دسترسی به POST config.xml)",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره سطح دسترسی مهاجم نداده"
+     ],
+     "category": "access"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در Jenkins به Manage Jenkins › Security › Authorization Strategy برو و بگو کدام کاربران/گروه‌ها مجوز Item/Configure دارند.",
+     "expect_if_true": "کاربران غیرمدیر می‌توانند config.xml را ارسال کنند => پیش‌نیاز دسترسی satisfied می‌شود.",
+     "expect_if_false": "فقط مدیران این امکان را دارند => پیش‌نیاز دسترسی refuted و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "Jenkins › Manage Jenkins › Security › Authorization Strategy",
+     "category": "access",
+     "for": [
+      "مهاجم می‌تواند config.xml دستکاری‌شده را به endpoint پیکربندی ارسال کند (دسترسی به POST config.xml)"
+     ],
+     "also_resolves": [
+      "CVE-2026-117612",
+      "CVE-2026-117613",
+      "CVE-2026-33001"
      ]
     }
    ],
-   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-117618",
-     "chunk_id": "jenkins:CVE-2026-117618::nvd::e357f108",
-     "supports": "KB version match"
+     "source": "jenkins_security",
+     "url": "https://www.jenkins.io/security/advisory/2026-06-10/",
+     "chunk_id": "jenkins:CVE-2026-53435::jenkins_security::37223fa4",
+     "supports": "2 بازه نسخه آسیب‌پذیر · شرح آسیب‌پذیری"
     },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-53435",
+     "chunk_id": "jenkins:CVE-2026-53435::cve_program::27c6e293",
+     "supports": "2 بازه غیرآسیب‌پذیر · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-g2xq-2v27-4rh3",
+     "chunk_id": "jenkins:CVE-2026-53435::github_ghsa::a9a88714",
+     "supports": "2 بازه نسخه آسیب‌پذیر · 2 نسخه وصله · CVSS 8.8 · شدت HIGH · CWE: CWE-502 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-53435",
+     "chunk_id": "jenkins:CVE-2026-53435::nvd::67c3cc5d",
+     "supports": "2 بازه نسخه آسیب‌پذیر · CVSS 8.8 · شدت HIGH · CWE: CWE-502 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "jenkins_security"
+  },
+  {
+   "rank": 10,
+   "cve": "CVE-2026-84650",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.6,
+   "risk": 8.8,
+   "impact": "امکان تعیین مقدار فیلدهای transient در deserialization؛ اثر بسته به نحوه استفاده از آن فیلدها (احتمالاً RCE)",
+   "why": "نسخه 2.441 طبق منبع مبنا (jenkins_security: <=2.579) در بازه آسیب‌پذیر است و شاهد نسخه قوی است؛ اما پیش‌نیاز توانایی مهاجم برای ارسال به‌روزرسانی پیکربندی (submit configuration updates) نامشخص است.",
+   "preconditions": [
+    {
+     "text": "نسخه کاربر (2.441) در بازه آسیب‌پذیر این CVE باشد",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "نسخه 2.441 در بازه <=2.579 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "مهاجم می‌تواند به‌روزرسانی پیکربندی (configuration update) ارسال کند",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره سطح دسترسی مهاجم نداده"
+     ],
+     "category": "access"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در Jenkins به Manage Jenkins › Security › Authorization Strategy برو و بگو کدام کاربران/گروه‌ها مجوز Item/Configure یا Overall/Administer دارند.",
+     "expect_if_true": "کاربران غیرمدیر می‌توانند پیکربندی را تغییر دهند => پیش‌نیاز دسترسی satisfied می‌شود.",
+     "expect_if_false": "فقط مدیران این امکان را دارند => پیش‌نیاز دسترسی refuted و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "Jenkins › Manage Jenkins › Security › Authorization Strategy",
+     "category": "access",
+     "for": [
+      "مهاجم می‌تواند به‌روزرسانی پیکربندی (configuration update) ارسال کند"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "jenkins_security",
+     "url": "https://www.jenkins.io/security/advisory/2026-09-02/",
+     "chunk_id": "jenkins:CVE-2026-84650::jenkins_security::a524c5aa",
+     "supports": "2 بازه نسخه آسیب‌پذیر · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-84650",
+     "chunk_id": "jenkins:CVE-2026-84650::cve_program::49764ff2",
+     "supports": "2 بازه غیرآسیب‌پذیر · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-84650",
+     "chunk_id": "jenkins:CVE-2026-84650::nvd::4372cf54",
+     "supports": "2 بازه نسخه آسیب‌پذیر · CVSS 8.8 · شدت HIGH · CWE: CWE-502، CWE-566 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "jenkins_security"
+  },
+  {
+   "rank": 11,
+   "cve": "CVE-2026-117618",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.58,
+   "risk": 8.1,
+   "impact": "ایجاد حساب مدیر توسط مهاجم بدون احراز هویت در شرایط race در endpoint ساخت اولین کاربر (CWE-362، CVSS 8.1)",
+   "why": "نسخه 2.441 طبق منبع مبنا (jenkins_security: <=2.587) در بازه آسیب‌پذیر است و شاهد نسخه قوی است؛ اما پیش‌نیاز در جریان بودن جایگزینی حساب کاربر اولیه (setup wizard) نامشخص است.",
+   "preconditions": [
+    {
+     "text": "نسخه Jenkins در بازه آسیب‌پذیر است (<=2.587)",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "نسخه 2.441 در بازه <=2.587 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "endpoint ساخت اولین کاربر در دسترس است و setup wizard تکمیل نشده / حساب اولیه در حال جایگزینی است",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی دربارهٔ وضعیت setup wizard یا حساب اولیه نداده"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و کد پاسخ را بفرست: curl -s -o /dev/null -w \"%{http_code}\\n\" http://localhost:8080/securityRealm/createFirstAccount",
+     "expect_if_true": "endpoint پاسخ می‌دهد و setup wizard تکمیل نشده => پیش‌نیاز satisfied",
+     "expect_if_false": "endpoint 404/403 می‌دهد یا setup wizard تکمیل شده => پیش‌نیاز refuted و CVE ruled_out",
+     "destructive": false,
+     "where": "روی سرور Jenkins: curl به endpoint /securityRealm/createFirstAccount",
+     "category": "config",
+     "for": [
+      "endpoint ساخت اولین کاربر در دسترس است و setup wizard تکمیل نشده / حساب اولیه در حال جایگزینی است"
+     ]
+    }
+   ],
+   "sources": [
     {
      "source": "jenkins_security",
      "url": "https://www.jenkins.io/security/advisory/2026-10-28/",
      "chunk_id": "jenkins:CVE-2026-117618::jenkins_security::b585d2d4",
-     "supports": "KB version match"
+     "supports": "2 بازه نسخه آسیب‌پذیر · شرح آسیب‌پذیری"
     },
     {
      "source": "cve_program",
      "url": "https://www.cve.org/CVERecord?id=CVE-2026-117618",
      "chunk_id": "jenkins:CVE-2026-117618::cve_program::b1adb23e",
-     "supports": "KB version match"
+     "supports": "2 بازه غیرآسیب‌پذیر · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-117618",
+     "chunk_id": "jenkins:CVE-2026-117618::nvd::e357f108",
+     "supports": "2 بازه نسخه آسیب‌پذیر · CVSS 8.1 · شدت HIGH · CWE: CWE-362 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "jenkins_security"
+  },
+  {
+   "rank": 12,
+   "cve": "CVE-2026-117619",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.58,
+   "risk": 8.1,
+   "impact": "حفظ دسترسی به Jenkins با کوکی «remember me» پس از ابطال یا انقضای API token (افشای نشست/دسترسی پایدار)",
+   "why": "نسخه 2.441 طبق منبع مبنا (jenkins_security: <=2.587) در بازه آسیب‌پذیر است و شاهد نسخه قوی است؛ اما پیش‌نیاز در اختیار داشتن API token کاربر (شرط بهره‌برداری) نامشخص است.",
+   "preconditions": [
+    {
+     "text": "نسخه Jenkins در بازه آسیب‌پذیر (<=2.587 یا LTS <=2.580.1) است",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "نسخه 2.441 در بازه <=2.587 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "مهاجم API token یک کاربر را در اختیار دارد (یا می‌تواند درخواست با HTTP Basic/API token بفرستد)",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره افشای API token یا دسترسی مهاجم نداده"
+     ],
+     "category": "access"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در Jenkins به Manage Jenkins › Security › API Token برو و بگو آیا API token برای کاربران فعال است و چه کسی به آن دسترسی دارد.",
+     "expect_if_true": "وجود API token قابل استفاده توسط مهاجم => پیش‌نیاز satisfied و CVE confirmed",
+     "expect_if_false": "API token غیرفعال یا فقط برای کاربران مورد اعتماد => پیش‌نیاز refuted و CVE ruled_out",
+     "destructive": false,
+     "where": "Jenkins › Manage Jenkins › Security › API Token",
+     "category": "access",
+     "for": [
+      "مهاجم API token یک کاربر را در اختیار دارد (یا می‌تواند درخواست با HTTP Basic/API token بفرستد)"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "jenkins_security",
+     "url": "https://www.jenkins.io/security/advisory/2026-10-28/",
+     "chunk_id": "jenkins:CVE-2026-117619::jenkins_security::b585d2d4",
+     "supports": "2 بازه نسخه آسیب‌پذیر · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-117619",
+     "chunk_id": "jenkins:CVE-2026-117619::cve_program::497cd3b3",
+     "supports": "2 بازه غیرآسیب‌پذیر · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-117619",
+     "chunk_id": "jenkins:CVE-2026-117619::nvd::368bb876",
+     "supports": "2 بازه نسخه آسیب‌پذیر · CVSS 8.1 · شدت HIGH · CWE: CWE-384 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "jenkins_security"
+  },
+  {
+   "rank": 13,
+   "cve": "CVE-2026-27099",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.57,
+   "risk": 8.0,
+   "impact": "XSS ذخیره‌شده از طریق توضیح علت offline شدن node (اجرای JavaScript در مرورگر کاربران Jenkins)",
+   "why": "نسخه 2.441 طبق منبع مبنا (jenkins_security: <=2.550) در بازه آسیب‌پذیر است و شاهد نسخه قوی است؛ اما پیش‌نیاز داشتن مجوز Agent/Configure یا Agent/Disconnect برای مهاجم نامشخص است. منابع پایین‌تر (GHSA/NVD) بازه را از 2.483 می‌دانند و out_of_range می‌دهند که با منبع مبنا حل شد.",
+   "preconditions": [
+    {
+     "text": "نسخه Jenkins در بازه آسیب‌پذیر (<=2.550 یا LTS <=2.541.1) باشد",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "نسخه 2.441 در بازه <=2.550 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "مهاجم مجوز Agent/Configure یا Agent/Disconnect داشته باشد",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره مجوزها/کاربران داده نشده",
+      "jenkins_security: exploitable by attackers with Agent/Configure or Agent/Disconnect permission"
+     ],
+     "category": "access"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در Jenkins به Manage Jenkins › Security › Authorization Strategy برو و بگو کدام کاربران/گروه‌ها مجوز Agent/Configure یا Agent/Disconnect دارند.",
+     "expect_if_true": "اگر کاربران غیرمدیر این مجوزها را دارند، پیش‌نیاز تأیید و CVE محتمل confirmed می‌شود.",
+     "expect_if_false": "اگر فقط مدیران این مجوزها را دارند یا مجوزها محدودند، پیش‌نیاز رد و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "Jenkins › Manage Jenkins › Security › Authorization Strategy (یا Matrix-based security)",
+     "category": "access",
+     "for": [
+      "مهاجم مجوز Agent/Configure یا Agent/Disconnect داشته باشد"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "jenkins_security",
+     "url": "https://www.jenkins.io/security/advisory/2026-02-18/",
+     "chunk_id": "jenkins:CVE-2026-27099::jenkins_security::b73b72fd",
+     "supports": "2 بازه نسخه آسیب‌پذیر · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-27099",
+     "chunk_id": "jenkins:CVE-2026-27099::cve_program::e74f5863",
+     "supports": "3 بازه غیرآسیب‌پذیر · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-85h6-5m3v-gx37",
+     "chunk_id": "jenkins:CVE-2026-27099::github_ghsa::3cce5ce3",
+     "supports": "2 بازه نسخه آسیب‌پذیر · 2 نسخه وصله · CVSS 8.0 · شدت HIGH · CWE: CWE-79 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-27099",
+     "chunk_id": "jenkins:CVE-2026-27099::nvd::ee58f9db",
+     "supports": "2 بازه نسخه آسیب‌پذیر · CVSS 8.0 · شدت HIGH · CWE: CWE-79 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "jenkins_security",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه CVE-2026-27099",
+     "between": [
+      "jenkins_security",
+      "github_ghsa",
+      "nvd"
+     ],
+     "explanation": "jenkins_security (مبنا) بازه <=2.550 را آسیب‌پذیر می‌داند و نسخه 2.441 را in_range می‌شمارد؛ GHSA و NVD بازه را از 2.483 شروع می‌کنند و out_of_range می‌دهند. تصمیم بر اساس منبع مبنا (in_range) گرفته شد."
+    }
+   ]
+  },
+  {
+   "rank": 14,
+   "cve": "CVE-2025-67635",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.55,
+   "risk": 7.5,
+   "impact": "از کار افتادن سرویس (DoS) از راه دور و بدون احراز هویت از طریق HTTP-based CLI",
+   "why": "نسخه 2.441 طبق منبع مبنا (jenkins_security: <=2.540) در بازه آسیب‌پذیر است و شاهد نسخه قوی است؛ اما پیش‌نیاز فعال بودن CLI روی HTTP (رابط بهره‌برداری) نامشخص است، بنابراین تصمیم unknown می‌ماند.",
+   "preconditions": [
+    {
+     "text": "نسخه Jenkins در بازه آسیب‌پذیر باشد (<=2.540 یا LTS <=2.528.2)",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "نسخه 2.441 در بازه <=2.540 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "CLI مبتنی بر HTTP در Jenkins فعال و در دسترس باشد (رابط بهره‌برداری این آسیب‌پذیری)",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره فعال بودن CLI over HTTP نداده"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در Jenkins به Manage Jenkins › Security › CLI برو و بگو گزینه CLI over HTTP فعال است یا نه.",
+     "expect_if_true": "اگر CLI over HTTP فعال باشد، پیش‌نیاز satisfied و CVE تأیید (confirmed) می‌شود.",
+     "expect_if_false": "اگر غیرفعال باشد (پیام «You must enable the CLI over HTTP»)، پیش‌نیاز refuted و CVE رد (ruled_out) می‌شود.",
+     "destructive": false,
+     "where": "Jenkins › Manage Jenkins › Security › CLI (یا خروجی: curl -s http://localhost:8080/cli)",
+     "category": "config",
+     "for": [
+      "CLI مبتنی بر HTTP در Jenkins فعال و در دسترس باشد (رابط بهره‌برداری این آسیب‌پذیری)"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "jenkins_security",
+     "url": "https://www.jenkins.io/security/advisory/2025-12-10/",
+     "chunk_id": "jenkins:CVE-2025-67635::jenkins_security::5bfeb9d7",
+     "supports": "2 بازه نسخه آسیب‌پذیر · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-67635",
+     "chunk_id": "jenkins:CVE-2025-67635::cve_program::85d49e43",
+     "supports": "2 بازه غیرآسیب‌پذیر · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-9p56-p6mw-w8qc",
+     "chunk_id": "jenkins:CVE-2025-67635::github_ghsa::162d0f09",
+     "supports": "4 بازه نسخه آسیب‌پذیر · 4 نسخه وصله · CVSS 7.5 · شدت HIGH · CWE: CWE-404 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-67635",
+     "chunk_id": "jenkins:CVE-2025-67635::nvd::5956c039",
+     "supports": "2 بازه نسخه آسیب‌پذیر · CVSS 7.5 · شدت HIGH · CWE: CWE-404 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "jenkins_security"
+  },
+  {
+   "rank": 15,
+   "cve": "CVE-2026-33002",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.55,
+   "risk": 7.5,
+   "impact": "دور زدن اعتبارسنجی origin در endpoint WebSocket CLI از طریق DNS rebinding (دسترسی غیرمجاز به CLI)",
+   "why": "حکم نسخه قبلاً «خارج از بازه» بود، ولی استخراج اعتبارسنجی‌شده از متن (cve_program): «Jenkins 2.442 through 2.554 (both inclusive), LTS 2.426.3 through LTS 2.541.2 (both inclusive) performs origin validation of requests made through the CLI WebSocket endpoint» — حکم نسخه با توضیحات رکورد اصلاح شد؛ نسخه 2.441 در بازه آسیب‌پذیر است و به‌جای رد قطعی، تصمیم نامشخص شد.",
+   "preconditions": [
+    {
+     "text": "نسخه Jenkins در بازه آسیب‌پذیر (طبق متن: 2.442 تا 2.554) باشد",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "استخراج اعتبارسنجی‌شده از متن (cve_program): «Jenkins 2.442 through 2.554 (both inclusive), LTS 2.426.3 through LTS 2.541.2 (both inclusive) performs origin validation of requests made through the CLI WebSocket endpoint» — حکم نسخه با توضیحات رکورد اصلاح شد"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "endpoint WebSocket CLI در Jenkins فعال و در دسترس باشد",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره فعال بودن CLI WebSocket داده نشده",
+      "cve_program: requests made through the CLI WebSocket endpoint"
+     ],
+     "category": "endpoint"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و پاسخ را بفرست: curl -s -o /dev/null -w \"%{http_code}\\n\" http://localhost:8080/cli/ws",
+     "expect_if_true": "اگر پاسخ غیر 404 (مثلاً 101/400/200) بود، endpoint WebSocket CLI فعال است و پیش‌نیاز تأیید می‌شود.",
+     "expect_if_false": "اگر پاسخ 404 بود، endpoint WebSocket CLI غیرفعال است و پیش‌نیاز رد و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "روی سرور Jenkins: curl به endpoint /cli/ws",
+     "category": "endpoint",
+     "for": [
+      "endpoint WebSocket CLI در Jenkins فعال و در دسترس باشد"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-33002",
+     "chunk_id": "jenkins:CVE-2026-33002::cve_program::e622a038",
+     "supports": "4 بازه غیرآسیب‌پذیر · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-phhv-63fh-rrc8",
+     "chunk_id": "jenkins:CVE-2026-33002::github_ghsa::583bd528",
+     "supports": "1 بازه نسخه آسیب‌پذیر · 1 نسخه وصله · CVSS 7.5 · شدت HIGH · CWE: CWE-346، CWE-350 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-33002",
+     "chunk_id": "jenkins:CVE-2026-33002::nvd::dbb4a113",
+     "supports": "2 بازه نسخه آسیب‌پذیر · CVSS 7.5 · شدت HIGH · CWE: CWE-350 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "jenkins_security",
+     "url": "https://www.jenkins.io/security/advisory/2026-03-18/",
+     "chunk_id": "jenkins:CVE-2026-33002::jenkins_security::34aab402",
+     "supports": "شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه CVE-2026-33002",
+     "between": [
+      "github_ghsa",
+      "nvd"
+     ],
+     "explanation": "github_ghsa بازه را >=2.442 <2.555 می‌داند (2.441 خارج از بازه)؛ NVD بازه را >=2.426.3 <2.541.3 می‌داند (2.441 داخل بازه). منبع مبنا (cve_program) حکمی ندارد؛ متن رکورد بازه 2.442 تا 2.554 را ذکر کرده که با GHSA همسو است."
+    },
+    {
+     "about": "بازه نسخه آسیب‌پذیر CVE-2026-33002",
+     "between": [
+      "cve_program",
+      "cve_program"
+     ],
+     "explanation": "حکم قبلی مقایسه نسخه out_of_range بود، ولی نقل‌قول معتبر از متن توضیحات in_range را نشان می‌دهد: «Jenkins 2.442 through 2.554 (both inclusive), LTS 2.426.3 through LTS 2.541.2 (both inclusive) performs origin validation of requests made through the CLI WebSocket endpoint»"
     }
    ]
   }
  ],
  "ruled_out": [
   {
-   "cve": "CVE-2023-27898",
-   "reason": "2.441 outside all trusted ranges (cve_program, github_ghsa, nvd)",
+   "cve": "CVE-2026-103506",
+   "reason": "این CVE مربوط به محصول Grafana (Grafana OSS/Enterprise 13.2 با feature toggle آزمایشی kubernetesSsoSettingsApi) است، در حالی که محصول کاربر Jenkins 2.441 است؛ نامرتبط با محصول. بازه‌های in_range منابع توزیع (suse/ubuntu/redhat) هم مربوط به بسته grafana در توزیع‌هاست، نه Jenkins.",
+   "reason_key": "product_mismatch",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:no_range",
+    "https://grafana.com/security/security-advisories/index.xml?pg=security-security-advisories&plcmt=hero-btn",
+    "https://www.cve.org/CVERecord?id=CVE-2026-103506",
+    "https://access.redhat.com/security/cve/CVE-2026-103506",
+    "https://www.suse.com/security/cve/CVE-2026-103506.html",
+    "https://ubuntu.com/security/CVE-2026-103506",
+    "https://grafana.com/security/security-advisories/cve-2026-103506/",
+    "https://grafana.com/security/security-advisories/"
+   ]
   },
   {
-   "cve": "CVE-2012-4438",
-   "reason": "2.441 outside all trusted ranges (cve_program, nvd)",
+   "cve": "CVE-2026-100105",
+   "reason": "این CVE مربوط به محصول Grafana (Grafana Enterprise/OSS) است و محصول کاربر Jenkins است؛ نامرتبط با محصول. حکم in_range منابع توزیع (suse_security/redhat_security) مربوط به بسته grafana در توزیع‌های لینوکس است، نه Jenkins.",
+   "reason_key": "product_mismatch",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:in_range",
+    "https://grafana.com/security/security-advisories/cve-2026-100105/",
+    "https://www.cve.org/CVERecord?id=CVE-2026-100105",
+    "https://secdb.alpinelinux.org/",
+    "https://access.redhat.com/security/cve/CVE-2026-100105",
+    "https://www.suse.com/security/cve/CVE-2026-100105.html",
+    "https://grafana.com/security/security-advisories/index.xml?pg=security-security-advisories&plcmt=hero-btn",
+    "https://grafana.com/security/security-advisories/"
+   ]
   },
   {
-   "cve": "CVE-2017-2608",
-   "reason": "2.441 outside all trusted ranges (nvd)",
+   "cve": "CVE-2026-88967",
+   "reason": "این CVE مربوط به محصول Grafana (Grafana OSS/Enterprise) و منبع داده Azure Monitor است، در حالی که محصول کاربر Jenkins است؛ نامرتبط با محصول. حکم in_range منابع توزیع (suse_security/redhat_security) مربوط به بسته grafana در توزیع‌های لینوکس است و به Jenkins ربطی ندارد.",
+   "reason_key": "product_mismatch",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2019-10384",
-   "reason": "2.441 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-43496",
-   "reason": "2.441 outside all trusted ranges (github_ghsa, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2019-1003049",
-   "reason": "2.441 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-43497",
-   "reason": "2.441 outside all trusted ranges (github_ghsa, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-43498",
-   "reason": "2.441 outside all trusted ranges (github_ghsa, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-35141",
-   "reason": "2.441 outside all trusted ranges (github_ghsa, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-43495",
-   "reason": "2.441 outside all trusted ranges (github_ghsa, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:in_range",
+    "https://grafana.com/security/security-advisories/cve-2026-88967/",
+    "https://www.cve.org/CVERecord?id=CVE-2026-88967",
+    "https://errata.almalinux.org/9/ALSA-2026-98541.html",
+    "https://secdb.alpinelinux.org/",
+    "https://access.redhat.com/security/cve/CVE-2026-88967",
+    "https://www.suse.com/security/cve/CVE-2026-88967.html",
+    "https://ubuntu.com/security/CVE-2026-88967",
+    "https://grafana.com/security/security-advisories/index.xml?pg=security-security-advisories&plcmt=hero-btn",
+    "https://grafana.com/security/security-advisories/"
+   ]
   },
   {
    "cve": "CVE-2012-0785",
-   "reason": "2.441 outside all trusted ranges (cve_program, nvd)",
+   "reason": "نسخه 2.441 خارج از بازه‌های آسیب‌پذیر (<1.447، LTS <1.424.2 و نسخه‌های Enterprise) است؛ هم منبع مبنا (cve_program) و هم NVD حکم out_of_range داده‌اند.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2012-0785",
+    "https://nvd.nist.gov/vuln/detail/CVE-2012-0785"
+   ]
   },
   {
-   "cve": "CVE-2019-10353",
-   "reason": "2.441 outside all trusted ranges (cve_program, nvd)",
+   "cve": "CVE-2018-1999043",
+   "reason": "نسخه 2.441 خارج از بازه‌های آسیب‌پذیر است (NVD: <=2.137 و <=2.121.2)؛ بازه «همه نسخه‌ها» در cve_program با اطمینان پایین و ناسازگار با متن رکورد است و حکم قطعی NVD مبنا شد.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2018-1999043",
+    "https://nvd.nist.gov/vuln/detail/CVE-2018-1999043"
+   ]
   },
   {
-   "cve": "CVE-2021-28165",
-   "reason": "2.441 outside all trusted ranges (nvd)",
+   "cve": "CVE-2026-116591",
+   "reason": "این CVE مربوط به کتابخانه klauspost/compress/zstd و بسته‌های grafana/grafana-pcp در توزیع‌های لینوکس است، در حالی که محصول کاربر Jenkins 2.441 است؛ نامرتبط با محصول. حکم in_range منابع redhat_security/suse_security مربوط به بسته grafana در توزیع است و به Jenkins ربطی ندارد.",
+   "reason_key": "product_mismatch",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:in_range",
+    "https://errata.almalinux.org/8/ALSA-2026-99020.html",
+    "https://access.redhat.com/security/cve/CVE-2026-116591",
+    "https://www.suse.com/security/cve/CVE-2026-116591.html"
+   ]
   },
   {
-   "cve": "CVE-2021-43859",
-   "reason": "2.441 outside all trusted ranges (nvd)",
+   "cve": "CVE-2018-1000864",
+   "reason": "نسخه 2.441 خارج از بازه‌های آسیب‌پذیر است (NVD: <=2.153 و <=2.138.3)؛ منبع cve_program بازه «همه نسخه‌ها» با اطمینان پایین دارد که با متن خود رکورد (2.153 و LTS 2.138.3 و پایین‌تر) ناسازگار است و حکم قطعی NVD مبنا شد.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2018-1000864",
+    "https://nvd.nist.gov/vuln/detail/CVE-2018-1000864"
+   ]
   },
   {
-   "cve": "CVE-2022-2048",
-   "reason": "2.441 outside all trusted ranges (nvd)",
+   "cve": "CVE-2018-1999044",
+   "reason": "نسخه 2.441 خارج از بازه‌های آسیب‌پذیر است (NVD: <=2.137 و <=2.121.2)؛ بازه «همه نسخه‌ها» در cve_program با اطمینان پایین و ناسازگار با متن رکورد است و حکم قطعی NVD مبنا شد.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2018-1999044",
+    "https://nvd.nist.gov/vuln/detail/CVE-2018-1999044"
+   ]
   },
   {
-   "cve": "CVE-2023-27900",
-   "reason": "2.441 outside all trusted ranges (github_ghsa, nvd)",
+   "cve": "CVE-2018-1999047",
+   "reason": "نسخه 2.441 خارج از بازه‌های آسیب‌پذیر (<=2.137 و <=2.121.2) است؛ NVD حکم out_of_range داده و بازه «همه نسخه‌ها» در cve_program با اطمینان پایین و ناسازگار با متن رکورد است.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2018-1999047",
+    "https://nvd.nist.gov/vuln/detail/CVE-2018-1999047"
+   ]
   },
   {
-   "cve": "CVE-2023-27901",
-   "reason": "2.441 outside all trusted ranges (github_ghsa, nvd)",
+   "cve": "CVE-2021-21602",
+   "reason": "نسخه 2.441 خارج از بازه‌های آسیب‌پذیر (<=2.274 و LTS <=2.263.1) است؛ منبع مبنا (cve_program)، GHSA و NVD همگی out_of_range داده‌اند. بازه «همه نسخه‌ها» با اطمینان پایین در cve_program ناسازگار با متن رکورد است.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2021-21602",
+    "https://github.com/advisories/GHSA-vpjm-58cw-r8q5",
+    "https://nvd.nist.gov/vuln/detail/CVE-2021-21602"
+   ]
   },
   {
-   "cve": "CVE-2023-36478",
-   "reason": "2.441 outside all trusted ranges (nvd)",
+   "cve": "CVE-2026-88858",
+   "reason": "این CVE مربوط به محصول Grafana (Grafana OSS/Enterprise) و پارسر عبارت سمت‌سرور است، در حالی که محصول کاربر Jenkins 2.441 است؛ نامرتبط با محصول. حکم in_range منبع suse_security مربوط به بسته grafana در توزیع است و به Jenkins ربطی ندارد.",
+   "reason_key": "product_mismatch",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:in_range",
+    "https://grafana.com/security/security-advisories/index.xml?pg=security-security-advisories&plcmt=hero-btn",
+    "https://www.cve.org/CVERecord?id=CVE-2026-88858",
+    "https://secdb.alpinelinux.org/",
+    "https://access.redhat.com/security/cve/CVE-2026-88858",
+    "https://www.suse.com/security/cve/CVE-2026-88858.html",
+    "https://ubuntu.com/security/CVE-2026-88858",
+    "https://grafana.com/security/security-advisories/cve-2026-88858/",
+    "https://grafana.com/security/security-advisories/"
+   ]
   },
   {
-   "cve": "CVE-2019-1003003",
-   "reason": "2.441 outside all trusted ranges (cve_program, nvd)",
+   "cve": "CVE-2026-93294",
+   "reason": "این CVE مربوط به Grafana (Grafana Enterprise/OSS) است و محصول کاربر Jenkins است؛ نامرتبط با محصول. حکم in_range منبع suse_security مربوط به بسته grafana در توزیع SUSE است و به Jenkins ربطی ندارد.",
+   "reason_key": "product_mismatch",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2019-1003004",
-   "reason": "2.441 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-27899",
-   "reason": "2.441 outside all trusted ranges (github_ghsa, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2019-10352",
-   "reason": "2.441 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2012-4439",
-   "reason": "2.441 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2012-4440",
-   "reason": "2.441 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2012-4441",
-   "reason": "2.441 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:in_range",
+    "https://grafana.com/security/security-advisories/cve-2026-93294/",
+    "https://www.cve.org/CVERecord?id=CVE-2026-93294",
+    "https://secdb.alpinelinux.org/",
+    "https://access.redhat.com/security/cve/CVE-2026-93294",
+    "https://www.suse.com/security/cve/CVE-2026-93294.html",
+    "https://grafana.com/security/security-advisories/index.xml?pg=security-security-advisories&plcmt=hero-btn",
+    "https://grafana.com/security/security-advisories/"
+   ]
   },
   {
    "cve": "CVE-2017-2601",
-   "reason": "2.441 outside all trusted ranges (nvd)",
+   "reason": "نسخه 2.441 خارج از بازه‌های آسیب‌پذیر (<2.44 و <2.32.2) است؛ هم منبع مبنا (cve_program) و هم NVD حکم out_of_range داده‌اند.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2017-2601",
+    "https://nvd.nist.gov/vuln/detail/CVE-2017-2601"
+   ]
+  },
+  {
+   "cve": "CVE-2026-3160",
+   "reason": "این CVE مربوط به GitLab CE/EE است (بازه‌های 13.7 تا 18.11.x) و محصول کاربر Jenkins است؛ نامرتبط با محصول.",
+   "reason_key": "product_mismatch",
+   "evidence": [
+    "version_hint:no_range",
+    "https://www.cve.org/CVERecord?id=CVE-2026-3160",
+    "https://nvd.nist.gov/vuln/detail/CVE-2026-3160"
+   ]
+  },
+  {
+   "cve": "CVE-2026-83548",
+   "reason": "این CVE مربوط به SonicWall SMA1000 است (بازه‌های <12.4.3-03453 و <12.5.0-02835) و محصول کاربر Jenkins است؛ نامرتبط با محصول.",
+   "reason_key": "product_mismatch",
+   "evidence": [
+    "version_hint:no_range",
+    "https://www.cve.org/CVERecord?id=CVE-2026-83548",
+    "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+   ]
   },
   {
    "cve": "CVE-2017-2599",
-   "reason": "2.441 outside all trusted ranges (nvd)",
+   "reason": "نسخه 2.441 خارج از بازه‌های آسیب‌پذیر (<2.44 و <2.32.2) است؛ هم منبع مبنا (cve_program) و هم NVD حکم out_of_range داده‌اند.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2017-2610",
-   "reason": "2.441 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2017-2599",
+    "https://nvd.nist.gov/vuln/detail/CVE-2017-2599"
+   ]
   },
   {
    "cve": "CVE-2017-2612",
-   "reason": "2.441 outside all trusted ranges (nvd)",
+   "reason": "نسخه 2.441 خارج از بازه‌های آسیب‌پذیر (<2.44 و <2.32.2) است؛ هم منبع مبنا (cve_program) و هم NVD حکم out_of_range داده‌اند.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2017-2612",
+    "https://nvd.nist.gov/vuln/detail/CVE-2017-2612"
+   ]
   },
   {
-   "cve": "CVE-2017-2613",
-   "reason": "2.441 outside all trusted ranges (nvd)",
+   "cve": "CVE-2018-1000067",
+   "reason": "نسخه 2.441 خارج از بازه‌های آسیب‌پذیر (<=2.106 و LTS <=2.89.3) است؛ NVD حکم out_of_range داده و بازه «همه نسخه‌ها» در cve_program با اطمینان پایین و ناسازگار با متن رکورد است. متن رکورد صریحاً 2.106 و LTS 2.89.3 را ذکر کرده است.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2018-1000067",
+    "https://nvd.nist.gov/vuln/detail/CVE-2018-1000067"
+   ]
   },
   {
-   "cve": "CVE-2019-1003050",
-   "reason": "2.441 outside all trusted ranges (cve_program, nvd)",
+   "cve": "CVE-2026-107365",
+   "reason": "این CVE مربوط به محصول Grafana (و افزونه Google Cloud Monitoring Datasource) است، در حالی که محصول کاربر Jenkins است؛ نامرتبط با محصول. حکم in_range منبع suse_security مربوط به بسته grafana در توزیع openSUSE است و به Jenkins ربطی ندارد.",
+   "reason_key": "product_mismatch",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:in_range",
+    "https://grafana.com/security/security-advisories/cve-2026-107365/",
+    "https://www.cve.org/CVERecord?id=CVE-2026-107365",
+    "https://access.redhat.com/security/cve/CVE-2026-107365",
+    "https://www.suse.com/security/cve/CVE-2026-107365.html",
+    "https://grafana.com/security/security-advisories/index.xml?pg=security-security-advisories&plcmt=hero-btn",
+    "https://grafana.com/security/security-advisories/"
+   ]
   },
   {
-   "cve": "CVE-2019-10401",
-   "reason": "2.441 outside all trusted ranges (cve_program, github_ghsa, nvd)",
+   "cve": "CVE-2018-1000195",
+   "reason": "نسخه 2.441 خارج از بازه‌های آسیب‌پذیر (<=2.120 و LTS <=2.107.2) است؛ NVD حکم out_of_range داده و بازه «همه نسخه‌ها» در cve_program با اطمینان پایین و ناسازگار با متن رکورد است. متن رکورد صریحاً 2.120 و LTS 2.107.2 را ذکر کرده است.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2018-1000195",
+    "https://nvd.nist.gov/vuln/detail/CVE-2018-1000195"
+   ]
   },
   {
-   "cve": "CVE-2019-10402",
-   "reason": "2.441 outside all trusted ranges (cve_program, github_ghsa, nvd)",
+   "cve": "CVE-2018-1000862",
+   "reason": "نسخه 2.441 خارج از بازه‌های آسیب‌پذیر است (NVD: <=2.153 و <=2.138.3)؛ بازه «همه نسخه‌ها» در cve_program با اطمینان پایین و ناسازگار با متن رکورد است و حکم قطعی out_of_range ملاک است.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2019-10403",
-   "reason": "2.441 outside all trusted ranges (cve_program, github_ghsa, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2019-10404",
-   "reason": "2.441 outside all trusted ranges (cve_program, github_ghsa, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2019-10405",
-   "reason": "2.441 outside all trusted ranges (cve_program, github_ghsa, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2021-21615",
-   "reason": "2.441 outside all trusted ranges (cve_program, github_ghsa, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-27904",
-   "reason": "2.441 outside all trusted ranges (github_ghsa, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2019-10383",
-   "reason": "2.441 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2019-10406",
-   "reason": "2.441 outside all trusted ranges (cve_program, github_ghsa, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-27903",
-   "reason": "2.441 outside all trusted ranges (github_ghsa, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2017-2598",
-   "reason": "2.441 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2017-2600",
-   "reason": "2.441 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2017-2604",
-   "reason": "2.441 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2017-2606",
-   "reason": "2.441 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2017-2609",
-   "reason": "2.441 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2017-2611",
-   "reason": "2.441 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2018-1000862",
+    "https://nvd.nist.gov/vuln/detail/CVE-2018-1000862"
+   ]
   },
   {
    "cve": "CVE-2019-10354",
-   "reason": "2.441 outside all trusted ranges (cve_program, nvd)",
+   "reason": "نسخه 2.441 خارج از بازه‌های آسیب‌پذیر (<2.185 و LTS <=2.176.1) است؛ هم منبع مبنا (cve_program) و هم NVD حکم out_of_range داده‌اند.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-27902",
-   "reason": "2.441 outside all trusted ranges (github_ghsa, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2019-10354",
+    "https://nvd.nist.gov/vuln/detail/CVE-2019-10354"
+   ]
   },
   {
    "cve": "CVE-2023-43494",
-   "reason": "2.441 outside all trusted ranges (github_ghsa, nvd)",
+   "reason": "نسخه 2.441 خارج از بازه‌های آسیب‌پذیر (2.50 تا 2.423 و LTS 2.60.1 تا 2.414.1) است؛ GHSA و NVD حکم out_of_range داده‌اند و متن رکورد نیز وصله را در 2.424/2.414.2 اعلام کرده است.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2023-43494",
+    "https://github.com/advisories/GHSA-279f-qwgh-h5mp",
+    "https://nvd.nist.gov/vuln/detail/CVE-2023-43494"
+   ]
+  },
+  {
+   "cve": "CVE-2024-9870",
+   "reason": "این CVE مربوط به GitLab EE است (بازه‌های 15.11 تا 17.8.2) و محصول کاربر Jenkins است؛ نامرتبط با محصول.",
+   "reason_key": "product_mismatch",
+   "evidence": [
+    "version_hint:no_range",
+    "https://www.cve.org/CVERecord?id=CVE-2024-9870",
+    "https://nvd.nist.gov/vuln/detail/CVE-2024-9870"
+   ]
   },
   {
    "cve": "CVE-2017-2607",
-   "reason": "2.441 outside all trusted ranges (nvd)",
+   "reason": "نسخه 2.441 خارج از بازه‌های آسیب‌پذیر (<2.44 و <2.32.2) است؛ هم منبع مبنا (cve_program) و هم NVD حکم out_of_range داده‌اند.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2017-2607",
+    "https://nvd.nist.gov/vuln/detail/CVE-2017-2607"
+   ]
+  },
+  {
+   "cve": "CVE-2023-43497",
+   "reason": "نسخه 2.441 خارج از بازه‌های آسیب‌پذیر (<2.424 و LTS <2.414.2) است؛ GHSA و NVD حکم out_of_range داده‌اند و متن رکورد نیز وصله را در 2.424/2.414.2 ذکر کرده است.",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2023-43497",
+    "https://github.com/advisories/GHSA-qv64-w99c-qcr9",
+    "https://nvd.nist.gov/vuln/detail/CVE-2023-43497"
+   ]
   },
   {
    "cve": "CVE-2017-2602",
-   "reason": "2.441 outside all trusted ranges (nvd)",
+   "reason": "نسخه 2.441 خارج از بازه‌های آسیب‌پذیر (<2.44 و <2.32.2) است؛ هم منبع مبنا (cve_program) و هم NVD حکم out_of_range داده‌اند.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2017-2603",
-   "reason": "2.441 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2025-64134",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2025-64137",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2025-64139",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2025-64140",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2025-64142",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2025-64143",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2025-64145",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2025-64147",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2025-64148",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2025-64150",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-33004",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-42521",
-   "reason": "2.441 not in the explicit version list (cve_program)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-42523",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-48919",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-48923",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-48924",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-48925",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-48927",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-57288",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-57296",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-57301",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-57302",
-   "reason": "2.441 outside all trusted ranges (cve_program, jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-57303",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-57305",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-70433",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-70435",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-70436",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-70439",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-70440",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-70441",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-70444",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-70445",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-70447",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-70448",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-84664",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-84665",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-84667",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-84669",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-92141",
-   "reason": "2.441 outside all trusted ranges (jenkins_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2017-2602",
+    "https://nvd.nist.gov/vuln/detail/CVE-2017-2602"
+   ]
   }
  ],
  "changes": [
   {
    "cve": "CVE-2024-23897",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 1
-  },
-  {
-   "cve": "CVE-2024-43044",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 2
+   "reason": "حکم نسخه از out_of_range به in_range اصلاح شد (متن رکورد cve_program: 2.441 and earlier) و تصمیم از نامشخص به تأییدشده تغییر کرد."
   },
   {
    "cve": "CVE-2024-23898",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 3
+   "reason": "حکم نسخه از out_of_range به in_range اصلاح شد (متن رکورد cve_program: 2.217 تا 2.441) و تصمیم از نامشخص به تأییدشده تغییر کرد."
   },
   {
-   "cve": "CVE-2026-84650",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 4
-  },
-  {
-   "cve": "CVE-2026-84648",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 5
-  },
-  {
-   "cve": "CVE-2026-84645",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 6
-  },
-  {
-   "cve": "CVE-2026-53435",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 7
-  },
-  {
-   "cve": "CVE-2026-33001",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 8
-  },
-  {
-   "cve": "CVE-2026-117624",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 9
-  },
-  {
-   "cve": "CVE-2026-117620",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 10
-  },
-  {
-   "cve": "CVE-2026-117616",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 11
-  },
-  {
-   "cve": "CVE-2026-117614",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 12
-  },
-  {
-   "cve": "CVE-2026-117612",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 13
-  },
-  {
-   "cve": "CVE-2017-1000353",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 14
-  },
-  {
-   "cve": "CVE-2026-117618",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 15
-  },
-  {
-   "cve": "CVE-2026-117617",
-   "reason": "moved to ruled_out (other)",
-   "from_rank": 0
-  },
-  {
-   "cve": "CVE-2023-44487",
-   "reason": "moved to ruled_out (other)",
-   "from_rank": 0
+   "cve": "CVE-2026-33002",
+   "reason": "حکم نسخه از out_of_range به in_range اصلاح شد (متن رکورد cve_program) و تصمیم از رد قطعی به نامشخص تغییر کرد."
   }
  ],
- "contradictions": [],
+ "contradictions": [
+  {
+   "about": "بازه نسخه آسیب‌پذیر CVE-2018-1000864",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program بازه «همه نسخه‌ها» با اطمینان پایین ثبت کرده، ولی NVD بازه‌های <=2.153 و <=2.138.3 را با اطمینان بالا می‌دهد و متن رکورد هم همین را می‌گوید؛ حکم قطعی NVD (out_of_range) مبنا شد."
+  },
+  {
+   "about": "بازه نسخه آسیب‌پذیر CVE-2024-23898 برای نسخه 2.441",
+   "between": [
+    "github_ghsa",
+    "nvd"
+   ],
+   "explanation": "github_ghsa نسخه 2.441 را out_of_range می‌داند (بازه‌ها: >=2.217 <=2.426.2، >=2.427 <=2.440، >2.441؛ وصله 2.442)، ولی NVD بازه >=2.217 <=2.441 را آسیب‌پذیر می‌داند. منبع مبنا (cve_program) حکمی درباره نسخه ندارد؛ حکم معتبرترین منبع دارای حکم (github_ghsa) مبنا شد."
+  },
+  {
+   "about": "بازه نسخه آسیب‌پذیر CVE-2024-23898",
+   "between": [
+    "cve_program",
+    "cve_program"
+   ],
+   "explanation": "حکم قبلی مقایسه نسخه out_of_range بود، ولی نقل‌قول معتبر از متن توضیحات in_range را نشان می‌دهد: «Jenkins 2.217 through 2.441 (both inclusive), LTS 2.222.1 through 2.426.2 (both inclusive) does not perform origin validation of requests made through the CLI WebSocket endpoint, resulting in a cross-»"
+  },
+  {
+   "about": "بازه نسخه آسیب‌پذیر CVE-2018-1999044",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program بازه «همه نسخه‌ها» با اطمینان پایین دارد، ولی NVD بازه‌های <=2.137 و <=2.121.2 را با اطمینان بالا می‌دهد و متن رکورد هم همین را می‌گوید؛ حکم قطعی NVD (out_of_range) مبنا شد."
+  },
+  {
+   "about": "بازه نسخه آسیب‌پذیر CVE-2024-23897 برای نسخه 2.441",
+   "between": [
+    "github_ghsa",
+    "nvd"
+   ],
+   "explanation": "github_ghsa نسخه 2.441 را out_of_range می‌داند (بازه‌ها: >=1.606 <=2.426.2، >=2.427 <2.440.1، >2.441؛ وصله 2.442)، ولی NVD بازه <2.442 را آسیب‌پذیر می‌داند. منبع مبنا (cve_program) حکمی درباره نسخه ندارد؛ حکم معتبرترین منبع دارای حکم (github_ghsa) مبنا شد."
+  },
+  {
+   "about": "بازه نسخه آسیب‌پذیر CVE-2024-23897",
+   "between": [
+    "cve_program",
+    "cve_program"
+   ],
+   "explanation": "حکم قبلی مقایسه نسخه out_of_range بود، ولی نقل‌قول معتبر از متن توضیحات in_range را نشان می‌دهد: «Jenkins 2.441 and earlier, LTS 2.426.2 and earlier does not disable a feature of its CLI command parser that replaces an '@' character followed by a file path in an argument with the file's contents, »"
+  },
+  {
+   "about": "شدت CVE-2024-9870",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program شدت MEDIUM و NVD شدت HIGH اعلام کرده؛ مقدار مبنا MEDIUM از cve_program است. این تناقض بر تصمیم نامرتبط بودن اثری ندارد."
+  },
+  {
+   "about": "شدت CVE-2017-2602",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program شدت LOW و NVD شدت MEDIUM اعلام کرده؛ مقدار مبنا LOW از cve_program است. این تناقض بر تصمیم رد نسخه اثری ندارد."
+  },
+  {
+   "about": "CVSS CVE-2026-93294",
+   "between": [
+    "cve_program",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "cve_program مقدار 6.3 و redhat_security/suse_security مقدار 4.3 داده‌اند؛ مقدار مبنا 6.3 از cve_program است. این تناقض بر تصمیم نامرتبط بودن اثری ندارد."
+  },
+  {
+   "about": "CWE CVE-2026-93294",
+   "between": [
+    "cve_program",
+    "redhat_security"
+   ],
+   "explanation": "cve_program چند CWE (از جمله CWE-441 و CWE-863) و redhat_security فقط CWE-918 داده‌اند؛ CWE منبع مبنا مبنا قرار می‌گیرد. اثری بر تصمیم نامرتبط بودن ندارد."
+  },
+  {
+   "about": "بازه نسخه آسیب‌پذیر CVE-2018-1999043",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program بازه «همه نسخه‌ها» با اطمینان پایین دارد، ولی NVD بازه‌های <=2.137 و <=2.121.2 را با اطمینان بالا می‌دهد و متن رکورد هم همین را می‌گوید؛ حکم قطعی NVD (out_of_range) مبنا شد."
+  },
+  {
+   "about": "CVSS CVE-2026-107365",
+   "between": [
+    "cve_program",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (cve_program=5.3، redhat_security=5.3، suse_security=5.4)؛ مقدار مبنا: 5.3 از منبع cve_program. این تناقض بر تصمیم نامرتبط بودن اثری ندارد."
+  },
+  {
+   "about": "CVSS CVE-2017-2601",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (cve_program=6.1، nvd=5.4)؛ مقدار مبنا 6.1 از cve_program است. این اختلاف بر حکم نسخه اثری ندارد."
+  },
+  {
+   "about": "بازه نسخه CVE-2026-27099",
+   "between": [
+    "jenkins_security",
+    "github_ghsa",
+    "nvd"
+   ],
+   "explanation": "jenkins_security (مبنا) بازه <=2.550 را آسیب‌پذیر می‌داند و نسخه 2.441 را in_range می‌شمارد؛ GHSA و NVD بازه را از 2.483 شروع می‌کنند و out_of_range می‌دهند. تصمیم بر اساس منبع مبنا (in_range) گرفته شد."
+  },
+  {
+   "about": "بازه نسخه CVE-2026-33002",
+   "between": [
+    "github_ghsa",
+    "nvd"
+   ],
+   "explanation": "github_ghsa بازه را >=2.442 <2.555 می‌داند (2.441 خارج از بازه)؛ NVD بازه را >=2.426.3 <2.541.3 می‌داند (2.441 داخل بازه). منبع مبنا (cve_program) حکمی ندارد؛ متن رکورد بازه 2.442 تا 2.554 را ذکر کرده که با GHSA همسو است."
+  },
+  {
+   "about": "بازه نسخه آسیب‌پذیر CVE-2026-33002",
+   "between": [
+    "cve_program",
+    "cve_program"
+   ],
+   "explanation": "حکم قبلی مقایسه نسخه out_of_range بود، ولی نقل‌قول معتبر از متن توضیحات in_range را نشان می‌دهد: «Jenkins 2.442 through 2.554 (both inclusive), LTS 2.426.3 through LTS 2.541.2 (both inclusive) performs origin validation of requests made through the CLI WebSocket endpoint»"
+  },
+  {
+   "about": "بازه نسخه CVE-2018-1000067",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program بازه «همه نسخه‌ها» با اطمینان پایین دارد؛ NVD بازه <=2.106 و <=2.89.3 را با اطمینان بالا می‌دهد. متن رکورد نیز 2.106 و LTS 2.89.3 را ذکر کرده است؛ حکم قطعی NVD (out_of_range) مبنا قرار گرفت."
+  },
+  {
+   "about": "CVSS و شدت CVE-2023-43497",
+   "between": [
+    "github_ghsa",
+    "nvd"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (github_ghsa=3.6/LOW، nvd=8.1/HIGH)؛ مقدار مبنا 3.6 از github_ghsa است. این اختلاف بر حکم نسخه اثری ندارد."
+  },
+  {
+   "about": "شدت CVE-2023-43497",
+   "between": [
+    "github_ghsa",
+    "nvd"
+   ],
+   "explanation": "شدت در منابع متفاوت است (github_ghsa=LOW، nvd=HIGH)؛ مقدار مبنا: LOW از منبع github_ghsa."
+  },
+  {
+   "about": "بازه نسخه CVE-2018-1000195",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program بازه «همه نسخه‌ها» با اطمینان پایین دارد؛ NVD بازه <=2.120 و <=2.107.2 را با اطمینان بالا می‌دهد. متن رکورد نیز 2.120 و LTS 2.107.2 را ذکر کرده است؛ حکم قطعی NVD (out_of_range) مبنا قرار گرفت."
+  },
+  {
+   "about": "CVSS CVE-2024-43044",
+   "between": [
+    "github_ghsa",
+    "nvd"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (github_ghsa=9.0، nvd=8.8)؛ مقدار مبنا 9.0 از github_ghsa است."
+  },
+  {
+   "about": "CWE CVE-2026-33001",
+   "between": [
+    "github_ghsa",
+    "nvd"
+   ],
+   "explanation": "CWE در منابع متفاوت است (github_ghsa=CWE-59، CWE-61، nvd=CWE-22، CWE-59)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+  },
+  {
+   "about": "CVE-2026-100105 — CWE",
+   "between": [
+    "cve_program",
+    "redhat_security"
+   ],
+   "explanation": "CWE در منابع متفاوت است (cve_program=CWE-863، redhat_security=CWE-915)؛ CWE منبع مبنا مبنا قرار می‌گیرد."
+  },
+  {
+   "about": "CVE-2026-88967 — CWE",
+   "between": [
+    "cve_program",
+    "redhat_security"
+   ],
+   "explanation": "CWE در منابع متفاوت است (cve_program=CWE-20، CWE-522، CWE-918؛ redhat_security=CWE-201)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+  },
+  {
+   "about": "CWE CVE-2026-88858",
+   "between": [
+    "cve_program",
+    "redhat_security"
+   ],
+   "explanation": "CWE در منابع متفاوت است (cve_program=CWE-20، CWE-400، CWE-674؛ redhat_security=CWE-770)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+  },
+  {
+   "about": "CVSS CVE-2026-103506",
+   "between": [
+    "cve_program",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (cve_program=8.9، suse_security=8.3، redhat_security=8.6)؛ مقدار مبنا 8.9 از منبع cve_program است. این تناقض بر تصمیم نامرتبط بودن اثری ندارد."
+  },
+  {
+   "about": "CWE CVE-2026-103506",
+   "between": [
+    "cve_program",
+    "redhat_security"
+   ],
+   "explanation": "CWE در منابع متفاوت است (cve_program=CWE-285، redhat_security=CWE-425)؛ CWE منبع مبنا (cve_program) مبنا قرار می‌گیرد."
+  },
+  {
+   "about": "بازه نسخه آسیب‌پذیر CVE-2024-23897 برای نسخه 2.441",
+   "between": [
+    "github_ghsa (out_of_range، وصله 2.442)",
+    "nvd و متن رکورد cve_program (in_range، <=2.441)"
+   ],
+   "explanation": "منبع مبنا cve_program است و متن رکورد صریحاً «Jenkins 2.441 and earlier» را آسیب‌پذیر می‌داند؛ بنابراین حکم in_range مبنا شد و GHSA به‌عنوان تناقض ثبت شد."
+  },
+  {
+   "about": "بازه نسخه آسیب‌پذیر CVE-2024-23898 برای نسخه 2.441",
+   "between": [
+    "github_ghsa (out_of_range، بازه تا 2.440)",
+    "nvd و متن رکورد cve_program (in_range، 2.217 تا 2.441)"
+   ],
+   "explanation": "متن رکورد cve_program صریحاً 2.217 تا 2.441 را شامل می‌داند؛ منبع مبنا cve_program قرار گرفت و GHSA به‌عنوان تناقض ثبت شد."
+  },
+  {
+   "about": "بازه نسخه CVE-2026-27099",
+   "between": [
+    "jenkins_security (<=2.550، in_range)",
+    "github_ghsa و nvd (از 2.483، out_of_range)"
+   ],
+   "explanation": "منبع مبنا jenkins_security (advایزری خود محصول) است و نسخه 2.441 را در بازه می‌داند؛ GHSA/NVD به‌عنوان تناقض ثبت شد."
+  },
+  {
+   "about": "بازه نسخه CVE-2026-33002",
+   "between": [
+    "متن رکورد cve_program و github_ghsa (2.442 تا 2.554)",
+    "nvd (2.426.3 تا 2.541.3)"
+   ],
+   "explanation": "منبع مبنا cve_program است؛ متن رکورد بازه 2.442 تا 2.554 را ذکر کرده که با GHSA همسوست. با این حال استخراج اعتبارسنجی‌شده حکم in_range داد و تصمیم unknown شد."
+  },
+  {
+   "about": "بازه نسخه CVE-2018-1000864، CVE-2018-1999043/44/47، CVE-2018-1000067، CVE-2018-1000195، CVE-2018-1000862",
+   "between": [
+    "cve_program (بازه «همه نسخه‌ها» با اطمینان پایین)",
+    "nvd و متن رکورد (بازه‌های محدود و مشخص)"
+   ],
+   "explanation": "بازه «همه نسخه‌ها» یک آرتیفکت پارسر با اطمینان پایین است و با متن خود رکورد ناسازگار؛ حکم قطعی NVD (out_of_range) مبنا شد."
+  },
+  {
+   "about": "CVSS CVE-2024-43044",
+   "between": [
+    "github_ghsa (9.0)",
+    "nvd (8.8)"
+   ],
+   "explanation": "مقدار مبنا 9.0 از github_ghsa است؛ اختلاف بر تصمیم اثری ندارد."
+  },
+  {
+   "about": "CWE CVE-2026-33001",
+   "between": [
+    "github_ghsa (CWE-59، CWE-61)",
+    "nvd (CWE-22، CWE-59)"
+   ],
+   "explanation": "CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار گرفت؛ اثری بر تصمیم ندارد."
+  },
+  {
+   "about": "CVSS/شدت CVE-2023-43497",
+   "between": [
+    "github_ghsa (3.6/LOW)",
+    "nvd (8.1/HIGH)"
+   ],
+   "explanation": "مقدار مبنا 3.6/LOW از github_ghsa است؛ اثری بر حکم نسخه ندارد."
+  },
+  {
+   "about": "CVSS CVE-2017-2601",
+   "between": [
+    "cve_program (6.1)",
+    "nvd (5.4)"
+   ],
+   "explanation": "مقدار مبنا 6.1 از cve_program است؛ اثری بر حکم نسخه ندارد."
+  }
+ ],
  "notes": [
-  "add_finding CVE-2024-23898: precondition token 'cli' is engine-owned - rejected; call derive_advisory_gates([\"CVE-2024-23898\"]) and settle the returned gate with apply_updates",
-  "add_finding CVE-2024-23898: precondition token 'anonymous' is engine-owned - rejected; call derive_advisory_gates([\"CVE-2024-23898\"]) and settle the returned gate with apply_updates",
-  "نسخه از هدر X-Jenkins: 2.441 (و X-Hudson: 1.395) روی پورت 8080 تأیید شده؛ 2.441 آخرین نسخه قبل از رفع CVE-2024-23897/23898 است (رفع در 2.442 و LTS 2.426.3).",
-  "تعارض منبع: GHSA-6f9g-cxwr-q5jr بازه را '>2.441' نشان می‌دهد اما متن GHSA و NVD/cve_program صراحتاً '2.441 and earlier' را پوشش می‌دهند → 2.441 آلوده در نظر گرفته می‌شود.",
-  "CVE-2024-23896 / 23899 / 23900 / 23901 در پایگاه دانش این محصول وجود ندارند؛ طبق سیاست KB ارجاع داده نمی‌شوند.",
-  "پروفایل فعلی هیچ شواهدی درباره فعال/غیرفعال بودن CLI روی HTTP، تنظیمات احرازهویت (Anonymous/Authorization) یا اتصال Agentها ندارد؛ همه گیت‌های config 'unknown' باقی می‌مانند تا تحلیلگر بررسی کند."
+  "CVE-2024-23897 و CVE-2024-23898 تأییدشده‌اند؛ ارتقا به 2.442 یا بالاتر (LTS 2.426.3+) هر دو را رفع می‌کند.",
+  "CVE-2026-93294 که در متن رکورد ارجاع شده بود قبلاً بررسی و not_related شده و دوباره اضافه نشد.",
+  "بررسی مجوز Overall/Read هم‌زمان CVE-2026-117616، CVE-2026-117620، CVE-2026-117623، CVE-2026-117626 و CVE-2026-70438 را روشن می‌کند.",
+  "بررسی مجوز Item/Configure هم‌زمان CVE-2026-117612، CVE-2026-117613، CVE-2026-33001 و CVE-2026-53435 را روشن می‌کند.",
+  "بررسی agentهای متصل هم‌زمان CVE-2024-43044 و CVE-2026-70426 را روشن می‌کند.",
+  "بررسی افزونه Parameterized Remote Trigger هم‌زمان CVE-2026-70438 و CVE-2026-84676 را روشن می‌کند."
+ ],
+ "next_actions": [
+  "در Jenkins به Manage Jenkins › Security › Authorization Strategy برو و مجوزهای Overall/Read را بگو.",
+  "در Jenkins به Manage Jenkins › Security › Authorization Strategy برو و مجوزهای Item/Configure را بگو.",
+  "در Jenkins به Manage Jenkins › Nodes برو و تعداد agentهای متصل را بگو.",
+  "در Jenkins به Manage Jenkins › Security › CLI برو و وضعیت CLI over HTTP را بگو.",
+  "این دستور را اجرا کن و کد پاسخ را بفرست: curl -s -o /dev/null -w \"%{http_code}\\n\" http://localhost:8080/cli/ws",
+  "این دستور را اجرا کن و کد پاسخ را بفرست: curl -s -o /dev/null -w \"%{http_code}\\n\" http://localhost:8080/securityRealm/createFirstAccount",
+  "در Jenkins به Manage Jenkins › Security › Authorization Strategy برو و مجوزهای Agent/Configure را بگو.",
+  "در Jenkins به Manage Jenkins › Security › Authorization Strategy برو و مجوزهای Item/Read را بگو.",
+  "در Jenkins به Manage Jenkins › Security › Authorization Strategy برو و مجوزهای Overall/Manage را بگو.",
+  "در Jenkins به Manage Jenkins › Security › Authorization Strategy برو و کاربران بدون Overall/Read را بگو.",
+  "در Jenkins به Manage Jenkins › Security › API Token برو و وضعیت API token را بگو.",
+  "در Jenkins به Manage Jenkins › System Information برو و وضعیت reverse proxy را بگو."
  ],
  "usage": {
-  "tool_calls": 14,
-  "tokens": 79730,
-  "seconds": 23.7
+  "tool_calls": 15,
+  "seconds": 194.1
  }
 }

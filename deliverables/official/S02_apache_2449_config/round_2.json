@@ -1,0 +1,1211 @@
+{
+ "scenario": "S02_apache_2449_config",
+ "round": 2,
+ "status": "in_progress",
+ "stop_reason": "",
+ "assets": [
+  {
+   "input": "پورت ۸۰ باز است. هدر پاسخ:\nServer: Apache/2.4.49 (Unix)\n[http_header] port 80: Server: Apache/2.4.49 (Unix)",
+   "product": "Apache HTTP Server",
+   "version": "2.4.49",
+   "confidence": 0.7
+  }
+ ],
+ "findings": [
+  {
+   "rank": 1,
+   "cve": "CVE-2021-42013",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.88,
+   "risk": 9.8,
+   "impact": "",
+   "why": "نسخه 2.4.49 در بازه <2.4.50 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+     "chunk_id": "httpd:CVE-2021-42013::apache_httpd_security::6d11c95b"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2021-42013",
+     "chunk_id": "httpd:CVE-2021-42013::cve_program::e2aad178"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-42013",
+     "chunk_id": "httpd:CVE-2021-42013::nvd::eed097eb"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "httpd:CVE-2021-42013::alpine_secdb::ffdf7da4"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2/ALAS2-2021-1716.html",
+     "chunk_id": "httpd:CVE-2021-42013::amazon_linux::9c69325d"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2021-42013",
+     "chunk_id": "httpd:CVE-2021-42013::debian_tracker::af8d7ee8"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2021-42013",
+     "chunk_id": "httpd:CVE-2021-42013::redhat_security::caacaf7e"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2021-42013.html",
+     "chunk_id": "httpd:CVE-2021-42013::suse_security::74ba64c8"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2021-42013",
+     "chunk_id": "httpd:CVE-2021-42013::ubuntu_tracker::1f1c97df"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2021-054/",
+     "chunk_id": "httpd:CVE-2021-42013::cert_eu::828daf26"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "httpd:CVE-2021-42013::cisa_kev::7947132c"
+    }
+   ],
+   "basis_source": "apache_httpd_security",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2021-42013",
+     "between": [
+      "nvd",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (nvd=9.8، suse_security=7.5، redhat_security=8.1)؛ مقدار مبنا: 9.8 از منبع nvd."
+    },
+    {
+     "about": "شدت CVE-2021-42013",
+     "between": [
+      "nvd",
+      "amazon_linux",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "شدت در منابع متفاوت است (nvd=CRITICAL، amazon_linux=HIGH، suse_security=CRITICAL، redhat_security=HIGH)؛ مقدار مبنا: CRITICAL از منبع nvd."
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "cve": "CVE-2024-38474",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.88,
+   "risk": 9.8,
+   "impact": "",
+   "why": "نسخه 2.4.49 در بازه <=2.4.59 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+     "chunk_id": "httpd:CVE-2024-38474::apache_httpd_security::6d11c95b"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-38474",
+     "chunk_id": "httpd:CVE-2024-38474::cve_program::4632fc2d"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-38474",
+     "chunk_id": "httpd:CVE-2024-38474::nvd::7359311e"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2024-4720.html",
+     "chunk_id": "httpd:CVE-2024-38474::almalinux_errata::6da2108a"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "httpd:CVE-2024-38474::alpine_secdb::ffdf7da4"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2024-656.html",
+     "chunk_id": "httpd:CVE-2024-38474::amazon_linux::f752a568"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2024-38474",
+     "chunk_id": "httpd:CVE-2024-38474::debian_tracker::458de0db"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2024-38474",
+     "chunk_id": "httpd:CVE-2024-38474::redhat_security::01f0be37"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2024-38474.html",
+     "chunk_id": "httpd:CVE-2024-38474::suse_security::ab5ea7a9"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2024-38474",
+     "chunk_id": "httpd:CVE-2024-38474::ubuntu_tracker::c27a2d26"
+    }
+   ],
+   "basis_source": "apache_httpd_security",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2024-38474",
+     "between": [
+      "nvd",
+      "redhat_security",
+      "suse_security"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (nvd=9.8، redhat_security=9.8، suse_security=8.2)؛ مقدار مبنا: 9.8 از منبع nvd."
+    },
+    {
+     "about": "شدت CVE-2024-38474",
+     "between": [
+      "nvd",
+      "redhat_security",
+      "almalinux_errata",
+      "amazon_linux",
+      "suse_security"
+     ],
+     "explanation": "شدت در منابع متفاوت است (nvd=CRITICAL، redhat_security=HIGH، almalinux_errata=HIGH، amazon_linux=HIGH، suse_security=HIGH)؛ مقدار مبنا: CRITICAL از منبع nvd."
+    },
+    {
+     "about": "بازه نسخه CVE-2024-38474",
+     "between": [
+      "apache_httpd_security",
+      "cve_program",
+      "nvd",
+      "redhat_security",
+      "suse_security"
+     ],
+     "explanation": "منابع در بازه آسیب‌پذیر برای نسخه 2.4.49 اختلاف دارند (apache_httpd_security=in_range، cve_program=in_range، nvd=in_range، redhat_security=out_of_range، suse_security=in_range)؛ منبع مبنا (apache_httpd_security) مبنا قرار گرفت و حکم «in_range» دارد."
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "cve": "CVE-2024-38475",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.46,
+   "risk": 9.1,
+   "impact": "",
+   "why": "نسخه 2.4.49 در بازه <=2.4.59 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+     "chunk_id": "httpd:CVE-2024-38475::apache_httpd_security::6d11c95b"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-38475",
+     "chunk_id": "httpd:CVE-2024-38475::cve_program::8576c69b"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-38475",
+     "chunk_id": "httpd:CVE-2024-38475::nvd::6c849d78"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2024-4720.html",
+     "chunk_id": "httpd:CVE-2024-38475::almalinux_errata::6da2108a"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "httpd:CVE-2024-38475::alpine_secdb::ffdf7da4"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2024-656.html",
+     "chunk_id": "httpd:CVE-2024-38475::amazon_linux::f752a568"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2024-38475",
+     "chunk_id": "httpd:CVE-2024-38475::debian_tracker::5305f3e9"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2024-38475",
+     "chunk_id": "httpd:CVE-2024-38475::redhat_security::3dabd809"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2024-38475.html",
+     "chunk_id": "httpd:CVE-2024-38475::suse_security::429e2794"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2024-38475",
+     "chunk_id": "httpd:CVE-2024-38475::ubuntu_tracker::9d593f32"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "httpd:CVE-2024-38475::cisa_kev::7947132c"
+    }
+   ],
+   "basis_source": "apache_httpd_security",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2024-38475",
+     "between": [
+      "nvd",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (nvd=9.1، suse_security=8.2، redhat_security=9.1)؛ مقدار مبنا: 9.1 از منبع nvd."
+    },
+    {
+     "about": "شدت CVE-2024-38475",
+     "between": [
+      "nvd",
+      "almalinux_errata",
+      "suse_security",
+      "redhat_security",
+      "amazon_linux"
+     ],
+     "explanation": "شدت در منابع متفاوت است (nvd=CRITICAL، almalinux_errata=HIGH، suse_security=HIGH، redhat_security=HIGH، amazon_linux=HIGH)؛ مقدار مبنا: CRITICAL از منبع nvd."
+    },
+    {
+     "about": "بازه نسخه CVE-2024-38475",
+     "between": [
+      "apache_httpd_security",
+      "cve_program",
+      "nvd",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "منابع در بازه آسیب‌پذیر برای نسخه 2.4.49 اختلاف دارند (apache_httpd_security=in_range، cve_program=in_range، nvd=in_range، suse_security=in_range، redhat_security=out_of_range)؛ منبع مبنا (apache_httpd_security) مبنا قرار گرفت و حکم «in_range» دارد."
+    }
+   ]
+  },
+  {
+   "rank": 4,
+   "cve": "CVE-2026-24072",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.28,
+   "risk": 8.8,
+   "impact": "",
+   "why": "نسخه 2.4.49 در بازه <=2.4.66 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+     "chunk_id": "httpd:CVE-2026-24072::apache_httpd_security::6d11c95b"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-24072",
+     "chunk_id": "httpd:CVE-2026-24072::cve_program::72a552c3"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-24072",
+     "chunk_id": "httpd:CVE-2026-24072::nvd::b7294a27"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/9/ALSA-2026-41906.html",
+     "chunk_id": "httpd:CVE-2026-24072::almalinux_errata::031f51c8"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "httpd:CVE-2026-24072::alpine_secdb::ffdf7da4"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-1720.html",
+     "chunk_id": "httpd:CVE-2026-24072::amazon_linux::425f7eca"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-24072",
+     "chunk_id": "httpd:CVE-2026-24072::debian_tracker::9237fa20"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-24072",
+     "chunk_id": "httpd:CVE-2026-24072::redhat_security::43983643"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-24072.html",
+     "chunk_id": "httpd:CVE-2026-24072::suse_security::915fab71"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-24072",
+     "chunk_id": "httpd:CVE-2026-24072::ubuntu_tracker::458edaf0"
+    }
+   ],
+   "basis_source": "apache_httpd_security",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2026-24072",
+     "between": [
+      "nvd",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (nvd=8.8، suse_security=7.3، redhat_security=5.5)؛ مقدار مبنا: 8.8 از منبع nvd."
+    },
+    {
+     "about": "شدت CVE-2026-24072",
+     "between": [
+      "nvd",
+      "almalinux_errata",
+      "suse_security",
+      "amazon_linux",
+      "redhat_security"
+     ],
+     "explanation": "شدت در منابع متفاوت است (nvd=HIGH، almalinux_errata=HIGH، suse_security=HIGH، amazon_linux=HIGH، redhat_security=MEDIUM)؛ مقدار مبنا: HIGH از منبع nvd."
+    },
+    {
+     "about": "CWE CVE-2026-24072",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security"
+     ],
+     "explanation": "CWE در منابع متفاوت است (cve_program=CWE-269، nvd=CWE-269، redhat_security=CWE-73)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+    }
+   ]
+  },
+  {
+   "rank": 5,
+   "cve": "CVE-2021-41524",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 4.5,
+   "risk": 7.5,
+   "impact": "",
+   "why": "نسخه 2.4.49 در بازه = 2.4.49 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+     "chunk_id": "httpd:CVE-2021-41524::apache_httpd_security::6d11c95b"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2021-41524",
+     "chunk_id": "httpd:CVE-2021-41524::cve_program::6adc349c"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-41524",
+     "chunk_id": "httpd:CVE-2021-41524::nvd::3b123bd2"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "httpd:CVE-2021-41524::alpine_secdb::ffdf7da4"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2/ALAS2-2021-1716.html",
+     "chunk_id": "httpd:CVE-2021-41524::amazon_linux::9c69325d"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2021-41524",
+     "chunk_id": "httpd:CVE-2021-41524::debian_tracker::f71a860f"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2021-41524",
+     "chunk_id": "httpd:CVE-2021-41524::redhat_security::c6684e55"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2021-41524.html",
+     "chunk_id": "httpd:CVE-2021-41524::suse_security::a77de1d6"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2021-41524",
+     "chunk_id": "httpd:CVE-2021-41524::ubuntu_tracker::abad972f"
+    }
+   ],
+   "basis_source": "apache_httpd_security",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2021-41524",
+     "between": [
+      "nvd",
+      "redhat_security",
+      "suse_security"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (nvd=7.5، redhat_security=7.5، suse_security=5.0)؛ مقدار مبنا: 7.5 از منبع nvd."
+    },
+    {
+     "about": "شدت CVE-2021-41524",
+     "between": [
+      "nvd",
+      "amazon_linux",
+      "redhat_security",
+      "suse_security"
+     ],
+     "explanation": "شدت در منابع متفاوت است (nvd=HIGH، amazon_linux=HIGH، redhat_security=MEDIUM، suse_security=HIGH)؛ مقدار مبنا: HIGH از منبع nvd."
+    }
+   ]
+  },
+  {
+   "rank": 6,
+   "cve": "CVE-2024-39573",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 4.5,
+   "risk": 7.5,
+   "impact": "",
+   "why": "نسخه 2.4.49 در بازه <=2.4.59 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+     "chunk_id": "httpd:CVE-2024-39573::apache_httpd_security::6d11c95b"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-39573",
+     "chunk_id": "httpd:CVE-2024-39573::cve_program::531ab5af"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-39573",
+     "chunk_id": "httpd:CVE-2024-39573::nvd::ac5e04c5"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2024-4720.html",
+     "chunk_id": "httpd:CVE-2024-39573::almalinux_errata::6da2108a"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "httpd:CVE-2024-39573::alpine_secdb::ffdf7da4"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2024-656.html",
+     "chunk_id": "httpd:CVE-2024-39573::amazon_linux::f752a568"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2024-39573",
+     "chunk_id": "httpd:CVE-2024-39573::debian_tracker::40d4bc97"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2024-39573",
+     "chunk_id": "httpd:CVE-2024-39573::redhat_security::037776e7"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2024-39573.html",
+     "chunk_id": "httpd:CVE-2024-39573::suse_security::da37df2c"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2024-39573",
+     "chunk_id": "httpd:CVE-2024-39573::ubuntu_tracker::0ac3cd79"
+    }
+   ],
+   "basis_source": "apache_httpd_security",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2024-39573",
+     "between": [
+      "nvd",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (nvd=7.5، suse_security=6.5، redhat_security=7.4)؛ مقدار مبنا: 7.5 از منبع nvd."
+    },
+    {
+     "about": "شدت CVE-2024-39573",
+     "between": [
+      "nvd",
+      "suse_security",
+      "almalinux_errata",
+      "redhat_security",
+      "amazon_linux"
+     ],
+     "explanation": "شدت در منابع متفاوت است (nvd=HIGH، suse_security=MEDIUM، almalinux_errata=HIGH، redhat_security=MEDIUM، amazon_linux=HIGH)؛ مقدار مبنا: HIGH از منبع nvd."
+    }
+   ]
+  },
+  {
+   "rank": 7,
+   "cve": "CVE-2026-49975",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 4.5,
+   "risk": 7.5,
+   "impact": "",
+   "why": "نسخه 2.4.49 در بازه >=2.4.17 <=2.4.67 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+     "chunk_id": "httpd:CVE-2026-49975::apache_httpd_security::6d11c95b"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-49975",
+     "chunk_id": "httpd:CVE-2026-49975::cve_program::5602daa4"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-49975",
+     "chunk_id": "httpd:CVE-2026-49975::nvd::d9fdfc92"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2026-25090.html",
+     "chunk_id": "httpd:CVE-2026-49975::almalinux_errata::3bbec65e"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "httpd:CVE-2026-49975::alpine_secdb::ffdf7da4"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-49975",
+     "chunk_id": "httpd:CVE-2026-49975::debian_tracker::ffa7b457"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-49975",
+     "chunk_id": "httpd:CVE-2026-49975::redhat_security::507a89df"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-49975.html",
+     "chunk_id": "httpd:CVE-2026-49975::suse_security::cc327415"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-49975",
+     "chunk_id": "httpd:CVE-2026-49975::ubuntu_tracker::CVE-2026-49975"
+    }
+   ],
+   "basis_source": "apache_httpd_security",
+   "source_conflicts": [
+    {
+     "about": "CWE CVE-2026-49975",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security"
+     ],
+     "explanation": "CWE در منابع متفاوت است (cve_program=CWE-789، nvd=CWE-409، CWE-789، redhat_security=CWE-409)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+    },
+    {
+     "about": "بازه نسخه CVE-2026-49975",
+     "between": [
+      "apache_httpd_security",
+      "cve_program",
+      "nvd",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "منابع در بازه آسیب‌پذیر برای نسخه 2.4.49 اختلاف دارند (apache_httpd_security=out_of_range، cve_program=in_range، nvd=in_range، suse_security=in_range، redhat_security=in_range)؛ منبع مبنا (apache_httpd_security) مبنا قرار گرفت و حکم «out_of_range» دارد."
+    }
+   ]
+  },
+  {
+   "rank": 8,
+   "cve": "CVE-2025-49812",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 4.44,
+   "risk": 7.4,
+   "impact": "",
+   "why": "نسخه 2.4.49 در بازه <=2.4.63 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+     "chunk_id": "httpd:CVE-2025-49812::apache_httpd_security::6d11c95b"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-49812",
+     "chunk_id": "httpd:CVE-2025-49812::cve_program::677c10b5"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-49812",
+     "chunk_id": "httpd:CVE-2025-49812::nvd::9531d64d"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2025-15123.html",
+     "chunk_id": "httpd:CVE-2025-49812::almalinux_errata::e1004a81"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "httpd:CVE-2025-49812::alpine_secdb::ffdf7da4"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2025-1125.html",
+     "chunk_id": "httpd:CVE-2025-49812::amazon_linux::34dd6dcc"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2025-49812",
+     "chunk_id": "httpd:CVE-2025-49812::debian_tracker::7f33e73f"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2025-49812",
+     "chunk_id": "httpd:CVE-2025-49812::redhat_security::72c72d10"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2025-49812",
+     "chunk_id": "httpd:CVE-2025-49812::ubuntu_tracker::3f9295f8"
+    }
+   ],
+   "basis_source": "apache_httpd_security",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2025-49812",
+     "between": [
+      "nvd",
+      "redhat_security"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (nvd=7.4، redhat_security=7.5)؛ مقدار مبنا: 7.4 از منبع nvd."
+    },
+    {
+     "about": "شدت CVE-2025-49812",
+     "between": [
+      "nvd",
+      "amazon_linux",
+      "almalinux_errata",
+      "redhat_security"
+     ],
+     "explanation": "شدت در منابع متفاوت است (nvd=HIGH، amazon_linux=HIGH، almalinux_errata=MEDIUM، redhat_security=MEDIUM)؛ مقدار مبنا: HIGH از منبع nvd."
+    },
+    {
+     "about": "CWE CVE-2025-49812",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security"
+     ],
+     "explanation": "CWE در منابع متفاوت است (cve_program=CWE-287، nvd=CWE-287، redhat_security=CWE-444)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+    },
+    {
+     "about": "بازه نسخه CVE-2025-49812",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security"
+     ],
+     "explanation": "منابع در بازه آسیب‌پذیر برای نسخه 2.4.49 اختلاف دارند (cve_program=in_range، nvd=in_range، redhat_security=out_of_range)؛ منبع مبنا (apache_httpd_security) درباره نسخه حکمی ندارد؛ معتبرترین منبع دارای حکم (cve_program) حکم «in_range» دارد."
+    }
+   ]
+  },
+  {
+   "rank": 9,
+   "cve": "CVE-2005-3357",
+   "applicability_label": "unknown",
+   "applicability": 0.25,
+   "score": 1.35,
+   "risk": 5.4,
+   "impact": "",
+   "why": "بازه نسخه مشخص نیست (match_all)",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2005-3357",
+     "chunk_id": "httpd:CVE-2005-3357::cve_program::5101f75a"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2005-3357",
+     "chunk_id": "httpd:CVE-2005-3357::debian_tracker::5dddced5"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2005-3357",
+     "chunk_id": "httpd:CVE-2005-3357::redhat_security::26123104"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2005-3357.html",
+     "chunk_id": "httpd:CVE-2005-3357::suse_security::1ef61573"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2005-3357",
+     "chunk_id": "httpd:CVE-2005-3357::ubuntu_tracker::43865c16"
+    },
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_22.html",
+     "chunk_id": "httpd:CVE-2005-3357::apache_httpd_security::512004ec"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "شدت CVE-2005-3357",
+     "between": [
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "شدت در منابع متفاوت است (suse_security=MEDIUM، redhat_security=LOW)؛ مقدار مبنا: MEDIUM از منبع suse_security."
+    },
+    {
+     "about": "بازه نسخه CVE-2005-3357",
+     "between": [
+      "cve_program",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "منابع در بازه آسیب‌پذیر برای نسخه 2.4.49 اختلاف دارند (cve_program=unknown، suse_security=in_range، redhat_security=out_of_range)؛ منبع مبنا (cve_program) مبنا قرار گرفت و حکم «unknown» دارد."
+    }
+   ]
+  },
+  {
+   "rank": 10,
+   "cve": "CVE-2003-0020",
+   "applicability_label": "unknown",
+   "applicability": 0.25,
+   "score": 1.25,
+   "risk": 5.0,
+   "impact": "",
+   "why": "بازه نسخه‌ای برای این محصول ثبت نشده است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2003-0020",
+     "chunk_id": "httpd:CVE-2003-0020::debian_tracker::22190d12"
+    }
+   ],
+   "basis_source": "debian_tracker"
+  },
+  {
+   "rank": 11,
+   "cve": "CVE-2011-3368",
+   "applicability_label": "unknown",
+   "applicability": 0.25,
+   "score": 1.25,
+   "risk": 5.0,
+   "impact": "",
+   "why": "بازه نسخه مشخص نیست (match_all)",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_22.html",
+     "chunk_id": "httpd:CVE-2011-3368::apache_httpd_security::512004ec"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2011-3368",
+     "chunk_id": "httpd:CVE-2011-3368::cve_program::0fbce08b"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2011-3368",
+     "chunk_id": "httpd:CVE-2011-3368::debian_tracker::446049cc"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2011-3368",
+     "chunk_id": "httpd:CVE-2011-3368::redhat_security::ee6cd93a"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2011-3368.html",
+     "chunk_id": "httpd:CVE-2011-3368::suse_security::be903d9f"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2011-3368",
+     "chunk_id": "httpd:CVE-2011-3368::ubuntu_tracker::09e8db87"
+    }
+   ],
+   "basis_source": "apache_httpd_security"
+  },
+  {
+   "rank": 12,
+   "cve": "CVE-2005-3352",
+   "applicability_label": "unknown",
+   "applicability": 0.25,
+   "score": 1.07,
+   "risk": 4.3,
+   "impact": "",
+   "why": "بازه نسخه مشخص نیست (match_all)",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_22.html",
+     "chunk_id": "httpd:CVE-2005-3352::apache_httpd_security::512004ec"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2005-3352",
+     "chunk_id": "httpd:CVE-2005-3352::cve_program::c7e889bc"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2005-3352",
+     "chunk_id": "httpd:CVE-2005-3352::debian_tracker::438c53a9"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2005-3352",
+     "chunk_id": "httpd:CVE-2005-3352::redhat_security::dfd0a102"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2005-3352.html",
+     "chunk_id": "httpd:CVE-2005-3352::suse_security::6c13a9b5"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2005-3352",
+     "chunk_id": "httpd:CVE-2005-3352::ubuntu_tracker::a5c88ca7"
+    }
+   ],
+   "basis_source": "apache_httpd_security",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه CVE-2005-3352",
+     "between": [
+      "cve_program",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "منابع در بازه آسیب‌پذیر برای نسخه 2.4.49 اختلاف دارند (cve_program=unknown، suse_security=in_range، redhat_security=out_of_range)؛ منبع مبنا (apache_httpd_security) درباره نسخه حکمی ندارد؛ معتبرترین منبع دارای حکم (cve_program) حکم «unknown» دارد."
+    }
+   ]
+  },
+  {
+   "rank": 13,
+   "cve": "CVE-2006-5752",
+   "applicability_label": "unknown",
+   "applicability": 0.25,
+   "score": 1.07,
+   "risk": 4.3,
+   "impact": "",
+   "why": "بازه نسخه مشخص نیست (match_all)",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_22.html",
+     "chunk_id": "httpd:CVE-2006-5752::apache_httpd_security::512004ec"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2006-5752",
+     "chunk_id": "httpd:CVE-2006-5752::cve_program::f6b62e8c"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2006-5752",
+     "chunk_id": "httpd:CVE-2006-5752::debian_tracker::893c3625"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2006-5752",
+     "chunk_id": "httpd:CVE-2006-5752::redhat_security::7883ca4d"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2006-5752.html",
+     "chunk_id": "httpd:CVE-2006-5752::suse_security::b6c48060"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2006-5752",
+     "chunk_id": "httpd:CVE-2006-5752::ubuntu_tracker::12e5c673"
+    }
+   ],
+   "basis_source": "apache_httpd_security",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه CVE-2006-5752",
+     "between": [
+      "cve_program",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "منابع در بازه آسیب‌پذیر برای نسخه 2.4.49 اختلاف دارند (cve_program=unknown، suse_security=in_range، redhat_security=out_of_range)؛ منبع مبنا (apache_httpd_security) درباره نسخه حکمی ندارد؛ معتبرترین منبع دارای حکم (cve_program) حکم «unknown» دارد."
+    }
+   ]
+  },
+  {
+   "rank": 14,
+   "cve": "CVE-2007-4465",
+   "applicability_label": "unknown",
+   "applicability": 0.25,
+   "score": 1.07,
+   "risk": 4.3,
+   "impact": "",
+   "why": "بازه نسخه‌ای برای این محصول ثبت نشده است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2007-4465.html",
+     "chunk_id": "httpd:CVE-2007-4465::suse_security::ca95863a"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2007-4465",
+     "chunk_id": "httpd:CVE-2007-4465::debian_tracker::880ad0fe"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2007-4465",
+     "chunk_id": "httpd:CVE-2007-4465::redhat_security::cd95227a"
+    }
+   ],
+   "basis_source": "suse_security",
+   "source_conflicts": [
+    {
+     "about": "شدت CVE-2007-4465",
+     "between": [
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "شدت در منابع متفاوت است (suse_security=MEDIUM، redhat_security=LOW)؛ مقدار مبنا: MEDIUM از منبع suse_security."
+    },
+    {
+     "about": "بازه نسخه CVE-2007-4465",
+     "between": [
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "منابع در بازه آسیب‌پذیر برای نسخه 2.4.49 اختلاف دارند (suse_security=in_range، redhat_security=out_of_range)؛ منبع مبنا (suse_security) مبنا قرار گرفت و حکم «in_range» دارد."
+    }
+   ]
+  },
+  {
+   "rank": 15,
+   "cve": "CVE-2007-5000",
+   "applicability_label": "unknown",
+   "applicability": 0.25,
+   "score": 1.07,
+   "risk": 4.3,
+   "impact": "",
+   "why": "بازه نسخه مشخص نیست (match_all)",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2007-5000",
+     "chunk_id": "httpd:CVE-2007-5000::cve_program::8e253505"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2007-5000",
+     "chunk_id": "httpd:CVE-2007-5000::debian_tracker::bb114732"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2007-5000",
+     "chunk_id": "httpd:CVE-2007-5000::redhat_security::eaef0c33"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2007-5000.html",
+     "chunk_id": "httpd:CVE-2007-5000::suse_security::bbbc6d76"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2007-5000",
+     "chunk_id": "httpd:CVE-2007-5000::ubuntu_tracker::81285e96"
+    },
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_22.html",
+     "chunk_id": "httpd:CVE-2007-5000::apache_httpd_security::512004ec"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "شدت CVE-2007-5000",
+     "between": [
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "شدت در منابع متفاوت است (suse_security=MEDIUM، redhat_security=LOW)؛ مقدار مبنا: MEDIUM از منبع suse_security."
+    },
+    {
+     "about": "بازه نسخه CVE-2007-5000",
+     "between": [
+      "cve_program",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "منابع در بازه آسیب‌پذیر برای نسخه 2.4.49 اختلاف دارند (cve_program=unknown، suse_security=in_range، redhat_security=out_of_range)؛ منبع مبنا (cve_program) مبنا قرار گرفت و حکم «unknown» دارد."
+    }
+   ]
+  }
+ ],
+ "ruled_out": [
+  {
+   "cve": "CVE-2016-8743",
+   "reason": "نسخه 2.4.49 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2021-34798",
+   "reason": "نسخه 2.4.49 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2024-39884",
+   "reason": "نسخه 2.4.49 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2021-39275",
+   "reason": "نسخه 2.4.49 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2021-40438",
+   "reason": "نسخه 2.4.49 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2018-17189",
+   "reason": "نسخه 2.4.49 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2021-36160",
+   "reason": "نسخه 2.4.49 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2020-1934",
+   "reason": "نسخه 2.4.49 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2025-54090",
+   "reason": "نسخه 2.4.49 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2021-33193",
+   "reason": "نسخه 2.4.49 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2016-8740",
+   "reason": "نسخه 2.4.49 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2020-1927",
+   "reason": "نسخه 2.4.49 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  }
+ ],
+ "changes": [],
+ "contradictions": [],
+ "notes": [],
+ "next_actions": [],
+ "usage": {
+  "tool_calls": 1,
+  "seconds": 0.5
+ }
+}

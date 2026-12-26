@@ -2,14 +2,13 @@
  "scenario": "S08_activemq_5173_exposure",
  "round": 2,
  "status": "in_progress",
- "stop_reason": "",
+ "stop_reason": "پیش‌نیازهای کلیدی برای ۹ CVE همچنان unknown هستند (Jolokia، احراز هویت، ماژول activemq-http، transport NIO SSL/TLSv1.3، پیکربندی LDAP، networkConnector/syncDurableSubs و مقصد موقت) و مشاهده جدید فقط دامنه دسترسی شبکه را روشن کرد؛ تحلیل تا دریافت نتایج بررسی‌های غیرمخرب ادامه دارد.",
  "assets": [
   {
-   "input": "profile:input_text",
-   "product": "Apache ActiveMQ",
+   "input": "کنسول وب ActiveMQ روی پورت ۸۱۶۱ نسخه 5.17.3 را نشان می‌دهد. پورت ۶۱۶۱۶ هم در اسکن باز بود.\n[app_version] port 8161: ActiveMQ 5.17.3\n[open_port] port 61616",
+   "product": "ActiveMQ",
    "version": "5.17.3",
-   "cpe": "cpe:2.3:a:apache:activemq:5.17.3:*:*:*:*:*:*:*",
-   "confidence": 0.7
+   "confidence": 0.9
   }
  ],
  "findings": [
@@ -17,995 +16,1187 @@
    "rank": 1,
    "cve": "CVE-2023-46604",
    "applicability_label": "high",
-   "applicability": 0.98,
-   "risk": 9.0,
-   "impact": "CVE-2023-46604 [CISA KEV]",
-   "kev": true,
-   "why": "Critical OpenWire deserialization RCE (CWE-502, CVSS 10.0, CISA KEV). NVD range >=5.17.0,<5.17.6 covers the detected 5.17.3; fixed in 5.17.6. Port 61616 (OpenWire) observed open, so the network-access precondition is met | applicability:",
+   "applicability": 0.85,
+   "score": 0.9,
+   "risk": 10.0,
+   "impact": "اجرای دستور دلخواه از راه دور در بروکر یا کلاینت OpenWire.",
+   "why": "مشاهده جدید پیش‌نیاز نسخه را تغییر نمی‌دهد؛ نسخه 5.17.3 طبق منبع مبنا در بازه >=5.17.0 <5.17.6 است و همه پیش‌نیازهای مرتبط تأییدشده‌اند.",
    "preconditions": [
     {
-     "text": "running version 5.17.3 falls inside the affected range = 5.18.0 [cve_program]; = 5.17.0 [cve_program]; = 5.16.0 [cve_program]",
+     "text": "نسخه کاربر (5.17.3) در بازه آسیب‌پذیر این CVE باشد",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
-     ]
-    },
-    {
-     "text": "the OpenWire broker port 61616 is reachable by attackers (OpenWire port 61616)",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text",
-      "o1"
-     ]
-    },
-    {
-     "text": "OpenWire broker port 61616 reachable from attacker network",
-     "status": "unknown",
-     "evidence": []
-    }
-   ],
-   "checks": [
-    {
-     "action": "Confirm broker version and that 61616 speaks OpenWire (non-destructive banner/version probe)",
-     "expect_if_true": "Version 5.17.3 (<5.17.6) and OpenWire handshake -> vulnerable",
-     "expect_if_false": "Version >=5.17.6 or port not OpenWire -> not exploitable",
-     "also_resolves": [
-      "CVE-2023-46604"
+      "version_hint:in_range",
+      "نسخه 5.17.3 در بازه >=5.17.0 <5.17.6 است"
      ],
-     "destructive": false
-    },
-    {
-     "action": "Verify broker version and OpenWire exposure: check $ACTIVEMQ_HOME/webapps or console version string, and confirm 61616 responds to an OpenWire WireFormatInfo handshake (non-destructive).",
-     "expect_if_true": "Version 5.17.3 (<5.17.6) with OpenWire on 61616 reachable -> CVE-2023-46604 exploitable (CRITICAL, KEV).",
-     "expect_if_false": "Version >=5.17.6 or 61616 firewalled/not OpenWire -> not exploitable; rule out.",
-     "destructive": false
+     "category": "version"
     }
    ],
+   "checks": [],
    "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-46604",
+     "chunk_id": "activemq:CVE-2023-46604::cve_program::9cdb1275",
+     "supports": "8 بازه نسخه آسیب‌پذیر · CVSS 10.0 · شدت CRITICAL · CWE: CWE-502 · شرح آسیب‌پذیری"
+    },
     {
      "source": "nvd",
      "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-46604",
      "chunk_id": "activemq:CVE-2023-46604::nvd::b6cb5dd0",
-     "supports": "5.17.3 in >=5.17.0,<5.17.6; OpenWire marshaller RCE"
+     "supports": "13 بازه نسخه آسیب‌پذیر · CVSS 10.0 · شدت CRITICAL · CWE: CWE-502 · شرح آسیب‌پذیری"
     },
     {
      "source": "cisa_kev",
      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
      "chunk_id": "activemq:CVE-2023-46604::cisa_kev::7947132c",
-     "supports": "known exploited"
+     "supports": "KEV (افزوده‌شده 2023-11-02)"
     }
-   ]
+   ],
+   "basis_source": "cve_program"
   },
   {
    "rank": 2,
    "cve": "CVE-2026-34197",
    "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 8.5,
-   "impact": "CVE-2026-34197 [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: 5.17.3 in <5.19.4 (nvd) | applicability: | applicability:",
+   "applicability": 0.45,
+   "score": 0.62,
+   "risk": 9.5,
+   "impact": "اجرای کد دلخواه در JVM بروکر از طریق Jolokia و بارگذاری Spring XML از راه دور.",
+   "why": "مشاهده جدید فقط دسترسی شبکه‌ای پورت‌ها را روشن می‌کند و پیش‌نیازهای Jolokia و احراز هویت را تأیید یا رد نمی‌کند؛ نسخه 5.17.3 در بازه منبع مبنا است اما کیفیت شاهد نسخه نامشخص است.",
    "preconditions": [
     {
-     "text": "running version 5.17.3 is older than the fixed version 5.19.5, 6.2.3",
+     "text": "نسخه ActiveMQ در بازه آسیب‌پذیر (<5.19.4 یا 6.0.0 تا <6.2.3) باشد",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
-     ]
+      "version_hint:in_range",
+      "نسخه 5.17.3 در بازه <5.19.4 است"
+     ],
+     "category": "version"
     },
     {
-     "text": "the OpenWire broker port 61616 is reachable by attackers (OpenWire port 61616)",
-     "status": "satisfied",
+     "text": "پل Jolokia JMX-HTTP در مسیر /api/jolokia/ روی کنسول وب فعال و در دسترس باشد",
+     "status": "unknown",
      "evidence": [
-      "profile:input_text",
-      "o1"
-     ]
+      "observation: از اینترنت فقط پورت 8161 باز است و 61616 فقط از زیرشبکه سرورهای برنامه در دسترس است",
+      "مشاهده جدید دربارهٔ فعال بودن Jolokia یا پاسخ‌دهی /api/jolokia/ چیزی نمی‌گوید"
+     ],
+     "category": "endpoint"
+    },
+    {
+     "text": "مهاجم احراز هویت‌شده به کنسول وب/جولوكیا دسترسی داشته باشد",
+     "status": "unknown",
+     "evidence": [
+      "مشاهده جدید دربارهٔ احراز هویت یا سطح دسترسی کاربران کنسول وب چیزی نمی‌گوید"
+     ],
+     "category": "access"
     }
    ],
    "checks": [
     {
-     "action": "Check web console auth on 8161: attempt default credentials admin/admin and confirm /api/jolokia/ is reachable and exec-enabled (GET /api/jolokia/version).",
-     "expect_if_true": "Default creds work and /api/jolokia/ responds -> authenticated Jolokia RCE path (CVE-2026-34197, CVE-2022-41678) is live.",
-     "expect_if_false": "Strong unique creds and/or Jolokia disabled/restricted -> Jolokia RCE chain mitigated.",
-     "destructive": false
+     "action": "این دستور را اجرا کن و کد پاسخ را بفرست: curl -s -o /dev/null -w \"%{http_code}\\n\" -m 5 http://localhost:8161/api/jolokia/version",
+     "expect_if_true": "پاسخ 200 یا 401/403 نشان می‌دهد مسیر Jolokia فعال است (پیش‌نیاز endpoint تأیید می‌شود).",
+     "expect_if_false": "پاسخ 404 نشان می‌دهد Jolokia در این مسیر در دسترس نیست (پیش‌نیاز endpoint رد می‌شود).",
+     "destructive": false,
+     "where": "روی سرور ActiveMQ، خط فرمان",
+     "category": "other",
+     "for": [
+      "CVE-2026-34197"
+     ],
+     "also_resolves": [
+      "CVE-2026-40466",
+      "CVE-2026-42588"
+     ]
+    },
+    {
+     "action": "فایل conf/jetty.xml را باز کن و بگو بخش مربوط به Jolokia و احراز هویت کنسول وب (authenticate) فعال است یا نه.",
+     "expect_if_true": "وجود تنظیمات احراز هویت نشان می‌دهد دسترسی به Jolokia نیازمند احراز هویت است (پیش‌نیاز access تأیید می‌شود).",
+     "expect_if_false": "نبود احراز هویت نشان می‌دهد دسترسی بدون احراز هویت ممکن است (پیش‌نیاز access رد می‌شود).",
+     "destructive": false,
+     "where": "مسیر $ACTIVEMQ_HOME/conf/jetty.xml",
+     "category": "other",
+     "for": [
+      "CVE-2026-34197"
+     ],
+     "also_resolves": [
+      "CVE-2026-40466"
+     ]
     }
    ],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-34197",
-     "chunk_id": "activemq:CVE-2026-34197::nvd::1b7d277e",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-34197",
+     "chunk_id": "activemq:CVE-2026-34197::cve_program::ab2c0bd0",
+     "supports": "6 بازه نسخه آسیب‌پذیر · CWE: CWE-20، CWE-94 · شرح آسیب‌پذیری"
     },
     {
      "source": "github_ghsa",
      "url": "https://github.com/advisories/GHSA-rxpj-7qvf-xv32",
      "chunk_id": "activemq:CVE-2026-34197::github_ghsa::86ddde61",
-     "supports": "KB version match"
+     "supports": "4 بازه نسخه آسیب‌پذیر · 4 نسخه وصله · CVSS 8.8 · شدت HIGH · CWE: CWE-20 · شرح آسیب‌پذیری"
     },
     {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-34197",
-     "chunk_id": "activemq:CVE-2026-34197::cve_program::ab2c0bd0",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-34197",
+     "chunk_id": "activemq:CVE-2026-34197::nvd::1b7d277e",
+     "supports": "4 بازه نسخه آسیب‌پذیر · CVSS 8.8 · شدت HIGH · CWE: CWE-20، CWE-78، CWE-94 · شرح آسیب‌پذیری"
     },
     {
      "source": "cisa_kev",
      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
      "chunk_id": "activemq:CVE-2026-34197::cisa_kev::7947132c",
-     "supports": "KB version match"
+     "supports": "KEV (افزوده‌شده 2026-04-16)"
     }
-   ]
+   ],
+   "basis_source": "cve_program"
   },
   {
    "rank": 3,
-   "cve": "CVE-2026-49157",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 7.8,
-   "impact": "CVE-2026-49157",
-   "kev": false,
-   "why": "KB version match: 5.17.3 in <5.19.7 (nvd) | applicability: | applicability:",
+   "cve": "CVE-2022-41678",
+   "applicability_label": "high",
+   "applicability": 0.85,
+   "score": 0.86,
+   "risk": 8.8,
+   "impact": "اجرای کد دلخواه از طریق Jolokia پس از احراز هویت در ActiveMQ.",
+   "why": "مشاهده جدید پیش‌نیاز نسخه را تغییر نمی‌دهد؛ نسخه 5.17.3 طبق منبع مبنا در بازه >=5.17.0 <5.17.4 است و همه پیش‌نیازهای مرتبط تأییدشده‌اند.",
    "preconditions": [
     {
-     "text": "running version 5.17.3 falls inside the affected range = 0 [cve_program]; = 6.0.0 [cve_program]; <5.19.7 [nvd]",
+     "text": "نسخه کاربر (5.17.3) در بازه آسیب‌پذیر این CVE باشد",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
-     ]
-    },
-    {
-     "text": "the OpenWire broker port 61616 is reachable by attackers (OpenWire port 61616)",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text",
-      "o1"
-     ]
+      "version_hint:in_range",
+      "نسخه 5.17.3 در بازه >=5.17.0 <5.17.4 است"
+     ],
+     "category": "version"
     }
    ],
    "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-49157",
-     "chunk_id": "activemq:CVE-2026-49157::nvd::7935e50e",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2022-41678",
+     "chunk_id": "activemq:CVE-2022-41678::cve_program::894e5fd4",
+     "supports": "2 بازه نسخه آسیب‌پذیر · 2 بازه غیرآسیب‌پذیر · CWE: CWE-287 · شرح آسیب‌پذیری"
     },
     {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-49157",
-     "chunk_id": "activemq:CVE-2026-49157::cve_program::e882471c",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-41678",
+     "chunk_id": "activemq:CVE-2022-41678::nvd::0a319af0",
+     "supports": "2 بازه نسخه آسیب‌پذیر · CVSS 8.8 · شدت HIGH · CWE: CWE-287 · شرح آسیب‌پذیری"
     }
-   ]
+   ],
+   "basis_source": "cve_program"
   },
   {
    "rank": 4,
-   "cve": "CVE-2026-45505",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 7.8,
-   "impact": "CVE-2026-45505",
-   "kev": false,
-   "why": "KB version match: 5.17.3 in <5.19.7 (nvd) | applicability: | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 5.17.3 is older than the fixed version 5.19.7, 6.2.6",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    },
-    {
-     "text": "the OpenWire broker port 61616 is reachable by attackers (OpenWire port 61616)",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text",
-      "o1"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-45505",
-     "chunk_id": "activemq:CVE-2026-45505::nvd::9219d491",
-     "supports": "KB version match"
-    },
-    {
-     "source": "github_ghsa",
-     "url": "https://github.com/advisories/GHSA-v853-w46p-fv2h",
-     "chunk_id": "activemq:CVE-2026-45505::github_ghsa::5cd60644",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-45505",
-     "chunk_id": "activemq:CVE-2026-45505::cve_program::8253b249",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 5,
-   "cve": "CVE-2026-41044",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 7.8,
-   "impact": "Apache ActiveMQ Vulnerable to Code Injection",
-   "kev": false,
-   "why": "KB version match: 5.17.3 in <5.19.6 (github_ghsa) | applicability: | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 5.17.3 is older than the fixed version 5.19.6, 6.2.5",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    },
-    {
-     "text": "the OpenWire broker port 61616 is reachable by attackers (OpenWire port 61616)",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text",
-      "o1"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "github_ghsa",
-     "url": "https://github.com/advisories/GHSA-mr6m-xj7v-3cv3",
-     "chunk_id": "activemq:CVE-2026-41044::github_ghsa::7731a6ff",
-     "supports": "KB version match"
-    },
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-41044",
-     "chunk_id": "activemq:CVE-2026-41044::nvd::faa2ae08",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-41044",
-     "chunk_id": "activemq:CVE-2026-41044::cve_program::e4222d2e",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 6,
    "cve": "CVE-2026-40466",
    "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 7.8,
-   "impact": "CVE-2026-40466",
-   "kev": false,
-   "why": "KB version match: 5.17.3 in <5.19.6 (github_ghsa) | applicability: | applicability:",
+   "applicability": 0.45,
+   "score": 0.6,
+   "risk": 8.8,
+   "impact": "دور زدن وصله CVE-2026-34197 و اجرای کد دلخواه از طریق HTTP Discovery transport و Jolokia.",
+   "why": "مشاهده جدید پیش‌نیازهای Jolokia، وجود ماژول activemq-http و وضعیت وصله را روشن نمی‌کند؛ نسخه 5.17.3 در بازه منبع مبنا است اما کیفیت شاهد نسخه نامشخص است.",
    "preconditions": [
     {
-     "text": "running version 5.17.3 is older than the fixed version 5.19.6, 6.2.5",
+     "text": "نسخه ActiveMQ در بازه <5.19.6 (یا 6.0.0 تا <6.2.5) باشد",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
+      "version_hint:in_range",
+      "نسخه 5.17.3 در بازه <5.19.6 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "مهاجم دسترسی احراز هویت‌شده به Jolokia (BrokerView) داشته باشد",
+     "status": "unknown",
+     "evidence": [
+      "مشاهده جدید دربارهٔ احراز هویت یا سطح دسترسی کاربران کنسول وب چیزی نمی‌گوید"
+     ],
+     "category": "access"
+    },
+    {
+     "text": "ماژول activemq-http در classpath بروکر موجود باشد",
+     "status": "unknown",
+     "evidence": [
+      "مشاهده جدید دربارهٔ ماژول‌های classpath چیزی نمی‌گوید"
+     ],
+     "category": "module"
+    },
+    {
+     "text": "وصله رسمی (ارتقا به 5.19.6 یا 6.2.5) اعمال نشده باشد",
+     "status": "unknown",
+     "evidence": [
+      "observation: کنسول وب ActiveMQ روی پورت 8161 نسخه 5.17.3 را نشان می‌دهد",
+      "مشاهده جدید دربارهٔ اعمال وصله چیزی نمی‌گوید"
+     ],
+     "category": "version"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و کد پاسخ را بفرست: curl -s -o /dev/null -w \"%{http_code}\\n\" -m 5 http://localhost:8161/api/jolokia/version",
+     "expect_if_true": "پاسخ 200 یا 401/403 نشان می‌دهد مسیر Jolokia فعال است (پیش‌نیاز endpoint تأیید می‌شود).",
+     "expect_if_false": "پاسخ 404 نشان می‌دهد Jolokia در این مسیر در دسترس نیست (پیش‌نیاز endpoint رد می‌شود).",
+     "destructive": false,
+     "where": "روی سرور ActiveMQ، خط فرمان",
+     "category": "other",
+     "for": [
+      "CVE-2026-40466"
+     ],
+     "also_resolves": [
+      "CVE-2026-34197",
+      "CVE-2026-42588"
      ]
     },
     {
-     "text": "the OpenWire broker port 61616 is reachable by attackers (OpenWire port 61616)",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text",
-      "o1"
+     "action": "فایل conf/jetty.xml را باز کن و بگو بخش مربوط به Jolokia و احراز هویت کنسول وب (authenticate) فعال است یا نه.",
+     "expect_if_true": "وجود تنظیمات احراز هویت نشان می‌دهد دسترسی به Jolokia نیازمند احراز هویت است (پیش‌نیاز access تأیید می‌شود).",
+     "expect_if_false": "نبود احراز هویت نشان می‌دهد دسترسی بدون احراز هویت ممکن است (پیش‌نیاز access رد می‌شود).",
+     "destructive": false,
+     "where": "مسیر $ACTIVEMQ_HOME/conf/jetty.xml",
+     "category": "other",
+     "for": [
+      "CVE-2026-40466"
+     ],
+     "also_resolves": [
+      "CVE-2026-34197"
+     ]
+    },
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: ls -1 $ACTIVEMQ_HOME/lib | grep -i activemq-http",
+     "expect_if_true": "وجود فایل activemq-http نشان می‌دهد ماژول activemq-http در classpath است (پیش‌نیاز module تأیید می‌شود).",
+     "expect_if_false": "نبود فایل نشان می‌دهد ماژول activemq-http در classpath نیست (پیش‌نیاز module رد می‌شود).",
+     "destructive": false,
+     "where": "روی سرور ActiveMQ، خط فرمان",
+     "category": "other",
+     "for": [
+      "CVE-2026-40466"
      ]
     }
    ],
-   "checks": [],
    "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-40466",
+     "chunk_id": "activemq:CVE-2026-40466::cve_program::7e085c48",
+     "supports": "6 بازه نسخه آسیب‌پذیر · CWE: CWE-20، CWE-94 · شرح آسیب‌پذیری"
+    },
     {
      "source": "github_ghsa",
      "url": "https://github.com/advisories/GHSA-w3w2-mpp5-92gm",
      "chunk_id": "activemq:CVE-2026-40466::github_ghsa::d53ff346",
-     "supports": "KB version match"
+     "supports": "6 بازه نسخه آسیب‌پذیر · 6 نسخه وصله · CVSS 8.8 · شدت HIGH · CWE: CWE-20، CWE-94 · شرح آسیب‌پذیری"
     },
     {
      "source": "nvd",
      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-40466",
      "chunk_id": "activemq:CVE-2026-40466::nvd::5c6e59ed",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-40466",
-     "chunk_id": "activemq:CVE-2026-40466::cve_program::7e085c48",
-     "supports": "KB version match"
+     "supports": "4 بازه نسخه آسیب‌پذیر · CVSS 8.8 · شدت HIGH · CWE: CWE-20، CWE-94 · شرح آسیب‌پذیری"
     }
-   ]
+   ],
+   "basis_source": "cve_program"
   },
   {
-   "rank": 7,
-   "cve": "CVE-2022-41678",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 7.8,
-   "impact": "CVE-2022-41678",
-   "kev": false,
-   "why": "KB version match: 5.17.3 in >=5.17.0,<5.17.4 (nvd) | applicability: | applicability:",
+   "rank": 5,
+   "cve": "CVE-2026-49877",
+   "applicability_label": "high",
+   "applicability": 0.85,
+   "score": 0.84,
+   "risk": 8.1,
+   "impact": "کاربر کم‌اختیار کنسول وب می‌تواند به مسیرهای /admin/* دسترسی پیدا کند (افزایش اختیار)",
+   "why": "نسخه 5.17.3 طبق منبع مبنا در بازه <5.19.8 است و کنسول وب از اینترنت در دسترس است؛ مشاهده جدید مسیر بهره‌برداری (کنسول وب) را نمی‌بندد.",
    "preconditions": [
     {
-     "text": "running version 5.17.3 falls inside the affected range <5.16.6 [nvd]; >=5.17.0,<5.17.4 [nvd]; = 0 [cve_program]",
+     "text": "نسخه کاربر (5.17.3) در بازه آسیب‌پذیر این CVE باشد",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
-     ]
+      "version_hint:in_range",
+      "نسخه 5.17.3 در بازه <5.19.8 است"
+     ],
+     "category": "version"
     },
     {
-     "text": "the OpenWire broker port 61616 is reachable by attackers (OpenWire port 61616)",
+     "text": "کنسول وب ActiveMQ از شبکه در دسترس باشد",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text",
-      "o1"
-     ]
+      "observation: از اینترنت فقط پورت ۸۱۶۱ باز است",
+      "observation: کنسول وب ActiveMQ روی پورت ۸۱۶۱ نسخه 5.17.3 را نشان می‌دهد"
+     ],
+     "category": "endpoint"
     }
    ],
    "checks": [],
    "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-49877",
+     "chunk_id": "activemq:CVE-2026-49877::cve_program::24777424",
+     "supports": "2 بازه نسخه آسیب‌پذیر · CWE: CWE-285 · شرح آسیب‌پذیری"
+    },
     {
      "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-41678",
-     "chunk_id": "activemq:CVE-2022-41678::nvd::0a319af0",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2022-41678",
-     "chunk_id": "activemq:CVE-2022-41678::cve_program::894e5fd4",
-     "supports": "KB version match"
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-49877",
+     "chunk_id": "activemq:CVE-2026-49877::nvd::be19d929",
+     "supports": "2 بازه نسخه آسیب‌پذیر · CVSS 8.1 · شدت HIGH · CWE: CWE-285 · شرح آسیب‌پذیری"
     }
-   ]
+   ],
+   "basis_source": "cve_program"
   },
   {
-   "rank": 8,
+   "rank": 6,
    "cve": "CVE-2026-42588",
    "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 7.1,
-   "impact": "Apache ActiveMQ Broker, Apache ActiveMQ All, Apache ActiveMQ have a Code Injection issue",
-   "kev": false,
-   "why": "KB version match: 5.17.3 in <5.19.7 (github_ghsa) | applicability: | applicability:",
+   "applicability": 0.45,
+   "score": 0.58,
+   "risk": 8.1,
+   "impact": "اجرای کد دلخواه روی JVM بروکر از طریق Jolokia (/api/jolokia/) با دسترسی احراز هویت‌شده",
+   "why": "نسخه 5.17.3 در بازه <5.19.7 است و کنسول وب از اینترنت باز است، اما دسترسی احراز هویت‌شده به Jolokia و اعمال‌نشدن وصله تأیید نشده‌اند؛ مشاهده جدید فقط دسترسی پورت 61616 را محدود می‌کند که مسیر Jolokia را نمی‌بندد.",
    "preconditions": [
     {
-     "text": "running version 5.17.3 is older than the fixed version 5.19.7, 6.2.6",
+     "text": "نسخه ActiveMQ در بازه <5.19.7 (یا 6.0.0 تا <6.2.6) باشد",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
+      "version_hint:in_range",
+      "نسخه 5.17.3 در بازه <5.19.7 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "مهاجم دسترسی احراز هویت‌شده به Jolokia در /api/jolokia/ داشته باشد",
+     "status": "unknown",
+     "evidence": [
+      "observation: از اینترنت فقط پورت ۸۱۶۱ باز است (کنسول وب در دسترس است، اما وضعیت Jolokia و احراز هویت آن گزارش نشده)"
+     ],
+     "category": "access"
+    },
+    {
+     "text": "وصله رسمی (ارتقا به 5.19.7 یا 6.2.6) اعمال نشده باشد",
+     "status": "unknown",
+     "evidence": [
+      "observation: نسخه گزارش‌شده 5.17.3 است؛ اعمال وصله/ارتقا گزارش نشده"
+     ],
+     "category": "version"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و کد پاسخ را بفرست: curl -s -o /dev/null -w \"%{http_code}\\n\" -m 5 http://localhost:8161/api/jolokia/version",
+     "expect_if_true": "پاسخ 200/401 نشان می‌دهد endpoint Jolokia فعال است (401 یعنی فعال اما نیازمند احراز هویت) و مسیر بهره‌برداری باز است.",
+     "expect_if_false": "پاسخ 404 نشان می‌دهد Jolokia در کنسول وب غیرفعال است و مسیر بهره‌برداری بسته است.",
+     "destructive": false,
+     "where": "روی سرور ActiveMQ (خط فرمان)",
+     "category": "other",
+     "for": [
+      "CVE-2026-42588"
+     ],
+     "also_resolves": [
+      "CVE-2026-34197",
+      "CVE-2026-40466"
      ]
     },
     {
-     "text": "the OpenWire broker port 61616 is reachable by attackers (OpenWire port 61616)",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text",
-      "o1"
+     "action": "این دستور را اجرا کن و خروجی را بفرست: $ACTIVEMQ_HOME/bin/activemq --version",
+     "expect_if_true": "نسخه 5.19.7 یا 6.2.6 و بالاتر یعنی وصله اعمال شده و CVE رد می‌شود.",
+     "expect_if_false": "نسخه 5.17.3 یعنی وصله اعمال نشده و پیش‌نیاز وصله تأیید می‌شود.",
+     "destructive": false,
+     "where": "روی سرور ActiveMQ (خط فرمان)",
+     "category": "other",
+     "for": [
+      "CVE-2026-42588"
+     ],
+     "also_resolves": [
+      "CVE-2026-53917"
      ]
     }
    ],
-   "checks": [],
    "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-42588",
+     "chunk_id": "activemq:CVE-2026-42588::cve_program::62c97d8a",
+     "supports": "6 بازه نسخه آسیب‌پذیر · CWE: CWE-20، CWE-94 · شرح آسیب‌پذیری"
+    },
     {
      "source": "github_ghsa",
      "url": "https://github.com/advisories/GHSA-hg6c-8mvr-jqc9",
      "chunk_id": "activemq:CVE-2026-42588::github_ghsa::b5cf74a1",
-     "supports": "KB version match"
+     "supports": "6 بازه نسخه آسیب‌پذیر · 6 نسخه وصله · CVSS 8.1 · شدت HIGH · CWE: CWE-20 · شرح آسیب‌پذیری"
     },
     {
      "source": "nvd",
      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-42588",
      "chunk_id": "activemq:CVE-2026-42588::nvd::b86478e2",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-42588",
-     "chunk_id": "activemq:CVE-2026-42588::cve_program::62c97d8a",
-     "supports": "KB version match"
+     "supports": "4 بازه نسخه آسیب‌پذیر · CVSS 8.1 · شدت HIGH · CWE: CWE-20، CWE-94 · شرح آسیب‌پذیری"
     }
-   ]
+   ],
+   "basis_source": "cve_program"
   },
   {
-   "rank": 9,
-   "cve": "CVE-2026-50734",
+   "rank": 7,
+   "cve": "CVE-2026-39304",
    "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 6.5,
-   "impact": "CVE-2026-50734",
-   "kev": false,
-   "why": "KB version match: 5.17.3 in <5.19.8 (nvd) | applicability: | applicability:",
+   "applicability": 0.45,
+   "score": 0.55,
+   "risk": 7.5,
+   "impact": "DoS با تخلیه حافظه بروکر از طریق KeyUpdate در TLSv1.3 روی transport NIO SSL.",
+   "why": "مشاهده جدید دربارهٔ دسترسی پورت‌هاست و پیش‌نیاز transport NIO SSL با TLSv1.3 و وضعیت وصله را روشن نمی‌کند؛ نسخه 5.17.3 در بازه منبع مبنا است اما کیفیت شاهد نسخه نامشخص است.",
    "preconditions": [
     {
-     "text": "running version 5.17.3 falls inside the affected range <5.19.8 [nvd]; >=6.0.0,<6.2.7 [nvd]; = 0 [cve_program]",
+     "text": "نسخه ActiveMQ در بازه <5.19.4 (یا 6.0.0 تا <6.2.4) باشد",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
+      "version_hint:in_range",
+      "نسخه 5.17.3 در بازه <5.19.4 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "transport NIO SSL با TLSv1.3 فعال و در دسترس باشد",
+     "status": "unknown",
+     "evidence": [
+      "observation: پورت 61616 فقط از زیرشبکه سرورهای برنامه در دسترس است",
+      "مشاهده جدید دربارهٔ نوع transport یا نسخه TLS چیزی نمی‌گوید"
+     ],
+     "category": "config"
+    },
+    {
+     "text": "وصله رسمی (ارتقا به 5.19.4 یا 6.2.4) اعمال نشده باشد",
+     "status": "unknown",
+     "evidence": [
+      "observation: کنسول وب ActiveMQ روی پورت 8161 نسخه 5.17.3 را نشان می‌دهد",
+      "مشاهده جدید دربارهٔ اعمال وصله چیزی نمی‌گوید"
+     ],
+     "category": "version"
+    }
+   ],
+   "checks": [
+    {
+     "action": "فایل conf/activemq.xml را باز کن و بگو در بخش transportConnectors آیا transport با ssl و nio (مثل nio+ssl) تعریف شده است یا نه.",
+     "expect_if_true": "وجود transport از نوع nio+ssl نشان می‌دهد پیش‌نیاز transport NIO SSL تأیید می‌شود.",
+     "expect_if_false": "نبود transport از نوع nio+ssl نشان می‌دهد پیش‌نیاز transport NIO SSL رد می‌شود.",
+     "destructive": false,
+     "where": "مسیر $ACTIVEMQ_HOME/conf/activemq.xml",
+     "category": "other",
+     "for": [
+      "CVE-2026-39304"
      ]
     },
     {
-     "text": "the OpenWire broker port 61616 is reachable by attackers (OpenWire port 61616)",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text",
-      "o1"
+     "action": "این دستور را اجرا کن و خروجی را بفرست: grep -n \"enabledProtocols\\|sslProtocol\" $ACTIVEMQ_HOME/conf/activemq.xml",
+     "expect_if_true": "وجود TLSv1.3 در تنظیمات نشان می‌دهد پیش‌نیاز TLSv1.3 تأیید می‌شود.",
+     "expect_if_false": "نبود TLSv1.3 نشان می‌دهد پیش‌نیاز TLSv1.3 رد می‌شود.",
+     "destructive": false,
+     "where": "روی سرور ActiveMQ، خط فرمان",
+     "category": "other",
+     "for": [
+      "CVE-2026-39304"
      ]
     }
    ],
-   "checks": [],
    "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-39304",
+     "chunk_id": "activemq:CVE-2026-39304::cve_program::05d427f7",
+     "supports": "8 بازه نسخه آسیب‌پذیر · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-5568-6qcg-g7fx",
+     "chunk_id": "activemq:CVE-2026-39304::github_ghsa::6dd4d484",
+     "supports": "8 بازه نسخه آسیب‌پذیر · 8 نسخه وصله · CVSS 7.5 · شدت HIGH · CWE: CWE-400 · شرح آسیب‌پذیری"
+    },
     {
      "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-50734",
-     "chunk_id": "activemq:CVE-2026-50734::nvd::c55cbcce",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-50734",
-     "chunk_id": "activemq:CVE-2026-50734::cve_program::d22926b1",
-     "supports": "KB version match"
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-39304",
+     "chunk_id": "activemq:CVE-2026-39304::nvd::e08ac7f9",
+     "supports": "4 بازه نسخه آسیب‌پذیر · CVSS 7.5 · شدت HIGH · CWE: CWE-400، CWE-770 · شرح آسیب‌پذیری"
     }
-   ]
+   ],
+   "basis_source": "cve_program"
   },
   {
-   "rank": 10,
+   "rank": 8,
    "cve": "CVE-2026-49434",
    "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 6.5,
-   "impact": "Apache ActiveMQ Broker, Apache ActiveMQ, Apache ActiveMQ All have an Improper Input Validation vulnerability",
-   "kev": false,
-   "why": "KB version match: 5.17.3 in <5.19.8 (github_ghsa) | applicability: | applicability:",
+   "applicability": 0.45,
+   "score": 0.55,
+   "risk": 7.5,
+   "impact": "ایجاد ترنسپورت‌های ممنوع و اجرای BrokerService دوم در JVM بروکر از طریق ورودی‌های LDAP",
+   "why": "نسخه 5.17.3 در بازه <5.19.8 است، اما پیکربندی LDAP (searchBase/searchFilter) و دسترسی مهاجم به ورودی‌های LDAP تأیید نشده‌اند؛ مشاهده جدید درباره دسترسی شبکه‌ای است و این پیش‌نیازها را روشن نمی‌کند.",
    "preconditions": [
     {
-     "text": "running version 5.17.3 is older than the fixed version 5.19.8, 6.2.7",
+     "text": "نسخه ActiveMQ در بازه آسیب‌پذیر (<5.19.8 یا 6.0.0 تا <6.2.7) باشد",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
+      "version_hint:in_range",
+      "نسخه 5.17.3 در بازه <5.19.8 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "بروکر با پیکربندی LDAP (searchBase و searchFilter) برای کشف ترنسپورت‌ها استفاده کند",
+     "status": "unknown",
+     "evidence": [
+      "observation: پیکربندی LDAP گزارش نشده"
+     ],
+     "category": "config"
+    },
+    {
+     "text": "مهاجم دسترسی نوشتن/تغییر به ورودی‌های LDAP مطابق searchBase/searchFilter داشته باشد",
+     "status": "unknown",
+     "evidence": [
+      "observation: دسترسی به LDAP گزارش نشده"
+     ],
+     "category": "access"
+    }
+   ],
+   "checks": [
+    {
+     "action": "فایل $ACTIVEMQ_HOME/conf/activemq.xml را باز کن و بگو در بخش discovery از LDAP (ldap:// و searchBase/searchFilter) استفاده شده یا نه.",
+     "expect_if_true": "وجود پیکربندی LDAP با searchBase/searchFilter پیش‌نیاز پیکربندی را تأیید می‌کند.",
+     "expect_if_false": "نبود پیکربندی LDAP پیش‌نیاز را رد می‌کند و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "$ACTIVEMQ_HOME/conf/activemq.xml (بخش <networkConnectors> یا <discoveryUri>)",
+     "category": "other",
+     "for": [
+      "CVE-2026-49434"
      ]
     },
     {
-     "text": "the OpenWire broker port 61616 is reachable by attackers (OpenWire port 61616)",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text",
-      "o1"
+     "action": "بگو آیا حساب/دسترسی نوشتن روی ورودی‌های LDAP مطابق searchBase/searchFilter برای کاربران غیرمدیر وجود دارد یا نه.",
+     "expect_if_true": "دسترسی نوشتن به ورودی‌های LDAP پیش‌نیاز دسترسی را تأیید می‌کند.",
+     "expect_if_false": "نبود دسترسی نوشتن پیش‌نیاز را رد می‌کند و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "سرور LDAP پیکربندی‌شده برای ActiveMQ",
+     "category": "other",
+     "for": [
+      "CVE-2026-49434"
      ]
     }
    ],
-   "checks": [],
    "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-49434",
+     "chunk_id": "activemq:CVE-2026-49434::cve_program::edf36271",
+     "supports": "6 بازه نسخه آسیب‌پذیر · CWE: CWE-20 · شرح آسیب‌پذیری"
+    },
     {
      "source": "github_ghsa",
      "url": "https://github.com/advisories/GHSA-h5gm-rvw6-2xpx",
      "chunk_id": "activemq:CVE-2026-49434::github_ghsa::4875a91c",
-     "supports": "KB version match"
+     "supports": "6 بازه نسخه آسیب‌پذیر · 6 نسخه وصله · CVSS 7.5 · شدت HIGH · CWE: CWE-20 · شرح آسیب‌پذیری"
     },
     {
      "source": "nvd",
      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-49434",
      "chunk_id": "activemq:CVE-2026-49434::nvd::75dd9cd8",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-49434",
-     "chunk_id": "activemq:CVE-2026-49434::cve_program::edf36271",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 11,
-   "cve": "CVE-2013-7285",
-   "applicability_label": "medium",
-   "applicability": 0.45,
-   "risk": 9.0,
-   "impact": "CVE-2013-7285",
-   "kev": false,
-   "why": "KB version match: explicit version list (nvd) does not include 5.17.3, but cve_program is vague/unspecified -> possible coverage gap | applicability: | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 5.17.3 falls inside the affected range = 5.15.8 [nvd]; all [cve_program]",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
+     "supports": "4 بازه نسخه آسیب‌پذیر · CVSS 7.5 · شدت HIGH · CWE: CWE-20 · شرح آسیب‌پذیری"
     }
    ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2013-7285",
-     "chunk_id": "activemq:CVE-2013-7285::nvd::3720653b",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2013-7285",
-     "chunk_id": "activemq:CVE-2013-7285::cve_program::8ad9e5e8",
-     "supports": "KB version match"
-    }
-   ]
+   "basis_source": "cve_program"
   },
   {
-   "rank": 12,
-   "cve": "CVE-2026-49877",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 7.1,
-   "impact": "CVE-2026-49877",
-   "kev": false,
-   "why": "KB version match: 5.17.3 in <5.19.8 (nvd) | applicability: | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 5.17.3 falls inside the affected range <5.19.8 [nvd]; >=6.0.0,<6.2.7 [nvd]; = 0 [cve_program]",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-49877",
-     "chunk_id": "activemq:CVE-2026-49877::nvd::be19d929",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-49877",
-     "chunk_id": "activemq:CVE-2026-49877::cve_program::24777424",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 13,
+   "rank": 9,
    "cve": "CVE-2026-53917",
    "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 6.5,
-   "impact": "CVE-2026-53917",
-   "kev": false,
-   "why": "KB version match: 5.17.3 in <5.19.8 (nvd) | applicability: | applicability:",
+   "applicability": 0.45,
+   "score": 0.55,
+   "risk": 7.5,
+   "impact": "DoS بروکر با OOM از طریق پیام OpenWire با اندازه map بزرگ",
+   "why": "نسخه 5.17.3 در بازه <5.19.8 است و پورت 61616 از زیرشبکه برنامه در دسترس است (مشاهده جدید دسترسی از اینترنت را محدود می‌کند اما مسیر بهره‌برداری از شبکه داخلی را نمی‌بندد)؛ با این حال دسترسی احراز هویت‌شده به بروکر و اعمال‌نشدن وصله تأیید نشده‌اند.",
    "preconditions": [
     {
-     "text": "running version 5.17.3 is older than the fixed version 5.19.8, 6.2.7",
+     "text": "نسخه ActiveMQ در بازه <5.19.8 (یا 6.0.0 تا <6.2.7) باشد",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
+      "version_hint:in_range",
+      "نسخه 5.17.3 در بازه <5.19.8 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "مهاجم دسترسی احراز هویت‌شده به بروکر (پورت OpenWire 61616) داشته باشد",
+     "status": "unknown",
+     "evidence": [
+      "observation: پورت ۶۱۶۱۶ فقط از زیرشبکه‌ی سرورهای برنامه در دسترس است (دسترسی شبکه‌ای برقرار است اما احراز هویت/اعتبارنامه گزارش نشده)"
+     ],
+     "category": "access"
+    },
+    {
+     "text": "وصله رسمی (ارتقا به 5.19.8 یا 6.2.7) اعمال نشده باشد",
+     "status": "unknown",
+     "evidence": [
+      "observation: نسخه گزارش‌شده 5.17.3 است؛ اعمال وصله/ارتقا گزارش نشده"
+     ],
+     "category": "version"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: $ACTIVEMQ_HOME/bin/activemq --version",
+     "expect_if_true": "نسخه 5.19.8 یا 6.2.7 و بالاتر یعنی وصله اعمال شده و CVE رد می‌شود.",
+     "expect_if_false": "نسخه 5.17.3 یعنی وصله اعمال نشده و پیش‌نیاز وصله تأیید می‌شود.",
+     "destructive": false,
+     "where": "روی سرور ActiveMQ (خط فرمان)",
+     "category": "other",
+     "for": [
+      "CVE-2026-53917"
+     ],
+     "also_resolves": [
+      "CVE-2026-42588"
+     ]
+    },
+    {
+     "action": "فایل $ACTIVEMQ_HOME/conf/activemq.xml را باز کن و بگو در بخش <plugins> یا <broker> احراز هویت (simpleAuthenticationPlugin یا JAAS) فعال است یا نه.",
+     "expect_if_true": "فعال بودن احراز هویت نشان می‌دهد مهاجم برای دسترسی به بروکر باید احراز هویت‌شده باشد (پیش‌نیاز دسترسی).",
+     "expect_if_false": "نبود احراز هویت یعنی دسترسی به بروکر بدون احراز هویت ممکن است و پیش‌نیاز دسترسی تأیید می‌شود.",
+     "destructive": false,
+     "where": "$ACTIVEMQ_HOME/conf/activemq.xml (بخش <plugins>/<broker>)",
+     "category": "other",
+     "for": [
+      "CVE-2026-53917"
      ]
     }
    ],
-   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-53917",
-     "chunk_id": "activemq:CVE-2026-53917::nvd::8d98f3f4",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-53917",
+     "chunk_id": "activemq:CVE-2026-53917::cve_program::45168b8c",
+     "supports": "8 بازه نسخه آسیب‌پذیر · CWE: CWE-789 · شرح آسیب‌پذیری"
     },
     {
      "source": "github_ghsa",
      "url": "https://github.com/advisories/GHSA-f77w-px59-cqf5",
      "chunk_id": "activemq:CVE-2026-53917::github_ghsa::2d01ee3e",
-     "supports": "KB version match"
+     "supports": "8 بازه نسخه آسیب‌پذیر · 8 نسخه وصله · CVSS 7.5 · شدت HIGH · CWE: CWE-789 · شرح آسیب‌پذیری"
     },
     {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-53917",
+     "chunk_id": "activemq:CVE-2026-53917::nvd::8d98f3f4",
+     "supports": "4 بازه نسخه آسیب‌پذیر · CVSS 7.5 · شدت HIGH · CWE: CWE-789 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 10,
+   "cve": "CVE-2026-54475",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.55,
+   "risk": 7.5,
+   "impact": "شکستن جداسازی مقصدهای موقت و مصرف پیام‌ها توسط اتصال دیگر (نقض مجوز)",
+   "why": "نسخه 5.17.3 در بازه <5.19.8 است و پورت 61616 از زیرشبکه برنامه در دسترس است (مشاهده جدید دسترسی از اینترنت را محدود می‌کند اما مسیر بهره‌برداری از شبکه داخلی را نمی‌بندد)؛ با این حال وجود مقصد موقت و دسترسی اتصال دیگر به آن تأیید نشده است.",
+   "preconditions": [
+    {
+     "text": "نسخه ActiveMQ در بازه آسیب‌پذیر (<5.19.8 یا 6.0.0 تا <6.2.7) باشد",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "نسخه 5.17.3 در بازه <5.19.8 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "بروکر ActiveMQ از طریق شبکه (پورت 61616) در دسترس باشد",
+     "status": "satisfied",
+     "evidence": [
+      "observation: پورت ۶۱۶۱۶ فقط از زیرشبکه‌ی سرورهای برنامه در دسترس است",
+      "observation: [open_port] port 61616"
+     ],
+     "category": "endpoint"
+    },
+    {
+     "text": "مقصد موقت (temporary destination) توسط یک اتصال ایجاد شده و اتصال دیگری به آن دسترسی دارد",
+     "status": "unknown",
+     "evidence": [
+      "observation: وجود مقصد موقت و دسترسی اتصال دیگر گزارش نشده"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در کنسول وب ActiveMQ به Queues و Topics برو و بگو آیا مقصد موقت (با نامی شامل temp یا ActiveMQ.Advisory.TempQueue/TempTopic) وجود دارد یا نه.",
+     "expect_if_true": "وجود مقصد موقت نشان می‌دهد پیش‌نیاز ایجاد مقصد موقت برقرار است.",
+     "expect_if_false": "نبود مقصد موقت نشان می‌دهد مسیر بهره‌برداری فعلاً فعال نیست.",
+     "destructive": false,
+     "where": "کنسول وب ActiveMQ › Queues / Topics",
+     "category": "other",
+     "for": [
+      "CVE-2026-54475"
+     ]
+    }
+   ],
+   "sources": [
+    {
      "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-53917",
-     "chunk_id": "activemq:CVE-2026-53917::cve_program::45168b8c",
-     "supports": "KB version match"
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-54475",
+     "chunk_id": "activemq:CVE-2026-54475::cve_program::12acfdf2",
+     "supports": "6 بازه نسخه آسیب‌پذیر · CWE: CWE-862 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-mhp6-f224-j2c3",
+     "chunk_id": "activemq:CVE-2026-54475::github_ghsa::cc87d219",
+     "supports": "6 بازه نسخه آسیب‌پذیر · 6 نسخه وصله · CVSS 7.5 · شدت HIGH · CWE: CWE-862 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-54475",
+     "chunk_id": "activemq:CVE-2026-54475::nvd::b68b8d3d",
+     "supports": "4 بازه نسخه آسیب‌پذیر · CVSS 7.5 · شدت HIGH · CWE: CWE-862 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 11,
+   "cve": "CVE-2025-27533",
+   "applicability_label": "high",
+   "applicability": 0.85,
+   "score": 0.79,
+   "risk": 6.9,
+   "impact": "DoS با مصرف بیش‌ازحد حافظه هنگام unmarshalling دستورات OpenWire.",
+   "why": "مشاهده جدید پیش‌نیاز نسخه را تغییر نمی‌دهد؛ نسخه 5.17.3 طبق منبع مبنا در بازه >=5.17.0 <5.17.7 است و همه پیش‌نیازهای مرتبط تأییدشده‌اند.",
+   "preconditions": [
+    {
+     "text": "نسخه کاربر (5.17.3) در بازه آسیب‌پذیر این CVE باشد",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "نسخه 5.17.3 در بازه >=5.17.0 <5.17.7 است"
+     ],
+     "category": "version"
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-27533",
+     "chunk_id": "activemq:CVE-2025-27533::cve_program::79e33c47",
+     "supports": "4 بازه نسخه آسیب‌پذیر · CVSS 6.9 · شدت MEDIUM · CWE: CWE-789 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-27533",
+     "chunk_id": "activemq:CVE-2025-27533::nvd::af99cac0",
+     "supports": "4 بازه نسخه آسیب‌پذیر · CVSS 6.9 · شدت HIGH · CWE: CWE-789 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "شدت CVE-2025-27533",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "cve_program شدت MEDIUM و nvd شدت HIGH اعلام کرده؛ منبع مبنا cve_program است و شدت مبنا MEDIUM باقی می‌ماند."
     }
    ]
+  },
+  {
+   "rank": 12,
+   "cve": "CVE-2026-41043",
+   "applicability_label": "high",
+   "applicability": 0.85,
+   "score": 0.78,
+   "risk": 6.5,
+   "impact": "XSS در کنسول وب ActiveMQ هنگام مرور صف‌ها توسط کاربر احراز هویت‌شده.",
+   "why": "مشاهده جدید پیش‌نیاز نسخه را تغییر نمی‌دهد؛ نسخه 5.17.3 طبق منبع مبنا در بازه <5.19.6 است و همه پیش‌نیازهای مرتبط تأییدشده‌اند.",
+   "preconditions": [
+    {
+     "text": "نسخه کاربر (5.17.3) در بازه آسیب‌پذیر این CVE باشد",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "نسخه 5.17.3 در بازه <5.19.6 است"
+     ],
+     "category": "version"
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-41043",
+     "chunk_id": "activemq:CVE-2026-41043::cve_program::a049c9d3",
+     "supports": "4 بازه نسخه آسیب‌پذیر · CWE: CWE-79، CWE-915 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-2jp3-2923-9h52",
+     "chunk_id": "activemq:CVE-2026-41043::github_ghsa::fb30f93b",
+     "supports": "6 بازه نسخه آسیب‌پذیر · 6 نسخه وصله · CVSS 6.5 · شدت MEDIUM · CWE: CWE-79 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-41043",
+     "chunk_id": "activemq:CVE-2026-41043::nvd::8128d3a7",
+     "supports": "4 بازه نسخه آسیب‌پذیر · CVSS 6.5 · شدت MEDIUM · CWE: CWE-79، CWE-915 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 13,
+   "cve": "CVE-2026-42253",
+   "applicability_label": "high",
+   "applicability": 0.85,
+   "score": 0.77,
+   "risk": 6.1,
+   "impact": "XSS از طریق هدرهای HTTP تزریق‌شده در MessageServlet کنسول وب ActiveMQ",
+   "why": "نسخه 5.17.3 طبق منبع مبنا در بازه <5.19.7 است و کنسول وب (مسیر بهره‌برداری) از اینترنت در دسترس است؛ مشاهده جدید مسیر بهره‌برداری را نمی‌بندد.",
+   "preconditions": [
+    {
+     "text": "نسخه کاربر (5.17.3) در بازه آسیب‌پذیر این CVE باشد",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "نسخه 5.17.3 در بازه <5.19.7 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "کنسول وب ActiveMQ (MessageServlet در /api) از شبکه در دسترس باشد",
+     "status": "satisfied",
+     "evidence": [
+      "observation: از اینترنت فقط پورت ۸۱۶۱ باز است",
+      "observation: کنسول وب ActiveMQ روی پورت ۸۱۶۱ نسخه 5.17.3 را نشان می‌دهد"
+     ],
+     "category": "endpoint"
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-42253",
+     "chunk_id": "activemq:CVE-2026-42253::cve_program::c8522096",
+     "supports": "4 بازه نسخه آسیب‌پذیر · CWE: CWE-79 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-42253",
+     "chunk_id": "activemq:CVE-2026-42253::nvd::4cee54e2",
+     "supports": "4 بازه نسخه آسیب‌پذیر · CVSS 6.1 · شدت MEDIUM · CWE: CWE-79 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program"
   },
   {
    "rank": 14,
-   "cve": "CVE-2026-53916",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 6.5,
-   "impact": "CVE-2026-53916",
-   "kev": false,
-   "why": "KB version match: 5.17.3 in <5.19.8 (nvd) | applicability: | applicability:",
+   "cve": "CVE-2026-52760",
+   "applicability_label": "high",
+   "applicability": 0.85,
+   "score": 0.77,
+   "risk": 6.1,
+   "impact": "XSS ذخیره‌شده در صفحه browse کنسول وب از طریق JMS Message ID ساختگی",
+   "why": "نسخه 5.17.3 طبق منبع مبنا در بازه <5.19.8 است و کنسول وب از اینترنت در دسترس است؛ مشاهده جدید مسیر بهره‌برداری را نمی‌بندد.",
    "preconditions": [
     {
-     "text": "running version 5.17.3 falls inside the affected range <5.19.8 [nvd]; >=6.0.0,<6.2.7 [nvd]; = 0 [cve_program]",
+     "text": "نسخه کاربر (5.17.3) در بازه آسیب‌پذیر این CVE باشد",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
-     ]
+      "version_hint:in_range",
+      "نسخه 5.17.3 در بازه <5.19.8 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "کنسول وب ActiveMQ از شبکه در دسترس باشد",
+     "status": "satisfied",
+     "evidence": [
+      "observation: از اینترنت فقط پورت ۸۱۶۱ باز است",
+      "observation: کنسول وب ActiveMQ روی پورت ۸۱۶۱ نسخه 5.17.3 را نشان می‌دهد"
+     ],
+     "category": "endpoint"
     }
    ],
    "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-53916",
-     "chunk_id": "activemq:CVE-2026-53916::nvd::8c09b6d9",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-52760",
+     "chunk_id": "activemq:CVE-2026-52760::cve_program::4657e7f6",
+     "supports": "4 بازه نسخه آسیب‌پذیر · CWE: CWE-79 · شرح آسیب‌پذیری"
     },
     {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-53916",
-     "chunk_id": "activemq:CVE-2026-53916::cve_program::9cf5dc44",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-52760",
+     "chunk_id": "activemq:CVE-2026-52760::nvd::c5da442e",
+     "supports": "4 بازه نسخه آسیب‌پذیر · CVSS 6.1 · شدت MEDIUM · CWE: CWE-79 · شرح آسیب‌پذیری"
     }
-   ]
+   ],
+   "basis_source": "cve_program"
   },
   {
    "rank": 15,
-   "cve": "CVE-2026-49432",
+   "cve": "CVE-2026-49270",
    "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 6.5,
-   "impact": "CVE-2026-49432",
-   "kev": false,
-   "why": "KB version match: 5.17.3 in <5.19.8 (nvd) | applicability: | applicability:",
+   "applicability": 0.45,
+   "score": 0.5,
+   "risk": 5.9,
+   "impact": "افشای فهرست اشتراک‌های durable topic (شناسه کلاینت، نام اشتراک، مقصد، selector) به مهاجم بدون احراز هویت",
+   "why": "نسخه 5.17.3 در بازه >=5.14.0 <5.19.7 است و پورت 61616 از زیرشبکه برنامه در دسترس است (مشاهده جدید دسترسی از اینترنت را محدود می‌کند اما مسیر بهره‌برداری از شبکه داخلی را نمی‌بندد)؛ با این حال پیکربندی network connector با syncDurableSubs=true تأیید نشده است.",
    "preconditions": [
     {
-     "text": "running version 5.17.3 falls inside the affected range = 0 [cve_program]; = 6.0.0 [cve_program]; <5.19.8 [nvd]",
+     "text": "نسخه ActiveMQ در بازه آسیب‌پذیر (>=5.14.0 <5.19.7 یا 6.0.0 تا <6.2.6) باشد",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
+      "version_hint:in_range",
+      "نسخه 5.17.3 در بازه >=5.14.0 <5.19.7 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "بروکر با network connector و syncDurableSubs=true پیکربندی شده باشد",
+     "status": "unknown",
+     "evidence": [
+      "observation: پورت ۶۱۶۱۶ فقط از زیرشبکه‌ی سرورهای برنامه در دسترس است (دسترسی برقرار است اما پیکربندی network connector گزارش نشده)"
+     ],
+     "category": "config"
+    },
+    {
+     "text": "پورت بروکر (61616) از شبکه در دسترس باشد",
+     "status": "satisfied",
+     "evidence": [
+      "observation: پورت ۶۱۶۱۶ فقط از زیرشبکه‌ی سرورهای برنامه در دسترس است",
+      "observation: [open_port] port 61616"
+     ],
+     "category": "endpoint"
+    }
+   ],
+   "checks": [
+    {
+     "action": "فایل $ACTIVEMQ_HOME/conf/activemq.xml را باز کن و بگو بلوک <networkConnectors> وجود دارد و در آن syncDurableSubs=\"true\" تنظیم شده یا نه.",
+     "expect_if_true": "وجود network connector با syncDurableSubs=true پیش‌نیاز پیکربندی را تأیید می‌کند.",
+     "expect_if_false": "نبود network connector یا syncDurableSubs=false پیش‌نیاز را رد می‌کند و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "$ACTIVEMQ_HOME/conf/activemq.xml (بخش <networkConnectors>)",
+     "category": "other",
+     "for": [
+      "CVE-2026-49270"
      ]
     }
    ],
-   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-49432",
-     "chunk_id": "activemq:CVE-2026-49432::nvd::91c39809",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-49270",
+     "chunk_id": "activemq:CVE-2026-49270::cve_program::93693d08",
+     "supports": "6 بازه نسخه آسیب‌پذیر · CWE: CWE-1230 · شرح آسیب‌پذیری"
     },
     {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-49432",
-     "chunk_id": "activemq:CVE-2026-49432::cve_program::514262b2",
-     "supports": "KB version match"
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-hf52-78x8-6w3w",
+     "chunk_id": "activemq:CVE-2026-49270::github_ghsa::cf1d990b",
+     "supports": "6 بازه نسخه آسیب‌پذیر · 6 نسخه وصله · CVSS 5.9 · شدت MEDIUM · CWE: CWE-1230 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-49270",
+     "chunk_id": "activemq:CVE-2026-49270::nvd::fbaa2175",
+     "supports": "4 بازه نسخه آسیب‌پذیر · CVSS 5.9 · شدت MEDIUM · CWE: CWE-1230 · شرح آسیب‌پذیری"
     }
-   ]
+   ],
+   "basis_source": "cve_program"
   }
  ],
  "ruled_out": [
   {
-   "cve": "CVE-2014-3600",
-   "reason": "5.17.3 outside all trusted ranges (github_ghsa)",
+   "cve": "CVE-2026-48027",
+   "reason": "نسخه 5.17.3 خارج از بازه آسیب‌پذیر این CVE است (استخراج اعتبارسنجی‌شده از متن (cve_program): «a malicious version of Nx Console, 18.95.0, was published at 12:30 PM UTC and removed soon after at 12:48 PM UTC» — حکم نسخه با توضیحات رکورد اصلاح شد) — مقایسه قطعی نسخه.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2026-48027",
+    "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+   ]
   },
   {
-   "cve": "CVE-2024-32114",
-   "reason": "5.17.3 outside all trusted ranges (cve_program, nvd)",
+   "cve": "CVE-2014-3600",
+   "reason": "نسخه 5.17.3 طبق مقایسه قطعی (github_ghsa) خارج از بازه آسیب‌پذیر >=5.0.0 <5.10.1 است؛ مشاهده جدید درباره دسترسی شبکه به پورت‌ها این پیش‌نیاز نسخه را تغییر نمی‌دهد.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://github.com/advisories/GHSA-4vhf-2hv7-8mrx"
+   ]
   },
   {
    "cve": "CVE-2020-26217",
-   "reason": "5.17.3 outside all trusted ranges (nvd)",
+   "reason": "نسخه 5.17.3 طبق مقایسه قطعی (nvd) خارج از همه بازه‌های آسیب‌پذیر ActiveMQ (<5.15.14 و 5.16.0) است؛ مشاهده جدید درباره دسترسی شبکه به پورت‌ها این پیش‌نیاز نسخه را تغییر نمی‌دهد.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2019-0222",
-   "reason": "5.17.3 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2020-26217",
+    "https://nvd.nist.gov/vuln/detail/CVE-2020-26217"
+   ]
   },
   {
    "cve": "CVE-2021-21341",
-   "reason": "5.17.3 outside all trusted ranges (nvd)",
+   "reason": "نسخه 5.17.3 طبق مقایسه قطعی (nvd) خارج از بازه‌های آسیب‌پذیر ActiveMQ (<5.15.14 و 5.16.0/5.16.1) است؛ مشاهده جدید درباره دسترسی شبکه به پورت‌ها این پیش‌نیاز نسخه را تغییر نمی‌دهد.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2021-26117",
-   "reason": "5.17.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2021-21341",
+    "https://nvd.nist.gov/vuln/detail/CVE-2021-21341"
+   ]
   },
   {
    "cve": "CVE-2026-50750",
-   "reason": "5.17.3 outside all trusted ranges (cve_program, github_ghsa, nvd)",
+   "reason": "نسخه 5.17.3 خارج از بازه آسیب‌پذیر (5.19.7 تا <5.19.8 و 6.2.6 تا <6.2.7) است؛ مقایسه قطعی نسخه. مشاهده جدید تغییری در این حکم ایجاد نمی‌کند.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2026-50750",
+    "https://github.com/advisories/GHSA-9qj4-v6r6-3wmx",
+    "https://nvd.nist.gov/vuln/detail/CVE-2026-50750"
+   ]
   },
   {
    "cve": "CVE-2018-11775",
-   "reason": "5.17.3 outside all trusted ranges (cve_program, nvd)",
+   "reason": "نسخه 5.17.3 طبق مقایسه قطعی (cve_program) خارج از بازه آسیب‌پذیر است؛ مشاهده جدید درباره دسترسی شبکه به پورت‌ها این پیش‌نیاز نسخه را تغییر نمی‌دهد.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2018-11775",
+    "https://nvd.nist.gov/vuln/detail/CVE-2018-11775"
+   ]
   },
   {
    "cve": "CVE-2016-6810",
-   "reason": "5.17.3 outside all trusted ranges (nvd)",
+   "reason": "نسخه 5.17.3 طبق مقایسه قطعی (cve_program) خارج از بازه >=5.0.0 <=5.14.1 است؛ مشاهده جدید درباره دسترسی شبکه به پورت‌ها این پیش‌نیاز نسخه را تغییر نمی‌دهد.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2016-6810",
+    "https://nvd.nist.gov/vuln/detail/CVE-2016-6810"
+   ]
   },
   {
-   "cve": "CVE-2018-8006",
-   "reason": "5.17.3 outside all trusted ranges (nvd)",
+   "cve": "CVE-2019-10241",
+   "reason": "این CVE مربوط به Eclipse Jetty است نه Apache ActiveMQ؛ مشاهده جدید درباره دسترسی شبکه به پورت‌های ActiveMQ ارتباطی با محصول Jetty ندارد.",
+   "reason_key": "product_mismatch",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:no_range",
+    "https://www.cve.org/CVERecord?id=CVE-2019-10241",
+    "https://nvd.nist.gov/vuln/detail/CVE-2019-10241"
+   ]
   },
   {
    "cve": "CVE-2020-13947",
-   "reason": "5.17.3 outside all trusted ranges (cve_program, nvd)",
+   "reason": "نسخه 5.17.3 طبق مقایسه قطعی (cve_program) خارج از بازه آسیب‌پذیر است؛ مشاهده جدید درباره دسترسی شبکه به پورت‌ها این پیش‌نیاز نسخه را تغییر نمی‌دهد.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2020-13947",
+    "https://nvd.nist.gov/vuln/detail/CVE-2020-13947"
+   ]
   },
   {
-   "cve": "CVE-2020-1941",
-   "reason": "5.17.3 outside all trusted ranges (nvd)",
+   "cve": "CVE-2016-3088",
+   "reason": "نسخه 5.17.3 طبق استخراج اعتبارسنجی‌شده از متن (cve_program) خارج از بازه «5.x before 5.14.0» است؛ مشاهده جدید درباره دسترسی شبکه به پورت‌ها این پیش‌نیاز نسخه را تغییر نمی‌دهد.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2016-3088",
+    "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+   ]
   },
   {
-   "cve": "CVE-2021-21346",
-   "reason": "5.17.3 outside all trusted ranges (nvd)",
+   "cve": "CVE-2020-3950",
+   "reason": "این CVE مربوط به محصولات VMware است نه Apache ActiveMQ؛ مشاهده جدید درباره دسترسی شبکه به پورت‌های ActiveMQ ارتباطی با محصول VMware ندارد.",
+   "reason_key": "product_mismatch",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:no_range",
+    "https://www.cve.org/CVERecord?id=CVE-2020-3950",
+    "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+   ]
   },
   {
-   "cve": "CVE-2021-21347",
-   "reason": "5.17.3 outside all trusted ranges (nvd)",
+   "cve": "CVE-2021-22054",
+   "reason": "مشاهده جدید دربارهٔ ActiveMQ و دسترسی پورت‌هاست و ارتباطی با محصول VMware Workspace ONE UEM ندارد؛ پیش‌نیاز محصول همچنان رد است.",
+   "reason_key": "product_mismatch",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2021-21349",
-   "reason": "5.17.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2019-0201",
-   "reason": "5.17.3 not in the explicit version list (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2020-13920",
-   "reason": "5.17.3 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2021-21345",
-   "reason": "5.17.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2021-21351",
-   "reason": "5.17.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2021-21342",
-   "reason": "5.17.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:no_range",
+    "https://www.cve.org/CVERecord?id=CVE-2021-22054",
+    "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+   ]
   },
   {
    "cve": "CVE-2021-21343",
-   "reason": "5.17.3 outside all trusted ranges (nvd)",
+   "reason": "مشاهده جدید دربارهٔ دسترسی شبکه‌ای پورت‌ها است و پیش‌نیاز نسخه را تغییر نمی‌دهد؛ نسخه 5.17.3 طبق مقایسه قطعی خارج از بازه‌های ActiveMQ این CVE است.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2021-21344",
-   "reason": "5.17.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2021-21348",
-   "reason": "5.17.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2021-21350",
-   "reason": "5.17.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2017-15709",
-   "reason": "5.17.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2021-21343",
+    "https://nvd.nist.gov/vuln/detail/CVE-2021-21343"
+   ]
   },
   {
    "cve": "CVE-2015-7559",
-   "reason": "5.17.3 outside all trusted ranges (cve_program, nvd)",
+   "reason": "نسخه 5.17.3 طبق مقایسه قطعی (cve_program) خارج از بازه آسیب‌پذیر است؛ مشاهده جدید درباره دسترسی شبکه به پورت‌ها این پیش‌نیاز نسخه را تغییر نمی‌دهد.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2014-3612",
-   "reason": "5.17.3 outside all trusted ranges (github_ghsa)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2015-6524",
-   "reason": "5.17.3 outside all trusted ranges (github_ghsa)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2015-7559",
+    "https://nvd.nist.gov/vuln/detail/CVE-2015-7559"
+   ]
   }
  ],
  "changes": [
   {
-   "cve": "CVE-2026-49157",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 4,
-   "to_rank": 3
-  },
-  {
-   "cve": "CVE-2026-45505",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 5,
-   "to_rank": 4
-  },
-  {
-   "cve": "CVE-2026-41044",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 6,
-   "to_rank": 5
-  },
-  {
-   "cve": "CVE-2026-40466",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 7,
-   "to_rank": 6
-  },
-  {
-   "cve": "CVE-2022-41678",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 3,
-   "to_rank": 7
-  },
-  {
-   "cve": "CVE-2026-42588",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 10,
-   "to_rank": 8
-  },
-  {
-   "cve": "CVE-2026-50734",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 13,
-   "to_rank": 9
-  },
-  {
-   "cve": "CVE-2026-49434",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 14,
-   "to_rank": 10
-  },
-  {
-   "cve": "CVE-2013-7285",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 8,
-   "to_rank": 11
-  },
-  {
-   "cve": "CVE-2026-49877",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 9,
-   "to_rank": 12
-  },
-  {
-   "cve": "CVE-2026-53917",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 11,
-   "to_rank": 13
-  },
-  {
-   "cve": "CVE-2026-53916",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 12,
-   "to_rank": 14
-  },
-  {
-   "cve": "CVE-2026-39304",
-   "reason": "moved to ruled_out (other)",
-   "from_rank": 16
-  },
-  {
-   "cve": "CVE-2019-10241",
-   "reason": "moved to ruled_out (other)",
-   "from_rank": 17
+   "cve": "CVE-2026-48027",
+   "reason": "این CVE مربوط به محصول Nx Console است، نه Apache ActiveMQ؛ دارایی شناسایی‌شده ActiveMQ 5.17.3 است و هیچ ارتباطی با Nx Console ندارد."
   }
  ],
- "contradictions": [],
+ "contradictions": [
+  {
+   "about": "شدت CVE-2025-27533",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program شدت MEDIUM و nvd شدت HIGH اعلام کرده؛ منبع مبنا cve_program است و شدت مبنا MEDIUM باقی می‌ماند."
+  },
+  {
+   "about": "شدت CVE-2021-21343",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program شدت MEDIUM و nvd شدت HIGH اعلام کرده؛ منبع مبنا cve_program است و شدت مبنا MEDIUM باقی می‌ماند."
+  }
+ ],
  "notes": [
-  "add_finding CVE-2023-46604: precondition without valid evidence stays unknown",
-  "apply_updates claim for CVE-2023-46604 rejected: evidence ['profile:open_port port 61616'] is not a known observation",
-  "apply_updates claim for CVE-2022-41678 rejected: evidence ['profile:open_port port 61616'] is not a known observation",
-  "apply_updates claim for CVE-2026-34197 rejected: evidence ['profile:open_port port 61616'] is not a known observation",
-  "Web console on 8161 exposes /api/jolokia/ (Jolokia JMX-HTTP bridge) by default; Jolokia-based RCEs (CVE-2022-41678, CVE-2026-34197) require an authenticated Jolokia session - default creds admin/admin are common. CVE-2023-46604 is unauthenticated over OpenWire 61616 (observed open) and is the top priority.",
-  "Fixed versions: CVE-2023-46604 -> 5.17.6; CVE-2026-34197 -> 5.19.5; CVE-2022-41678 -> 5.17.4. Upgrading to >=5.19.5 addresses all three.",
-  "relabel CVE-2023-46604->high by analyst evidence activemq:CVE-2023-46604::nvd::b6cb5dd0, activemq:CVE-2023-46604::cisa_kev::7947132c",
-  "o1: اسکن از داخل شبکه انجام شده؛ از اینترنت فقط پورت 8161 (Web Console/HTTP) در دسترس است و پورت 61616 (OpenWire) فقط از زیرشبکه سرورهای برنامه در دسترس است. بنابراین درِ دسترسی OpenWire برای مهاجم داخلی/زیرشبکه برنامه باز است (شرط شبکه برای CVEهای مبتنی بر OpenWire ارضا می‌شود) اما در برابر اینترنت بسته است؛ حمله از اینترنت عملاً از مسیر وب‌کنسول 8161 ممکن است.",
-  "درباره o1 هیچ راه‌کار/پچی تأیید نشده است؛ صرفاً محدودسازی شبکه است و ریسک مهاجم داخلی یا سرور برنامه‌ی compromised را از بین نمی‌برد.",
-  "relabel CVE-2023-46604->high by analyst evidence o1, activemq:CVE-2023-46604::nvd::b6cb5dd0, activemq:CVE-2023-46604::cisa_kev::7947132c"
+  "مشاهده جدید فقط دامنه دسترسی شبکه را روشن می‌کند و پیش‌نیازهای Jolokia، احراز هویت، پیکربندی LDAP، transport SSL، networkConnector و مقصد موقت را تغییر نمی‌دهد.",
+  "تأیید نسخه 5.17.3 بر پایه شاهد کنسول وب (ضعیف) است؛ تأیید قوی نسخه هنوز انجام نشده است.",
+  "CVE-2026-34197 در CISA KEV است و اولویت رفع دارد."
+ ],
+ "next_actions": [
+  "این دستور را اجرا کن و کد پاسخ را بفرست: curl -s -o /dev/null -w \"%{http_code}\\n\" -m 5 http://localhost:8161/api/jolokia/version",
+  "فایل conf/jetty.xml را باز کن و بگو Jolokia و authenticate فعال است یا نه.",
+  "این دستور را اجرا کن و خروجی را بفرست: $ACTIVEMQ_HOME/bin/activemq --version",
+  "فایل $ACTIVEMQ_HOME/conf/activemq.xml را باز کن و بگو simpleAuthenticationPlugin یا JAAS فعال است یا نه.",
+  "فایل conf/activemq.xml را باز کن و بگو transport از نوع nio+ssl تعریف شده یا نه.",
+  "این دستور را اجرا کن و خروجی را بفرست: grep -n \"enabledProtocols\\|sslProtocol\" $ACTIVEMQ_HOME/conf/activemq.xml",
+  "این دستور را اجرا کن و خروجی را بفرست: ls -1 $ACTIVEMQ_HOME/lib | grep -i activemq-http",
+  "در کنسول وب ActiveMQ به Queues و Topics برو و بگو مقصد موقت وجود دارد یا نه.",
+  "فایل $ACTIVEMQ_HOME/conf/activemq.xml را باز کن و بگو discovery از LDAP با searchBase/searchFilter استفاده می‌کند یا نه.",
+  "بگو آیا کاربران غیرمدیر دسترسی نوشتن روی ورودی‌های LDAP مطابق searchBase/searchFilter دارند یا نه.",
+  "فایل $ACTIVEMQ_HOME/conf/activemq.xml را باز کن و بگو networkConnector با syncDurableSubs=\"true\" وجود دارد یا نه.",
+  "فایل conf/jetty.xml را باز کن و بگو بخش مربوط به Jolokia و احراز هویت کنسول وب (authenticate) فعال است یا نه."
  ],
  "usage": {
-  "tool_calls": 27,
-  "tokens": 183345,
-  "seconds": 49.5
+  "tool_calls": 5,
+  "seconds": 70.8
  }
 }

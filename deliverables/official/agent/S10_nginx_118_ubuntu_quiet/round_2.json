@@ -2,644 +2,1866 @@
  "scenario": "S10_nginx_118_ubuntu_quiet",
  "round": 2,
  "status": "in_progress",
- "stop_reason": "",
+ "stop_reason": "برای یافته‌های باقی‌مانده پیش‌نیاز نامشخص وجود دارد؛ تحلیل ادامه دارد.",
  "assets": [
   {
-   "input": "profile:input_text",
+   "input": "Ubuntu 20.04، پورت ۴۴۳. هدر پاسخ:\nServer: nginx/1.18.0 (Ubuntu)\n[http_header] port 443: Server: nginx/1.18.0 (Ubuntu)\n[os]: Ubuntu 20.04 LTS",
    "product": "nginx",
    "version": "1.18.0",
-   "cpe": "cpe:2.3:a:f5:nginx:1.18.0:*:*:*:*:*:*:*",
-   "confidence": 0.7
+   "confidence": 0.95
   }
  ],
  "findings": [
   {
    "rank": 1,
-   "cve": "CVE-2026-97205",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 9.2,
-   "impact": "CVE-2026-97205 Ubuntu Security CVE Page",
-   "kev": false,
-   "why": "KB version match: 1.18.0 in >=0.8.11,<=1.31.6 (nginx_security); Ubuntu focal fixed in package 1.18.0-0ubuntu1.7+esm4; installed package version unknown -> check with the package manager | applicability: | applicability:",
-   "preconditions": [
-    {
-     "text": "installed package version is older than the Ubuntu fix 1.18.0-0ubuntu1.7+esm4 (package version below fix)",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-97205",
-     "chunk_id": "nginx:CVE-2026-97205::cve_program::1e7de395",
-     "supports": "KB version match"
-    },
-    {
-     "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2026-97205",
-     "chunk_id": "nginx:CVE-2026-97205::ubuntu_tracker::80eb17a8",
-     "supports": "KB version match"
-    },
-    {
-     "source": "nginx_security",
-     "url": "https://nginx.org/en/security_advisories.html",
-     "chunk_id": "nginx:CVE-2026-97205::nginx_security::99f0691d",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 2,
-   "cve": "CVE-2026-9256",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 9.2,
-   "impact": "CVE-2026-9256 Ubuntu Security CVE Page",
-   "kev": false,
-   "why": "KB version match: 1.18.0 in >=0.1.17,<=1.31.0 (nginx_security); Ubuntu focal fixed in package 1.18.0-0ubuntu1.7+esm1; installed package version unknown -> check with the package manager | applicability: | applicability:",
-   "preconditions": [
-    {
-     "text": "installed package version is older than the Ubuntu fix 1.18.0-0ubuntu1.7+esm1 (package version below fix)",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-9256",
-     "chunk_id": "nginx:CVE-2026-9256::cve_program::8a7d84e8",
-     "supports": "KB version match"
-    },
-    {
-     "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2026-9256",
-     "chunk_id": "nginx:CVE-2026-9256::ubuntu_tracker::bb8dd869",
-     "supports": "KB version match"
-    },
-    {
-     "source": "nginx_security",
-     "url": "https://nginx.org/en/security_advisories.html",
-     "chunk_id": "nginx:CVE-2026-9256::nginx_security::99f0691d",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 3,
-   "cve": "CVE-2026-42945",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 9.2,
-   "impact": "CVE-2026-42945 Ubuntu Security CVE Page",
-   "kev": false,
-   "why": "KB version match: 1.18.0 in >=0.6.27,<=1.30.0 (nginx_security); Ubuntu focal fixed in package 1.18.0-0ubuntu1.7+esm1; installed package version unknown -> check with the package manager | applicability: | applicability:",
-   "preconditions": [
-    {
-     "text": "installed package version is older than the Ubuntu fix 1.18.0-0ubuntu1.7+esm1 (package version below fix)",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-42945",
-     "chunk_id": "nginx:CVE-2026-42945::cve_program::2b60c3af",
-     "supports": "KB version match"
-    },
-    {
-     "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2026-42945",
-     "chunk_id": "nginx:CVE-2026-42945::ubuntu_tracker::0b081021",
-     "supports": "KB version match"
-    },
-    {
-     "source": "nginx_security",
-     "url": "https://nginx.org/en/security_advisories.html",
-     "chunk_id": "nginx:CVE-2026-42945::nginx_security::99f0691d",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 4,
-   "cve": "CVE-2026-42533",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 9.2,
-   "impact": "CVE-2026-42533 Ubuntu Security CVE Page",
-   "kev": false,
-   "why": "KB version match: 1.18.0 in >=0.9.6,<=1.31.2 (nginx_security); Ubuntu focal fixed in package 1.18.0-0ubuntu1.7+esm4; installed package version unknown -> check with the package manager | applicability: | applicability:",
-   "preconditions": [
-    {
-     "text": "installed package version is older than the Ubuntu fix 1.18.0-0ubuntu1.7+esm4 (package version below fix)",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-42533",
-     "chunk_id": "nginx:CVE-2026-42533::cve_program::95f94922",
-     "supports": "KB version match"
-    },
-    {
-     "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2026-42533",
-     "chunk_id": "nginx:CVE-2026-42533::ubuntu_tracker::2c19bda4",
-     "supports": "KB version match"
-    },
-    {
-     "source": "nginx_security",
-     "url": "https://nginx.org/en/security_advisories.html",
-     "chunk_id": "nginx:CVE-2026-42533::nginx_security::99f0691d",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 5,
-   "cve": "CVE-2026-42055",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 9.2,
-   "impact": "nginx security advisories",
-   "kev": false,
-   "why": "KB version match: 1.18.0 in >=1.13.10,<=1.31.1 (nginx_security); Ubuntu tracker has this CVE but no focal line | applicability: | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 1.18.0 is older than the fixed version 1.31.2, 1.30.3, 1.30.1-5",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-42055",
-     "chunk_id": "nginx:CVE-2026-42055::cve_program::ee9e0805",
-     "supports": "KB version match"
-    },
-    {
-     "source": "nginx_security",
-     "url": "https://nginx.org/en/security_advisories.html",
-     "chunk_id": "nginx:CVE-2026-42055::nginx_security::99f0691d",
-     "supports": "KB version match"
-    },
-    {
-     "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2026-42055",
-     "chunk_id": "nginx:CVE-2026-42055::ubuntu_tracker::3d3573f2",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 6,
-   "cve": "CVE-2026-15176",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 9.2,
-   "impact": "CVE-2026-15176 Ubuntu Security CVE Page",
-   "kev": false,
-   "why": "KB version match: 1.18.0 in >=0.1.29,<=1.31.6 (nginx_security); Ubuntu focal fixed in package 1.18.0-0ubuntu1.7+esm4; installed package version unknown -> check with the package manager | applicability: | applicability:",
-   "preconditions": [
-    {
-     "text": "installed package version is older than the Ubuntu fix 1.18.0-0ubuntu1.7+esm4 (package version below fix)",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-15176",
-     "chunk_id": "nginx:CVE-2026-15176::cve_program::acf2c1fa",
-     "supports": "KB version match"
-    },
-    {
-     "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2026-15176",
-     "chunk_id": "nginx:CVE-2026-15176::ubuntu_tracker::b0f74bd1",
-     "supports": "KB version match"
-    },
-    {
-     "source": "nginx_security",
-     "url": "https://nginx.org/en/security_advisories.html",
-     "chunk_id": "nginx:CVE-2026-15176::nginx_security::99f0691d",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 7,
-   "cve": "CVE-2026-123007",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 9.2,
-   "impact": "CVE-2026-123007",
-   "kev": false,
-   "why": "KB version match: 1.18.0 in >=1.9.5,<=1.31.8 (nginx_security); Ubuntu focal fixed in package 1.18.0-0ubuntu1.7+esm5; installed package version unknown -> check with the package manager | applicability: | applicability:",
-   "preconditions": [
-    {
-     "text": "installed package version is older than the Ubuntu fix 1.18.0-0ubuntu1.7+esm5 (package version below fix)",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-123007",
-     "chunk_id": "nginx:CVE-2026-123007::cve_program::61069bc7",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cert_eu",
-     "url": "https://www.linkedin.com/sharing/share-offsite/?url=https://cert.europa.eu/publications/security-advisories/2026-022/",
-     "chunk_id": "nginx:CVE-2026-123007::cert_eu::fe079beb",
-     "supports": "KB version match"
-    },
-    {
-     "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2026-123007",
-     "chunk_id": "nginx:CVE-2026-123007::ubuntu_tracker::7c3a5ed3",
-     "supports": "KB version match"
-    },
-    {
-     "source": "nginx_security",
-     "url": "https://nginx.org/en/security_advisories.html",
-     "chunk_id": "nginx:CVE-2026-123007::nginx_security::99f0691d",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 8,
    "cve": "CVE-2026-113425",
    "applicability_label": "medium",
-   "applicability": 0.55,
+   "applicability": 0.45,
+   "score": 0.61,
    "risk": 9.2,
-   "impact": "CVE-2026-113425",
-   "kev": false,
-   "why": "KB version match: 1.18.0 in >=0.5.33,<=1.31.8 (nginx_security); Ubuntu focal fixed in package 1.18.0-0ubuntu1.7+esm5; installed package version unknown -> check with the package manager | applicability: | applicability:",
+   "impact": "Use-after-free در mail proxy هنگام بسته شدن اتصال کلاینت در auth_http؛ DoS یا اجرای کد با دسترسی worker",
+   "why": "Ubuntu focal وصله را در بسته 1.18.0-0ubuntu1.7+esm5 قرار داده؛ نسخه بسته نصب‌شده نامشخص است؛ تا خروجی بسته نصب‌شده بررسی نشود تصمیم «نامشخص» است.",
    "preconditions": [
     {
-     "text": "installed package version is older than the Ubuntu fix 1.18.0-0ubuntu1.7+esm5 (package version below fix)",
+     "text": "بسته nginx نصب‌شده روی Ubuntu focal وصله 1.18.0-0ubuntu1.7+esm5 را نداشته باشد",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
+      "version_hint:in_range",
+      "بسته نصب‌شده 1.18.0-0ubuntu1.2 < وصله Ubuntu focal (1.18.0-0ubuntu1.7+esm5)"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "nginx به‌عنوان mail proxy پیکربندی شده باشد (proxy on و auth_http)",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره mail proxy نداده",
+      "nginx_security: A mail proxy must be configured with proxy on and auth_http"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: nginx -T 2>/dev/null | grep -nE \"mail|auth_http|proxy on\"",
+     "expect_if_true": "بلوک mail با auth_http و proxy on دیده می‌شود => mail proxy فعال است",
+     "expect_if_false": "بلوک mail وجود ندارد => شرط برقرار نیست و CVE رد می‌شود",
+     "destructive": false,
+     "where": "روی سرور: پیکربندی nginx (nginx -T)",
+     "category": "config",
+     "for": [
+      "nginx به‌عنوان mail proxy پیکربندی شده باشد (proxy on و auth_http)"
      ]
     }
    ],
-   "checks": [],
    "sources": [
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-113425",
-     "chunk_id": "nginx:CVE-2026-113425::cve_program::483065c1",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cert_eu",
-     "url": "https://www.cert.europa.eu/publications/security-advisories/2026-022/",
-     "chunk_id": "nginx:CVE-2026-113425::cert_eu::94cd9bf4",
-     "supports": "KB version match"
-    },
     {
      "source": "nginx_security",
      "url": "https://nginx.org/en/security_advisories.html",
      "chunk_id": "nginx:CVE-2026-113425::nginx_security::99f0691d",
-     "supports": "KB version match"
+     "supports": "1 بازه نسخه آسیب‌پذیر · 2 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-113425",
+     "chunk_id": "nginx:CVE-2026-113425::cve_program::483065c1",
+     "supports": "6 بازه نسخه آسیب‌پذیر · CVSS 9.2 · شدت CRITICAL · CWE: CWE-416 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2026-100747.html",
+     "chunk_id": "nginx:CVE-2026-113425::almalinux_errata::65644668",
+     "supports": "36 نسخه وصله · شدت CRITICAL · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "nginx:CVE-2026-113425::alpine_secdb::ffdf7da4",
+     "supports": "5 نسخه وصله"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-3494.html",
+     "chunk_id": "nginx:CVE-2026-113425::amazon_linux::4f729422",
+     "supports": "41 نسخه وصله · شدت HIGH"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-113425",
+     "chunk_id": "nginx:CVE-2026-113425::debian_tracker::668a3668",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-113425",
+     "chunk_id": "nginx:CVE-2026-113425::redhat_security::1a45cfe4",
+     "supports": "9 نسخه وصله · CVSS 8.1 · شدت CRITICAL · CWE: CWE-825 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-113425.html",
+     "chunk_id": "nginx:CVE-2026-113425::suse_security::d146a1c3",
+     "supports": "60 نسخه وصله · CVSS 8.1 · شدت HIGH · شرح آسیب‌پذیری"
     },
     {
      "source": "ubuntu_tracker",
      "url": "https://ubuntu.com/security/CVE-2026-113425",
      "chunk_id": "nginx:CVE-2026-113425::ubuntu_tracker::13570d00",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 9,
-   "cve": "CVE-2026-60005",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 8.8,
-   "impact": "nginx security advisories",
-   "kev": false,
-   "why": "KB version match: 1.18.0 in >=1.15.8,<=1.31.2 (nginx_security); Ubuntu tracker has this CVE but no focal line | applicability: | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 1.18.0 is older than the fixed version 1.31.3, 1.30.4",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-60005",
-     "chunk_id": "nginx:CVE-2026-60005::cve_program::23acb3e6",
-     "supports": "KB version match"
+     "supports": "9 نسخه وصله · شرح آسیب‌پذیری"
     },
     {
-     "source": "nginx_security",
-     "url": "https://nginx.org/en/security_advisories.html",
-     "chunk_id": "nginx:CVE-2026-60005::nginx_security::99f0691d",
-     "supports": "KB version match"
-    },
-    {
-     "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2026-60005",
-     "chunk_id": "nginx:CVE-2026-60005::ubuntu_tracker::ca5c766b",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 10,
-   "cve": "CVE-2026-27654",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 8.8,
-   "impact": "nginx security advisories",
-   "kev": false,
-   "why": "KB version match: 1.18.0 in >=0.5.13,<=1.29.6 (nginx_security); Ubuntu focal fixed in package 1.18.0-0ubuntu1.7+esm1; installed package version unknown -> check with the package manager | applicability: | applicability:",
-   "preconditions": [
-    {
-     "text": "installed package version is older than the Ubuntu fix 1.18.0-0ubuntu1.7+esm1 (package version below fix)",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-27654",
-     "chunk_id": "nginx:CVE-2026-27654::cve_program::af211425",
-     "supports": "KB version match"
-    },
-    {
-     "source": "nginx_security",
-     "url": "https://nginx.org/en/security_advisories.html",
-     "chunk_id": "nginx:CVE-2026-27654::nginx_security::99f0691d",
-     "supports": "KB version match"
-    },
-    {
-     "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2026-27654",
-     "chunk_id": "nginx:CVE-2026-27654::ubuntu_tracker::667d1c81",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 11,
-   "cve": "CVE-2026-123634",
-   "applicability_label": "low",
-   "applicability": 0.4,
-   "risk": 9.2,
-   "impact": "CERT-EU - Critical vulnerabilities in Nginx",
-   "kev": false,
-   "why": "KB version match: 1.18.0 in >=0.6.18,<=1.31.8 (nginx_security); Ubuntu focal fixed in package 1.18.0-0ubuntu1.7+esm5; installed package version unknown -> check with the package manager | applicability: 1 required gate(s) unproven",
-   "preconditions": [
-    {
-     "text": "installed package version is older than the Ubuntu fix 1.18.0-0ubuntu1.7+esm5 (package version below fix)",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    },
-    {
-     "text": "the 'resolver' directive is configured (resolver directive)",
-     "status": "unknown",
-     "evidence": []
-    }
-   ],
-   "checks": [
-    {
-     "action": "verify on the target: the 'resolver' directive is configured (resolver directive)",
-     "expect_if_true": "precondition holds -> CVE applies",
-     "expect_if_false": "precondition fails -> CVE does not apply",
-     "destructive": false
-    }
-   ],
-   "sources": [
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-123634",
-     "chunk_id": "nginx:CVE-2026-123634::cve_program::d7990979",
-     "supports": "KB version match"
+     "source": "cert_eu",
+     "url": "https://www.facebook.com/sharer.php?u=https://cert.europa.eu/publications/security-advisories/2026-022/",
+     "chunk_id": "nginx:CVE-2026-113425::cert_eu::4eb0620c",
+     "supports": "3 نسخه وصله · شرح آسیب‌پذیری"
     },
     {
      "source": "cert_eu",
      "url": "https://www.cert.europa.eu/publications/security-advisories/2026-022/",
-     "chunk_id": "nginx:CVE-2026-123634::cert_eu::94cd9bf4",
-     "supports": "KB version match"
+     "chunk_id": "nginx:CVE-2026-113425::cert_eu::94cd9bf4",
+     "supports": "3 نسخه وصله · شرح آسیب‌پذیری"
     },
+    {
+     "source": "cert_eu",
+     "url": "https://www.linkedin.com/sharing/share-offsite/?url=https://cert.europa.eu/publications/security-advisories/2026-022/",
+     "chunk_id": "nginx:CVE-2026-113425::cert_eu::fe079beb",
+     "supports": "3 نسخه وصله · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "nginx_security",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه آسیب‌پذیر CVE-2026-113425",
+     "between": [
+      "nginx_security",
+      "cve_program"
+     ],
+     "explanation": "nginx_security بازه 0.5.33–1.31.8 و حکم in_range برای 1.18.0 دارد؛ cve_program آن را out_of_range می‌داند. منبع مبنا nginx_security است."
+    },
+    {
+     "about": "CVSS و شدت CVE-2026-113425",
+     "between": [
+      "cve_program",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "CVSS در cve_program=9.2 و در suse/redhat=8.1؛ شدت در cve_program=CRITICAL و در suse=HIGH. مقدار مبنا 9.2/CRITICAL از cve_program."
+    },
+    {
+     "about": "شدت CVE-2026-113425",
+     "between": [
+      "cve_program",
+      "amazon_linux",
+      "almalinux_errata",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=CRITICAL، amazon_linux=HIGH، almalinux_errata=CRITICAL، suse_security=HIGH، redhat_security=CRITICAL)؛ مقدار مبنا: CRITICAL از منبع cve_program."
+    },
+    {
+     "about": "CWE CVE-2026-113425",
+     "between": [
+      "cve_program",
+      "redhat_security"
+     ],
+     "explanation": "CWE در منابع متفاوت است (cve_program=CWE-416، redhat_security=CWE-825)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "cve": "CVE-2026-123007",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.61,
+   "risk": 9.2,
+   "impact": "سرریز عدد صحیح در کنترل جریان HTTP/2 و سرریز بافر heap؛ DoS یا اجرای کد از راه دور با دسترسی worker",
+   "why": "Ubuntu focal وصله را در بسته 1.18.0-0ubuntu1.7+esm5 قرار داده؛ نسخه بسته نصب‌شده نامشخص است؛ تا خروجی بسته نصب‌شده بررسی نشود تصمیم «نامشخص» است.",
+   "preconditions": [
+    {
+     "text": "بسته nginx نصب‌شده روی Ubuntu focal وصله 1.18.0-0ubuntu1.7+esm5 را نداشته باشد",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "بسته نصب‌شده 1.18.0-0ubuntu1.2 < وصله Ubuntu focal (1.18.0-0ubuntu1.7+esm5)"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "HTTP/2 روی یک پورت شنونده فعال باشد",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره پیکربندی HTTP/2 نداده",
+      "nginx_security: The only precondition is HTTP/2 enabled on a listening port"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: nginx -T 2>/dev/null | grep -nE \"listen.*http2|http2 on\"",
+     "expect_if_true": "دستور listen ... http2 یا http2 on را نشان می‌دهد => HTTP/2 فعال است",
+     "expect_if_false": "هیچ خطی برنمی‌گردد => HTTP/2 فعال نیست و CVE رد می‌شود",
+     "destructive": false,
+     "where": "روی سرور: پیکربندی nginx (nginx -T)",
+     "category": "config",
+     "for": [
+      "HTTP/2 روی یک پورت شنونده فعال باشد"
+     ],
+     "also_resolves": [
+      "CVE-2026-123633"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "nginx_security",
+     "url": "https://nginx.org/en/security_advisories.html",
+     "chunk_id": "nginx:CVE-2026-123007::nginx_security::99f0691d",
+     "supports": "1 بازه نسخه آسیب‌پذیر · 2 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-123007",
+     "chunk_id": "nginx:CVE-2026-123007::cve_program::61069bc7",
+     "supports": "6 بازه نسخه آسیب‌پذیر · CVSS 9.2 · شدت CRITICAL · CWE: CWE-191، CWE-787 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2026-100747.html",
+     "chunk_id": "nginx:CVE-2026-123007::almalinux_errata::65644668",
+     "supports": "60 نسخه وصله · شدت CRITICAL · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "nginx:CVE-2026-123007::alpine_secdb::ffdf7da4",
+     "supports": "5 نسخه وصله"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-3494.html",
+     "chunk_id": "nginx:CVE-2026-123007::amazon_linux::4f729422",
+     "supports": "41 نسخه وصله · شدت HIGH"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-123007",
+     "chunk_id": "nginx:CVE-2026-123007::debian_tracker::e58d33b8",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-123007",
+     "chunk_id": "nginx:CVE-2026-123007::redhat_security::2713563c",
+     "supports": "9 نسخه وصله · CVSS 8.1 · شدت CRITICAL · CWE: CWE-787 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-123007.html",
+     "chunk_id": "nginx:CVE-2026-123007::suse_security::c75f5809",
+     "supports": "60 نسخه وصله · CVSS 8.1 · شدت HIGH · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-123007",
+     "chunk_id": "nginx:CVE-2026-123007::ubuntu_tracker::7c3a5ed3",
+     "supports": "1 بازه غیرآسیب‌پذیر · 8 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.facebook.com/sharer.php?u=https://cert.europa.eu/publications/security-advisories/2026-022/",
+     "chunk_id": "nginx:CVE-2026-123007::cert_eu::4eb0620c",
+     "supports": "1 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2026-022/",
+     "chunk_id": "nginx:CVE-2026-123007::cert_eu::94cd9bf4",
+     "supports": "1 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.linkedin.com/sharing/share-offsite/?url=https://cert.europa.eu/publications/security-advisories/2026-022/",
+     "chunk_id": "nginx:CVE-2026-123007::cert_eu::fe079beb",
+     "supports": "1 نسخه وصله · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "nginx_security",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه آسیب‌پذیر CVE-2026-123007",
+     "between": [
+      "nginx_security",
+      "cve_program"
+     ],
+     "explanation": "nginx_security بازه 1.9.5–1.31.8 و حکم in_range برای 1.18.0 دارد؛ cve_program آن را out_of_range می‌داند. منبع مبنا nginx_security است."
+    },
+    {
+     "about": "CVSS و شدت CVE-2026-123007",
+     "between": [
+      "cve_program",
+      "redhat_security",
+      "suse_security"
+     ],
+     "explanation": "CVSS در cve_program=9.2 و در redhat/suse=8.1؛ شدت در cve_program=CRITICAL و در suse=HIGH. مقدار مبنا 9.2/CRITICAL از cve_program."
+    },
+    {
+     "about": "شدت CVE-2026-123007",
+     "between": [
+      "cve_program",
+      "redhat_security",
+      "suse_security",
+      "amazon_linux",
+      "almalinux_errata"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=CRITICAL، redhat_security=CRITICAL، suse_security=HIGH، amazon_linux=HIGH، almalinux_errata=CRITICAL)؛ مقدار مبنا: CRITICAL از منبع cve_program."
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "cve": "CVE-2026-123633",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.61,
+   "risk": 9.2,
+   "impact": "Use-after-free در HTTP/2 هنگام connection draining؛ DoS یا اجرای کد با دسترسی worker (در صورت غیرفعال بودن ASLR)",
+   "why": "Ubuntu focal وصله را در بسته 1.18.0-0ubuntu1.7+esm5 قرار داده؛ نسخه بسته نصب‌شده نامشخص است؛ تا خروجی بسته نصب‌شده بررسی نشود تصمیم «نامشخص» است.",
+   "preconditions": [
+    {
+     "text": "بسته nginx نصب‌شده روی Ubuntu focal وصله 1.18.0-0ubuntu1.7+esm5 را نداشته باشد",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "بسته نصب‌شده 1.18.0-0ubuntu1.2 < وصله Ubuntu focal (1.18.0-0ubuntu1.7+esm5)"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "HTTP/2 برای اتصالات کلاینت فعال باشد",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره پیکربندی HTTP/2 نداده",
+      "cve_program: configured to use HTTP/2 for client connections"
+     ],
+     "category": "config"
+    },
+    {
+     "text": "درخواست‌ها به یک سرور upstream پروکسی شوند",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره proxy_pass نداده",
+      "cve_program: proxy client requests to a backend"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: nginx -T 2>/dev/null | grep -nE \"listen.*http2|http2 on\"",
+     "expect_if_true": "دستور listen ... http2 یا http2 on را نشان می‌دهد => HTTP/2 فعال است",
+     "expect_if_false": "هیچ خطی برنمی‌گردد => HTTP/2 فعال نیست و CVE رد می‌شود",
+     "destructive": false,
+     "where": "روی سرور: پیکربندی nginx (nginx -T)",
+     "category": "config",
+     "for": [
+      "HTTP/2 برای اتصالات کلاینت فعال باشد"
+     ],
+     "also_resolves": [
+      "CVE-2026-123007"
+     ]
+    },
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: nginx -T 2>/dev/null | grep -nE \"proxy_pass\"",
+     "expect_if_true": "خط proxy_pass وجود دارد => درخواست‌ها به upstream پروکسی می‌شوند",
+     "expect_if_false": "خطی وجود ندارد => شرط پروکسی برقرار نیست و CVE رد می‌شود",
+     "destructive": false,
+     "where": "روی سرور: پیکربندی nginx (nginx -T)",
+     "category": "config",
+     "for": [
+      "درخواست‌ها به یک سرور upstream پروکسی شوند"
+     ],
+     "also_resolves": [
+      "CVE-2026-56434"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "nginx_security",
+     "url": "https://nginx.org/en/security_advisories.html",
+     "chunk_id": "nginx:CVE-2026-123633::nginx_security::99f0691d",
+     "supports": "1 بازه نسخه آسیب‌پذیر · 2 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-123633",
+     "chunk_id": "nginx:CVE-2026-123633::cve_program::f18bf26b",
+     "supports": "6 بازه نسخه آسیب‌پذیر · CVSS 9.2 · شدت CRITICAL · CWE: CWE-416 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2026-100747.html",
+     "chunk_id": "nginx:CVE-2026-123633::almalinux_errata::65644668",
+     "supports": "60 نسخه وصله · شدت CRITICAL · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "nginx:CVE-2026-123633::alpine_secdb::ffdf7da4",
+     "supports": "5 نسخه وصله"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-3494.html",
+     "chunk_id": "nginx:CVE-2026-123633::amazon_linux::4f729422",
+     "supports": "41 نسخه وصله · شدت HIGH"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-123633",
+     "chunk_id": "nginx:CVE-2026-123633::debian_tracker::9f820879",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-123633",
+     "chunk_id": "nginx:CVE-2026-123633::redhat_security::9a51039f",
+     "supports": "9 نسخه وصله · CVSS 8.1 · شدت CRITICAL · CWE: CWE-825 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-123633.html",
+     "chunk_id": "nginx:CVE-2026-123633::suse_security::9dbad4d9",
+     "supports": "60 نسخه وصله · CVSS 8.1 · شدت HIGH · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-123633",
+     "chunk_id": "nginx:CVE-2026-123633::ubuntu_tracker::32f40e0e",
+     "supports": "1 بازه غیرآسیب‌پذیر · 8 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.facebook.com/sharer.php?u=https://cert.europa.eu/publications/security-advisories/2026-022/",
+     "chunk_id": "nginx:CVE-2026-123633::cert_eu::4eb0620c",
+     "supports": "3 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2026-022/",
+     "chunk_id": "nginx:CVE-2026-123633::cert_eu::94cd9bf4",
+     "supports": "3 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.linkedin.com/sharing/share-offsite/?url=https://cert.europa.eu/publications/security-advisories/2026-022/",
+     "chunk_id": "nginx:CVE-2026-123633::cert_eu::fe079beb",
+     "supports": "3 نسخه وصله · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "nginx_security",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه آسیب‌پذیر CVE-2026-123633",
+     "between": [
+      "nginx_security",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "nginx_security بازه 1.19.7–1.31.8 و حکم out_of_range برای 1.18.0 دارد؛ suse و redhat آن را in_range می‌دانند. منبع مبنا nginx_security است."
+    },
+    {
+     "about": "CVSS و شدت CVE-2026-123633",
+     "between": [
+      "cve_program",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "CVSS در cve_program=9.2 و در suse/redhat=8.1؛ شدت در cve_program=CRITICAL و در suse=HIGH. مقدار مبنا 9.2/CRITICAL از cve_program."
+    },
+    {
+     "about": "شدت CVE-2026-123633",
+     "between": [
+      "cve_program",
+      "suse_security",
+      "redhat_security",
+      "almalinux_errata",
+      "amazon_linux"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=CRITICAL، suse_security=HIGH، redhat_security=CRITICAL، almalinux_errata=CRITICAL، amazon_linux=HIGH)؛ مقدار مبنا: CRITICAL از منبع cve_program."
+    },
+    {
+     "about": "CWE CVE-2026-123633",
+     "between": [
+      "cve_program",
+      "redhat_security"
+     ],
+     "explanation": "CWE در منابع متفاوت است (cve_program=CWE-416، redhat_security=CWE-825)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+    }
+   ]
+  },
+  {
+   "rank": 4,
+   "cve": "CVE-2026-123634",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.61,
+   "risk": 9.2,
+   "impact": "Use-after-free در پردازش لیست انتظار DNS resolver؛ DoS یا اجرای کد از راه دور با دسترسی worker",
+   "why": "Ubuntu focal وصله را در بسته 1.18.0-0ubuntu1.7+esm5 قرار داده؛ نسخه بسته نصب‌شده نامشخص است؛ تا خروجی بسته نصب‌شده بررسی نشود تصمیم «نامشخص» است.",
+   "preconditions": [
+    {
+     "text": "بسته nginx نصب‌شده روی Ubuntu focal وصله 1.18.0-0ubuntu1.7+esm5 را نداشته باشد",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "بسته نصب‌شده 1.18.0-0ubuntu1.2 < وصله Ubuntu focal (1.18.0-0ubuntu1.7+esm5)"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "resolver تنظیم شده و مقصد proxy_pass از داده درخواست ساخته می‌شود و mirror با mirror_request_body off پیکربندی شده باشد",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره resolver و mirror نداده",
+      "nginx_security: a resolver must be set, a proxy_pass destination built from request data, and mirror with mirror_request_body off should be configured"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: nginx -T 2>/dev/null | grep -nE \"resolver|proxy_pass|mirror\"",
+     "expect_if_true": "خطوط resolver، proxy_pass با متغیر و mirror دیده می‌شود => شرط برقرار است",
+     "expect_if_false": "این خطوط وجود ندارند => شرط برقرار نیست و CVE رد می‌شود",
+     "destructive": false,
+     "where": "روی سرور: پیکربندی nginx (nginx -T)",
+     "category": "config",
+     "for": [
+      "resolver تنظیم شده و مقصد proxy_pass از داده درخواست ساخته می‌شود و mirror با mirror_request_body off پیکربندی شده باشد"
+     ]
+    }
+   ],
+   "sources": [
     {
      "source": "nginx_security",
      "url": "https://nginx.org/en/security_advisories.html",
      "chunk_id": "nginx:CVE-2026-123634::nginx_security::99f0691d",
-     "supports": "KB version match"
+     "supports": "1 بازه نسخه آسیب‌پذیر · 2 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-123634",
+     "chunk_id": "nginx:CVE-2026-123634::cve_program::d7990979",
+     "supports": "6 بازه نسخه آسیب‌پذیر · CVSS 9.2 · شدت CRITICAL · CWE: CWE-416 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2026-100747.html",
+     "chunk_id": "nginx:CVE-2026-123634::almalinux_errata::65644668",
+     "supports": "36 نسخه وصله · شدت CRITICAL · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "nginx:CVE-2026-123634::alpine_secdb::ffdf7da4",
+     "supports": "5 نسخه وصله"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-3494.html",
+     "chunk_id": "nginx:CVE-2026-123634::amazon_linux::4f729422",
+     "supports": "41 نسخه وصله · شدت HIGH"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-123634",
+     "chunk_id": "nginx:CVE-2026-123634::debian_tracker::87b54618",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-123634",
+     "chunk_id": "nginx:CVE-2026-123634::redhat_security::d8dece65",
+     "supports": "9 نسخه وصله · CVSS 8.1 · شدت HIGH · CWE: CWE-825 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-123634.html",
+     "chunk_id": "nginx:CVE-2026-123634::suse_security::8e53e2c2",
+     "supports": "60 نسخه وصله · CVSS 8.1 · شدت HIGH · شرح آسیب‌پذیری"
     },
     {
      "source": "ubuntu_tracker",
      "url": "https://ubuntu.com/security/CVE-2026-123634",
      "chunk_id": "nginx:CVE-2026-123634::ubuntu_tracker::77a83231",
-     "supports": "KB version match"
+     "supports": "9 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.facebook.com/sharer.php?u=https://cert.europa.eu/publications/security-advisories/2026-022/",
+     "chunk_id": "nginx:CVE-2026-123634::cert_eu::4eb0620c",
+     "supports": "3 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2026-022/",
+     "chunk_id": "nginx:CVE-2026-123634::cert_eu::94cd9bf4",
+     "supports": "3 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.linkedin.com/sharing/share-offsite/?url=https://cert.europa.eu/publications/security-advisories/2026-022/",
+     "chunk_id": "nginx:CVE-2026-123634::cert_eu::fe079beb",
+     "supports": "3 نسخه وصله · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "nginx_security",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه آسیب‌پذیر CVE-2026-123634",
+     "between": [
+      "nginx_security",
+      "cve_program"
+     ],
+     "explanation": "nginx_security بازه 0.6.18–1.31.8 و حکم in_range برای 1.18.0 دارد؛ cve_program آن را out_of_range می‌داند. منبع مبنا nginx_security است."
+    },
+    {
+     "about": "CVSS و شدت CVE-2026-123634",
+     "between": [
+      "cve_program",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "CVSS در cve_program=9.2 و در suse/redhat=8.1؛ شدت در cve_program=CRITICAL و در suse/redhat=HIGH. مقدار مبنا 9.2/CRITICAL از cve_program."
+    },
+    {
+     "about": "شدت CVE-2026-123634",
+     "between": [
+      "cve_program",
+      "amazon_linux",
+      "suse_security",
+      "redhat_security",
+      "almalinux_errata"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=CRITICAL، amazon_linux=HIGH، suse_security=HIGH، redhat_security=HIGH، almalinux_errata=CRITICAL)؛ مقدار مبنا: CRITICAL از منبع cve_program."
+    },
+    {
+     "about": "CWE CVE-2026-123634",
+     "between": [
+      "cve_program",
+      "redhat_security"
+     ],
+     "explanation": "CWE در منابع متفاوت است (cve_program=CWE-416، redhat_security=CWE-825)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
     }
    ]
   },
   {
-   "rank": 12,
-   "cve": "CVE-2026-27651",
+   "rank": 5,
+   "cve": "CVE-2026-15176",
    "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 8.7,
-   "impact": "CVE-2026-27651",
-   "kev": false,
-   "why": "KB version match: 1.18.0 in >=0.5.15,<=1.29.6 (nginx_security); Ubuntu focal fixed in package 1.18.0-0ubuntu1.7+esm1; installed package version unknown -> check with the package manager | applicability: | applicability:",
+   "applicability": 0.45,
+   "score": 0.61,
+   "risk": 9.2,
+   "impact": "سرریز بافر heap در worker نگینکس که می‌تواند به DoS (ری‌استارت) یا احتمالاً اجرای کد منجر شود",
+   "why": "Ubuntu focal وصله را در بسته 1.18.0-0ubuntu1.7+esm4 قرار داده؛ نسخه بسته نصب‌شده نامشخص است؛ تا خروجی بسته نصب‌شده بررسی نشود تصمیم «نامشخص» است.",
    "preconditions": [
     {
-     "text": "installed package version is older than the Ubuntu fix 1.18.0-0ubuntu1.7+esm1 (package version below fix)",
+     "text": "نسخه nginx در بازه آسیب‌پذیر باشد (طبق منبع مبنا 0.1.29–1.31.6) و بسته Ubuntu focal وصله‌شده (1.18.0-0ubuntu1.7+esm4) نصب نشده باشد",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
+      "version_hint:in_range",
+      "بسته نصب‌شده 1.18.0-0ubuntu1.2 < وصله Ubuntu focal (1.18.0-0ubuntu1.7+esm4)"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "پیکربندی شامل location با دستور alias همراه rewrite و set/return که به $request_filename ارجاع می‌دهد باشد، یا $request_filename در access_log استفاده شده باشد",
+     "status": "unknown",
+     "evidence": [
+      "nginx_security: when a location is configured that uses the alias directive together with rewrite and a set or return directive referencing the $request_filename variable. Alternatively, the same result could be achieved when the $request_filename variable is used in an access log format directive"
+     ],
+     "category": "config"
+    },
+    {
+     "text": "سرویس nginx از شبکه در دسترس باشد (نقطه داده، بدون احراز هویت)",
+     "status": "satisfied",
+     "evidence": [
+      "profile: پورت ۴۴۳. هدر پاسخ: Server: nginx/1.18.0 (Ubuntu)",
+      "nginx_security: An unauthenticated attacker ... by sending crafted HTTP requests"
+     ],
+     "category": "endpoint"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: nginx -T 2>/dev/null | grep -nE \"alias|request_filename|rewrite|access_log\"",
+     "expect_if_true": "اگر الگوی alias همراه rewrite/set/return با $request_filename یا $request_filename در access_log دیده شود، پیش‌نیاز پیکربندی satisfied می‌شود.",
+     "expect_if_false": "اگر هیچ‌کدام از این الگوها در پیکربندی نباشد، پیش‌نیاز پیکربندی refuted و CVE ruled_out (precondition_refuted) می‌شود.",
+     "destructive": false,
+     "where": "روی سرور: nginx -T 2>/dev/null | grep -nE \"alias|request_filename|rewrite|access_log\"",
+     "category": "config",
+     "for": [
+      "پیکربندی شامل location با دستور alias همراه rewrite و set/return که به $request_filename ارجاع می‌دهد باشد، یا $request_filename در access_log استفاده شده باشد"
      ]
     }
    ],
-   "checks": [],
    "sources": [
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-27651",
-     "chunk_id": "nginx:CVE-2026-27651::cve_program::eb192cb5",
-     "supports": "KB version match"
-    },
     {
      "source": "nginx_security",
      "url": "https://nginx.org/en/security_advisories.html",
-     "chunk_id": "nginx:CVE-2026-27651::nginx_security::99f0691d",
-     "supports": "KB version match"
+     "chunk_id": "nginx:CVE-2026-15176::nginx_security::99f0691d",
+     "supports": "1 بازه نسخه آسیب‌پذیر · 2 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-15176",
+     "chunk_id": "nginx:CVE-2026-15176::cve_program::acf2c1fa",
+     "supports": "8 بازه نسخه آسیب‌پذیر · CVSS 9.2 · شدت CRITICAL · CWE: CWE-122 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2026-98671.html",
+     "chunk_id": "nginx:CVE-2026-15176::almalinux_errata::9a4b163e",
+     "supports": "39 نسخه وصله · شدت HIGH · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "nginx:CVE-2026-15176::alpine_secdb::ffdf7da4",
+     "supports": "5 نسخه وصله"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-3263.html",
+     "chunk_id": "nginx:CVE-2026-15176::amazon_linux::af40db27",
+     "supports": "41 نسخه وصله · شدت MEDIUM"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-15176",
+     "chunk_id": "nginx:CVE-2026-15176::debian_tracker::6cc00b19",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-15176",
+     "chunk_id": "nginx:CVE-2026-15176::redhat_security::af98942a",
+     "supports": "1 بازه غیرآسیب‌پذیر · 9 نسخه وصله · CVSS 8.1 · شدت HIGH · CWE: CWE-122 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-15176.html",
+     "chunk_id": "nginx:CVE-2026-15176::suse_security::478175d0",
+     "supports": "60 نسخه وصله · CVSS 8.1 · شدت HIGH · شرح آسیب‌پذیری"
     },
     {
      "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2026-27651",
-     "chunk_id": "nginx:CVE-2026-27651::ubuntu_tracker::ddf11193",
-     "supports": "KB version match"
+     "url": "https://ubuntu.com/security/CVE-2026-15176",
+     "chunk_id": "nginx:CVE-2026-15176::ubuntu_tracker::b0f74bd1",
+     "supports": "9 نسخه وصله · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "nginx_security",
+   "source_conflicts": [
+    {
+     "about": "CVSS و شدت CVE-2026-15176",
+     "between": [
+      "cve_program",
+      "suse_security",
+      "redhat_security",
+      "amazon_linux",
+      "almalinux_errata"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=9.2، suse_security=8.1، redhat_security=8.1) و شدت نیز متفاوت (CRITICAL/HIGH/MEDIUM)؛ مقدار مبنا 9.2 و CRITICAL از cve_program."
+    },
+    {
+     "about": "شدت CVE-2026-15176",
+     "between": [
+      "cve_program",
+      "suse_security",
+      "redhat_security",
+      "amazon_linux",
+      "almalinux_errata"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=CRITICAL، suse_security=HIGH، redhat_security=HIGH، amazon_linux=MEDIUM، almalinux_errata=HIGH)؛ مقدار مبنا: CRITICAL از منبع cve_program."
     }
    ]
   },
   {
-   "rank": 13,
-   "cve": "CVE-2026-118899",
+   "rank": 6,
+   "cve": "CVE-2026-97205",
    "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 8.7,
-   "impact": "nginx security advisories",
-   "kev": false,
-   "why": "KB version match: 1.18.0 in >=1.13.0,<=1.31.8 (nginx_security); Ubuntu focal fixed in package 1.18.0-0ubuntu1.7+esm6; installed package version unknown -> check with the package manager | applicability: | applicability:",
+   "applicability": 0.45,
+   "score": 0.61,
+   "risk": 9.2,
+   "impact": "Use-after-free در worker هنگام AIO و SSI «include virtual»؛ منجر به DoS، خرابی حافظه و در صورت غیرفعال بودن ASLR احتمال اجرای کد از راه دور",
+   "why": "Ubuntu focal وصله را در بسته 1.18.0-0ubuntu1.7+esm4 قرار داده؛ نسخه بسته نصب‌شده نامشخص است؛ تا خروجی بسته نصب‌شده بررسی نشود تصمیم «نامشخص» است.",
    "preconditions": [
     {
-     "text": "installed package version is older than the Ubuntu fix 1.18.0-0ubuntu1.7+esm6 (package version below fix)",
+     "text": "بسته nginx نصب‌شده روی Ubuntu focal فاقد وصله 1.18.0-0ubuntu1.7+esm4 باشد",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
+      "version_hint:in_range",
+      "بسته نصب‌شده 1.18.0-0ubuntu1.2 < وصله Ubuntu focal (1.18.0-0ubuntu1.7+esm4)"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "ماژول http_ssi_module بارگذاری/فعال باشد",
+     "status": "unknown",
+     "evidence": [
+      "nginx_security: processing a Server Side Includes (SSI) page containing “include virtual” commands"
+     ],
+     "category": "module"
+    },
+    {
+     "text": "پیکربندی SSI فعال باشد (ssi on) و صفحه SSI با include virtual پردازش شود",
+     "status": "unknown",
+     "evidence": [
+      "nginx_security: processing a Server Side Includes (SSI) page containing “include virtual” commands"
+     ],
+     "category": "config"
+    },
+    {
+     "text": "asynchronous file I/O (AIO) در پیکربندی فعال باشد",
+     "status": "unknown",
+     "evidence": [
+      "nginx_security: When asynchronous file I/O (AIO) is enabled in certain configurations"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: nginx -V 2>&1 | grep -o \"http_ssi_module\"",
+     "expect_if_true": "خروجی http_ssi_module را نشان می‌دهد؛ پیش‌نیاز ماژول satisfied می‌شود.",
+     "expect_if_false": "خروجی خالی است؛ پیش‌نیاز ماژول refuted و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "روی سرور: nginx -V 2>&1 | grep -o \"http_ssi_module\"",
+     "category": "module",
+     "for": [
+      "ماژول http_ssi_module بارگذاری/فعال باشد"
+     ],
+     "also_resolves": [
+      "CVE-2026-56434"
+     ]
+    },
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: nginx -T 2>/dev/null | grep -nE \"ssi on|include virtual\"",
+     "expect_if_true": "خطوط ssi on یا include virtual دیده می‌شود؛ پیش‌نیاز پیکربندی SSI satisfied می‌شود.",
+     "expect_if_false": "خروجی خالی است؛ پیش‌نیاز پیکربندی SSI refuted و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "روی سرور: nginx -T 2>/dev/null | grep -nE \"ssi on|include virtual\"",
+     "category": "config",
+     "for": [
+      "پیکربندی SSI فعال باشد (ssi on) و صفحه SSI با include virtual پردازش شود"
+     ],
+     "also_resolves": [
+      "CVE-2026-56434"
+     ]
+    },
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: nginx -T 2>/dev/null | grep -nE \"aio on|aio threads\"",
+     "expect_if_true": "خط aio on یا aio threads دیده می‌شود؛ پیش‌نیاز AIO satisfied می‌شود.",
+     "expect_if_false": "خروجی خالی است؛ پیش‌نیاز AIO refuted و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "روی سرور: nginx -T 2>/dev/null | grep -nE \"aio on|aio threads\"",
+     "category": "config",
+     "for": [
+      "asynchronous file I/O (AIO) در پیکربندی فعال باشد"
      ]
     }
    ],
-   "checks": [],
    "sources": [
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-118899",
-     "chunk_id": "nginx:CVE-2026-118899::cve_program::6c77ff4d",
-     "supports": "KB version match"
-    },
     {
      "source": "nginx_security",
      "url": "https://nginx.org/en/security_advisories.html",
-     "chunk_id": "nginx:CVE-2026-118899::nginx_security::99f0691d",
-     "supports": "KB version match"
+     "chunk_id": "nginx:CVE-2026-97205::nginx_security::99f0691d",
+     "supports": "1 بازه نسخه آسیب‌پذیر · 2 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-97205",
+     "chunk_id": "nginx:CVE-2026-97205::cve_program::1e7de395",
+     "supports": "8 بازه نسخه آسیب‌پذیر · CVSS 9.2 · شدت CRITICAL · CWE: CWE-416 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2026-98671.html",
+     "chunk_id": "nginx:CVE-2026-97205::almalinux_errata::9a4b163e",
+     "supports": "39 نسخه وصله · شدت HIGH · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "nginx:CVE-2026-97205::alpine_secdb::ffdf7da4",
+     "supports": "5 نسخه وصله"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-3263.html",
+     "chunk_id": "nginx:CVE-2026-97205::amazon_linux::af40db27",
+     "supports": "41 نسخه وصله · شدت MEDIUM"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-97205",
+     "chunk_id": "nginx:CVE-2026-97205::debian_tracker::d2c4bef0",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-97205",
+     "chunk_id": "nginx:CVE-2026-97205::redhat_security::b3ee08fb",
+     "supports": "9 نسخه وصله · CVSS 8.1 · شدت HIGH · CWE: CWE-416 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-97205.html",
+     "chunk_id": "nginx:CVE-2026-97205::suse_security::ba6cae9c",
+     "supports": "60 نسخه وصله · CVSS 8.1 · شدت HIGH · شرح آسیب‌پذیری"
     },
     {
      "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2026-118899",
-     "chunk_id": "nginx:CVE-2026-118899::ubuntu_tracker::420b4da6",
-     "supports": "KB version match"
+     "url": "https://ubuntu.com/security/CVE-2026-97205",
+     "chunk_id": "nginx:CVE-2026-97205::ubuntu_tracker::80eb17a8",
+     "supports": "9 نسخه وصله · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "nginx_security",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه آسیب‌پذیر برای نسخه 1.18.0",
+     "between": [
+      "nginx_security",
+      "cve_program",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "nginx_security بازه 0.8.11–1.31.6 را آسیب‌پذیر می‌داند (in_range برای 1.18.0)؛ cve_program فقط شاخه‌های 1.30/1.31 و NGINX Plus را ذکر کرده (out_of_range)؛ suse و redhat in_range. منبع مبنا nginx_security است."
+    },
+    {
+     "about": "CVSS و شدت",
+     "between": [
+      "cve_program",
+      "suse_security",
+      "redhat_security",
+      "almalinux_errata",
+      "amazon_linux"
+     ],
+     "explanation": "CVSS 9.2/CRITICAL (cve_program) در برابر 8.1/HIGH (suse, redhat) و MEDIUM (amazon_linux). مقدار مبنا 9.2/CRITICAL."
+    },
+    {
+     "about": "شدت CVE-2026-97205",
+     "between": [
+      "cve_program",
+      "almalinux_errata",
+      "suse_security",
+      "redhat_security",
+      "amazon_linux"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=CRITICAL، almalinux_errata=HIGH، suse_security=HIGH، redhat_security=HIGH، amazon_linux=MEDIUM)؛ مقدار مبنا: CRITICAL از منبع cve_program."
     }
    ]
   },
   {
-   "rank": 14,
-   "cve": "CVE-2026-32647",
+   "rank": 7,
+   "cve": "CVE-2026-60005",
    "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 8.5,
-   "impact": "nginx security advisories",
-   "kev": false,
-   "why": "KB version match: 1.18.0 in >=1.1.19,<=1.29.6 (nginx_security); Ubuntu focal fixed in package 1.18.0-0ubuntu1.7+esm1; installed package version unknown -> check with the package manager | applicability: | applicability:",
+   "applicability": 0.45,
+   "score": 0.6,
+   "risk": 8.8,
+   "impact": "افشای محدود حافظه پردازشگر nginx یا راه‌اندازی مجدد آن توسط مهاجم بدون احراز هویت (از راه دور)",
+   "why": "منبع مبنا (nginx_security) بازه 1.15.8–1.31.2 را آسیب‌پذیر می‌داند و نسخه 1.18.0 در آن است؛ اما Ubuntu tracker برای focal وصله‌ای ثبت نکرده و پیش‌نیازهای ماژول ngx_http_slice_module و پیکربندی slice/نام‌گذاری‌های regex نامشخص‌اند.",
    "preconditions": [
     {
-     "text": "installed package version is older than the Ubuntu fix 1.18.0-0ubuntu1.7+esm1 (package version below fix)",
+     "text": "نسخه nginx در بازه آسیب‌پذیر 1.15.8 تا 1.31.2 است",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
+      "version_hint:in_range",
+      "نسخه 1.18.0 در بازه >=1.15.8 <=1.31.2 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "ماژول ngx_http_slice_module در بیلد nginx فعال است (با --with-http_slice_module ساخته شده)",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره ماژول‌های بیلد nginx نداده"
+     ],
+     "category": "module"
+    },
+    {
+     "text": "دستور slice در پیکربندی استفاده شده یا نام‌گذاری‌های regex بی‌نام / به‌روزرسانی پس‌زمینه کش پیکربندی شده است",
+     "status": "unknown",
+     "evidence": [
+      "profile: پیکربندی nginx ارائه نشده"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: nginx -V 2>&1 | grep -o \"http_slice_module\"",
+     "expect_if_true": "خروجی http_slice_module را نشان می‌دهد؛ پیش‌نیاز ماژول satisfied می‌شود.",
+     "expect_if_false": "خروجی خالی است؛ ماژول در بیلد نیست و CVE رد می‌شود (precondition_refuted).",
+     "destructive": false,
+     "where": "روی سرور: nginx -V 2>&1 | grep -o \"http_slice_module\"",
+     "category": "module",
+     "for": [
+      "ماژول ngx_http_slice_module در بیلد nginx فعال است (با --with-http_slice_module ساخته شده)"
+     ]
+    },
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: nginx -T 2>/dev/null | grep -nE \"slice|proxy_cache\"",
+     "expect_if_true": "خطوط slice یا proxy_cache دیده می‌شود؛ پیش‌نیاز پیکربندی satisfied می‌شود.",
+     "expect_if_false": "خروجی خالی است؛ پیش‌نیاز پیکربندی refuted و CVE رد می‌شود.",
+     "destructive": false,
+     "where": "روی سرور: nginx -T 2>/dev/null | grep -nE \"slice|proxy_cache\"",
+     "category": "config",
+     "for": [
+      "دستور slice در پیکربندی استفاده شده یا نام‌گذاری‌های regex بی‌نام / به‌روزرسانی پس‌زمینه کش پیکربندی شده است"
      ]
     }
    ],
-   "checks": [],
    "sources": [
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-32647",
-     "chunk_id": "nginx:CVE-2026-32647::cve_program::978677f6",
-     "supports": "KB version match"
-    },
     {
      "source": "nginx_security",
      "url": "https://nginx.org/en/security_advisories.html",
-     "chunk_id": "nginx:CVE-2026-32647::nginx_security::99f0691d",
-     "supports": "KB version match"
+     "chunk_id": "nginx:CVE-2026-60005::nginx_security::99f0691d",
+     "supports": "1 بازه نسخه آسیب‌پذیر · 2 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-60005",
+     "chunk_id": "nginx:CVE-2026-60005::cve_program::23acb3e6",
+     "supports": "5 بازه نسخه آسیب‌پذیر · CVSS 8.8 · شدت HIGH · CWE: CWE-908 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2026-59216.html",
+     "chunk_id": "nginx:CVE-2026-60005::almalinux_errata::0bf71b95",
+     "supports": "39 نسخه وصله · شدت HIGH · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "nginx:CVE-2026-60005::alpine_secdb::ffdf7da4",
+     "supports": "5 نسخه وصله"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-2008.html",
+     "chunk_id": "nginx:CVE-2026-60005::amazon_linux::a57d03b2",
+     "supports": "21 نسخه وصله · شدت HIGH"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-60005",
+     "chunk_id": "nginx:CVE-2026-60005::debian_tracker::7a257291",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-60005",
+     "chunk_id": "nginx:CVE-2026-60005::redhat_security::c24bee87",
+     "supports": "7 نسخه وصله · CVSS 8.2 · شدت HIGH · CWE: CWE-824 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-60005.html",
+     "chunk_id": "nginx:CVE-2026-60005::suse_security::ceb3ad56",
+     "supports": "40 بازه غیرآسیب‌پذیر · 41 نسخه وصله · CVSS 8.2 · شدت HIGH · شرح آسیب‌پذیری"
     },
     {
      "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2026-32647",
-     "chunk_id": "nginx:CVE-2026-32647::ubuntu_tracker::4601e22e",
-     "supports": "KB version match"
+     "url": "https://ubuntu.com/security/CVE-2026-60005",
+     "chunk_id": "nginx:CVE-2026-60005::ubuntu_tracker::ca5c766b",
+     "supports": "4 بازه غیرآسیب‌پذیر · 4 نسخه وصله · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "nginx_security",
+   "source_conflicts": [
+    {
+     "about": "CVSS",
+     "between": [
+      "cve_program",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=8.8، suse_security=8.2، redhat_security=8.2)؛ مقدار مبنا 8.8 از cve_program."
+    },
+    {
+     "about": "CWE",
+     "between": [
+      "cve_program",
+      "redhat_security"
+     ],
+     "explanation": "CWE در منابع متفاوت است (cve_program=CWE-908، redhat_security=CWE-824)؛ CWE منبع مبنا مبنا قرار می‌گیرد."
     }
    ]
   },
   {
-   "rank": 15,
+   "rank": 8,
    "cve": "CVE-2026-56434",
    "applicability_label": "medium",
-   "applicability": 0.55,
+   "applicability": 0.45,
+   "score": 0.58,
    "risk": 8.3,
-   "impact": "CVE-2026-56434 Ubuntu Security CVE Page",
-   "kev": false,
-   "why": "KB version match: 1.18.0 in >=0.8.11,<=1.31.2 (nginx_security); Ubuntu tracker has this CVE but no focal line | applicability: | applicability:",
+   "impact": "Use-after-free در ngx_http_ssi_module؛ تغییر محدود حافظه یا راه‌اندازی مجدد worker (DoS)",
+   "why": "منبع مبنا (nginx_security) بازه 0.8.11–1.31.2 را آسیب‌پذیر می‌داند و نسخه 1.18.0 در آن است؛ اما Ubuntu tracker برای focal وصله‌ای ثبت نکرده و پیش‌نیازهای SSI، proxy_pass و proxy_buffering off نامشخص‌اند.",
    "preconditions": [
     {
-     "text": "running version 1.18.0 is older than the fixed version 1.31.3, 1.30.4",
+     "text": "نسخه nginx در بازه آسیب‌پذیر 0.8.11 تا 1.31.2 باشد",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
+      "version_hint:in_range",
+      "نسخه 1.18.0 در بازه >=0.8.11 <=1.31.2 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "ماژول SSI (ngx_http_ssi_module) فعال و پیکربندی‌شده باشد",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره ماژول SSI نداده",
+      "nginx_security: vulnerability in the ngx_http_ssi_module module"
+     ],
+     "category": "module"
+    },
+    {
+     "text": "دستورهای SSI، proxy_pass و proxy_buffering off پیکربندی شده باشند",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره این دستورها نداده",
+      "nginx_security: when the Server-Side Includes (SSI), proxy_pass, and proxy_buffering off directives are configured"
+     ],
+     "category": "config"
+    },
+    {
+     "text": "مهاجم توانایی MITM برای کنترل پاسخ سرور upstream داشته باشد",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره موقعیت شبکه‌ای نداده",
+      "nginx_security: an unauthenticated attacker with man-in-the-middle (MITM) ability to control responses from an upstream server"
+     ],
+     "category": "access"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: nginx -V 2>&1 | grep -o \"http_ssi_module\"",
+     "expect_if_true": "http_ssi_module در خروجی دیده می‌شود => ماژول SSI در بیلد موجود است",
+     "expect_if_false": "دیده نمی‌شود => ماژول SSI وجود ندارد و CVE رد می‌شود",
+     "destructive": false,
+     "where": "روی سرور: خروجی nginx -V",
+     "category": "module",
+     "for": [
+      "ماژول SSI (ngx_http_ssi_module) فعال و پیکربندی‌شده باشد"
+     ],
+     "also_resolves": [
+      "CVE-2026-97205"
+     ]
+    },
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: nginx -T 2>/dev/null | grep -nE \"proxy_pass\"",
+     "expect_if_true": "proxy_pass به upstream دیده می‌شود => مسیر پاسخ upstream وجود دارد و شرط MITM قابل بررسی است",
+     "expect_if_false": "proxy_pass وجود ندارد => شرط برقرار نیست و CVE رد می‌شود",
+     "destructive": false,
+     "where": "روی سرور: پیکربندی nginx (nginx -T)",
+     "category": "access",
+     "for": [
+      "مهاجم توانایی MITM برای کنترل پاسخ سرور upstream داشته باشد"
+     ],
+     "also_resolves": [
+      "CVE-2026-123633"
+     ]
+    },
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: nginx -T 2>/dev/null | grep -nE \"ssi on|proxy_pass|proxy_buffering off\"",
+     "expect_if_true": "هر سه دستور ssi on، proxy_pass و proxy_buffering off دیده می‌شود => شرط برقرار است",
+     "expect_if_false": "یکی از این دستورها نیست => شرط برقرار نیست و CVE رد می‌شود",
+     "destructive": false,
+     "where": "روی سرور: پیکربندی nginx (nginx -T)",
+     "category": "config",
+     "for": [
+      "دستورهای SSI، proxy_pass و proxy_buffering off پیکربندی شده باشند"
      ]
     }
    ],
-   "checks": [],
    "sources": [
+    {
+     "source": "nginx_security",
+     "url": "https://nginx.org/en/security_advisories.html",
+     "chunk_id": "nginx:CVE-2026-56434::nginx_security::99f0691d",
+     "supports": "1 بازه نسخه آسیب‌پذیر · 2 نسخه وصله · شرح آسیب‌پذیری"
+    },
     {
      "source": "cve_program",
      "url": "https://www.cve.org/CVERecord?id=CVE-2026-56434",
      "chunk_id": "nginx:CVE-2026-56434::cve_program::349b56b7",
-     "supports": "KB version match"
+     "supports": "5 بازه نسخه آسیب‌پذیر · CVSS 8.3 · شدت HIGH · CWE: CWE-416 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2026-59216.html",
+     "chunk_id": "nginx:CVE-2026-56434::almalinux_errata::0bf71b95",
+     "supports": "39 نسخه وصله · شدت HIGH · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "nginx:CVE-2026-56434::alpine_secdb::ffdf7da4",
+     "supports": "5 نسخه وصله"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-2008.html",
+     "chunk_id": "nginx:CVE-2026-56434::amazon_linux::a57d03b2",
+     "supports": "21 نسخه وصله · شدت HIGH"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-56434",
+     "chunk_id": "nginx:CVE-2026-56434::debian_tracker::3f1b3497",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-56434",
+     "chunk_id": "nginx:CVE-2026-56434::redhat_security::2ef7d5e0",
+     "supports": "7 نسخه وصله · CVSS 6.5 · شدت MEDIUM · CWE: CWE-125 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-56434.html",
+     "chunk_id": "nginx:CVE-2026-56434::suse_security::b67d2e85",
+     "supports": "41 نسخه وصله · CVSS 6.5 · شدت MEDIUM · شرح آسیب‌پذیری"
     },
     {
      "source": "ubuntu_tracker",
      "url": "https://ubuntu.com/security/CVE-2026-56434",
      "chunk_id": "nginx:CVE-2026-56434::ubuntu_tracker::20624643",
-     "supports": "KB version match"
+     "supports": "1 بازه غیرآسیب‌پذیر · 4 نسخه وصله · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "nginx_security",
+   "source_conflicts": [
+    {
+     "about": "CVSS و شدت CVE-2026-56434",
+     "between": [
+      "cve_program",
+      "redhat_security",
+      "suse_security"
+     ],
+     "explanation": "CVSS در cve_program=8.3 و در redhat/suse=6.5؛ شدت در cve_program=HIGH و در redhat/suse=MEDIUM. مقدار مبنا 8.3/HIGH از cve_program."
     },
+    {
+     "about": "شدت CVE-2026-56434",
+     "between": [
+      "cve_program",
+      "almalinux_errata",
+      "redhat_security",
+      "amazon_linux",
+      "suse_security"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=HIGH، almalinux_errata=HIGH، redhat_security=MEDIUM، amazon_linux=HIGH، suse_security=MEDIUM)؛ مقدار مبنا: HIGH از منبع cve_program."
+    },
+    {
+     "about": "CWE CVE-2026-56434",
+     "between": [
+      "cve_program",
+      "redhat_security"
+     ],
+     "explanation": "CWE در منابع متفاوت است (cve_program=CWE-416، redhat_security=CWE-125)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+    }
+   ]
+  },
+  {
+   "rank": 9,
+   "cve": "CVE-2021-3618",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.55,
+   "risk": 7.4,
+   "impact": "حمله ALPACA: سردرگمی پروتکل لایه کاربرد و دور زدن احراز هویت TLS با گواهی‌های سازگار (multi-domain/wildcard)",
+   "why": "Ubuntu focal وصله را در بسته 1.18.0-0ubuntu1.3 قرار داده؛ نسخه بسته نصب‌شده نامشخص است؛ تا خروجی بسته نصب‌شده بررسی نشود تصمیم «نامشخص» است.",
+   "preconditions": [
+    {
+     "text": "بسته nginx نصب‌شده روی Ubuntu focal وصله 1.18.0-0ubuntu1.3 را نداشته باشد",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "بسته نصب‌شده 1.18.0-0ubuntu1.2 < وصله Ubuntu focal (1.18.0-0ubuntu1.3)"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "گواهی TLS مورد استفاده multi-domain یا wildcard و سازگار با چند سرویس باشد (شرط حمله ALPACA)",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره گواهی نداده"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: openssl x509 -in /etc/ssl/certs/ssl-cert-snakeoil.pem -noout -text | grep -A1 \"Subject Alternative Name\"",
+     "expect_if_true": "گواهی چند دامنه/wildcard دارد => شرط ALPACA برقرار است",
+     "expect_if_false": "گواهی تک‌دامنه است => شرط ALPACA برقرار نیست و CVE رد می‌شود",
+     "destructive": false,
+     "where": "روی سرور: فایل گواهی TLS پیکربندی‌شده در nginx (مسیر ssl_certificate در nginx.conf)",
+     "category": "config",
+     "for": [
+      "گواهی TLS مورد استفاده multi-domain یا wildcard و سازگار با چند سرویس باشد (شرط حمله ALPACA)"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2021-3618",
+     "chunk_id": "nginx:CVE-2021-3618::cve_program::a2963f72",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CWE: CWE-295 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-3618",
+     "chunk_id": "nginx:CVE-2021-3618::nvd::2b4a4805",
+     "supports": "7 بازه نسخه آسیب‌پذیر · CVSS 7.4 · شدت HIGH · CWE: CWE-295 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "nginx:CVE-2021-3618::alpine_secdb::ffdf7da4",
+     "supports": "12 نسخه وصله"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2023-099.html",
+     "chunk_id": "nginx:CVE-2021-3618::amazon_linux::882761d7",
+     "supports": "19 نسخه وصله · شدت MEDIUM"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2021-3618",
+     "chunk_id": "nginx:CVE-2021-3618::debian_tracker::8243f0c9",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2021-3618.html",
+     "chunk_id": "nginx:CVE-2021-3618::suse_security::73647b1f",
+     "supports": "39 نسخه وصله · CVSS 5.8 · شدت HIGH · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2021-3618",
+     "chunk_id": "nginx:CVE-2021-3618::ubuntu_tracker::9e379cff",
+     "supports": "26 بازه غیرآسیب‌پذیر · 9 نسخه وصله · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS و شدت CVE-2021-3618",
+     "between": [
+      "nvd",
+      "suse_security",
+      "amazon_linux"
+     ],
+     "explanation": "CVSS در nvd=7.4 و suse=5.8؛ شدت در amazon_linux=MEDIUM. مقدار مبنا 7.4/HIGH از nvd."
+    },
+    {
+     "about": "شدت CVE-2021-3618",
+     "between": [
+      "nvd",
+      "suse_security",
+      "amazon_linux"
+     ],
+     "explanation": "شدت در منابع متفاوت است (nvd=HIGH، suse_security=HIGH، amazon_linux=MEDIUM)؛ مقدار مبنا: HIGH از منبع nvd."
+    }
+   ]
+  },
+  {
+   "rank": 10,
+   "cve": "CVE-2022-41742",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.54,
+   "risk": 7.1,
+   "impact": "افشای حافظه پردازشگر nginx یا کرش آن با فایل صوتی/تصویری دستکاری‌شده (ماژول mp4)",
+   "why": "Ubuntu focal وصله را در بسته 1.18.0-0ubuntu1.4 قرار داده؛ نسخه بسته نصب‌شده نامشخص است؛ تا خروجی بسته نصب‌شده بررسی نشود تصمیم «نامشخص» است.",
+   "preconditions": [
+    {
+     "text": "نسخه بسته nginx نصب‌شده روی Ubuntu focal پایین‌تر از 1.18.0-0ubuntu1.4 (وصله‌نشده) است",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "بسته نصب‌شده 1.18.0-0ubuntu1.2 < وصله Ubuntu focal (1.18.0-0ubuntu1.4)"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "ماژول ngx_http_mp4_module در بیلد nginx فعال است",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره ماژول‌های بیلد nginx نداده"
+     ],
+     "category": "module"
+    },
+    {
+     "text": "دستور mp4 در پیکربندی nginx استفاده شده است",
+     "status": "unknown",
+     "evidence": [
+      "profile: پیکربندی nginx ارائه نشده"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: nginx -V 2>&1 | grep -o \"http_mp4_module\"",
+     "expect_if_true": "خروجی http_mp4_module را نشان می‌دهد؛ پیش‌نیاز ماژول satisfied می‌شود.",
+     "expect_if_false": "خروجی خالی است؛ ماژول در بیلد نیست و CVE رد می‌شود (precondition_refuted).",
+     "destructive": false,
+     "where": "روی سرور: nginx -V 2>&1 | grep -o \"http_mp4_module\"",
+     "category": "module",
+     "for": [
+      "ماژول ngx_http_mp4_module در بیلد nginx فعال است"
+     ],
+     "also_resolves": [
+      "CVE-2022-41741",
+      "CVE-2024-7347"
+     ]
+    },
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: nginx -T 2>/dev/null | grep -nE \"mp4\"",
+     "expect_if_true": "خطوط mp4 دیده می‌شود؛ پیش‌نیاز پیکربندی satisfied می‌شود.",
+     "expect_if_false": "خروجی خالی است؛ پیش‌نیاز پیکربندی refuted و CVE رد می‌شود.",
+     "destructive": false,
+     "where": "روی سرور: nginx -T 2>/dev/null | grep -nE \"mp4\"",
+     "category": "config",
+     "for": [
+      "دستور mp4 در پیکربندی nginx استفاده شده است"
+     ],
+     "also_resolves": [
+      "CVE-2022-41741",
+      "CVE-2024-7347"
+     ]
+    }
+   ],
+   "sources": [
     {
      "source": "nginx_security",
      "url": "https://nginx.org/en/security_advisories.html",
-     "chunk_id": "nginx:CVE-2026-56434::nginx_security::99f0691d",
-     "supports": "KB version match"
+     "chunk_id": "nginx:CVE-2022-41742::nginx_security::99f0691d",
+     "supports": "1 بازه نسخه آسیب‌پذیر · 2 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2022-41742",
+     "chunk_id": "nginx:CVE-2022-41742::cve_program::bf61c97b",
+     "supports": "6 بازه نسخه آسیب‌پذیر · CVSS 7.1 · شدت HIGH · CWE: CWE-787 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-41742",
+     "chunk_id": "nginx:CVE-2022-41742::nvd::a3ae28b8",
+     "supports": "13 بازه نسخه آسیب‌پذیر · CVSS 7.1 · شدت HIGH · CWE: CWE-787 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/9/ALSA-2025-7402.html",
+     "chunk_id": "nginx:CVE-2022-41742::almalinux_errata::251bf02d",
+     "supports": "10 نسخه وصله · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "nginx:CVE-2022-41742::alpine_secdb::ffdf7da4",
+     "supports": "10 نسخه وصله"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2023-099.html",
+     "chunk_id": "nginx:CVE-2022-41742::amazon_linux::882761d7",
+     "supports": "21 نسخه وصله · شدت MEDIUM"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2022-41742",
+     "chunk_id": "nginx:CVE-2022-41742::debian_tracker::3acfaddb",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2022-41742",
+     "chunk_id": "nginx:CVE-2022-41742::redhat_security::17f835cc",
+     "supports": "1 بازه غیرآسیب‌پذیر · 3 نسخه وصله · CVSS 7.1 · شدت MEDIUM · CWE: CWE-787 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2022-41742.html",
+     "chunk_id": "nginx:CVE-2022-41742::suse_security::b68301b2",
+     "supports": "60 نسخه وصله · CVSS 7.5 · شدت HIGH · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2022-41742",
+     "chunk_id": "nginx:CVE-2022-41742::ubuntu_tracker::0ce8ecff",
+     "supports": "8 نسخه وصله · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "nginx_security",
+   "source_conflicts": [
+    {
+     "about": "CVSS",
+     "between": [
+      "cve_program",
+      "nvd",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=7.1، nvd=7.1، suse_security=7.5، redhat_security=7.1)؛ مقدار مبنا 7.1 از cve_program."
+    },
+    {
+     "about": "شدت",
+     "between": [
+      "cve_program",
+      "nvd",
+      "amazon_linux",
+      "almalinux_errata",
+      "suse_security"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=HIGH، nvd=HIGH، amazon_linux=MEDIUM، almalinux_errata=MEDIUM، suse_security=HIGH، redhat_security=MEDIUM)؛ مقدار مبنا HIGH از cve_program."
+    }
+   ]
+  },
+  {
+   "rank": 11,
+   "cve": "CVE-2022-41741",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.54,
+   "risk": 7.0,
+   "impact": "خرابی حافظه در ماژول ngx_http_mp4_module که می‌تواند به خاتمه worker یا اثر دیگر منجر شود",
+   "why": "Ubuntu focal وصله را در بسته 1.18.0-0ubuntu1.4 قرار داده؛ نسخه بسته نصب‌شده نامشخص است؛ تا خروجی بسته نصب‌شده بررسی نشود تصمیم «نامشخص» است.",
+   "preconditions": [
+    {
+     "text": "نسخه nginx در بازه آسیب‌پذیر باشد (طبق منبع مبنا 1.1.3–1.23.1) و بسته Ubuntu focal وصله‌شده (1.18.0-0ubuntu1.4) نصب نشده باشد",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "بسته نصب‌شده 1.18.0-0ubuntu1.2 < وصله Ubuntu focal (1.18.0-0ubuntu1.4)"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "nginx با ماژول ngx_http_mp4_module ساخته شده باشد",
+     "status": "unknown",
+     "evidence": [
+      "nginx_security: The issue affects only NGINX products that are built with the ngx_http_mp4_module"
+     ],
+     "category": "module"
+    },
+    {
+     "text": "دستور mp4 در فایل پیکربندی استفاده شده باشد",
+     "status": "unknown",
+     "evidence": [
+      "nginx_security: when the mp4 directive is used in the configuration file"
+     ],
+     "category": "config"
+    },
+    {
+     "text": "مهاجم بتواند پردازش یک فایل صوتی/تصویری ساختگی را با ماژول mp4 راه‌اندازی کند",
+     "status": "unknown",
+     "evidence": [
+      "nginx_security: the attack is possible only if an attacker can trigger processing of a specially crafted audio or video file with the module ngx_http_mp4_module"
+     ],
+     "category": "endpoint"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: nginx -V 2>&1 | grep -o \"http_mp4_module\"",
+     "expect_if_true": "اگر http_mp4_module در خروجی دیده شود، پیش‌نیاز ماژول satisfied می‌شود.",
+     "expect_if_false": "اگر دیده نشود، پیش‌نیاز ماژول refuted و CVE ruled_out (precondition_refuted) می‌شود.",
+     "destructive": false,
+     "where": "روی سرور: nginx -V 2>&1 | grep -o \"http_mp4_module\"",
+     "category": "module",
+     "for": [
+      "nginx با ماژول ngx_http_mp4_module ساخته شده باشد"
+     ],
+     "also_resolves": [
+      "CVE-2022-41742",
+      "CVE-2024-7347"
+     ]
+    },
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: nginx -T 2>/dev/null | grep -nE \"mp4\"",
+     "expect_if_true": "اگر دستور mp4 در پیکربندی فعال باشد، پیش‌نیاز پیکربندی satisfied می‌شود.",
+     "expect_if_false": "اگر دستور mp4 در پیکربندی نباشد، پیش‌نیاز پیکربندی refuted و CVE ruled_out (precondition_refuted) می‌شود.",
+     "destructive": false,
+     "where": "روی سرور: nginx -T 2>/dev/null | grep -nE \"mp4\"",
+     "category": "config",
+     "for": [
+      "دستور mp4 در فایل پیکربندی استفاده شده باشد"
+     ],
+     "also_resolves": [
+      "CVE-2022-41742",
+      "CVE-2024-7347"
+     ]
+    },
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: nginx -T 2>/dev/null | grep -nE \"mp4|location\"",
+     "expect_if_true": "اگر مسیر/لوکیشنی که فایل‌های mp4 را با ماژول mp4 سرو می‌کند در پیکربندی باشد، پیش‌نیاز endpoint satisfied می‌شود.",
+     "expect_if_false": "اگر هیچ مسیر mp4 در معرض شبکه نباشد، پیش‌نیاز endpoint refuted و CVE ruled_out (precondition_refuted) می‌شود.",
+     "destructive": false,
+     "where": "روی سرور: nginx -T 2>/dev/null | grep -nE \"mp4|location\"",
+     "category": "endpoint",
+     "for": [
+      "مهاجم بتواند پردازش یک فایل صوتی/تصویری ساختگی را با ماژول mp4 راه‌اندازی کند"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "nginx_security",
+     "url": "https://nginx.org/en/security_advisories.html",
+     "chunk_id": "nginx:CVE-2022-41741::nginx_security::99f0691d",
+     "supports": "1 بازه نسخه آسیب‌پذیر · 2 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2022-41741",
+     "chunk_id": "nginx:CVE-2022-41741::cve_program::8487bc44",
+     "supports": "6 بازه نسخه آسیب‌پذیر · CVSS 7.0 · شدت HIGH · CWE: CWE-787 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-41741",
+     "chunk_id": "nginx:CVE-2022-41741::nvd::dded2f9c",
+     "supports": "13 بازه نسخه آسیب‌پذیر · CVSS 7.0 · شدت HIGH · CWE: CWE-787 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/9/ALSA-2025-7402.html",
+     "chunk_id": "nginx:CVE-2022-41741::almalinux_errata::251bf02d",
+     "supports": "10 نسخه وصله · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "nginx:CVE-2022-41741::alpine_secdb::ffdf7da4",
+     "supports": "10 نسخه وصله"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2023-099.html",
+     "chunk_id": "nginx:CVE-2022-41741::amazon_linux::882761d7",
+     "supports": "21 نسخه وصله · شدت MEDIUM"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2022-41741",
+     "chunk_id": "nginx:CVE-2022-41741::debian_tracker::168c3d7b",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2022-41741",
+     "chunk_id": "nginx:CVE-2022-41741::redhat_security::b5ea8418",
+     "supports": "1 بازه غیرآسیب‌پذیر · 3 نسخه وصله · CVSS 7.8 · شدت MEDIUM · CWE: CWE-787 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2022-41741.html",
+     "chunk_id": "nginx:CVE-2022-41741::suse_security::c8ada82e",
+     "supports": "60 نسخه وصله · CVSS 7.5 · شدت HIGH · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2022-41741",
+     "chunk_id": "nginx:CVE-2022-41741::ubuntu_tracker::0bbb7130",
+     "supports": "8 نسخه وصله · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "nginx_security",
+   "source_conflicts": [
+    {
+     "about": "CVSS و شدت CVE-2022-41741",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security",
+      "suse_security",
+      "almalinux_errata",
+      "amazon_linux"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=7.0، nvd=7.0، redhat_security=7.8، suse_security=7.5) و شدت نیز متفاوت (HIGH/MEDIUM)؛ مقدار مبنا 7.0 و HIGH از cve_program."
+    },
+    {
+     "about": "شدت CVE-2022-41741",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security",
+      "suse_security",
+      "almalinux_errata"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=HIGH، nvd=HIGH، redhat_security=MEDIUM، suse_security=HIGH، almalinux_errata=MEDIUM، amazon_linux=MEDIUM)؛ مقدار مبنا: HIGH از منبع cve_program."
+    }
+   ]
+  },
+  {
+   "rank": 12,
+   "cve": "CVE-2024-7347",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.49,
+   "risk": 5.7,
+   "impact": "بیش‌خوانی حافظه پردازشگر nginx و خاتمه آن (DoS) با فایل mp4 دستکاری‌شده",
+   "why": "Ubuntu focal وصله را در بسته 1.18.0-0ubuntu1.6 قرار داده؛ نسخه بسته نصب‌شده نامشخص است؛ تا خروجی بسته نصب‌شده بررسی نشود تصمیم «نامشخص» است.",
+   "preconditions": [
+    {
+     "text": "نسخه بسته nginx نصب‌شده روی Ubuntu focal پایین‌تر از 1.18.0-0ubuntu1.6 (وصله‌نشده) است",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "بسته نصب‌شده 1.18.0-0ubuntu1.2 < وصله Ubuntu focal (1.18.0-0ubuntu1.6)"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "ماژول ngx_http_mp4_module در بیلد nginx فعال است",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره ماژول‌های بیلد nginx نداده"
+     ],
+     "category": "module"
+    },
+    {
+     "text": "دستور mp4 در پیکربندی nginx استفاده شده است",
+     "status": "unknown",
+     "evidence": [
+      "profile: پیکربندی nginx ارائه نشده"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: nginx -V 2>&1 | grep -o \"http_mp4_module\"",
+     "expect_if_true": "خروجی http_mp4_module را نشان می‌دهد؛ پیش‌نیاز ماژول satisfied می‌شود.",
+     "expect_if_false": "خروجی خالی است؛ ماژول در بیلد نیست و CVE رد می‌شود (precondition_refuted).",
+     "destructive": false,
+     "where": "روی سرور: nginx -V 2>&1 | grep -o \"http_mp4_module\"",
+     "category": "module",
+     "for": [
+      "ماژول ngx_http_mp4_module در بیلد nginx فعال است"
+     ],
+     "also_resolves": [
+      "CVE-2022-41741",
+      "CVE-2022-41742"
+     ]
+    },
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: nginx -T 2>/dev/null | grep -nE \"mp4\"",
+     "expect_if_true": "خطوط mp4 دیده می‌شود؛ پیش‌نیاز پیکربندی satisfied می‌شود.",
+     "expect_if_false": "خروجی خالی است؛ پیش‌نیاز پیکربندی refuted و CVE رد می‌شود.",
+     "destructive": false,
+     "where": "روی سرور: nginx -T 2>/dev/null | grep -nE \"mp4\"",
+     "category": "config",
+     "for": [
+      "دستور mp4 در پیکربندی nginx استفاده شده است"
+     ],
+     "also_resolves": [
+      "CVE-2022-41741",
+      "CVE-2022-41742"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "nginx_security",
+     "url": "https://nginx.org/en/security_advisories.html",
+     "chunk_id": "nginx:CVE-2024-7347::nginx_security::99f0691d",
+     "supports": "1 بازه نسخه آسیب‌پذیر · 2 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-7347",
+     "chunk_id": "nginx:CVE-2024-7347::cve_program::518ea31e",
+     "supports": "2 بازه نسخه آسیب‌پذیر · CVSS 5.7 · شدت MEDIUM · CWE: CWE-126 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/9/ALSA-2025-3261.html",
+     "chunk_id": "nginx:CVE-2024-7347::almalinux_errata::ce24baeb",
+     "supports": "30 نسخه وصله · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "nginx:CVE-2024-7347::alpine_secdb::ffdf7da4",
+     "supports": "6 نسخه وصله"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2024-707.html",
+     "chunk_id": "nginx:CVE-2024-7347::amazon_linux::70eddfe8",
+     "supports": "21 نسخه وصله · شدت MEDIUM"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2024-7347",
+     "chunk_id": "nginx:CVE-2024-7347::debian_tracker::12a0e22e",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2024-7347",
+     "chunk_id": "nginx:CVE-2024-7347::redhat_security::c7cd6042",
+     "supports": "1 بازه غیرآسیب‌پذیر · 3 نسخه وصله · CVSS 4.7 · شدت MEDIUM · CWE: CWE-126 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2024-7347.html",
+     "chunk_id": "nginx:CVE-2024-7347::suse_security::68bd51e9",
+     "supports": "49 نسخه وصله · CVSS 5.3 · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2024-7347",
+     "chunk_id": "nginx:CVE-2024-7347::ubuntu_tracker::1a10de80",
+     "supports": "1 بازه غیرآسیب‌پذیر · 7 نسخه وصله · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "nginx_security",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه",
+     "between": [
+      "nginx_security",
+      "cve_program",
+      "redhat_security",
+      "suse_security"
+     ],
+     "explanation": "منابع در بازه آسیب‌پذیر برای نسخه 1.18.0 اختلاف دارند (nginx_security=in_range، cve_program=out_of_range، redhat_security=in_range، suse_security=in_range)؛ منبع مبنا (nginx_security) مبنا قرار گرفت و حکم in_range دارد."
+    },
+    {
+     "about": "CVSS",
+     "between": [
+      "cve_program",
+      "redhat_security",
+      "suse_security"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=5.7، redhat_security=4.7، suse_security=5.3)؛ مقدار مبنا 5.7 از cve_program."
     }
    ]
   }
@@ -647,356 +1869,888 @@
  "ruled_out": [
   {
    "cve": "CVE-2026-121810",
-   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
+   "reason": "نشانه مقایسه قطعی نسخه distro_fixed است: Ubuntu tracker این CVE را روی focal (بسته nginx) unaffected اعلام کرده و طبق قاعده distro_fixed رد می‌شود. همچنین منبع مبنا (nginx_security) بازه 1.25.0–1.31.8 را آسیب‌پذیر می‌داند و نسخه 1.18.0 خارج از آن است.",
+   "reason_key": "distro_fixed",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:distro_fixed",
+    "https://nginx.org/en/security_advisories.html",
+    "https://www.cve.org/CVERecord?id=CVE-2026-121810",
+    "https://errata.almalinux.org/9/ALSA-2026-100745.html",
+    "https://secdb.alpinelinux.org/",
+    "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-3494.html",
+    "https://security-tracker.debian.org/tracker/CVE-2026-121810",
+    "https://access.redhat.com/security/cve/CVE-2026-121810",
+    "https://www.suse.com/security/cve/CVE-2026-121810.html",
+    "https://ubuntu.com/security/CVE-2026-121810",
+    "https://www.facebook.com/sharer.php?u=https://cert.europa.eu/publications/security-advisories/2026-022/",
+    "https://www.cert.europa.eu/publications/security-advisories/2026-022/",
+    "https://www.linkedin.com/sharing/share-offsite/?url=https://cert.europa.eu/publications/security-advisories/2026-022/"
+   ]
   },
   {
-   "cve": "CVE-2026-123633",
-   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
+   "cve": "CVE-2021-23017",
+   "reason": "بسته نصب‌شده 1.18.0-0ubuntu1.2 >= وصله Ubuntu focal (1.18.0-0ubuntu1.2)",
+   "reason_key": "distro_fixed",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:distro_fixed",
+    "https://nginx.org/en/security_advisories.html",
+    "https://www.cve.org/CVERecord?id=CVE-2021-23017",
+    "https://nvd.nist.gov/vuln/detail/CVE-2021-23017",
+    "https://errata.almalinux.org/8/ALSA-2021-2259.html",
+    "https://secdb.alpinelinux.org/",
+    "https://alas.aws.amazon.com/AL2/ALAS2NGINX1-2023-003.html",
+    "https://security-tracker.debian.org/tracker/CVE-2021-23017",
+    "https://access.redhat.com/security/cve/CVE-2021-23017",
+    "https://www.suse.com/security/cve/CVE-2021-23017.html",
+    "https://ubuntu.com/security/CVE-2021-23017"
+   ]
   },
   {
-   "cve": "CVE-2026-42530",
-   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
+   "cve": "CVE-2013-2028",
+   "reason": "منبع مبنا (nginx_security) بازه 1.3.9–1.4.0 را آسیب‌پذیر اعلام کرده و نسخه 1.18.0 خارج از آن است.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://nginx.org/en/security_advisories.html",
+    "https://www.cve.org/CVERecord?id=CVE-2013-2028",
+    "https://security-tracker.debian.org/tracker/CVE-2013-2028",
+    "https://www.suse.com/security/cve/CVE-2013-2028.html",
+    "https://ubuntu.com/security/CVE-2013-2028"
+   ]
   },
   {
-   "cve": "CVE-2026-93479",
-   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
+   "cve": "CVE-2013-4547",
+   "reason": "نشانه مقایسه قطعی نسخه out_of_range است: منبع مبنا (nginx_security) بازه 0.8.41–1.5.6 را آسیب‌پذیر اعلام کرده و نسخه 1.18.0 خارج از آن است. تناقض suse_security (in_range) با حکم منبع مبنا رفع شد.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://nginx.org/en/security_advisories.html",
+    "https://www.cve.org/CVERecord?id=CVE-2013-4547",
+    "https://security-tracker.debian.org/tracker/CVE-2013-4547",
+    "https://www.suse.com/security/cve/CVE-2013-4547.html",
+    "https://ubuntu.com/security/CVE-2013-4547"
+   ]
   },
   {
-   "cve": "CVE-2026-11311",
-   "reason": "1.18.0 not in the explicit version list (cve_program)",
+   "cve": "CVE-2019-0199",
+   "reason": "این CVE مربوط به Apache Tomcat (نسخه‌های 8.5.0–8.5.37 و 9.0.0.M1–9.0.14) است، نه nginx؛ محصول دارایی کاربر nginx 1.18.0 است و مطابقت محصولی وجود ندارد.",
+   "reason_key": "product_mismatch",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:no_range",
+    "https://tomcat.apache.org/security-9.html",
+    "https://www.cve.org/CVERecord?id=CVE-2019-0199",
+    "https://nvd.nist.gov/vuln/detail/CVE-2019-0199",
+    "https://security-tracker.debian.org/tracker/CVE-2019-0199",
+    "https://access.redhat.com/security/cve/CVE-2019-0199",
+    "https://www.suse.com/security/cve/CVE-2019-0199.html",
+    "https://ubuntu.com/security/CVE-2019-0199"
+   ]
   },
   {
-   "cve": "CVE-2026-97629",
-   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
+   "cve": "CVE-2019-10072",
+   "reason": "نسخه 1.18.0 خارج از بازه آسیب‌پذیر این CVE است (استخراج اعتبارسنجی‌شده از متن (cve_program): «The fix for CVE-2019-0199 was incomplete and did not address HTTP/2 connection window exhaustion on write in Apache Tomcat versions 9.0.0.M1 to 9.0.19 and 8.5.0 to 8.5.40 .» — حکم نسخه با توضیحات رکورد اصلاح شد) — مقایسه قطعی نسخه.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2019-10072",
+    "https://nvd.nist.gov/vuln/detail/CVE-2019-10072",
+    "https://security-tracker.debian.org/tracker/CVE-2019-10072",
+    "https://access.redhat.com/security/cve/CVE-2019-10072",
+    "https://www.suse.com/security/cve/CVE-2019-10072.html",
+    "https://ubuntu.com/security/CVE-2019-10072",
+    "https://tomcat.apache.org/security-9.html"
+   ]
   },
   {
-   "cve": "CVE-2018-16845",
-   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security, nvd)",
+   "cve": "CVE-2023-44487",
+   "reason": "Ubuntu tracker صریحاً بسته nginx را روی focal (و سایر نسخه‌های Ubuntu) unaffected اعلام کرده است؛ طبق قاعده distro_fixed، CVE رد می‌شود. (بازه‌های NVD عمدتاً محصولات دیگر مانند Tomcat/nghttp2/Envoy را پوشش می‌دهند.)",
+   "reason_key": "distro_fixed",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2018-16843",
-   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2018-16844",
-   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2024-24990",
-   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-61629",
-   "reason": "1.18.0 outside all trusted ranges (cve_program)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-120993",
-   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-132779",
-   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-40460",
-   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-90439",
-   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-95101",
-   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2024-32760",
-   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-120967",
-   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-40701",
-   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-42926",
-   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2024-34161",
-   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2024-35200",
-   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-28755",
-   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2024-31079",
-   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-61630",
-   "reason": "1.18.0 outside all trusted ranges (cve_program)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2009-3555",
-   "reason": "1.18.0 outside all trusted ranges (nginx_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2017-7529",
-   "reason": "1.18.0 outside all trusted ranges (cve_program, nginx_security)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2017-20005",
-   "reason": "Ubuntu tracker: not-affected on focal",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "vendor_patch_applied"
-  },
-  {
-   "cve": "CVE-2026-61628",
-   "reason": "Ubuntu tracker: not-affected on focal",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "vendor_patch_applied"
+    "version_hint:distro_fixed",
+    "https://nvd.nist.gov/vuln/detail/CVE-2023-44487",
+    "https://errata.almalinux.org/8/ALSA-2023-5928.html",
+    "https://alas.aws.amazon.com/AL2023/ALAS2023-2023-390.html",
+    "https://security-tracker.debian.org/tracker/CVE-2023-44487",
+    "https://ubuntu.com/security/CVE-2023-44487",
+    "https://tomcat.apache.org/security-9.html",
+    "https://tomcat.apache.org/security-10.html"
+   ]
   },
   {
    "cve": "CVE-2024-24989",
-   "reason": "Ubuntu tracker: not-affected on focal",
+   "reason": "نشانه مقایسه قطعی نسخه distro_fixed است: Ubuntu tracker این CVE را روی focal (بسته nginx) unaffected اعلام کرده و طبق قاعده distro_fixed رد می‌شود. (منبع مبنا nginx_security بازه 1.25.3 را آسیب‌پذیر می‌داند که با نسخه 1.18.0 همخوان نیست؛ تناقض منابع ثبت شد.)",
+   "reason_key": "distro_fixed",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "vendor_patch_applied"
+    "version_hint:distro_fixed",
+    "https://nginx.org/en/security_advisories.html",
+    "https://www.cve.org/CVERecord?id=CVE-2024-24989",
+    "https://security-tracker.debian.org/tracker/CVE-2024-24989",
+    "https://access.redhat.com/security/cve/CVE-2024-24989",
+    "https://www.suse.com/security/cve/CVE-2024-24989.html",
+    "https://ubuntu.com/security/CVE-2024-24989"
+   ]
   },
   {
-   "cve": "CVE-2020-21699",
-   "reason": "Ubuntu tracker: not-affected on focal",
+   "cve": "CVE-2024-24990",
+   "reason": "نشانه مقایسه قطعی نسخه distro_fixed است: Ubuntu tracker این CVE را روی focal (بسته nginx) unaffected اعلام کرده و طبق قاعده distro_fixed رد می‌شود. منبع مبنا nginx_security نیز بازه 1.25.0–1.25.3 را آسیب‌پذیر می‌داند و نسخه 1.18.0 خارج از آن است.",
+   "reason_key": "distro_fixed",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "vendor_patch_applied"
+    "version_hint:distro_fixed",
+    "https://nginx.org/en/security_advisories.html",
+    "https://www.cve.org/CVERecord?id=CVE-2024-24990",
+    "https://security-tracker.debian.org/tracker/CVE-2024-24990",
+    "https://access.redhat.com/security/cve/CVE-2024-24990",
+    "https://www.suse.com/security/cve/CVE-2024-24990.html",
+    "https://ubuntu.com/security/CVE-2024-24990"
+   ]
   },
   {
-   "cve": "CVE-2019-9511",
-   "reason": "Ubuntu backport: installed package 1.18.0-0ubuntu1.2 is at or above the distro fix 1.16.1-0ubuntu1; the banner reports the running binary, not the package on disk",
+   "cve": "CVE-2026-132779",
+   "reason": "منبع مبنا (nginx_security) بازه آسیب‌پذیر را 1.21.4–1.31.9 اعلام کرده و نسخه 1.18.0 خارج از آن است؛ cve_program نیز out_of_range است. تناقض redhat/suse (in_range) با حکم منبع مبنا رفع شد.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "o1",
-    "profile:input_text",
-    "o1"
-   ],
-   "reason_key": "distro_fixed"
+    "version_hint:out_of_range",
+    "https://nginx.org/en/security_advisories.html",
+    "https://www.cve.org/CVERecord?id=CVE-2026-132779",
+    "https://secdb.alpinelinux.org/",
+    "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-3534.html",
+    "https://security-tracker.debian.org/tracker/CVE-2026-132779",
+    "https://access.redhat.com/security/cve/CVE-2026-132779",
+    "https://www.suse.com/security/cve/CVE-2026-132779.html"
+   ]
   },
   {
-   "cve": "CVE-2021-23017",
-   "reason": "Ubuntu backport: installed package 1.18.0-0ubuntu1.2 is at or above the distro fix 1.18.0-0ubuntu1.2; the banner reports the running binary, not the package on disk",
+   "cve": "CVE-2026-40460",
+   "reason": "Ubuntu tracker صریحاً اعلام کرده این CVE روی focal مؤثر نیست (unaffected) و منبع مبنا (nginx_security) هم بازه 1.25.0–1.30.0 را آسیب‌پذیر می‌داند که نسخه 1.18.0 خارج از آن است.",
+   "reason_key": "distro_fixed",
    "evidence": [
-    "o1",
-    "profile:input_text",
-    "o1"
-   ],
-   "reason_key": "distro_fixed"
+    "version_hint:distro_fixed",
+    "https://nginx.org/en/security_advisories.html",
+    "https://www.cve.org/CVERecord?id=CVE-2026-40460",
+    "https://secdb.alpinelinux.org/",
+    "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-1714.html",
+    "https://security-tracker.debian.org/tracker/CVE-2026-40460",
+    "https://access.redhat.com/security/cve/CVE-2026-40460",
+    "https://ubuntu.com/security/CVE-2026-40460"
+   ]
+  },
+  {
+   "cve": "CVE-2026-42926",
+   "reason": "منبع مبنا (nginx_security) بازه آسیب‌پذیر را 1.29.4–1.30.0 اعلام کرده و نسخه 1.18.0 خارج از آن است؛ علاوه بر آن Ubuntu tracker صریحاً focal را unaffected اعلام کرده است. تناقض redhat/suse (in_range) با حکم منبع مبنا رفع شد.",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:distro_fixed",
+    "https://nginx.org/en/security_advisories.html",
+    "https://www.cve.org/CVERecord?id=CVE-2026-42926",
+    "https://secdb.alpinelinux.org/",
+    "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-1714.html",
+    "https://security-tracker.debian.org/tracker/CVE-2026-42926",
+    "https://access.redhat.com/security/cve/CVE-2026-42926",
+    "https://www.suse.com/security/cve/CVE-2026-42926.html",
+    "https://ubuntu.com/security/CVE-2026-42926"
+   ]
+  },
+  {
+   "cve": "CVE-2016-1247",
+   "reason": "نسخه 1.18.0 خارج از بازه آسیب‌پذیر این CVE است (استخراج اعتبارسنجی‌شده از متن (cve_program): «The nginx package before 1.6.2-5+deb8u3 on Debian jessie, the nginx packages before 1.4.6-1ubuntu3.6 on Ubuntu 14.04 LTS, before 1.10.0-0ubuntu0.16.04.3 on Ubuntu 16.04 LTS, and be» — حکم نسخه با توضیحات رکورد اصلاح شد) — مقایسه قطعی نسخه.",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2016-1247",
+    "https://alas.aws.amazon.com/AL2/ALAS2NGINX1-2023-005.html",
+    "https://security-tracker.debian.org/tracker/CVE-2016-1247",
+    "https://access.redhat.com/security/cve/CVE-2016-1247",
+    "https://www.suse.com/security/cve/CVE-2016-1247.html",
+    "https://ubuntu.com/security/CVE-2016-1247"
+   ]
+  },
+  {
+   "cve": "CVE-2012-1180",
+   "reason": "منبع مبنا (nginx_security) بازه آسیب‌پذیر را 0.1.0–1.1.16 اعلام کرده و نسخه 1.18.0 خارج از آن است؛ cve_program فقط بازه کم‌اعتماد «همه نسخه‌ها» دارد که با منبع مبنا مغایر است.",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range",
+    "https://nginx.org/en/security_advisories.html",
+    "https://www.cve.org/CVERecord?id=CVE-2012-1180",
+    "https://security-tracker.debian.org/tracker/CVE-2012-1180",
+    "https://ubuntu.com/security/CVE-2012-1180"
+   ]
+  },
+  {
+   "cve": "CVE-2014-0088",
+   "reason": "منبع مبنا (nginx_security) فقط نسخه 1.5.10 را آسیب‌پذیر و 1.5.11+ را وصله‌شده اعلام کرده؛ نسخه 1.18.0 خارج از بازه است.",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range",
+    "https://nginx.org/en/security_advisories.html",
+    "https://www.cve.org/CVERecord?id=CVE-2014-0088",
+    "https://security-tracker.debian.org/tracker/CVE-2014-0088",
+    "https://ubuntu.com/security/CVE-2014-0088"
+   ]
+  },
+  {
+   "cve": "CVE-2016-1000103",
+   "reason": "این CVE توسط CNA پس گرفته شده (Rejected) و مسئله امنیتی نیست؛ همچنین Ubuntu tracker بسته nginx را روی نسخه‌های Ubuntu (از جمله focal) unaffected اعلام کرده است.",
+   "reason_key": "other",
+   "evidence": [
+    "version_hint:no_range",
+    "https://ubuntu.com/security/CVE-2016-1000103",
+    "https://www.cve.org/CVERecord?id=CVE-2016-1000103"
+   ]
+  },
+  {
+   "cve": "CVE-2017-7529",
+   "reason": "منبع مبنا (nginx_security) بازه آسیب‌پذیر را 0.5.6 تا 1.13.2 اعلام کرده و نسخه 1.18.0 خارج از آن است؛ تناقض suse_security با حکم منبع مبنا رفع شد.",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range",
+    "https://nginx.org/en/security_advisories.html",
+    "https://www.cve.org/CVERecord?id=CVE-2017-7529",
+    "https://secdb.alpinelinux.org/",
+    "https://security-tracker.debian.org/tracker/CVE-2017-7529",
+    "https://www.suse.com/security/cve/CVE-2017-7529.html",
+    "https://ubuntu.com/security/CVE-2017-7529"
+   ]
+  },
+  {
+   "cve": "CVE-2022-22822",
+   "reason": "این CVE مربوط به کتابخانه Expat (libexpat) است، نه nginx؛ محصول دارایی کاربر nginx 1.18.0 است و مطابقت محصولی وجود ندارد.",
+   "reason_key": "product_mismatch",
+   "evidence": [
+    "version_hint:in_range",
+    "https://www.cve.org/CVERecord?id=CVE-2022-22822",
+    "https://ubuntu.com/security/CVE-2022-22822"
+   ]
+  },
+  {
+   "cve": "CVE-2022-22823",
+   "reason": "این CVE مربوط به کتابخانه Expat (libexpat) است، نه nginx؛ محصول دارایی کاربر nginx 1.18.0 است و مطابقت محصولی وجود ندارد.",
+   "reason_key": "product_mismatch",
+   "evidence": [
+    "version_hint:unknown",
+    "https://www.cve.org/CVERecord?id=CVE-2022-22823",
+    "https://ubuntu.com/security/CVE-2022-22823"
+   ]
+  },
+  {
+   "cve": "CVE-2022-22824",
+   "reason": "این CVE مربوط به کتابخانه Expat (libexpat) است، نه nginx؛ محصول دارایی کاربر nginx 1.18.0 است و مطابقت محصولی وجود ندارد.",
+   "reason_key": "product_mismatch",
+   "evidence": [
+    "version_hint:in_range",
+    "https://www.cve.org/CVERecord?id=CVE-2022-22824",
+    "https://ubuntu.com/security/CVE-2022-22824"
+   ]
+  },
+  {
+   "cve": "CVE-2022-22825",
+   "reason": "این CVE مربوط به کتابخانه Expat (libexpat) است، نه nginx؛ محصول دارایی کاربر nginx 1.18.0 است و مطابقت محصولی وجود ندارد.",
+   "reason_key": "product_mismatch",
+   "evidence": [
+    "version_hint:unknown",
+    "https://www.cve.org/CVERecord?id=CVE-2022-22825",
+    "https://ubuntu.com/security/CVE-2022-22825"
+   ]
+  },
+  {
+   "cve": "CVE-2022-22826",
+   "reason": "این CVE مربوط به کتابخانه Expat (libexpat) است، نه nginx؛ محصول دارایی کاربر nginx 1.18.0 است و مطابقت محصولی وجود ندارد.",
+   "reason_key": "product_mismatch",
+   "evidence": [
+    "version_hint:unknown",
+    "https://www.cve.org/CVERecord?id=CVE-2022-22826",
+    "https://ubuntu.com/security/CVE-2022-22826"
+   ]
+  },
+  {
+   "cve": "CVE-2022-22827",
+   "reason": "این CVE مربوط به کتابخانه Expat (libexpat) است، نه nginx؛ محصول دارایی کاربر nginx 1.18.0 است و مطابقت محصولی وجود ندارد.",
+   "reason_key": "product_mismatch",
+   "evidence": [
+    "version_hint:in_range",
+    "https://www.cve.org/CVERecord?id=CVE-2022-22827",
+    "https://ubuntu.com/security/CVE-2022-22827"
+   ]
   }
  ],
- "changes": [
+ "changes": [],
+ "contradictions": [
   {
-   "cve": "CVE-2026-123007",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 8,
-   "to_rank": 7
+   "about": "بازه نسخه آسیب‌پذیر CVE-2017-7529",
+   "between": [
+    "nginx_security",
+    "suse_security"
+   ],
+   "explanation": "nginx_security بازه را 0.5.6–1.13.2 و نسخه 1.18.0 را خارج از بازه می‌داند؛ suse_security آن را in_range می‌داند. منبع مبنا nginx_security است و حکم out_of_range اعمال شد."
   },
   {
-   "cve": "CVE-2026-113425",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 9,
-   "to_rank": 8
+   "about": "CVSS و شدت CVE-2021-3618",
+   "between": [
+    "nvd",
+    "suse_security",
+    "amazon_linux"
+   ],
+   "explanation": "CVSS در nvd=7.4 و suse=5.8؛ شدت در amazon_linux=MEDIUM. مقدار مبنا 7.4/HIGH از nvd."
   },
   {
-   "cve": "CVE-2026-60005",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 10,
-   "to_rank": 9
+   "about": "شدت CVE-2021-3618",
+   "between": [
+    "nvd",
+    "suse_security",
+    "amazon_linux"
+   ],
+   "explanation": "شدت در منابع متفاوت است (nvd=HIGH، suse_security=HIGH، amazon_linux=MEDIUM)؛ مقدار مبنا: HIGH از منبع nvd."
   },
   {
-   "cve": "CVE-2026-27654",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 11,
-   "to_rank": 10
+   "about": "بازه نسخه آسیب‌پذیر CVE-2026-123633",
+   "between": [
+    "nginx_security",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "nginx_security بازه 1.19.7–1.31.8 و حکم out_of_range برای 1.18.0 دارد؛ suse و redhat آن را in_range می‌دانند. منبع مبنا nginx_security است."
   },
   {
-   "cve": "CVE-2026-123634",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 7,
-   "to_rank": 11
+   "about": "CVSS و شدت CVE-2026-123633",
+   "between": [
+    "cve_program",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "CVSS در cve_program=9.2 و در suse/redhat=8.1؛ شدت در cve_program=CRITICAL و در suse=HIGH. مقدار مبنا 9.2/CRITICAL از cve_program."
   },
   {
-   "cve": "CVE-2026-56434",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 16,
-   "to_rank": 15
+   "about": "شدت CVE-2026-123633",
+   "between": [
+    "cve_program",
+    "suse_security",
+    "redhat_security",
+    "almalinux_errata",
+    "amazon_linux"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=CRITICAL، suse_security=HIGH، redhat_security=CRITICAL، almalinux_errata=CRITICAL، amazon_linux=HIGH)؛ مقدار مبنا: CRITICAL از منبع cve_program."
   },
   {
-   "cve": "CVE-2026-27784",
-   "reason": "moved to ruled_out (other)",
-   "from_rank": 15
+   "about": "CWE CVE-2026-123633",
+   "between": [
+    "cve_program",
+    "redhat_security"
+   ],
+   "explanation": "CWE در منابع متفاوت است (cve_program=CWE-416، redhat_security=CWE-825)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
   },
   {
-   "cve": "CVE-2019-9511",
-   "reason": "moved to ruled_out (distro_fixed)",
-   "from_rank": 21
+   "about": "بازه نسخه آسیب‌پذیر CVE-2026-40460",
+   "between": [
+    "nginx_security",
+    "redhat_security"
+   ],
+   "explanation": "nginx_security بازه 1.25.0–1.30.0 و حکم out_of_range برای 1.18.0 دارد؛ redhat آن را in_range می‌داند. منبع مبنا nginx_security است."
   },
   {
-   "cve": "CVE-2021-32762",
-   "reason": "moved to ruled_out (other)",
-   "from_rank": 22
+   "about": "CVSS CVE-2026-40460",
+   "between": [
+    "cve_program",
+    "redhat_security"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (cve_program=6.9، redhat_security=6.5)؛ مقدار مبنا: 6.9 از منبع cve_program."
   },
   {
-   "cve": "CVE-2026-42946",
-   "reason": "moved to ruled_out (other)",
-   "from_rank": 17
+   "about": "شدت CVE-2026-40460",
+   "between": [
+    "cve_program",
+    "amazon_linux",
+    "redhat_security"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=MEDIUM، amazon_linux=HIGH، redhat_security=MEDIUM)؛ مقدار مبنا: MEDIUM از منبع cve_program."
   },
   {
-   "cve": "CVE-2026-1642",
-   "reason": "moved to ruled_out (other)",
-   "from_rank": 18
+   "about": "بازه نسخه آسیب‌پذیر CVE-2026-113425",
+   "between": [
+    "nginx_security",
+    "cve_program"
+   ],
+   "explanation": "nginx_security بازه 0.5.33–1.31.8 و حکم in_range برای 1.18.0 دارد؛ cve_program آن را out_of_range می‌داند. منبع مبنا nginx_security است."
   },
   {
-   "cve": "CVE-2021-23017",
-   "reason": "moved to ruled_out (distro_fixed)",
-   "from_rank": 19
+   "about": "CVSS و شدت CVE-2026-113425",
+   "between": [
+    "cve_program",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "CVSS در cve_program=9.2 و در suse/redhat=8.1؛ شدت در cve_program=CRITICAL و در suse=HIGH. مقدار مبنا 9.2/CRITICAL از cve_program."
   },
   {
-   "cve": "CVE-2019-9512",
-   "reason": "moved to ruled_out (other)",
-   "from_rank": 20
+   "about": "شدت CVE-2026-113425",
+   "between": [
+    "cve_program",
+    "amazon_linux",
+    "almalinux_errata",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=CRITICAL، amazon_linux=HIGH، almalinux_errata=CRITICAL، suse_security=HIGH، redhat_security=CRITICAL)؛ مقدار مبنا: CRITICAL از منبع cve_program."
+  },
+  {
+   "about": "CWE CVE-2026-113425",
+   "between": [
+    "cve_program",
+    "redhat_security"
+   ],
+   "explanation": "CWE در منابع متفاوت است (cve_program=CWE-416، redhat_security=CWE-825)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+  },
+  {
+   "about": "بازه نسخه آسیب‌پذیر CVE-2026-123007",
+   "between": [
+    "nginx_security",
+    "cve_program"
+   ],
+   "explanation": "nginx_security بازه 1.9.5–1.31.8 و حکم in_range برای 1.18.0 دارد؛ cve_program آن را out_of_range می‌داند. منبع مبنا nginx_security است."
+  },
+  {
+   "about": "CVSS و شدت CVE-2026-123007",
+   "between": [
+    "cve_program",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "CVSS در cve_program=9.2 و در redhat/suse=8.1؛ شدت در cve_program=CRITICAL و در suse=HIGH. مقدار مبنا 9.2/CRITICAL از cve_program."
+  },
+  {
+   "about": "شدت CVE-2026-123007",
+   "between": [
+    "cve_program",
+    "redhat_security",
+    "suse_security",
+    "amazon_linux",
+    "almalinux_errata"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=CRITICAL، redhat_security=CRITICAL، suse_security=HIGH، amazon_linux=HIGH، almalinux_errata=CRITICAL)؛ مقدار مبنا: CRITICAL از منبع cve_program."
+  },
+  {
+   "about": "بازه نسخه آسیب‌پذیر CVE-2026-123634",
+   "between": [
+    "nginx_security",
+    "cve_program"
+   ],
+   "explanation": "nginx_security بازه 0.6.18–1.31.8 و حکم in_range برای 1.18.0 دارد؛ cve_program آن را out_of_range می‌داند. منبع مبنا nginx_security است."
+  },
+  {
+   "about": "CVSS و شدت CVE-2026-123634",
+   "between": [
+    "cve_program",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "CVSS در cve_program=9.2 و در suse/redhat=8.1؛ شدت در cve_program=CRITICAL و در suse/redhat=HIGH. مقدار مبنا 9.2/CRITICAL از cve_program."
+  },
+  {
+   "about": "شدت CVE-2026-123634",
+   "between": [
+    "cve_program",
+    "amazon_linux",
+    "suse_security",
+    "redhat_security",
+    "almalinux_errata"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=CRITICAL، amazon_linux=HIGH، suse_security=HIGH، redhat_security=HIGH، almalinux_errata=CRITICAL)؛ مقدار مبنا: CRITICAL از منبع cve_program."
+  },
+  {
+   "about": "CWE CVE-2026-123634",
+   "between": [
+    "cve_program",
+    "redhat_security"
+   ],
+   "explanation": "CWE در منابع متفاوت است (cve_program=CWE-416، redhat_security=CWE-825)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+  },
+  {
+   "about": "CVSS و شدت CVE-2026-56434",
+   "between": [
+    "cve_program",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "CVSS در cve_program=8.3 و در redhat/suse=6.5؛ شدت در cve_program=HIGH و در redhat/suse=MEDIUM. مقدار مبنا 8.3/HIGH از cve_program."
+  },
+  {
+   "about": "شدت CVE-2026-56434",
+   "between": [
+    "cve_program",
+    "almalinux_errata",
+    "redhat_security",
+    "amazon_linux",
+    "suse_security"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=HIGH، almalinux_errata=HIGH، redhat_security=MEDIUM، amazon_linux=HIGH، suse_security=MEDIUM)؛ مقدار مبنا: HIGH از منبع cve_program."
+  },
+  {
+   "about": "CWE CVE-2026-56434",
+   "between": [
+    "cve_program",
+    "redhat_security"
+   ],
+   "explanation": "CWE در منابع متفاوت است (cve_program=CWE-416، redhat_security=CWE-125)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+  },
+  {
+   "about": "CVE-2026-42926 — بازه نسخه آسیب‌پذیر برای نسخه 1.18.0",
+   "between": [
+    "nginx_security",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "nginx_security و cve_program نسخه 1.18.0 را out_of_range می‌دانند (بازه 1.29.4–1.30.0)؛ redhat_security و suse_security in_range گزارش کرده‌اند. منبع مبنا nginx_security است و حکم out_of_range آن ملاک قرار گرفت."
+  },
+  {
+   "about": "CVE-2026-42926 — CVSS و شدت",
+   "between": [
+    "cve_program",
+    "redhat_security",
+    "suse_security",
+    "amazon_linux"
+   ],
+   "explanation": "CVSS 6.3 (cve_program) در برابر 5.8 (redhat/suse)؛ شدت MEDIUM در برابر HIGH (amazon_linux). مقدار مبنا 6.3/MEDIUM از cve_program."
+  },
+  {
+   "about": "شدت CVE-2026-42926",
+   "between": [
+    "cve_program",
+    "redhat_security",
+    "suse_security",
+    "amazon_linux"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=MEDIUM، redhat_security=MEDIUM، suse_security=MEDIUM، amazon_linux=HIGH)؛ مقدار مبنا: MEDIUM از منبع cve_program."
+  },
+  {
+   "about": "CWE CVE-2026-42926",
+   "between": [
+    "cve_program",
+    "redhat_security"
+   ],
+   "explanation": "CWE در منابع متفاوت است (cve_program=CWE-172، redhat_security=CWE-444)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+  },
+  {
+   "about": "CVE-2019-10072 — CVSS و شدت",
+   "between": [
+    "nvd",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "CVSS 7.5 (nvd) در برابر 5.3 (redhat) و 5.0 (suse)؛ شدت HIGH در برابر MEDIUM. مقدار مبنا 7.5/HIGH از nvd."
+  },
+  {
+   "about": "شدت CVE-2019-10072",
+   "between": [
+    "nvd",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "شدت در منابع متفاوت است (nvd=HIGH، redhat_security=MEDIUM، suse_security=MEDIUM)؛ مقدار مبنا: HIGH از منبع nvd."
+  },
+  {
+   "about": "CWE CVE-2019-10072",
+   "between": [
+    "nvd",
+    "redhat_security"
+   ],
+   "explanation": "CWE در منابع متفاوت است (nvd=CWE-667، redhat_security=CWE-400)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+  },
+  {
+   "about": "CVE-2023-44487 — CVSS و شدت",
+   "between": [
+    "nvd",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "CVSS 7.5 (nvd) در برابر 5.3/5.0؛ شدت HIGH در برابر MEDIUM. مقدار مبنا 7.5/HIGH از nvd."
+  },
+  {
+   "about": "CVE-2026-132779 — بازه نسخه آسیب‌پذیر برای نسخه 1.18.0",
+   "between": [
+    "nginx_security",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "nginx_security و cve_program نسخه 1.18.0 را out_of_range می‌دانند (بازه 1.21.4–1.31.9)؛ redhat_security و suse_security in_range گزارش کرده‌اند. منبع مبنا nginx_security است."
+  },
+  {
+   "about": "CVE-2026-132779 — CVSS",
+   "between": [
+    "cve_program",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "CVSS 6.9 (cve_program) در برابر 5.3 (redhat/suse)؛ مقدار مبنا 6.9."
+  },
+  {
+   "about": "CVE-2016-1247 — CVSS و شدت",
+   "between": [
+    "suse_security",
+    "redhat_security",
+    "amazon_linux"
+   ],
+   "explanation": "CVSS 5.5 (suse) در برابر 7.4 (redhat)؛ شدت MEDIUM در برابر LOW (redhat). مقدار مبنا 5.5/MEDIUM."
+  },
+  {
+   "about": "شدت CVE-2016-1247",
+   "between": [
+    "suse_security",
+    "amazon_linux",
+    "redhat_security"
+   ],
+   "explanation": "شدت در منابع متفاوت است (suse_security=MEDIUM، amazon_linux=MEDIUM، redhat_security=LOW)؛ مقدار مبنا: MEDIUM از منبع suse_security."
+  },
+  {
+   "about": "CVE-2012-1180 — بازه نسخه آسیب‌پذیر",
+   "between": [
+    "nginx_security",
+    "cve_program"
+   ],
+   "explanation": "nginx_security بازه 0.1.0–1.1.16 را آسیب‌پذیر می‌داند؛ cve_program «همه نسخه‌ها» با confidence=low ثبت کرده. منبع مبنا nginx_security است."
+  },
+  {
+   "about": "CVE-2026-97205 — بازه نسخه آسیب‌پذیر برای نسخه 1.18.0",
+   "between": [
+    "nginx_security",
+    "cve_program",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "nginx_security بازه 0.8.11–1.31.6 را آسیب‌پذیر می‌داند (in_range برای 1.18.0)؛ cve_program فقط شاخه‌های 1.30/1.31 و NGINX Plus را ذکر کرده (out_of_range)؛ suse و redhat in_range. منبع مبنا nginx_security است."
+  },
+  {
+   "about": "CVE-2026-97205 — CVSS و شدت",
+   "between": [
+    "cve_program",
+    "suse_security",
+    "redhat_security",
+    "almalinux_errata",
+    "amazon_linux"
+   ],
+   "explanation": "CVSS 9.2/CRITICAL (cve_program) در برابر 8.1/HIGH (suse, redhat) و MEDIUM (amazon_linux). مقدار مبنا 9.2/CRITICAL."
+  },
+  {
+   "about": "شدت CVE-2026-97205",
+   "between": [
+    "cve_program",
+    "almalinux_errata",
+    "suse_security",
+    "redhat_security",
+    "amazon_linux"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=CRITICAL، almalinux_errata=HIGH، suse_security=HIGH، redhat_security=HIGH، amazon_linux=MEDIUM)؛ مقدار مبنا: CRITICAL از منبع cve_program."
+  },
+  {
+   "about": "بازه نسخه آسیب‌پذیر CVE-2024-24989 برای نسخه 1.18.0",
+   "between": [
+    "nginx_security",
+    "cve_program",
+    "suse_security"
+   ],
+   "explanation": "nginx_security=in_range، cve_program=out_of_range، suse_security=in_range؛ منبع مبنا nginx_security حکم in_range داد، اما وضعیت وصله توزیع از ubuntu_tracker (focal unaffected) ملاک است و CVE رد شد."
+  },
+  {
+   "about": "بازه نسخه آسیب‌پذیر CVE-2024-24990 برای نسخه 1.18.0",
+   "between": [
+    "nginx_security",
+    "cve_program",
+    "suse_security"
+   ],
+   "explanation": "nginx_security=out_of_range، cve_program=out_of_range، suse_security=in_range؛ منبع مبنا nginx_security حکم out_of_range داد و ubuntu_tracker نیز focal را unaffected اعلام کرده است."
+  },
+  {
+   "about": "CVSS و شدت CVE-2022-41741",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security",
+    "suse_security",
+    "almalinux_errata",
+    "amazon_linux"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (cve_program=7.0، nvd=7.0، redhat_security=7.8، suse_security=7.5) و شدت نیز متفاوت (HIGH/MEDIUM)؛ مقدار مبنا 7.0 و HIGH از cve_program."
+  },
+  {
+   "about": "شدت CVE-2022-41741",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security",
+    "suse_security",
+    "almalinux_errata"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=HIGH، nvd=HIGH، redhat_security=MEDIUM، suse_security=HIGH، almalinux_errata=MEDIUM، amazon_linux=MEDIUM)؛ مقدار مبنا: HIGH از منبع cve_program."
+  },
+  {
+   "about": "بازه نسخه آسیب‌پذیر CVE-2013-4547 برای نسخه 1.18.0",
+   "between": [
+    "nginx_security",
+    "cve_program",
+    "suse_security"
+   ],
+   "explanation": "nginx_security=out_of_range، cve_program=unknown، suse_security=in_range؛ منبع مبنا nginx_security حکم out_of_range داد."
+  },
+  {
+   "about": "CVSS و شدت CVE-2026-15176",
+   "between": [
+    "cve_program",
+    "suse_security",
+    "redhat_security",
+    "amazon_linux",
+    "almalinux_errata"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (cve_program=9.2، suse_security=8.1، redhat_security=8.1) و شدت نیز متفاوت (CRITICAL/HIGH/MEDIUM)؛ مقدار مبنا 9.2 و CRITICAL از cve_program."
+  },
+  {
+   "about": "شدت CVE-2026-15176",
+   "between": [
+    "cve_program",
+    "suse_security",
+    "redhat_security",
+    "amazon_linux",
+    "almalinux_errata"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=CRITICAL، suse_security=HIGH، redhat_security=HIGH، amazon_linux=MEDIUM، almalinux_errata=HIGH)؛ مقدار مبنا: CRITICAL از منبع cve_program."
+  },
+  {
+   "about": "CVSS CVE-2021-23017",
+   "between": [
+    "nvd",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (nvd=7.7، suse_security=6.8، redhat_security=8.1)؛ مقدار مبنا 7.7 از nvd."
+  },
+  {
+   "about": "CVE-2026-60005 — CVSS",
+   "between": [
+    "cve_program",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (cve_program=8.8، suse_security=8.2، redhat_security=8.2)؛ مقدار مبنا 8.8 از cve_program."
+  },
+  {
+   "about": "CVE-2026-60005 — CWE",
+   "between": [
+    "cve_program",
+    "redhat_security"
+   ],
+   "explanation": "CWE در منابع متفاوت است (cve_program=CWE-908، redhat_security=CWE-824)؛ CWE منبع مبنا مبنا قرار می‌گیرد."
+  },
+  {
+   "about": "CVE-2026-121810 — بازه نسخه",
+   "between": [
+    "nginx_security",
+    "cve_program",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "منابع در بازه آسیب‌پذیر برای نسخه 1.18.0 اختلاف دارند (nginx_security=out_of_range، cve_program=out_of_range، redhat_security=in_range، suse_security=in_range)؛ منبع مبنا (nginx_security) مبنا قرار گرفت و حکم out_of_range دارد."
+  },
+  {
+   "about": "CVE-2026-121810 — CVSS",
+   "between": [
+    "cve_program",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (cve_program=9.2، redhat_security=8.1، suse_security=8.1)؛ مقدار مبنا 9.2 از cve_program."
+  },
+  {
+   "about": "CVE-2026-121810 — شدت",
+   "between": [
+    "cve_program",
+    "amazon_linux",
+    "almalinux_errata",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=CRITICAL، amazon_linux=HIGH، almalinux_errata=CRITICAL، redhat_security=CRITICAL، suse_security=HIGH)؛ مقدار مبنا CRITICAL از cve_program."
+  },
+  {
+   "about": "CVE-2026-121810 — CWE",
+   "between": [
+    "cve_program",
+    "redhat_security"
+   ],
+   "explanation": "CWE در منابع متفاوت است (cve_program=CWE-416، redhat_security=CWE-825)؛ CWE منبع مبنا مبنا قرار می‌گیرد."
+  },
+  {
+   "about": "CVE-2019-0199 — CVSS",
+   "between": [
+    "nvd",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (nvd=7.5، suse_security=5.0، redhat_security=7.5)؛ مقدار مبنا 7.5 از nvd."
+  },
+  {
+   "about": "CVE-2019-0199 — شدت",
+   "between": [
+    "nvd",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "شدت در منابع متفاوت است (nvd=HIGH، suse_security=MEDIUM، redhat_security=HIGH)؛ مقدار مبنا HIGH از nvd."
+  },
+  {
+   "about": "CVE-2022-41742 — CVSS",
+   "between": [
+    "cve_program",
+    "nvd",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (cve_program=7.1، nvd=7.1، suse_security=7.5، redhat_security=7.1)؛ مقدار مبنا 7.1 از cve_program."
+  },
+  {
+   "about": "CVE-2022-41742 — شدت",
+   "between": [
+    "cve_program",
+    "nvd",
+    "amazon_linux",
+    "almalinux_errata",
+    "suse_security"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=HIGH، nvd=HIGH، amazon_linux=MEDIUM، almalinux_errata=MEDIUM، suse_security=HIGH، redhat_security=MEDIUM)؛ مقدار مبنا HIGH از cve_program."
+  },
+  {
+   "about": "CVE-2024-7347 — بازه نسخه",
+   "between": [
+    "nginx_security",
+    "cve_program",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "منابع در بازه آسیب‌پذیر برای نسخه 1.18.0 اختلاف دارند (nginx_security=in_range، cve_program=out_of_range، redhat_security=in_range، suse_security=in_range)؛ منبع مبنا (nginx_security) مبنا قرار گرفت و حکم in_range دارد."
+  },
+  {
+   "about": "CVE-2024-7347 — CVSS",
+   "between": [
+    "cve_program",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (cve_program=5.7، redhat_security=4.7، suse_security=5.3)؛ مقدار مبنا 5.7 از cve_program."
   }
  ],
- "contradictions": [],
- "notes": [
-  "Asset: nginx 1.18.0, Server header 'nginx/1.18.0 (Ubuntu)' on 443, Ubuntu 20.04 LTS. package_version is NULL, so the Ubuntu backport verdicts (fixed in 1.18.0-0ubuntu1.7+esm1..+esm6) are only provisional: if dpkg -l shows a package at or above the per-CVE focal+ESM fix, those CVEs must be ruled out as distro_fixed.",
-  "CVE-2026-9657 is NOT in the nginx KB (get_cve: 'not in KB for nginx'); recorded as an aspirational/unknown finding only, never cite it as confirmed.",
-  "Ubuntu focal fix levels per CVE: esm6 -> CVE-2026-118899; esm5 -> CVE-2026-113425, CVE-2026-123007, CVE-2026-123634; esm4 -> CVE-2026-15176, CVE-2026-42533, CVE-2026-97205; esm1 -> CVE-2026-42945, CVE-2026-9256, CVE-2026-27654, CVE-2026-27651, CVE-2026-27784, CVE-2026-32647. CVE-2026-42055 and CVE-2026-60005 have no focal line in the Ubuntu tracker (upstream fixed 1.31.2/1.31.3).",
-  "No KEV-listed nginx CVE is currently in range for this asset; highest in-range CVSS are CVE-2026-113425 (9.2) and CVE-2026-118899 (8.1)."
+ "notes": [],
+ "next_actions": [
+  "این دستور را اجرا کن و خروجی را بفرست: nginx -T 2>/dev/null | grep -nE \"mp4\"",
+  "این دستور را اجرا کن و خروجی را بفرست: nginx -V 2>&1 | grep -o \"http_mp4_module\"",
+  "این دستور را اجرا کن و خروجی را بفرست: nginx -T 2>/dev/null | grep -nE \"listen.*http2|http2 on\"",
+  "این دستور را اجرا کن و خروجی را بفرست: nginx -T 2>/dev/null | grep -nE \"proxy_pass\"",
+  "این دستور را اجرا کن و خروجی را بفرست: nginx -T 2>/dev/null | grep -nE \"ssi on|include virtual\"",
+  "این دستور را اجرا کن و خروجی را بفرست: nginx -V 2>&1 | grep -o \"http_ssi_module\"",
+  "این دستور را اجرا کن و خروجی را بفرست: openssl x509 -in /etc/ssl/certs/ssl-cert-snakeoil.pem -noout -text | grep -A1 \"Subject Alternative Name\"",
+  "این دستور را اجرا کن و خروجی را بفرست: nginx -T 2>/dev/null | grep -nE \"mp4|location\"",
+  "این دستور را اجرا کن و خروجی را بفرست: nginx -T 2>/dev/null | grep -nE \"mail|auth_http|proxy on\"",
+  "این دستور را اجرا کن و خروجی را بفرست: nginx -T 2>/dev/null | grep -nE \"resolver|proxy_pass|mirror\"",
+  "این دستور را اجرا کن و خروجی را بفرست: nginx -T 2>/dev/null | grep -nE \"alias|request_filename|rewrite|access_log\"",
+  "این دستور را اجرا کن و خروجی را بفرست: nginx -T 2>/dev/null | grep -nE \"ssi on|proxy_pass|proxy_buffering off\""
  ],
  "usage": {
-  "tool_calls": 29,
-  "tokens": 187161,
-  "seconds": 52.2
+  "tool_calls": 5,
+  "seconds": 100.3
  }
 }

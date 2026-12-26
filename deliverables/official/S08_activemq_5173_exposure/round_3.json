@@ -1,0 +1,543 @@
+{
+ "scenario": "S08_activemq_5173_exposure",
+ "round": 3,
+ "status": "final",
+ "stop_reason": "خط قطعی: مقایسهٔ نسخه و بک‌پورت توزیع برای همهٔ کاندیداها انجام شد؛ نسخهٔ بیس‌لاین (بدون LLM) وضعیت شواهد را به‌روزرسانی نمی‌کند.",
+ "assets": [
+  {
+   "input": "کنسول وب ActiveMQ روی پورت ۸۱۶۱ نسخه 5.17.3 را نشان می‌دهد. پورت ۶۱۶۱۶ هم در اسکن باز بود.\n[app_version] port 8161: ActiveMQ 5.17.3\n[open_port] port 61616",
+   "product": "Apache ActiveMQ",
+   "version": "5.17.3",
+   "confidence": 0.7
+  }
+ ],
+ "findings": [
+  {
+   "rank": 1,
+   "cve": "CVE-2023-46604",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 6.0,
+   "risk": 10.0,
+   "impact": "",
+   "why": "نسخه 5.17.3 در بازه >=5.17.0 <5.17.6 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-46604",
+     "chunk_id": "activemq:CVE-2023-46604::cve_program::9cdb1275"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-46604",
+     "chunk_id": "activemq:CVE-2023-46604::nvd::b6cb5dd0"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "activemq:CVE-2023-46604::cisa_kev::7947132c"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 2,
+   "cve": "CVE-2022-41678",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.28,
+   "risk": 8.8,
+   "impact": "",
+   "why": "نسخه 5.17.3 در بازه >=5.17.0 <5.17.4 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2022-41678",
+     "chunk_id": "activemq:CVE-2022-41678::cve_program::894e5fd4"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-41678",
+     "chunk_id": "activemq:CVE-2022-41678::nvd::0a319af0"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 3,
+   "cve": "CVE-2026-34197",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.28,
+   "risk": 8.8,
+   "impact": "",
+   "why": "نسخه 5.17.3 در بازه <5.19.4 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-34197",
+     "chunk_id": "activemq:CVE-2026-34197::cve_program::ab2c0bd0"
+    },
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-rxpj-7qvf-xv32",
+     "chunk_id": "activemq:CVE-2026-34197::github_ghsa::86ddde61"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-34197",
+     "chunk_id": "activemq:CVE-2026-34197::nvd::1b7d277e"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "activemq:CVE-2026-34197::cisa_kev::7947132c"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 4,
+   "cve": "CVE-2026-40466",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.28,
+   "risk": 8.8,
+   "impact": "",
+   "why": "نسخه 5.17.3 در بازه <5.19.6 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-40466",
+     "chunk_id": "activemq:CVE-2026-40466::cve_program::7e085c48"
+    },
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-w3w2-mpp5-92gm",
+     "chunk_id": "activemq:CVE-2026-40466::github_ghsa::d53ff346"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-40466",
+     "chunk_id": "activemq:CVE-2026-40466::nvd::5c6e59ed"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 5,
+   "cve": "CVE-2026-41044",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.28,
+   "risk": 8.8,
+   "impact": "",
+   "why": "نسخه 5.17.3 در بازه <5.19.6 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-41044",
+     "chunk_id": "activemq:CVE-2026-41044::cve_program::e4222d2e"
+    },
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-mr6m-xj7v-3cv3",
+     "chunk_id": "activemq:CVE-2026-41044::github_ghsa::7731a6ff"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-41044",
+     "chunk_id": "activemq:CVE-2026-41044::nvd::faa2ae08"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 6,
+   "cve": "CVE-2026-45505",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.28,
+   "risk": 8.8,
+   "impact": "",
+   "why": "نسخه 5.17.3 در بازه <5.19.7 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-45505",
+     "chunk_id": "activemq:CVE-2026-45505::cve_program::8253b249"
+    },
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-v853-w46p-fv2h",
+     "chunk_id": "activemq:CVE-2026-45505::github_ghsa::5cd60644"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-45505",
+     "chunk_id": "activemq:CVE-2026-45505::nvd::9219d491"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 7,
+   "cve": "CVE-2026-42588",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 4.86,
+   "risk": 8.1,
+   "impact": "",
+   "why": "نسخه 5.17.3 در بازه <5.19.7 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-42588",
+     "chunk_id": "activemq:CVE-2026-42588::cve_program::62c97d8a"
+    },
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-hg6c-8mvr-jqc9",
+     "chunk_id": "activemq:CVE-2026-42588::github_ghsa::b5cf74a1"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-42588",
+     "chunk_id": "activemq:CVE-2026-42588::nvd::b86478e2"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 8,
+   "cve": "CVE-2026-49877",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 4.86,
+   "risk": 8.1,
+   "impact": "",
+   "why": "نسخه 5.17.3 در بازه <5.19.8 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-49877",
+     "chunk_id": "activemq:CVE-2026-49877::cve_program::24777424"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-49877",
+     "chunk_id": "activemq:CVE-2026-49877::nvd::be19d929"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 9,
+   "cve": "CVE-2026-39304",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 4.5,
+   "risk": 7.5,
+   "impact": "",
+   "why": "نسخه 5.17.3 در بازه <5.19.4 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-39304",
+     "chunk_id": "activemq:CVE-2026-39304::cve_program::05d427f7"
+    },
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-5568-6qcg-g7fx",
+     "chunk_id": "activemq:CVE-2026-39304::github_ghsa::6dd4d484"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-39304",
+     "chunk_id": "activemq:CVE-2026-39304::nvd::e08ac7f9"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 10,
+   "cve": "CVE-2026-49434",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 4.5,
+   "risk": 7.5,
+   "impact": "",
+   "why": "نسخه 5.17.3 در بازه <5.19.8 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-49434",
+     "chunk_id": "activemq:CVE-2026-49434::cve_program::edf36271"
+    },
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-h5gm-rvw6-2xpx",
+     "chunk_id": "activemq:CVE-2026-49434::github_ghsa::4875a91c"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-49434",
+     "chunk_id": "activemq:CVE-2026-49434::nvd::75dd9cd8"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 11,
+   "cve": "CVE-2026-53917",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 4.5,
+   "risk": 7.5,
+   "impact": "",
+   "why": "نسخه 5.17.3 در بازه <5.19.8 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-53917",
+     "chunk_id": "activemq:CVE-2026-53917::cve_program::45168b8c"
+    },
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-f77w-px59-cqf5",
+     "chunk_id": "activemq:CVE-2026-53917::github_ghsa::2d01ee3e"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-53917",
+     "chunk_id": "activemq:CVE-2026-53917::nvd::8d98f3f4"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 12,
+   "cve": "CVE-2026-54475",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 4.5,
+   "risk": 7.5,
+   "impact": "",
+   "why": "نسخه 5.17.3 در بازه <5.19.8 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-54475",
+     "chunk_id": "activemq:CVE-2026-54475::cve_program::12acfdf2"
+    },
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-mhp6-f224-j2c3",
+     "chunk_id": "activemq:CVE-2026-54475::github_ghsa::cc87d219"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-54475",
+     "chunk_id": "activemq:CVE-2026-54475::nvd::b68b8d3d"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 13,
+   "cve": "CVE-2026-74761",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 4.5,
+   "risk": 7.5,
+   "impact": "",
+   "why": "نسخه 5.17.3 در بازه <5.19.11 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-74761",
+     "chunk_id": "activemq:CVE-2026-74761::cve_program::2c1446c2"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-74761",
+     "chunk_id": "activemq:CVE-2026-74761::nvd::84a9da17"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 14,
+   "cve": "CVE-2025-27533",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 4.14,
+   "risk": 6.9,
+   "impact": "",
+   "why": "نسخه 5.17.3 در بازه >=5.17.0 <5.17.7 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-27533",
+     "chunk_id": "activemq:CVE-2025-27533::cve_program::79e33c47"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-27533",
+     "chunk_id": "activemq:CVE-2025-27533::nvd::af99cac0"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "شدت CVE-2025-27533",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=MEDIUM، nvd=HIGH)؛ مقدار مبنا: MEDIUM از منبع cve_program."
+    }
+   ]
+  },
+  {
+   "rank": 15,
+   "cve": "CVE-2026-41043",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 3.9,
+   "risk": 6.5,
+   "impact": "",
+   "why": "نسخه 5.17.3 در بازه <5.19.6 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-41043",
+     "chunk_id": "activemq:CVE-2026-41043::cve_program::a049c9d3"
+    },
+    {
+     "source": "github_ghsa",
+     "url": "https://github.com/advisories/GHSA-2jp3-2923-9h52",
+     "chunk_id": "activemq:CVE-2026-41043::github_ghsa::fb30f93b"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-41043",
+     "chunk_id": "activemq:CVE-2026-41043::nvd::8128d3a7"
+    }
+   ],
+   "basis_source": "cve_program"
+  }
+ ],
+ "ruled_out": [
+  {
+   "cve": "CVE-2026-50750",
+   "reason": "نسخه 5.17.3 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2021-21341",
+   "reason": "نسخه 5.17.3 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2014-3600",
+   "reason": "نسخه 5.17.3 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2015-7559",
+   "reason": "نسخه 5.17.3 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2018-11775",
+   "reason": "نسخه 5.17.3 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2020-26217",
+   "reason": "نسخه 5.17.3 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2013-7285",
+   "reason": "نسخه 5.17.3 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2021-21343",
+   "reason": "نسخه 5.17.3 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2021-21342",
+   "reason": "نسخه 5.17.3 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  }
+ ],
+ "changes": [],
+ "contradictions": [],
+ "notes": [],
+ "next_actions": [],
+ "usage": {
+  "tool_calls": 1,
+  "seconds": 0.3
+ }
+}

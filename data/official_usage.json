@@ -1,0 +1,42 @@
+{
+ "S01_openssh_ubuntu_restart": {
+  "tool_calls": 28,
+  "seconds": 464.5
+ },
+ "S02_apache_2449_config": {
+  "tool_calls": 17,
+  "seconds": 272.4
+ },
+ "S03_confluence_7102_source_conflict": {
+  "tool_calls": 21,
+  "seconds": 238.7
+ },
+ "S04_jenkins_2441_cli": {
+  "tool_calls": 64,
+  "seconds": 665.1
+ },
+ "S05_gitlab_1670_2fa": {
+  "tool_calls": 20,
+  "seconds": 361.4
+ },
+ "S06_fortios_sslvpn_unknown_version": {
+  "tool_calls": 71,
+  "seconds": 911.8
+ },
+ "S07_netscaler_131_4847": {
+  "tool_calls": 13,
+  "seconds": 258.1
+ },
+ "S08_activemq_5173_exposure": {
+  "tool_calls": 18,
+  "seconds": 264.8
+ },
+ "S09_teamcity_patch_plugin": {
+  "tool_calls": 13,
+  "seconds": 243.1
+ },
+ "S10_nginx_118_ubuntu_quiet": {
+  "tool_calls": 27,
+  "seconds": 585.4
+ }
+}

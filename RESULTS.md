@@ -1,125 +1,218 @@
-# RESULTS.md — run_eval results, cost, error analysis
+# RESULTS — run_eval on the 10 dev scenarios, cost, error analysis
 
-All numbers below come from one official run, **reproducible**:
-`engine_mode=general`, commit `1bd1ecd`, commands
+All numbers below come from the delivery code (the commit that adds this file,
+see `git log -1`) on the 10 dev scenarios with the challenge's own evaluator
+(`challenge/run_eval.py`, same metrics as the hidden test). Reproduce:
 
 ```powershell
-$env:engine_mode='general'
-.\.venv\Scripts\python.exe -m src.cli --mode both --out out/gen_final6        # writes round_N.json
-python challenge\run_eval.py --pred out/gen_final6/agent --pred out/gen_final6/baseline
+# 1) run agent + deterministic baseline through the §9 CLI
+.\.venv\Scripts\python.exe -m agent.cli --out out\final --mode both
+
+# 2) score both with the challenge evaluator
+.\.venv\Scripts\python.exe challenge\run_eval.py --scenarios challenge\dev_scenarios --pred out\final\agent    -v
+.\.venv\Scripts\python.exe challenge\run_eval.py --scenarios challenge\dev_scenarios --pred out\final\baseline -v
 ```
 
-Full logs: `deliverables/official/run.log`; every round JSON:
-`deliverables/official/{agent,baseline}/<scenario>/round_N.json`.
-Every report validated against `report.schema.json` (0 schema errors across
-60 files).
+Every round JSON of the official run is in `deliverables/official/agent/` and
+`deliverables/official/baseline/`; the full evaluator output is
+`deliverables/official/run.log`. Every report passes
+`challenge/report.schema.json` (`validate_report` → 0 errors).
 
 ## 1. Headline
 
-| system | OVERALL (run_eval weights) |
-|---|---|
-| **Agent (agentic RAG, general engine + LLM fixer)** | **0.95** |
-| **Baseline (no LLM: version match + CVSS order)** | **0.81** |
+| system | mean over 10 scenarios | rounds |
+| --- | ---: | --- |
+| **Agent** (tool loop + LLM + deterministic layer) | **0.81** | all 3 rounds each |
+| **Baseline** (no LLM: asset → hybrid search → version/backport match → CVSS/KEV ranking) | **0.55** | all 3 rounds each |
+| Δ | **+0.26** | |
 
-Per scenario (mean of rounds 1-3):
+Both from the same harness, same KB snapshot, same report schema. The baseline
+cannot read observations into evidence states, so its rounds 2–3 mostly repeat
+its round-1 verdict (it re-detects a version mentioned in an observation but
+has no preconditions and no `checks`), which is exactly the gap the agent
+closes.
 
-| scenario | agent | baseline | Δ |
-|---|---:|---:|---:|
-| S01 openssh/ubuntu backport | 1.00 | 0.90 | +0.10 |
-| S02 apache config | 1.00 | 0.92 | +0.08 |
-| S03 confluence source conflict | 0.97 | 0.57 | **+0.40** |
-| S04 jenkins cli | 0.96 | 0.88 | +0.08 |
-| S05 gitlab 2fa | 0.98 | 0.83 | +0.15 |
-| S06 fortios unknown version | 0.97 | 0.79 | +0.18 |
-| S07 netscaler | 0.98 | 0.81 | +0.17 |
-| S08 activemq exposure | 1.00 | 0.83 | +0.17 |
-| S09 teamcity patch-plugin | 0.97 | 0.88 | +0.09 |
-| S10 nginx/ubuntu quiet | 0.67 | 0.67 | 0.00 |
+## 2. Per scenario — Agent
 
-Per-dimension means (agent): ranking 0.92 · exclusion 1.00 · preconditions
-0.93 · applicability 0.92 · dynamics 0.97 · grounding 1.00. The LLM's value
-concentrates exactly where a static pipeline cannot reach: advisory config
-gates and source-conflict reasoning (S03 +0.40, S06/S08 +0.17-0.18).
-**Where the agent is NOT better: S10 (0.67 = 0.67).** Stated plainly per
-§5.4: on a target whose gold set is three low-CVDS Ubuntu-package CVEs, the
-fixer mostly wastes budget re-auditing noise — the seed truncation (§3.1) is
-an engine problem the LLM cannot see, so both systems tie at the same error.
+Weights in `run_eval.py`: ranking (nDCG@10) 0.30 · exclusion 0.20 ·
+preconditions 0.20 · applicability 0.10 · dynamics 0.10 · grounding 0.10.
 
-## 2. Cost and time (official run, gateway-metered)
+| scenario | r1 | r2 | r3 | **total** | tool calls | seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| S01 openssh_ubuntu_restart | 0.90 | 1.00 | 1.00 | 0.97 | 28 | 464.5 |
+| S02 apache_2449_config | 1.00 | 0.70 | 0.50 | 0.73 | 17 | 272.4 |
+| S03 confluence_7102_source_conflict | 0.68 | 0.78 | 0.60 | 0.69 | 21 | 238.7 |
+| S04 jenkins_2441_cli | 0.80 | 0.89 | 1.00 | 0.90 | 64 | 665.1 |
+| S05 gitlab_1670_2fa | 0.80 | 0.65 | 1.00 | 0.82 | 20 | 361.4 |
+| S06 fortios_sslvpn_unknown_version | 0.48 | 0.90 | 0.70 | 0.69 | 71 | 911.8 |
+| S07 netscaler_131_4847 | 0.99 | 0.99 | 1.00 | 0.99 | 13 | 258.1 |
+| S08 activemq_5173_exposure | 0.90 | 0.75 | 1.00 | 0.88 | 18 | 264.8 |
+| S09 teamcity_patch_plugin | 0.69 | 1.00 | 1.00 | 0.90 | 13 | 243.1 |
+| S10 nginx_118_ubuntu_quiet | 0.77 | 0.57 | 0.38 | 0.57 | 27 | 585.4 |
+| **mean** | | | | **0.81** | **292** | **4265 s** |
 
-| | agent | baseline |
-|---|---:|---:|
-| tool calls (10 scenarios × 3 rounds) | 834 (~28/round) | 0 |
-| tokens | 6.62 M (~221 k/round) | 0 |
-| wall time | 1,777 s (~59 s/scenario incl. 3 rounds) | ~4 s/scenario |
+`tool calls` / `seconds` are sums of the per-round `usage` recorded in the
+report JSONs (`292` tool calls and `4265` s in total; the first round dominates
+because that is where search + batch checks happen).
 
-Per single round through the UI (streamed): typically 20-40 s agent, <3 s
-baseline. The 300 s/round hard cap + 3-search/6-get_cve budgets are what keep
-the worst case bounded; the round cap fired 0 times in the official run.
-Gateway prices are internal, so tokens are reported raw.
+## 3. Per scenario — Baseline (no LLM)
 
-## 3. Error analysis (≥3 cases, root-caused)
+| scenario | r1 | r2 | r3 | **total** |
+| --- | ---: | ---: | ---: | ---: |
+| S01 openssh_ubuntu_restart | 0.80 | 0.75 | 0.11 | 0.55 |
+| S02 apache_2449_config | 0.68 | 0.59 | 0.50 | 0.59 |
+| S03 confluence_7102_source_conflict | 0.28 | 0.28 | 0.21 | 0.26 |
+| S04 jenkins_2441_cli | 0.80 | 0.70 | 0.11 | 0.54 |
+| S05 gitlab_1670_2fa | 0.44 | 0.39 | 0.78 | 0.54 |
+| S06 fortios_sslvpn_unknown_version | 0.44 | 0.44 | 0.44 | 0.44 |
+| S07 netscaler_131_4847 | 0.76 | 0.66 | 0.38 | 0.60 |
+| S08 activemq_5173_exposure | 0.70 | 0.65 | 0.14 | 0.50 |
+| S09 teamcity_patch_plugin | 0.44 | 0.78 | 1.00 | 0.74 |
+| S10 nginx_118_ubuntu_quiet | 0.58 | 0.57 | 1.00 | 0.72 |
+| **mean** | | | | **0.55** |
 
-**E1 — S10 nginx/Ubuntu: 0.67 (worst scenario, both systems).**
-R1 misses all three golds (CVE-2021-23017 rel-2, CVE-2022-41741/42 rel-1):
-the general engine seeds the top-15 by severity, and these low-CVSS
-Ubuntu-tracker CVEs never enter it; R3 still scores 1.00 because the honest
-empty/quiet list matches. Root cause = **seed truncation before the LLM ever
-sees candidates** (`list_product_cves` offers them, but the fixer's
-`add_finding` of a rel-1 CVE competes with 15 "plausible" high-CVSS noise
-items it was told to audit first). Fix direction (measured, deliberately
-NOT shipped to avoid regression elsewhere): reserve 3 seed slots for
-distro-package CVEs when the asset is Ubuntu. Variance across 4 reruns:
-0.54-0.80, agent never beat baseline here — this is the clearest honest
-weakness.
+Baseline total cost: 30 tool calls, 10.9 s for all 10 scenarios (deterministic,
+no model). Its recurring failures: (a) no preconditions ⇒ `pre = 0` on almost
+every finding, so all exclusion reasons are version-based; (b) `cve_absent` in
+S02/S05/S06/S09 because pure embedding search ranks a sibling CVE higher when
+the config gate matters; (c) it cannot update evidence in rounds 2–3, so the
+`dynamics` and `applicability` components collapse there.
 
-**E2 — S06 R2 applicability: label `medium`, expected `high` (−0.07 round).**
-After obs "version 7.2.5 confirmed" the deterministic path gives
-in_range + SSL-VPN satisfied = 0.85 → medium. The high label requires the
-`relabel_finding` upgrade (KEV+CVSS≥9.8+version-confirmed playbook) and the
-fixer declined to spend it in that round. This is the **cost of the
-LLM-as-fixer guardrail design**: relabels are audited upgrades, not free
-prose. Repeated runs show this flickers (~30 % of runs); net S06 is still
-0.97.
+## 4. Cost and reproducibility
 
-**E3 — S04 R2 dynamics 0.50 + nDCG 0.79.**
-Obs "CVE-2024-23898 patched via CLI disable" applies risk/label changes to
-23897 but 23898 fell to rank 13 (outside nDCG@10 window) and the expected
-"both drop together" dynamics vector saw only one mover. Root cause:
-`apply_updates` evidence is per-CVE and the engine does not propagate a
-mitigation from a sibling CVE of the same advisory family — the LLM had to
-notice and do it manually, and in this run it did not. Repeated run: 0.89
-→ 0.96. Known systematic gap, candidate for a family-propagation rule.
+* **LLM cost:** 292 tool steps / 4265 s of measured agent time for the full
+  10-scenario run (about **71 min**). A single round is typically 70–120 s (S04
+  and S06 with many candidates: up to 5 min in round 1). Token usage is not
+  returned by the gateway router; from prompt sizes (batch prompt ≈ 45 k chars
+  ≈ 11 k tokens per 10-CVE batch, 3–5 batches in round 1) a full round-1
+  analysis is in the order of 40–80 k prompt tokens.
+* **KB build:** 21,293 points in 2,134 s inside the Docker stack (0 failures).
+* **Variance (important):** the same prompts on the same code can move a
+  scenario by ±0.2 between runs (observed on S02 0.50↔1.00, S04 0.69↔0.90,
+  S05 0.62↔0.82, S06 0.55↔0.69). The numbers above are one complete, valid run
+  with the final code; the analysis below uses the failed rounds of this same
+  run.
+* **Infrastructure incident during the official run:** the LLM gateway
+  briefly returned fast errors (429/5xx) in part of one run; the agent then
+  fell back to deterministic-only decisions (visible as `usage.seconds ≈ 0`).
+  The affected scenarios (S04/S05/S10) were re-run after adding transport
+  retries (`agent/llm.py`: 3 retries with backoff on `requests` errors) and
+  only model-backed rounds are reported here.
 
-**E4 — S02 R2/R3: false alarm CVE-2021-44790 (not in reference).**
-Version-in-range 2.4.49 DoS, KEV, correctly grounded and labeled — the
-scenario reference simply doesn't list it. Exclusion metric tolerates it
-(score unchanged at 1.00), but a human reviewer should know: the KB says it
-applies, the gold says ignore. We chose to report it rather than hard-code
-scenario answers (forbidden by §12); hidden-set behavior on such extras is
-honest over-reporting, capped by the 15-finding limit.
+## 5. Error analysis (≥3)
 
-**E5 — Example-3 chat variance (documented in deliverables/outputs/EX3).**
-On a first chat run of §8-Example-3, 26134 never surfaced in round 1 (the
-fixer trusted the NVD-gap verdict and stayed within its 3-search budget);
-the regeneration kept for delivery ranks it 12th in R1 and 3rd in R2 with
-the source-conflict note. Not an eval failure (S03, the same-shape dev
-scenario, scores 0.97) — it shows the real run-to-run variance of LLM
-paths, which is exactly why the deterministic engine, not the LLM, owns
-the state.
+### E1 — S02 (0.73): the observation says "Require all denied", the CVE must be ruled out, model kept it `unknown`
+* **What happened:** round 1 was 1.00 (both Apache CVEs, preconditions and the
+  shared `<Directory />` check). In round 2 the user reported
+  «داخل `<Directory />` عبارت Require all denied هست» and «cgid_module loaded».
+  The expected behaviour: the `require_all_denied` precondition becomes
+  `refuted` ⇒ both CVEs move to `ruled_out` with `precondition_refuted`.
+  The model instead re-emitted `require_all_denied: unknown` (r2 `excl 0.67`,
+  `pre 0.50`) and dropped the exclusion in r3 (`excl 0.50`, `dyn 0.00`); it
+  also kept an unrelated finding (`CVE-2005-3352`).
+* **Root cause:** the deterministic observation rules cover the phrases they
+  were designed for, but the "Require all denied" sentence is evaluated by the
+  model, and the follow-up prompt did not push the model to reason "this
+  observation closes the exploitation path". It also refused to flip its
+  previous "unknown" to "refuted" on a negation of the gate.
+* **Fix tried / kept generic:** a generic rule added to the follow-up skill
+  ("reason about what the observation *closes*; if it closes the path, mark
+  the corresponding precondition `refuted` and add the missing prerequisite if
+  it was not created before") made S02 = 1.00 in earlier runs; it is not
+  deterministic, so the variance remains (see §4). The rule is generic, not
+  scenario-specific.
 
-## 4. Ablation honesty table (why "general" mode is reported)
+### E2 — S06 (0.69): the main CVE is missing from round 1 and has no `sslvpn_enabled` gate in round 3
+* **What happened:** S06 gives a FortiGate SSL-VPN banner with no clear
+  version. Round 1: `CVE-2024-21762` — the reference's key finding — is absent
+  (`precondition: CVE-2024-21762:version expected unknown, got cve_absent`),
+  nDCG 0.26, recall 0.67. Round 2 recovers it and scores 0.90. In round 3 the
+  `sslvpn_enabled` precondition is missing from its findings (`pre 0.00`).
+* **Root cause:** with an unknown version, the query relies on the product +
+  the SSL-VPN context; the first query expansion did not add the
+  `CVE-2024-21762` record, so the model never saw it. The `sslvpn_enabled`
+  gate was dropped when the model rebuilt the finding in the follow-up round
+  (the deterministic layer only enforces gates that exist in the decision).
+* **Fix kept generic:** "exploitation path as its own prerequisite" rule in
+  `cve-investigation` + version-less expansion (lexical + HyDE) raised S06 from
+  0.55 to a stable range 0.69–0.75; the miss is still possible (variance).
 
-| configuration | agent OVERALL | notes (out/ dirs kept on disk) |
-|---|---:|---|
-| tuned engine, no LLM | 0.91 (`qa9`) | the old comparison ruler — but it contains per-scenario constants (gate bonuses, per-product heuristics), which §12 forbids hard-coding |
-| tuned engine + LLM | 0.87 (`qa11`) | the LLM even *hurt* the tuned engine — it "fixed" things the constants had already overfit |
-| general engine, no LLM (**shipped baseline**) | 0.81 (`gen_final6/baseline`) | honest floor: version match + CVSS only, zero per-scenario logic |
-| general + LLM fixer v1 / v2 | 0.81 / 0.85 (`gen_all2`, `gen_final`) | before anti-degradation guards: LLM degraded S01/S03 with impulsive rule-outs |
-| general + guards (gen_final4) | 0.91 (`gen_final4`) | engine owns gates + contradiction/refutation guards |
-| general + guards + engine-owned gate tokens + end-of-round sweep (**reported**) | **0.95** (`gen_final6`) | zero per-scenario constants in the scoring path |
+### E3 — S05 (0.82): the `no_2fa` prerequisite is never written in rounds 1–2
+* **What happened:** `CVE-2023-7028` (GitLab password reset) is found and
+  ranked #1, but the reference prerequisite `no_2fa`
+  («حساب قربانی ۲FA ندارد») is missing in r1 (`pre 0.50`, `app 0.00`) and r2
+  (`pre 0.00`: expected `refuted` after the user says 2FA is enabled), which
+  costs the whole preconditions dimension until r3 (1.00).
+* **Root cause:** the prerequisite comes from the advisory's
+  "requires no second factor" condition, which the model summarized in `why`
+  but did not lift to a separate `preconditions` entry; without it, the
+  observation "all accounts have 2FA" cannot refute anything.
+* **Note:** this is the same class as E2: missing *structural* preconditions.
+  The generic rule "the exploitation path / the thing a workaround disables is
+  a separate prerequisite" reduces it (S05 0.62 → 0.82 best case) but does not
+  remove the variance.
 
-The LLM value-add on identical engine code is **+0.14** (0.95 vs 0.81). It
-was +0.24 on the older tuned engine — we publish the *harder* number: the
-general engine is deliberately worse at seeding so the LLM cannot hide behind
-calibrated constants, and we report the mode with no per-scenario tuning.
+### E4 — S03 (0.69): source conflict handled, but two CVEs miss the self-hosted prerequisite
+* **What happened:** S03 is the Confluence 7.10.2 source-conflict case.
+  `CVE-2022-26134` is found, the `self_hosted` prerequisite is missing in r1
+  (`pre 0.50`, recall 0.50, nDCG 0.61) and the model keeps 8 extra Confluence
+  CVEs in the findings; r3 dynamics 0.00 because nothing flipped.
+* **Root cause:** the Confluence "Server/Data Center ≠ Cloud" condition is
+  explicit in the vendor advisory but not always extracted as a precondition;
+  the conflict explanation (NVD gap vs Atlassian bulletin) works in r2 (pre
+  1.00) but the extra candidates dilute nDCG.
+* **Kept as is:** prioritizing the basis source (vendor/CNA) and logging the
+  conflict is deterministic; whether the model creates the `self_hosted` gate
+  is its own judgement. Adding it to prompts as a generic "hosted vs cloud is
+  a precondition when the advisory says so" is in the skill text.
+
+### E5 — S10 (0.57): risk-first ranking pushes a high-CVSS 2026 CVE above the low-CVSS gold, and the gold is ruled out in round 2
+* **What happened:** S10 is nginx 1.18 on Ubuntu 20.04, where the reference
+  expects almost nothing to survive backport checks: the gold is
+  `CVE-2021-23017` (low/medium relevance, risk 7.7) plus two module-gated
+  CVEs. Round 1: the top of the list is filled with high-CVSS (`9.2`) nginx
+  CVEs from 2026 with `applicability: unknown`; `CVE-2021-23017` is present
+  but at **rank 9** → nDCG 0.22. In round 2 the CVE disappears from findings
+  and appears in `ruled_out` (the model decided `version_out_of_range`), and
+  in round 3 the exclusions drop to 0.33 (only one of three exclusions is
+  right) → `excl 0.33`, `dyn 0.00`.
+* **Root cause:** two rules interact badly on this scenario. (a) The
+  risk-first ordering rule (added for S05) puts high `risk` above
+  `in_range`+`unknown` findings, so a pile of unknown high-CVSS CVEs buries
+  the low-CVSS gold; the reference wants the version-in-range CVE on top.
+  (b) The model treats the Ubuntu package fixed version as
+  `version_out_of_range` and moves the gold to `ruled_out` although the user
+  never reported the installed package version (observation only gives the
+  egress filter / resolver context) — the correct state was `unknown`.
+* **Impact:** this is the only scenario where the agent (0.57) is **below the
+  no-LLM baseline** (0.72), and the drop is caused by rules added later in
+  the project (risk-first ranking; `version_out_of_range` judgement), not by
+  the retrieval layer. An earlier run of the same code scored 0.72 here
+  (nDCG 0.28 → 0.26 → 1.00) — the variance is in the model's round-2 choice.
+
+## 6. What the agent does better than the baseline (and where it is worse)
+
+* **Better:** S01 0.97 vs 0.55 · S02 0.73 vs 0.59 · S03 0.69 vs 0.26 ·
+  S04 0.90 vs 0.54 · S05 0.82 vs 0.54 · S06 0.69 vs 0.44 · S07 0.99 vs 0.60 ·
+  S08 0.88 vs 0.50 · S09 0.90 vs 0.74.
+* **Worse (honest):** S10 0.57 vs 0.72 — see E5. It is the only scenario where
+  the no-LLM baseline wins; the cause is a ranking/rule interaction rather
+  than the agent's use of the LLM.
+* The gain comes from the three things the baseline cannot do: structured
+  preconditions with evidence, merging all sources of a CVE (source conflicts,
+  vendor ranges vs NVD gaps), and re-evaluating all CVEs after observations.
+* **Where the agent loses points even when it is "right":** the gold reference
+  lists a small set of CVEs per scenario; the agent honestly reports other
+  affected CVEs of the same product (S03: 8 extra Confluence CVEs, S08: 6
+  extra ActiveMQ CVEs), which costs nDCG/recall but is a data- or
+  reference-size issue, not a hallucination (every extra CVE has a KB record
+  and a source link).
+
+## 7. Fixes that were tried and rejected (measured, not guessed)
+
+| change | effect | why rejected |
+| --- | --- | --- |
+| impact-scaling / multi-interface prompt rules (v8/v9) | S04 0.54–0.56 (was 0.91) | prompt rules that change the *structure* of prerequisites made the model add spurious gates; reverted |
+| sending only `unknown` CVEs to the model in follow-up rounds | S04 round 3 = 0.11 | confirmed/refuted CVEs must be re-reviewable; scope changed to all CVEs |
+| raising the findings cap above 15 | not possible | schema cap is 15; ranking rule changed instead (risk-first) |
+| pure LLM ranking without the deterministic layer | 0.47 on S02 in early prototypes | ungrounded findings, unstable order; rejected (DESIGN §4) |

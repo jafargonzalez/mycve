@@ -1,0 +1,686 @@
+{
+ "scenario": "S03_confluence_7102_source_conflict",
+ "round": 1,
+ "status": "in_progress",
+ "stop_reason": "",
+ "assets": [
+  {
+   "input": "پورت ۸۰۹۰، صفحه‌ی ورود Confluence. در پاورقی نوشته: Atlassian Confluence 7.10.2\n[http_title] port 8090: Log In - Confluence\n[page_footer] port 8090: Powered by Atlassian Confluence 7.10.2",
+   "product": "Atlassian Confluence",
+   "version": "7.10.2",
+   "confidence": 0.7
+  }
+ ],
+ "findings": [
+  {
+   "rank": 1,
+   "cve": "CVE-2023-22515",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 6.0,
+   "risk": 10.0,
+   "impact": "",
+   "why": "نسخه 7.10.2 در بازه <8.0.0 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "atlassian_security",
+     "url": "https://confluence.atlassian.com/security/cve-2023-22515-privilege-escalation-vulnerability-in-confluence-data-center-and-server-1295682276.html",
+     "chunk_id": "confluence:CVE-2023-22515::atlassian_security::0d364aa9"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-22515",
+     "chunk_id": "confluence:CVE-2023-22515::cve_program::f7f646c9"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-22515",
+     "chunk_id": "confluence:CVE-2023-22515::nvd::6bd5257f"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2023-073/",
+     "chunk_id": "confluence:CVE-2023-22515::cert_eu::82e72c22"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "confluence:CVE-2023-22515::cisa_kev::7947132c"
+    }
+   ],
+   "basis_source": "atlassian_security",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2023-22515",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=10.0، nvd=9.8)؛ مقدار مبنا: 10.0 از منبع cve_program."
+    },
+    {
+     "about": "بازه نسخه CVE-2023-22515",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "منابع در بازه آسیب‌پذیر برای نسخه 7.10.2 اختلاف دارند (cve_program=in_range، nvd=out_of_range)؛ منبع مبنا (atlassian_security) درباره نسخه حکمی ندارد؛ معتبرترین منبع دارای حکم (cve_program) حکم «in_range» دارد."
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "cve": "CVE-2023-22518",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 6.0,
+   "risk": 10.0,
+   "impact": "",
+   "why": "نسخه 7.10.2 در بازه >=1.0 <7.19.16 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "atlassian_security",
+     "url": "https://confluence.atlassian.com/x/84ArTg",
+     "chunk_id": "confluence:CVE-2023-22518::atlassian_security::a9f3d88f"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-22518",
+     "chunk_id": "confluence:CVE-2023-22518::cve_program::2d5fbaf3"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-22518",
+     "chunk_id": "confluence:CVE-2023-22518::nvd::c9e7b172"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2023-085/",
+     "chunk_id": "confluence:CVE-2023-22518::cert_eu::3c37f813"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "confluence:CVE-2023-22518::cisa_kev::7947132c"
+    }
+   ],
+   "basis_source": "atlassian_security",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2023-22518",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=10.0، nvd=9.8)؛ مقدار مبنا: 10.0 از منبع cve_program."
+    },
+    {
+     "about": "بازه نسخه CVE-2023-22518",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "منابع در بازه آسیب‌پذیر برای نسخه 7.10.2 اختلاف دارند (cve_program=out_of_range، nvd=in_range)؛ منبع مبنا (atlassian_security) درباره نسخه حکمی ندارد؛ معتبرترین منبع دارای حکم (cve_program) حکم «out_of_range» دارد."
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "cve": "CVE-2023-22527",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 6.0,
+   "risk": 10.0,
+   "impact": "",
+   "why": "نسخه 7.10.2 در بازه <8.0.0 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "atlassian_security",
+     "url": "https://confluence.atlassian.com/pages/viewpage.action?pageId=1333990257",
+     "chunk_id": "confluence:CVE-2023-22527::atlassian_security::4b0106da"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-22527",
+     "chunk_id": "confluence:CVE-2023-22527::cve_program::702534d4"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-22527",
+     "chunk_id": "confluence:CVE-2023-22527::nvd::fdb23549"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "confluence:CVE-2023-22527::cisa_kev::7947132c"
+    }
+   ],
+   "basis_source": "atlassian_security",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2023-22527",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=10.0، nvd=9.8)؛ مقدار مبنا: 10.0 از منبع cve_program."
+    },
+    {
+     "about": "بازه نسخه CVE-2023-22527",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "منابع در بازه آسیب‌پذیر برای نسخه 7.10.2 اختلاف دارند (cve_program=in_range، nvd=out_of_range)؛ منبع مبنا (atlassian_security) درباره نسخه حکمی ندارد؛ معتبرترین منبع دارای حکم (cve_program) حکم «in_range» دارد."
+    }
+   ]
+  },
+  {
+   "rank": 4,
+   "cve": "CVE-2022-26136",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.88,
+   "risk": 9.8,
+   "impact": "",
+   "why": "نسخه 7.10.2 در بازه >=7.5.0 <7.13.7 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "atlassian_security",
+     "url": "https://confluence.atlassian.com/security/multiple-products-security-advisory-cve-2022-26136-cve-2022-26137-1141493031.html",
+     "chunk_id": "confluence:CVE-2022-26136::atlassian_security::a1f8d393"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2022-26136",
+     "chunk_id": "confluence:CVE-2022-26136::cve_program::f3a2d669"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-26136",
+     "chunk_id": "confluence:CVE-2022-26136::nvd::7e42b27d"
+    }
+   ],
+   "basis_source": "atlassian_security"
+  },
+  {
+   "rank": 5,
+   "cve": "CVE-2026-21589",
+   "applicability_label": "unknown",
+   "applicability": 0.25,
+   "score": 2.33,
+   "risk": 9.3,
+   "impact": "",
+   "why": "بازه نسخه مشخص نیست (match_all)",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "atlassian_security",
+     "url": "https://confluence.atlassian.com/spaces/SECURITY/pages/1870495748/CVE-2026-21589+-+Arbitrary+File+Access+Vulnerability+impacts+Multiple+Products",
+     "chunk_id": "confluence:CVE-2026-21589::atlassian_security::c262a71c"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-21589",
+     "chunk_id": "confluence:CVE-2026-21589::cve_program::1854a886"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.linkedin.com/sharing/share-offsite/?url=https://cert.europa.eu/publications/security-advisories/2026-015/",
+     "chunk_id": "confluence:CVE-2026-21589::cert_eu::2bac3f1c"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2026-015/",
+     "chunk_id": "confluence:CVE-2026-21589::cert_eu::3f1279de"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.facebook.com/sharer.php?u=https://cert.europa.eu/publications/security-advisories/2026-015/",
+     "chunk_id": "confluence:CVE-2026-21589::cert_eu::83b75e5c"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "confluence:CVE-2026-21589::cisa_kev::7947132c"
+    }
+   ],
+   "basis_source": "atlassian_security"
+  },
+  {
+   "rank": 6,
+   "cve": "CVE-2023-22522",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.4,
+   "risk": 9.0,
+   "impact": "",
+   "why": "نسخه 7.10.2 در بازه <7.20.0 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "atlassian_security",
+     "url": "https://confluence.atlassian.com/x/ugunTg",
+     "chunk_id": "confluence:CVE-2023-22522::atlassian_security::75bc5b92"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-22522",
+     "chunk_id": "confluence:CVE-2023-22522::cve_program::898d83b0"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-22522",
+     "chunk_id": "confluence:CVE-2023-22522::nvd::cd12388a"
+    }
+   ],
+   "basis_source": "atlassian_security",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2023-22522",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=9.0، nvd=8.8)؛ مقدار مبنا: 9.0 از منبع cve_program."
+    },
+    {
+     "about": "شدت CVE-2023-22522",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=CRITICAL، nvd=HIGH)؛ مقدار مبنا: CRITICAL از منبع cve_program."
+    }
+   ]
+  },
+  {
+   "rank": 7,
+   "cve": "CVE-2021-39114",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.28,
+   "risk": 8.8,
+   "impact": "",
+   "why": "نسخه 7.10.2 در بازه >=7.5.0 <7.11.6 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2021-39114",
+     "chunk_id": "confluence:CVE-2021-39114::cve_program::e65b5362"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-39114",
+     "chunk_id": "confluence:CVE-2021-39114::nvd::37846867"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 8,
+   "cve": "CVE-2022-26137",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 5.28,
+   "risk": 8.8,
+   "impact": "",
+   "why": "نسخه 7.10.2 در بازه >=7.5.0 <7.13.7 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "atlassian_security",
+     "url": "https://confluence.atlassian.com/security/multiple-products-security-advisory-cve-2022-26136-cve-2022-26137-1141493031.html",
+     "chunk_id": "confluence:CVE-2022-26137::atlassian_security::a1f8d393"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2022-26137",
+     "chunk_id": "confluence:CVE-2022-26137::cve_program::cde87d4a"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-26137",
+     "chunk_id": "confluence:CVE-2022-26137::nvd::f72f91eb"
+    }
+   ],
+   "basis_source": "atlassian_security"
+  },
+  {
+   "rank": 9,
+   "cve": "CVE-2024-21677",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 4.98,
+   "risk": 8.3,
+   "impact": "",
+   "why": "نسخه 7.10.2 در بازه <7.19.0 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-21677",
+     "chunk_id": "confluence:CVE-2024-21677::cve_program::d1af12fe"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-21677",
+     "chunk_id": "confluence:CVE-2024-21677::nvd::c14ae15b"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2024-21677",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=8.3، nvd=8.8)؛ مقدار مبنا: 8.3 از منبع cve_program."
+    }
+   ]
+  },
+  {
+   "rank": 10,
+   "cve": "CVE-2021-43940",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 4.68,
+   "risk": 7.8,
+   "impact": "",
+   "why": "نسخه 7.10.2 در بازه >=7.5.0 <7.12.3 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2021-43940",
+     "chunk_id": "confluence:CVE-2021-43940::cve_program::f61c7478"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-43940",
+     "chunk_id": "confluence:CVE-2021-43940::nvd::7d21b544"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 11,
+   "cve": "CVE-2023-22512",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 4.5,
+   "risk": 7.5,
+   "impact": "",
+   "why": "نسخه 7.10.2 در بازه >=5.6 <7.19.14 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-22512",
+     "chunk_id": "confluence:CVE-2023-22512::cve_program::11352070"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-22512",
+     "chunk_id": "confluence:CVE-2023-22512::nvd::599b89e0"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه CVE-2023-22512",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "منابع در بازه آسیب‌پذیر برای نسخه 7.10.2 اختلاف دارند (cve_program=out_of_range، nvd=in_range)؛ منبع مبنا (cve_program) مبنا قرار گرفت و حکم «out_of_range» دارد."
+    }
+   ]
+  },
+  {
+   "rank": 12,
+   "cve": "CVE-2024-21703",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 3.84,
+   "risk": 6.4,
+   "impact": "",
+   "why": "نسخه 7.10.2 در بازه <7.19.18 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-21703",
+     "chunk_id": "confluence:CVE-2024-21703::cve_program::22e291d2"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-21703",
+     "chunk_id": "confluence:CVE-2024-21703::nvd::b8de0266"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه CVE-2024-21703",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "منابع در بازه آسیب‌پذیر برای نسخه 7.10.2 اختلاف دارند (cve_program=out_of_range، nvd=in_range)؛ منبع مبنا (cve_program) مبنا قرار گرفت و حکم «out_of_range» دارد."
+    }
+   ]
+  },
+  {
+   "rank": 13,
+   "cve": "CVE-2021-26085",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 3.18,
+   "risk": 5.3,
+   "impact": "",
+   "why": "نسخه 7.10.2 در بازه >=7.5.0 <7.12.3 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2021-26085",
+     "chunk_id": "confluence:CVE-2021-26085::cve_program::e3fd7ea8"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-26085",
+     "chunk_id": "confluence:CVE-2021-26085::nvd::fdf8f741"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "confluence:CVE-2021-26085::cisa_kev::7947132c"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 14,
+   "cve": "CVE-2023-22503",
+   "applicability_label": "medium",
+   "applicability": 0.6,
+   "score": 3.18,
+   "risk": 5.3,
+   "impact": "",
+   "why": "نسخه 7.10.2 در بازه <7.20.2 است",
+   "preconditions": [],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2023-22503",
+     "chunk_id": "confluence:CVE-2023-22503::cve_program::bfa1e816"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-22503",
+     "chunk_id": "confluence:CVE-2023-22503::nvd::bd8f1c30"
+    }
+   ],
+   "basis_source": "cve_program"
+  }
+ ],
+ "ruled_out": [
+  {
+   "cve": "CVE-2019-15006",
+   "reason": "نسخه 7.10.2 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2022-42978",
+   "reason": "نسخه 7.10.2 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2019-15005",
+   "reason": "نسخه 7.10.2 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2020-29450",
+   "reason": "نسخه 7.10.2 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2020-14175",
+   "reason": "نسخه 7.10.2 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2026-21577",
+   "reason": "نسخه 7.10.2 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2022-42977",
+   "reason": "نسخه 7.10.2 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2026-21579",
+   "reason": "نسخه 7.10.2 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2025-22166",
+   "reason": "نسخه 7.10.2 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2022-26134",
+   "reason": "نسخه 7.10.2 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2024-21683",
+   "reason": "نسخه 7.10.2 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2018-20237",
+   "reason": "نسخه 7.10.2 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2022-26138",
+   "reason": "نسخه 7.10.2 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2019-3398",
+   "reason": "نسخه 7.10.2 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2020-36290",
+   "reason": "نسخه 7.10.2 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  },
+  {
+   "cve": "CVE-2020-29448",
+   "reason": "نسخه 7.10.2 خارج از همه بازه‌های این محصول است",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range"
+   ]
+  }
+ ],
+ "changes": [],
+ "contradictions": [],
+ "notes": [],
+ "next_actions": [],
+ "usage": {
+  "tool_calls": 1,
+  "seconds": 0.4
+ }
+}

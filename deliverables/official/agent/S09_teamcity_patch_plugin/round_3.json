@@ -2,625 +2,1340 @@
  "scenario": "S09_teamcity_patch_plugin",
  "round": 3,
  "status": "final",
- "stop_reason": "هر دو مشاهده (o1، o2) بررسی و ثبت شدند؛ تنها ردیف‌های باقی‌مانده (CVE-2024-27198/27199/36470) به شواهد بیرونی نیاز دارند (تأیید نسخه‌ی واقعی پس از ارتقا و بازرسی IR حساب ادمین ناشناس) که موتور نمی‌تواند قطعی کند، و ابزارها افزودن finding جدید برای ردیف‌های ردشده را مسدود کردند.",
+ "stop_reason": "پیش‌نیاز نسخه (شاهد ضعیف پاورقی) و چند پیش‌نیاز قابلیت‌محور هنوز unknown هستند و با بررسی‌های غیرمخرب قابل روشن شدن‌اند؛ مشاهدهٔ جدید نیز به هیچ پیش‌نیازی گره نخورد.",
  "assets": [
   {
-   "input": "profile:input_text",
-   "product": "JetBrains TeamCity",
+   "input": "TeamCity روی پورت ۸۱۱۱. پاورقی صفحه‌ی ورود: Version 2023.11.3\n[page_footer] port 8111: Version 2023.11.3",
+   "product": "TeamCity",
    "version": "2023.11.3",
-   "cpe": "cpe:2.3:a:jetbrains:teamcity:2023.11.3:*:*:*:*:*:*:*",
-   "confidence": 0.7
+   "confidence": 0.9
   }
  ],
- "findings": [],
+ "findings": [
+  {
+   "rank": 1,
+   "cve": "CVE-2024-36470",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.58,
+   "risk": 8.1,
+   "impact": "دور زدن احراز هویت در شرایط خاص (edge cases).",
+   "why": "مشاهده جدید به این CVE مربوط نیست؛ نسخه فقط از پاورقی (شاهد ضعیف) آمده و پیش‌نیاز شرایط خاص (edge cases) نامشخص است.",
+   "preconditions": [
+    {
+     "text": "نسخه واقعاً 2023.11.3 است (شاهد: فقط پاورقی/بنر — قابل تغییر؛ نیاز به تأیید از پنل مدیریت/خروجی بسته)",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "معتبرترین منبع دارای حکم (nvd): نسخه 2023.11.3 در بازه >=2023.11 <2023.11.5 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "شرایط خاص (specific edge cases) که امکان دور زدن احراز هویت را فراهم می‌کند در محیط وجود دارد",
+     "status": "unknown",
+     "evidence": [
+      "مشاهده جدید به این CVE مربوط نیست"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در Jenkins به Manage Jenkins › System Information برو و مقدار jenkins.version را بگو.",
+     "expect_if_true": "نسخه از منبع قوی تأیید می‌شود و پیش‌نیاز نسخه satisfied می‌شود.",
+     "expect_if_false": "نسخه از منبع قوی رد می‌شود و پیش‌نیاز نسخه refuted می‌شود.",
+     "destructive": false,
+     "where": "Jenkins › Manage Jenkins › System Information",
+     "category": "other",
+     "for": [
+      "CVE-2024-36470",
+      "CVE-2024-36365",
+      "CVE-2024-36366",
+      "CVE-2024-36367",
+      "CVE-2024-36368",
+      "CVE-2024-36369",
+      "CVE-2024-36370",
+      "CVE-2024-36371",
+      "CVE-2024-36375",
+      "CVE-2025-54533"
+     ],
+     "also_resolves": [
+      "CVE-2024-36365",
+      "CVE-2024-36366",
+      "CVE-2024-36367",
+      "CVE-2024-36368",
+      "CVE-2024-36369",
+      "CVE-2024-36370",
+      "CVE-2024-36371",
+      "CVE-2024-36375",
+      "CVE-2025-54533"
+     ]
+    },
+    {
+     "action": "در TeamCity به Administration › Authentication برو و بگو آیا شرایط خاص (edge cases) احراز هویت فعال است.",
+     "expect_if_true": "پیش‌نیاز شرایط خاص satisfied می‌شود.",
+     "expect_if_false": "پیش‌نیاز شرایط خاص refuted می‌شود و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "TeamCity › Administration › Authentication",
+     "category": "other",
+     "for": [
+      "CVE-2024-36470"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-36470",
+     "chunk_id": "teamcity:CVE-2024-36470::cve_program::f5886aed",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 8.1 · شدت HIGH · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-36470",
+     "chunk_id": "teamcity:CVE-2024-36470::nvd::9586099e",
+     "supports": "4 بازه نسخه آسیب‌پذیر · CVSS 8.1 · شدت CRITICAL · CWE: CWE-288، CWE-306 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "شدت CVE-2024-36470",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "cve_program=HIGH و nvd=CRITICAL؛ مقدار مبنا HIGH از cve_program است."
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "cve": "CVE-2024-36365",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.53,
+   "risk": 6.8,
+   "impact": "یک agent شخص ثالث می‌تواند خود را به‌جای cloud agent جا بزند (جعل هویت).",
+   "why": "مشاهده جدید دربارهٔ ساخت حساب ادمین ناشناس در audit log است و به پیش‌نیاز agent شخص ثالث/cloud یا نسخه مربوط نیست؛ نسخه همچنان فقط از پاورقی (شاهد ضعیف) آمده و پیش‌نیاز agent شخص ثالث/cloud نامشخص است.",
+   "preconditions": [
+    {
+     "text": "نسخه واقعاً 2023.11.3 است (شاهد: فقط پاورقی/بنر — قابل تغییر؛ نیاز به تأیید از پنل مدیریت/خروجی بسته)",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "معتبرترین منبع دارای حکم (nvd): نسخه 2023.11.3 در بازه >=2023.11 <2023.11.5 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "agent شخص ثالث (third-party agent) یا cloud agent در TeamCity پیکربندی/متصل است",
+     "status": "unknown",
+     "evidence": [
+      "مشاهده جدید دربارهٔ حساب ادمین ناشناس در audit log است و به agent شخص ثالث/cloud مربوط نیست"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در Jenkins به Manage Jenkins › System Information برو و مقدار jenkins.version را بگو.",
+     "expect_if_true": "نسخه از منبع قوی تأیید می‌شود و پیش‌نیاز نسخه satisfied می‌شود.",
+     "expect_if_false": "نسخه از منبع قوی رد می‌شود و پیش‌نیاز نسخه refuted می‌شود.",
+     "destructive": false,
+     "where": "Jenkins › Manage Jenkins › System Information",
+     "category": "other",
+     "for": [
+      "CVE-2024-36365",
+      "CVE-2024-36366",
+      "CVE-2024-36367",
+      "CVE-2024-36368",
+      "CVE-2024-36369",
+      "CVE-2024-36370",
+      "CVE-2024-36371",
+      "CVE-2024-36375",
+      "CVE-2024-36470",
+      "CVE-2025-54533"
+     ],
+     "also_resolves": [
+      "CVE-2024-36366",
+      "CVE-2024-36367",
+      "CVE-2024-36368",
+      "CVE-2024-36369",
+      "CVE-2024-36370",
+      "CVE-2024-36371",
+      "CVE-2024-36375",
+      "CVE-2024-36470",
+      "CVE-2025-54533"
+     ]
+    },
+    {
+     "action": "در TeamCity به Administration › Agents برو و بگو آیا agent شخص ثالث یا cloud agent متصل/پیکربندی شده است.",
+     "expect_if_true": "پیش‌نیاز agent شخص ثالث/cloud satisfied می‌شود.",
+     "expect_if_false": "پیش‌نیاز agent شخص ثالث/cloud refuted می‌شود و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "TeamCity › Administration › Agents",
+     "category": "other",
+     "for": [
+      "CVE-2024-36365"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-36365",
+     "chunk_id": "teamcity:CVE-2024-36365::cve_program::aa960b11",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 6.8 · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-36365",
+     "chunk_id": "teamcity:CVE-2024-36365::nvd::ccaa7fb8",
+     "supports": "5 بازه نسخه آسیب‌پذیر · CVSS 6.8 · شدت HIGH · CWE: CWE-863 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "شدت CVE-2024-36365",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "cve_program=MEDIUM و nvd=HIGH؛ مقدار مبنا MEDIUM از cve_program است."
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "cve": "CVE-2024-36362",
+   "applicability_label": "high",
+   "applicability": 0.85,
+   "score": 0.78,
+   "risk": 6.5,
+   "impact": "Path traversal و خواندن فایل‌ها از سرور TeamCity",
+   "why": "همه پیش‌نیازهای مرتبط تأییدشده‌اند و نسخه با شاهد قوی در بازه منبع مبنا است؛ تصمیم «تأیید شده». — نسخه 2023.11.3 طبق معتبرترین منبع دارای حکم (nvd) در بازه آسیب‌پذیر است، اما شاهد نسخه فقط پاورقی/لاگ (قابل تغییر) است و شاهد قوی از پنل مدیریت یا خروجی بسته ارائه نشده؛ بنابراین پیش‌نیاز نسخه نامشخص و تصمیم unknown می‌ماند. مشاهده جدید درباره این CVE نیست.",
+   "preconditions": [
+    {
+     "text": "نسخه واقعاً 2023.11.3 است (شاهد: فقط پاورقی/بنر — قابل تغییر؛ نیاز به تأیید از پنل مدیریت/خروجی بسته)",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "معتبرترین منبع دارای حکم (nvd): نسخه 2023.11.3 در بازه >=2023.11 <2023.11.5 است"
+     ],
+     "category": "version"
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-36362",
+     "chunk_id": "teamcity:CVE-2024-36362::cve_program::ef7ab76e",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 6.5 · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-36362",
+     "chunk_id": "teamcity:CVE-2024-36362::nvd::8cef24b4",
+     "supports": "5 بازه نسخه آسیب‌پذیر · CVSS 6.5 · شدت MEDIUM · CWE: CWE-22، CWE-23 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 4,
+   "cve": "CVE-2024-36364",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.52,
+   "risk": 6.5,
+   "impact": "کنترل دسترسی نادرست در قابلیت‌های Pull Requests و Commit status publisher",
+   "why": "نسخه 2023.11.3 طبق معتبرترین منبع دارای حکم (nvd) در بازه آسیب‌پذیر است، اما شاهد نسخه فقط پاورقی/لاگ (قابل تغییر) است؛ همچنین فعال/در دسترس بودن قابلیت‌های Pull Requests و Commit status publisher نامشخص است. مشاهده جدید درباره این CVE نیست.",
+   "preconditions": [
+    {
+     "text": "نسخه واقعاً 2023.11.3 است (شاهد: فقط پاورقی/بنر — قابل تغییر؛ نیاز به تأیید از پنل مدیریت/خروجی بسته)",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "معتبرترین منبع دارای حکم (nvd): نسخه 2023.11.3 در بازه >=2023.11 <2023.11.5 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "قابلیت‌های Pull Requests و Commit status publisher در TeamCity فعال/در دسترس هستند",
+     "status": "unknown",
+     "evidence": [
+      "هیچ مشاهده‌ای درباره فعال یا در دسترس بودن قابلیت‌های Pull Requests و Commit status publisher ارائه نشده است."
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در پنل مدیریت TeamCity به Administration › Build Features برو و بگو قابلیت‌های Pull Requests و Commit status publisher فعال/در دسترس هستند یا نه.",
+     "expect_if_true": "قابلیت‌ها فعال/در دسترس هستند و پیش‌نیاز config satisfied می‌شود.",
+     "expect_if_false": "قابلیت‌ها فعال/در دسترس نیستند و پیش‌نیاز config refuted می‌شود.",
+     "destructive": false,
+     "where": "TeamCity Administration › Build Features",
+     "category": "other",
+     "for": [
+      "قابلیت‌های Pull Requests و Commit status publisher در TeamCity فعال/در دسترس هستند"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-36364",
+     "chunk_id": "teamcity:CVE-2024-36364::cve_program::8c4fd696",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 6.5 · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-36364",
+     "chunk_id": "teamcity:CVE-2024-36364::nvd::b4b256de",
+     "supports": "4 بازه نسخه آسیب‌پذیر · CVSS 6.5 · شدت MEDIUM · CWE: CWE-863 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 5,
+   "cve": "CVE-2024-31139",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.5,
+   "risk": 5.9,
+   "impact": "XXE در تشخیص‌دهنده مراحل ساخت Maven",
+   "why": "نسخه 2023.11.3 طبق منبع مبنا در بازه آسیب‌پذیر است، اما شاهد نسخه فقط پاورقی/لاگ (قابل تغییر) است؛ همچنین در دسترس بودن قابلیت تشخیص مراحل ساخت Maven نامشخص است. تناقض شدت بین cve_program (MEDIUM) و nvd (HIGH) باقی است و مبنای تحلیل cve_program است. مشاهده جدید درباره این CVE نیست.",
+   "preconditions": [
+    {
+     "text": "نسخه واقعاً 2023.11.3 است (شاهد: فقط پاورقی/بنر — قابل تغییر؛ نیاز به تأیید از پنل مدیریت/خروجی بسته)",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "نسخه 2023.11.3 در بازه <2024.03 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "قابلیت تشخیص مراحل ساخت Maven (Maven build steps detector) در دسترس است",
+     "status": "unknown",
+     "evidence": [
+      "هیچ مشاهده‌ای درباره در دسترس بودن قابلیت تشخیص مراحل ساخت Maven ارائه نشده است."
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در پنل مدیریت TeamCity به Administration › Build Step Types برو و بگو تشخیص‌دهنده Maven در دسترس است یا نه.",
+     "expect_if_true": "قابلیت Maven detector در دسترس است و پیش‌نیاز config satisfied می‌شود.",
+     "expect_if_false": "قابلیت در دسترس نیست و پیش‌نیاز config refuted می‌شود.",
+     "destructive": false,
+     "where": "TeamCity Administration › Build Step Types",
+     "category": "other",
+     "for": [
+      "قابلیت تشخیص مراحل ساخت Maven (Maven build steps detector) در دسترس است"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-31139",
+     "chunk_id": "teamcity:CVE-2024-31139::cve_program::727c7259",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 5.9 · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-31139",
+     "chunk_id": "teamcity:CVE-2024-31139::nvd::5081a86b",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 5.9 · شدت HIGH · CWE: CWE-611 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "شدت CVE-2024-31139",
+     "between": [
+      "cve_program",
+      "nvd"
+     ],
+     "explanation": "cve_program شدت MEDIUM و nvd شدت HIGH گزارش کرده است؛ مقدار مبنا MEDIUM از منبع cve_program است."
+    }
+   ]
+  },
+  {
+   "rank": 6,
+   "cve": "CVE-2024-28174",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.5,
+   "risk": 5.8,
+   "impact": "مجوزدهی نادرست در درخواست‌های تولید presigned URL در افزونه S3 Artifact Storage",
+   "why": "نسخه 2023.11.3 طبق منبع مبنا در بازه آسیب‌پذیر است، اما شاهد نسخه فقط پاورقی/لاگ (قابل تغییر) است؛ همچنین فعال بودن افزونه S3 Artifact Storage نامشخص است. مشاهده جدید درباره این CVE نیست.",
+   "preconditions": [
+    {
+     "text": "نسخه واقعاً 2023.11.3 است (شاهد: فقط پاورقی/بنر — قابل تغییر؛ نیاز به تأیید از پنل مدیریت/خروجی بسته)",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "نسخه 2023.11.3 در بازه <2023.11.4 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "افزونه S3 Artifact Storage در TeamCity نصب و فعال است",
+     "status": "unknown",
+     "evidence": [
+      "هیچ مشاهده‌ای درباره نصب یا فعال بودن افزونه S3 Artifact Storage ارائه نشده است."
+     ],
+     "category": "module"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در پنل مدیریت TeamCity به Administration › Plugins برو و بگو افزونه S3 Artifact Storage نصب و فعال است یا نه.",
+     "expect_if_true": "افزونه فعال است و پیش‌نیاز module satisfied می‌شود.",
+     "expect_if_false": "افزونه نصب/فعال نیست و پیش‌نیاز module refuted می‌شود.",
+     "destructive": false,
+     "where": "TeamCity Administration › Plugins",
+     "category": "other",
+     "for": [
+      "افزونه S3 Artifact Storage در TeamCity نصب و فعال است"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-28174",
+     "chunk_id": "teamcity:CVE-2024-28174::cve_program::c8d8b8ad",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 5.8 · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-28174",
+     "chunk_id": "teamcity:CVE-2024-28174::nvd::25d31f27",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 5.8 · شدت MEDIUM · CWE: CWE-863 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 7,
+   "cve": "CVE-2024-36366",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.48,
+   "risk": 5.4,
+   "impact": "XSS از طریق عملیات گروه‌بندی و فیلتر گزارش‌ها قابل اجراست.",
+   "why": "مشاهده جدید به این CVE مربوط نیست؛ نسخه فقط از پاورقی (شاهد ضعیف) آمده و پیش‌نیاز قابلیت گروه‌بندی/فیلتر گزارش‌ها نامشخص است.",
+   "preconditions": [
+    {
+     "text": "نسخه واقعاً 2023.11.3 است (شاهد: فقط پاورقی/بنر — قابل تغییر؛ نیاز به تأیید از پنل مدیریت/خروجی بسته)",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "معتبرترین منبع دارای حکم (nvd): نسخه 2023.11.3 در بازه >=2023.11 <2023.11.5 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "قابلیت گروه‌بندی/فیلتر گزارش‌ها در TeamCity در دسترس است",
+     "status": "unknown",
+     "evidence": [
+      "مشاهده جدید به این CVE مربوط نیست"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در Jenkins به Manage Jenkins › System Information برو و مقدار jenkins.version را بگو.",
+     "expect_if_true": "نسخه از منبع قوی تأیید می‌شود و پیش‌نیاز نسخه satisfied می‌شود.",
+     "expect_if_false": "نسخه از منبع قوی رد می‌شود و پیش‌نیاز نسخه refuted می‌شود.",
+     "destructive": false,
+     "where": "Jenkins › Manage Jenkins › System Information",
+     "category": "other",
+     "for": [
+      "CVE-2024-36366",
+      "CVE-2024-36365",
+      "CVE-2024-36367",
+      "CVE-2024-36368",
+      "CVE-2024-36369",
+      "CVE-2024-36370",
+      "CVE-2024-36371",
+      "CVE-2024-36375",
+      "CVE-2024-36470",
+      "CVE-2025-54533"
+     ],
+     "also_resolves": [
+      "CVE-2024-36365",
+      "CVE-2024-36367",
+      "CVE-2024-36368",
+      "CVE-2024-36369",
+      "CVE-2024-36370",
+      "CVE-2024-36371",
+      "CVE-2024-36375",
+      "CVE-2024-36470",
+      "CVE-2025-54533"
+     ]
+    },
+    {
+     "action": "در TeamCity به صفحهٔ گزارش‌های build برو و بگو آیا قابلیت گروه‌بندی/فیلتر گزارش‌ها در دسترس است.",
+     "expect_if_true": "پیش‌نیاز قابلیت گروه‌بندی/فیلتر گزارش‌ها satisfied می‌شود.",
+     "expect_if_false": "پیش‌نیاز قابلیت گروه‌بندی/فیلتر گزارش‌ها refuted می‌شود و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "TeamCity › Build Results › Reports",
+     "category": "other",
+     "for": [
+      "CVE-2024-36366"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-36366",
+     "chunk_id": "teamcity:CVE-2024-36366::cve_program::90b2cf3d",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 5.4 · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-36366",
+     "chunk_id": "teamcity:CVE-2024-36366::nvd::f8b90761",
+     "supports": "4 بازه نسخه آسیب‌پذیر · CVSS 5.4 · شدت MEDIUM · CWE: CWE-79 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 8,
+   "cve": "CVE-2024-36375",
+   "applicability_label": "high",
+   "applicability": 0.85,
+   "score": 0.74,
+   "risk": 5.3,
+   "impact": "افشای اطلاعات فنی دربارهٔ TeamCity server.",
+   "why": "همه پیش‌نیازهای مرتبط تأییدشده‌اند و نسخه با شاهد قوی در بازه منبع مبنا است؛ تصمیم «تأیید شده». — مشاهده جدید به این CVE مربوط نیست؛ نسخه فقط از پاورقی (شاهد ضعیف) آمده و تا تأیید نسخه از منبع قوی، تصمیم unknown می‌ماند.",
+   "preconditions": [
+    {
+     "text": "نسخه واقعاً 2023.11.3 است (شاهد: فقط پاورقی/بنر — قابل تغییر؛ نیاز به تأیید از پنل مدیریت/خروجی بسته)",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "نسخه 2023.11.3 در بازه <2024.03.2 است"
+     ],
+     "category": "version"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در Jenkins به Manage Jenkins › System Information برو و مقدار jenkins.version را بگو.",
+     "expect_if_true": "نسخه از منبع قوی تأیید می‌شود و پیش‌نیاز نسخه satisfied می‌شود.",
+     "expect_if_false": "نسخه از منبع قوی رد می‌شود و پیش‌نیاز نسخه refuted می‌شود.",
+     "destructive": false,
+     "where": "Jenkins › Manage Jenkins › System Information",
+     "category": "other",
+     "for": [
+      "CVE-2024-36375",
+      "CVE-2024-36365",
+      "CVE-2024-36366",
+      "CVE-2024-36367",
+      "CVE-2024-36368",
+      "CVE-2024-36369",
+      "CVE-2024-36370",
+      "CVE-2024-36371",
+      "CVE-2024-36470",
+      "CVE-2025-54533"
+     ],
+     "also_resolves": [
+      "CVE-2024-36365",
+      "CVE-2024-36366",
+      "CVE-2024-36367",
+      "CVE-2024-36368",
+      "CVE-2024-36369",
+      "CVE-2024-36370",
+      "CVE-2024-36371",
+      "CVE-2024-36470",
+      "CVE-2025-54533"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-36375",
+     "chunk_id": "teamcity:CVE-2024-36375::cve_program::74820fa9",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 5.3 · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-36375",
+     "chunk_id": "teamcity:CVE-2024-36375::nvd::7fa8a520",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 5.3 · شدت MEDIUM · CWE: CWE-209 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 9,
+   "cve": "CVE-2024-36363",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.45,
+   "risk": 4.6,
+   "impact": "XSS ذخیره‌شده در گزارش‌های code inspection",
+   "why": "نسخه 2023.11.3 طبق معتبرترین منبع دارای حکم (nvd) در بازه آسیب‌پذیر است، اما شاهد نسخه فقط پاورقی/لاگ (قابل تغییر) است؛ همچنین تولید/نمایش گزارش‌های code inspection نامشخص است. مشاهده جدید درباره این CVE نیست.",
+   "preconditions": [
+    {
+     "text": "نسخه واقعاً 2023.11.3 است (شاهد: فقط پاورقی/بنر — قابل تغییر؛ نیاز به تأیید از پنل مدیریت/خروجی بسته)",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "معتبرترین منبع دارای حکم (nvd): نسخه 2023.11.3 در بازه >=2023.11 <2023.11.5 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "گزارش‌های code inspection در TeamCity تولید/نمایش داده می‌شوند",
+     "status": "unknown",
+     "evidence": [
+      "هیچ مشاهده‌ای درباره تولید یا نمایش گزارش‌های code inspection ارائه نشده است."
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در پنل مدیریت TeamCity به Administration › Inspection Reports برو و بگو گزارش code inspection تولید/نمایش داده می‌شود یا نه.",
+     "expect_if_true": "گزارش‌ها تولید/نمایش می‌شوند و پیش‌نیاز config satisfied می‌شود.",
+     "expect_if_false": "گزارش‌ها تولید/نمایش نمی‌شوند و پیش‌نیاز config refuted می‌شود.",
+     "destructive": false,
+     "where": "TeamCity Administration › Inspection Reports",
+     "category": "other",
+     "for": [
+      "گزارش‌های code inspection در TeamCity تولید/نمایش داده می‌شوند"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-36363",
+     "chunk_id": "teamcity:CVE-2024-36363::cve_program::dfe14d91",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 4.6 · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-36363",
+     "chunk_id": "teamcity:CVE-2024-36363::nvd::a28a2ce5",
+     "supports": "4 بازه نسخه آسیب‌پذیر · CVSS 4.6 · شدت MEDIUM · CWE: CWE-79 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 10,
+   "cve": "CVE-2024-36367",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.45,
+   "risk": 4.6,
+   "impact": "XSS ذخیره‌شده از طریق گزارش‌های third-party قابل اجراست.",
+   "why": "مشاهده جدید به این CVE مربوط نیست؛ نسخه فقط از پاورقی (شاهد ضعیف) آمده و پیش‌نیاز نمایش گزارش‌های third-party نامشخص است.",
+   "preconditions": [
+    {
+     "text": "نسخه واقعاً 2023.11.3 است (شاهد: فقط پاورقی/بنر — قابل تغییر؛ نیاز به تأیید از پنل مدیریت/خروجی بسته)",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "معتبرترین منبع دارای حکم (nvd): نسخه 2023.11.3 در بازه >=2023.11 <2023.11.5 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "گزارش‌های third-party در TeamCity نمایش داده می‌شوند",
+     "status": "unknown",
+     "evidence": [
+      "مشاهده جدید به این CVE مربوط نیست"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در Jenkins به Manage Jenkins › System Information برو و مقدار jenkins.version را بگو.",
+     "expect_if_true": "نسخه از منبع قوی تأیید می‌شود و پیش‌نیاز نسخه satisfied می‌شود.",
+     "expect_if_false": "نسخه از منبع قوی رد می‌شود و پیش‌نیاز نسخه refuted می‌شود.",
+     "destructive": false,
+     "where": "Jenkins › Manage Jenkins › System Information",
+     "category": "other",
+     "for": [
+      "CVE-2024-36367",
+      "CVE-2024-36365",
+      "CVE-2024-36366",
+      "CVE-2024-36368",
+      "CVE-2024-36369",
+      "CVE-2024-36370",
+      "CVE-2024-36371",
+      "CVE-2024-36375",
+      "CVE-2024-36470",
+      "CVE-2025-54533"
+     ],
+     "also_resolves": [
+      "CVE-2024-36365",
+      "CVE-2024-36366",
+      "CVE-2024-36368",
+      "CVE-2024-36369",
+      "CVE-2024-36370",
+      "CVE-2024-36371",
+      "CVE-2024-36375",
+      "CVE-2024-36470",
+      "CVE-2025-54533"
+     ]
+    },
+    {
+     "action": "در TeamCity به صفحهٔ گزارش‌های build برو و بگو آیا گزارش‌های third-party نمایش داده می‌شوند.",
+     "expect_if_true": "پیش‌نیاز نمایش گزارش‌های third-party satisfied می‌شود.",
+     "expect_if_false": "پیش‌نیاز نمایش گزارش‌های third-party refuted می‌شود و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "TeamCity › Build Results › Reports",
+     "category": "other",
+     "for": [
+      "CVE-2024-36367"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-36367",
+     "chunk_id": "teamcity:CVE-2024-36367::cve_program::f4d8cca4",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 4.6 · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-36367",
+     "chunk_id": "teamcity:CVE-2024-36367::nvd::be2ebcc8",
+     "supports": "4 بازه نسخه آسیب‌پذیر · CVSS 4.6 · شدت MEDIUM · CWE: CWE-79 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 11,
+   "cve": "CVE-2024-36368",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.45,
+   "risk": 4.6,
+   "impact": "XSS بازتابی از طریق پیکربندی OAuth provider قابل اجراست.",
+   "why": "مشاهده جدید به این CVE مربوط نیست؛ نسخه فقط از پاورقی (شاهد ضعیف) آمده و پیش‌نیاز اتصال OAuth provider نامشخص است.",
+   "preconditions": [
+    {
+     "text": "نسخه واقعاً 2023.11.3 است (شاهد: فقط پاورقی/بنر — قابل تغییر؛ نیاز به تأیید از پنل مدیریت/خروجی بسته)",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "معتبرترین منبع دارای حکم (nvd): نسخه 2023.11.3 در بازه >=2023.11 <2023.11.5 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "اتصال OAuth provider در TeamCity پیکربندی شده است",
+     "status": "unknown",
+     "evidence": [
+      "مشاهده جدید به این CVE مربوط نیست"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در Jenkins به Manage Jenkins › System Information برو و مقدار jenkins.version را بگو.",
+     "expect_if_true": "نسخه از منبع قوی تأیید می‌شود و پیش‌نیاز نسخه satisfied می‌شود.",
+     "expect_if_false": "نسخه از منبع قوی رد می‌شود و پیش‌نیاز نسخه refuted می‌شود.",
+     "destructive": false,
+     "where": "Jenkins › Manage Jenkins › System Information",
+     "category": "other",
+     "for": [
+      "CVE-2024-36368",
+      "CVE-2024-36365",
+      "CVE-2024-36366",
+      "CVE-2024-36367",
+      "CVE-2024-36369",
+      "CVE-2024-36370",
+      "CVE-2024-36371",
+      "CVE-2024-36375",
+      "CVE-2024-36470",
+      "CVE-2025-54533"
+     ],
+     "also_resolves": [
+      "CVE-2024-36365",
+      "CVE-2024-36366",
+      "CVE-2024-36367",
+      "CVE-2024-36369",
+      "CVE-2024-36370",
+      "CVE-2024-36371",
+      "CVE-2024-36375",
+      "CVE-2024-36470",
+      "CVE-2025-54533"
+     ]
+    },
+    {
+     "action": "در TeamCity به Administration › OAuth Providers برو و بگو آیا OAuth provider پیکربندی شده است.",
+     "expect_if_true": "پیش‌نیاز اتصال OAuth provider satisfied می‌شود.",
+     "expect_if_false": "پیش‌نیاز اتصال OAuth provider refuted می‌شود و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "TeamCity › Administration › OAuth Providers",
+     "category": "other",
+     "for": [
+      "CVE-2024-36368"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-36368",
+     "chunk_id": "teamcity:CVE-2024-36368::cve_program::08fb1ffd",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 4.6 · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-36368",
+     "chunk_id": "teamcity:CVE-2024-36368::nvd::be578c50",
+     "supports": "4 بازه نسخه آسیب‌پذیر · CVSS 4.6 · شدت MEDIUM · CWE: CWE-79 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 12,
+   "cve": "CVE-2024-36369",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.45,
+   "risk": 4.6,
+   "impact": "XSS ذخیره‌شده از طریق یکپارچه‌سازی issue tracker قابل اجراست.",
+   "why": "مشاهده جدید به این CVE مربوط نیست؛ نسخه فقط از پاورقی (شاهد ضعیف) آمده و پیش‌نیاز یکپارچه‌سازی issue tracker نامشخص است.",
+   "preconditions": [
+    {
+     "text": "نسخه واقعاً 2023.11.3 است (شاهد: فقط پاورقی/بنر — قابل تغییر؛ نیاز به تأیید از پنل مدیریت/خروجی بسته)",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "معتبرترین منبع دارای حکم (nvd): نسخه 2023.11.3 در بازه >=2023.11 <2023.11.5 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "یکپارچه‌سازی issue tracker در TeamCity پیکربندی/فعال است",
+     "status": "unknown",
+     "evidence": [
+      "مشاهده جدید به این CVE مربوط نیست"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در Jenkins به Manage Jenkins › System Information برو و مقدار jenkins.version را بگو.",
+     "expect_if_true": "نسخه از منبع قوی تأیید می‌شود و پیش‌نیاز نسخه satisfied می‌شود.",
+     "expect_if_false": "نسخه از منبع قوی رد می‌شود و پیش‌نیاز نسخه refuted می‌شود.",
+     "destructive": false,
+     "where": "Jenkins › Manage Jenkins › System Information",
+     "category": "other",
+     "for": [
+      "CVE-2024-36369",
+      "CVE-2024-36365",
+      "CVE-2024-36366",
+      "CVE-2024-36367",
+      "CVE-2024-36368",
+      "CVE-2024-36370",
+      "CVE-2024-36371",
+      "CVE-2024-36375",
+      "CVE-2024-36470",
+      "CVE-2025-54533"
+     ],
+     "also_resolves": [
+      "CVE-2024-36365",
+      "CVE-2024-36366",
+      "CVE-2024-36367",
+      "CVE-2024-36368",
+      "CVE-2024-36370",
+      "CVE-2024-36371",
+      "CVE-2024-36375",
+      "CVE-2024-36470",
+      "CVE-2025-54533"
+     ]
+    },
+    {
+     "action": "در TeamCity به Administration › Issue Trackers برو و بگو آیا یکپارچه‌سازی issue tracker فعال است.",
+     "expect_if_true": "پیش‌نیاز یکپارچه‌سازی issue tracker satisfied می‌شود.",
+     "expect_if_false": "پیش‌نیاز یکپارچه‌سازی issue tracker refuted می‌شود و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "TeamCity › Administration › Issue Trackers",
+     "category": "other",
+     "for": [
+      "CVE-2024-36369"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-36369",
+     "chunk_id": "teamcity:CVE-2024-36369::cve_program::8ea830db",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 4.6 · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-36369",
+     "chunk_id": "teamcity:CVE-2024-36369::nvd::6955c998",
+     "supports": "4 بازه نسخه آسیب‌پذیر · CVSS 4.6 · شدت MEDIUM · CWE: CWE-79 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 13,
+   "cve": "CVE-2024-36370",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.45,
+   "risk": 4.6,
+   "impact": "XSS ذخیره‌شده از طریق تنظیمات اتصال OAuth قابل اجراست.",
+   "why": "مشاهده جدید به این CVE مربوط نیست؛ نسخه فقط از پاورقی (شاهد ضعیف) آمده و پیش‌نیاز تنظیمات اتصال OAuth نامشخص است.",
+   "preconditions": [
+    {
+     "text": "نسخه واقعاً 2023.11.3 است (شاهد: فقط پاورقی/بنر — قابل تغییر؛ نیاز به تأیید از پنل مدیریت/خروجی بسته)",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "معتبرترین منبع دارای حکم (nvd): نسخه 2023.11.3 در بازه >=2023.11 <2023.11.5 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "تنظیمات اتصال OAuth در TeamCity قابل تنظیم/در دسترس است",
+     "status": "unknown",
+     "evidence": [
+      "مشاهده جدید به این CVE مربوط نیست"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در Jenkins به Manage Jenkins › System Information برو و مقدار jenkins.version را بگو.",
+     "expect_if_true": "نسخه از منبع قوی تأیید می‌شود و پیش‌نیاز نسخه satisfied می‌شود.",
+     "expect_if_false": "نسخه از منبع قوی رد می‌شود و پیش‌نیاز نسخه refuted می‌شود.",
+     "destructive": false,
+     "where": "Jenkins › Manage Jenkins › System Information",
+     "category": "other",
+     "for": [
+      "CVE-2024-36370",
+      "CVE-2024-36365",
+      "CVE-2024-36366",
+      "CVE-2024-36367",
+      "CVE-2024-36368",
+      "CVE-2024-36369",
+      "CVE-2024-36371",
+      "CVE-2024-36375",
+      "CVE-2024-36470",
+      "CVE-2025-54533"
+     ],
+     "also_resolves": [
+      "CVE-2024-36365",
+      "CVE-2024-36366",
+      "CVE-2024-36367",
+      "CVE-2024-36368",
+      "CVE-2024-36369",
+      "CVE-2024-36371",
+      "CVE-2024-36375",
+      "CVE-2024-36470",
+      "CVE-2025-54533"
+     ]
+    },
+    {
+     "action": "در TeamCity به Administration › OAuth Providers برو و بگو آیا تنظیمات اتصال OAuth در دسترس است.",
+     "expect_if_true": "پیش‌نیاز تنظیمات اتصال OAuth satisfied می‌شود.",
+     "expect_if_false": "پیش‌نیاز تنظیمات اتصال OAuth refuted می‌شود و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "TeamCity › Administration › OAuth Providers",
+     "category": "other",
+     "for": [
+      "CVE-2024-36370"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-36370",
+     "chunk_id": "teamcity:CVE-2024-36370::cve_program::2d7be53d",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 4.6 · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-36370",
+     "chunk_id": "teamcity:CVE-2024-36370::nvd::17be1851",
+     "supports": "4 بازه نسخه آسیب‌پذیر · CVSS 4.6 · شدت MEDIUM · CWE: CWE-79 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 14,
+   "cve": "CVE-2024-36371",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.45,
+   "risk": 4.6,
+   "impact": "XSS ذخیره‌شده در Commit Status Publisher قابل اجراست.",
+   "why": "مشاهده جدید به این CVE مربوط نیست؛ نسخه فقط از پاورقی (شاهد ضعیف) آمده و پیش‌نیاز فعال بودن Commit Status Publisher نامشخص است.",
+   "preconditions": [
+    {
+     "text": "نسخه واقعاً 2023.11.3 است (شاهد: فقط پاورقی/بنر — قابل تغییر؛ نیاز به تأیید از پنل مدیریت/خروجی بسته)",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "معتبرترین منبع دارای حکم (nvd): نسخه 2023.11.3 در بازه >=2023.11 <2023.11.5 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "قابلیت Commit Status Publisher در TeamCity فعال/پیکربندی شده است",
+     "status": "unknown",
+     "evidence": [
+      "مشاهده جدید به این CVE مربوط نیست"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "در Jenkins به Manage Jenkins › System Information برو و مقدار jenkins.version را بگو.",
+     "expect_if_true": "نسخه از منبع قوی تأیید می‌شود و پیش‌نیاز نسخه satisfied می‌شود.",
+     "expect_if_false": "نسخه از منبع قوی رد می‌شود و پیش‌نیاز نسخه refuted می‌شود.",
+     "destructive": false,
+     "where": "Jenkins › Manage Jenkins › System Information",
+     "category": "other",
+     "for": [
+      "CVE-2024-36371",
+      "CVE-2024-36365",
+      "CVE-2024-36366",
+      "CVE-2024-36367",
+      "CVE-2024-36368",
+      "CVE-2024-36369",
+      "CVE-2024-36370",
+      "CVE-2024-36375",
+      "CVE-2024-36470",
+      "CVE-2025-54533"
+     ],
+     "also_resolves": [
+      "CVE-2024-36365",
+      "CVE-2024-36366",
+      "CVE-2024-36367",
+      "CVE-2024-36368",
+      "CVE-2024-36369",
+      "CVE-2024-36370",
+      "CVE-2024-36375",
+      "CVE-2024-36470",
+      "CVE-2025-54533"
+     ]
+    },
+    {
+     "action": "در TeamCity به Build Configuration › Build Features برو و بگو آیا Commit Status Publisher فعال است.",
+     "expect_if_true": "پیش‌نیاز Commit Status Publisher satisfied می‌شود.",
+     "expect_if_false": "پیش‌نیاز Commit Status Publisher refuted می‌شود و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "TeamCity › Build Configuration › Build Features",
+     "category": "other",
+     "for": [
+      "CVE-2024-36371"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-36371",
+     "chunk_id": "teamcity:CVE-2024-36371::cve_program::d016d577",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 4.6 · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-36371",
+     "chunk_id": "teamcity:CVE-2024-36371::nvd::ba2967c7",
+     "supports": "2 بازه نسخه آسیب‌پذیر · CVSS 4.6 · شدت MEDIUM · CWE: CWE-79 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program"
+  },
+  {
+   "rank": 15,
+   "cve": "CVE-2024-28173",
+   "applicability_label": "high",
+   "applicability": 0.85,
+   "score": 0.7,
+   "risk": 4.3,
+   "impact": "افشای پارامترهای ساخت سفارشی از نوع password",
+   "why": "همه پیش‌نیازهای مرتبط تأییدشده‌اند و نسخه با شاهد قوی در بازه منبع مبنا است؛ تصمیم «تأیید شده». — نسخه 2023.11.3 طبق منبع مبنا در بازه آسیب‌پذیر است، اما شاهد نسخه فقط پاورقی/لاگ (قابل تغییر) است و شاهد قوی از پنل مدیریت یا خروجی بسته ارائه نشده؛ بنابراین پیش‌نیاز نسخه نامشخص و تصمیم unknown می‌ماند. مشاهده جدید درباره این CVE نیست.",
+   "preconditions": [
+    {
+     "text": "نسخه واقعاً 2023.11.3 است (شاهد: فقط پاورقی/بنر — قابل تغییر؛ نیاز به تأیید از پنل مدیریت/خروجی بسته)",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "نسخه 2023.11.3 در بازه >=2023.11 <2023.11.4 است"
+     ],
+     "category": "version"
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-28173",
+     "chunk_id": "teamcity:CVE-2024-28173::cve_program::d7a5de4d",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 4.3 · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-28173",
+     "chunk_id": "teamcity:CVE-2024-28173::nvd::c1edce0e",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 4.3 · شدت MEDIUM · CWE: CWE-201 · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program"
+  }
+ ],
  "ruled_out": [
   {
    "cve": "CVE-2023-42793",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
+   "reason": "نسخه 2023.11.3 خارج از بازه آسیب‌پذیر (<2023.05.4) است؛ مشاهده جدید درباره حساب ادمین و افزونه امنیتی به این CVE مربوط نیست.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2024-23917",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-34218",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2022-46831",
-   "reason": "2023.11.3 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2015-1313",
-   "reason": "2023.11.3 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2022-44623",
-   "reason": "2023.11.3 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2022-44624",
-   "reason": "2023.11.3 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2022-36322",
-   "reason": "2023.11.3 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2022-48343",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2022-48344",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-39173",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2024-35302",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-34227",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-34228",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2024-24938",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2024-24942",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2022-48342",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-34224",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2022-29927",
-   "reason": "2023.11.3 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2022-48427",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2022-48428",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-34220",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-34221",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-34222",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-34225",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-34226",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-34229",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-38061",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-38063",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-38065",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-38066",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-39175",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-41248",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-41249",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2024-24937",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2024-36372",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2022-29928",
-   "reason": "2023.11.3 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2022-40979",
-   "reason": "2023.11.3 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-34219",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-34223",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-38062",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-38064",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-38067",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-39174",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-50870",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2024-24936",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2024-29880",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2022-36321",
-   "reason": "2023.11.3 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2022-46830",
-   "reason": "2023.11.3 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2022-29929",
-   "reason": "2023.11.3 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-41250",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-43566",
-   "reason": "2023.11.3 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2024-35300",
-   "reason": "2023.11.3 not in the explicit version list (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2022-38133",
-   "reason": "2023.11.3 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2022-44622",
-   "reason": "2023.11.3 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2022-44646",
-   "reason": "2023.11.3 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2023-42793",
+    "https://nvd.nist.gov/vuln/detail/CVE-2023-42793",
+    "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+   ]
   },
   {
    "cve": "CVE-2024-27198",
-   "reason": "بررسی مجدد: این ردیف فقط به‌خاطر نصب security patch plugin (o1) با دلیل vendor_patch_applied کنار گذاشته شده بود. طبق اعلان JetBrains این پلاگین یک اقدام تشخیصی/موقتی است و کد آسیب‌پذیری نسخه‌ی 2023.11.3 را تغییر نمی‌دهد (بازه‌ی آلوده <2023.11.4، KEV). چون o2 (حساب ادمین ناشناس دو روز پیش از نصب پلاگین) نشانه‌ی بهره‌برداریِ محتمل است، ادعای رفعِ تأییدشده قابل پذیرش نیست و باید پس از ارتقا به >=2023.11.4 و تکمیل IR بازبینی شود.",
+   "reason": "طبق گزارش قبلی، افزونه رسمی security patch plugin برای CVE-2024-27198 نصب و فعال است؛ پیش‌نیاز «وصله اعمال نشده» رد شده و CVE با دلیل vendor_patch_applied رد می‌شود. مشاهده جدید درباره این CVE تغییری ایجاد نمی‌کند.",
+   "reason_key": "vendor_patch_applied",
    "evidence": [
-    "o1",
-    "o2",
-    "teamcity:CVE-2024-27198::nvd::0e0aa47d",
-    "teamcity:CVE-2024-27198::cisa_kev::7947132c"
-   ],
-   "reason_key": "other"
+    "version_hint:in_range",
+    "https://www.cve.org/CVERecord?id=CVE-2024-27198",
+    "https://nvd.nist.gov/vuln/detail/CVE-2024-27198",
+    "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+   ]
   },
   {
-   "cve": "CVE-2026-63077",
-   "reason": "precondition refuted: no vendor security patch plugin is installed against this CVE (security patch plugin) (o1)",
+   "cve": "CVE-2022-25263",
+   "reason": "نسخه 2023.11.3 خارج از بازه آسیب‌پذیر (<2021.2.3) است؛ مشاهده جدید بی‌ربط است.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "o1"
-   ],
-   "reason_key": "vendor_patch_applied"
-  },
-  {
-   "cve": "CVE-2026-100253",
-   "reason": "precondition refuted: no vendor security patch plugin is installed against this CVE (security patch plugin) (o1)",
-   "evidence": [
-    "o1"
-   ],
-   "reason_key": "vendor_patch_applied"
-  },
-  {
-   "cve": "CVE-2026-100254",
-   "reason": "precondition refuted: no vendor security patch plugin is installed against this CVE (security patch plugin) (o1)",
-   "evidence": [
-    "o1"
-   ],
-   "reason_key": "vendor_patch_applied"
-  },
-  {
-   "cve": "CVE-2026-106218",
-   "reason": "precondition refuted: no vendor security patch plugin is installed against this CVE (security patch plugin) (o1)",
-   "evidence": [
-    "o1"
-   ],
-   "reason_key": "vendor_patch_applied"
-  },
-  {
-   "cve": "CVE-2026-59793",
-   "reason": "precondition refuted: no vendor security patch plugin is installed against this CVE (security patch plugin) (o1)",
-   "evidence": [
-    "o1"
-   ],
-   "reason_key": "vendor_patch_applied"
-  },
-  {
-   "cve": "CVE-2026-65906",
-   "reason": "precondition refuted: no vendor security patch plugin is installed against this CVE (security patch plugin) (o1)",
-   "evidence": [
-    "o1"
-   ],
-   "reason_key": "vendor_patch_applied"
-  },
-  {
-   "cve": "CVE-2026-44413",
-   "reason": "precondition refuted: no vendor security patch plugin is installed against this CVE (security patch plugin) (o1)",
-   "evidence": [
-    "o1"
-   ],
-   "reason_key": "vendor_patch_applied"
-  },
-  {
-   "cve": "CVE-2024-36470",
-   "reason": "تصحیح دلیل: افزونه Security Patch نصب‌شده (o1) طبق اعلام JetBrains فقط CVE-2024-27198 و CVE-2024-27199 را پوشش می‌دهد و هیچ‌گاه mitigation برای CVE-2024-36470 نبوده است. نسخه 2023.11.3 در بازه رسمی «قبل از 2023.11.5» قرار دارد، پس این CVE همچنان پابرجاست و باید از فهرست ruled_out خارج و به‌صورت finding فعال (بالاترین اولویت) پیگیری شود. تنها رفع قطعی: ارتقا به TeamCity 2023.11.5 یا جدیدتر.",
-   "evidence": [
-    "o1",
-    "teamcity:CVE-2024-36470::nvd::9586099e",
-    "teamcity:CVE-2024-36470::cve_program::f5886aed"
-   ],
-   "reason_key": "other"
-  },
-  {
-   "cve": "CVE-2026-100255",
-   "reason": "precondition refuted: no vendor security patch plugin is installed against this CVE (security patch plugin) (o1)",
-   "evidence": [
-    "o1"
-   ],
-   "reason_key": "vendor_patch_applied"
-  },
-  {
-   "cve": "CVE-2026-111094",
-   "reason": "precondition refuted: no vendor security patch plugin is installed against this CVE (security patch plugin) (o1)",
-   "evidence": [
-    "o1"
-   ],
-   "reason_key": "vendor_patch_applied"
-  },
-  {
-   "cve": "CVE-2026-59795",
-   "reason": "precondition refuted: no vendor security patch plugin is installed against this CVE (security patch plugin) (o1)",
-   "evidence": [
-    "o1"
-   ],
-   "reason_key": "vendor_patch_applied"
-  },
-  {
-   "cve": "CVE-2026-59796",
-   "reason": "precondition refuted: no vendor security patch plugin is installed against this CVE (security patch plugin) (o1)",
-   "evidence": [
-    "o1"
-   ],
-   "reason_key": "vendor_patch_applied"
-  },
-  {
-   "cve": "CVE-2026-111095",
-   "reason": "precondition refuted: no vendor security patch plugin is installed against this CVE (security patch plugin) (o1)",
-   "evidence": [
-    "o1"
-   ],
-   "reason_key": "vendor_patch_applied"
-  },
-  {
-   "cve": "CVE-2025-26492",
-   "reason": "precondition refuted: no vendor security patch plugin is installed against this CVE (security patch plugin) (o1)",
-   "evidence": [
-    "o1"
-   ],
-   "reason_key": "vendor_patch_applied"
-  },
-  {
-   "cve": "CVE-2019-12157",
-   "reason": "precondition refuted: no vendor security patch plugin is installed against this CVE (security patch plugin) (o1)",
-   "evidence": [
-    "o1"
-   ],
-   "reason_key": "vendor_patch_applied"
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2022-25263",
+    "https://nvd.nist.gov/vuln/detail/CVE-2022-25263"
+   ]
   },
   {
    "cve": "CVE-2024-27199",
-   "reason": "precondition refuted: no vendor security patch plugin is installed against this CVE (security patch plugin) (o1)",
+   "reason": "طبق گزارش قبلی، افزونه رسمی security patch plugin برای CVE-2024-27199 نصب و فعال است؛ پیش‌نیاز «وصله اعمال نشده» رد شده و CVE با دلیل vendor_patch_applied رد می‌شود. مشاهده جدید درباره این CVE تغییری ایجاد نمی‌کند.",
+   "reason_key": "vendor_patch_applied",
    "evidence": [
-    "o1"
-   ],
-   "reason_key": "vendor_patch_applied"
+    "version_hint:in_range",
+    "https://www.cve.org/CVERecord?id=CVE-2024-27199",
+    "https://nvd.nist.gov/vuln/detail/CVE-2024-27199",
+    "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+   ]
+  },
+  {
+   "cve": "CVE-2021-25772",
+   "reason": "نسخه 2023.11.3 خارج از بازه آسیب‌پذیر (<2020.2.2) است؛ مشاهده جدید درباره حساب ادمین و افزونه امنیتی به این CVE مربوط نیست.",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2021-25772",
+    "https://nvd.nist.gov/vuln/detail/CVE-2021-25772"
+   ]
+  },
+  {
+   "cve": "CVE-2023-34227",
+   "reason": "نسخه 2023.11.3 خارج از بازه آسیب‌پذیر (<2023.05) است؛ مشاهده جدید بی‌ربط است.",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2023-34227",
+    "https://nvd.nist.gov/vuln/detail/CVE-2023-34227"
+   ]
+  },
+  {
+   "cve": "CVE-2024-24942",
+   "reason": "نسخه 2023.11.3 خارج از بازه آسیب‌پذیر <2023.11.3 است؛ مشاهده جدید درباره این CVE تغییری ایجاد نمی‌کند.",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2024-24942",
+    "https://nvd.nist.gov/vuln/detail/CVE-2024-24942"
+   ]
+  },
+  {
+   "cve": "CVE-2023-34220",
+   "reason": "نسخه 2023.11.3 خارج از بازه آسیب‌پذیر (<2023.05) است؛ مشاهده جدید بی‌ربط است.",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2023-34220",
+    "https://nvd.nist.gov/vuln/detail/CVE-2023-34220"
+   ]
+  },
+  {
+   "cve": "CVE-2023-34222",
+   "reason": "نسخه 2023.11.3 خارج از بازه آسیب‌پذیر (<2023.05) است؛ مشاهده جدید بی‌ربط است.",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2023-34222",
+    "https://nvd.nist.gov/vuln/detail/CVE-2023-34222"
+   ]
+  },
+  {
+   "cve": "CVE-2024-24937",
+   "reason": "نسخه 2023.11.3 خارج از بازه آسیب‌پذیر <2023.11.2 است؛ مشاهده جدید درباره این CVE تغییری ایجاد نمی‌کند.",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2024-24937",
+    "https://nvd.nist.gov/vuln/detail/CVE-2024-24937"
+   ]
+  },
+  {
+   "cve": "CVE-2022-29928",
+   "reason": "نسخه 2023.11.3 خارج از بازه آسیب‌پذیر (<2022.04) است؛ مشاهده جدید بی‌ربط است.",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2022-29928",
+    "https://nvd.nist.gov/vuln/detail/CVE-2022-29928"
+   ]
+  },
+  {
+   "cve": "CVE-2023-50870",
+   "reason": "نسخه 2023.11.3 خارج از بازه آسیب‌پذیر (<2023.11.1) است؛ مشاهده جدید بی‌ربط است.",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2023-50870",
+    "https://nvd.nist.gov/vuln/detail/CVE-2023-50870"
+   ]
+  },
+  {
+   "cve": "CVE-2024-24936",
+   "reason": "نسخه 2023.11.3 خارج از بازه آسیب‌پذیر (<2023.11.2) است؛ مشاهده جدید بی‌ربط است.",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2024-24936",
+    "https://nvd.nist.gov/vuln/detail/CVE-2024-24936"
+   ]
+  },
+  {
+   "cve": "CVE-2021-26309",
+   "reason": "هم پیش‌نیاز نسخه (کمتر از 2020.2.2.85899) و هم پیش‌نیاز محصول (افزونه IntelliJ نه سرور TeamCity) رد شده‌اند؛ مشاهده جدید بی‌ربط است.",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2021-26309",
+    "https://nvd.nist.gov/vuln/detail/CVE-2021-26309"
+   ]
   }
  ],
  "changes": [],
- "contradictions": [],
+ "contradictions": [
+  {
+   "about": "شدت CVE-2024-31139",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program شدت MEDIUM و nvd شدت HIGH گزارش کرده است؛ مقدار مبنا MEDIUM از منبع cve_program است."
+  },
+  {
+   "about": "شدت CVE-2023-34227",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program=MEDIUM و nvd=HIGH؛ مقدار مبنا MEDIUM از cve_program است."
+  },
+  {
+   "about": "شدت CVE-2024-36365",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program=MEDIUM و nvd=HIGH؛ مقدار مبنا MEDIUM از cve_program است."
+  },
+  {
+   "about": "شدت CVE-2024-36470",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program=HIGH و nvd=CRITICAL؛ مقدار مبنا HIGH از cve_program است."
+  },
+  {
+   "about": "شدت CVE-2023-50870",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "cve_program=MEDIUM و nvd=HIGH؛ مقدار مبنا MEDIUM از cve_program است."
+  },
+  {
+   "about": "بازهٔ نسخهٔ آسیب‌پذیر CVE-2024-36365، CVE-2024-36371 و CVE-2024-36470",
+   "between": [
+    "cve_program",
+    "nvd"
+   ],
+   "explanation": "منبع مبنا (cve_program) بازهٔ «همه نسخه‌ها» با اطمینان پایین دارد و NVD بازهٔ >=2023.11 <2023.11.5 می‌دهد؛ چون منبع مبنا حکم قطعی ندارد، تصمیم unknown مانده است."
+  }
+ ],
  "notes": [
-  "add_finding CVE-2024-27198: version/package precondition stays engine-owned (your status ignored)",
-  "add_finding CVE-2024-27198: precondition without valid evidence stays unknown",
-  "add_finding CVE-2024-36470: version/package precondition stays engine-owned (your status ignored)",
-  "add_finding CVE-2024-27199: version/package precondition stays engine-owned (your status ignored)",
-  "add_finding CVE-2024-27199: precondition without valid evidence stays unknown",
-  "نسخه 2023.11.3 فقط از پاورقی صفحه ورود روی پورت 8111 استنتاج شده؛ پروفایل هیچ نشانه‌ای از اعمال پچ 2023.11.4 یا جدیدتر (پلاگین وصله JetBrains / نسخه REST) ارائه نمی‌کند، پس گیت patch_plugin نامشخص می‌ماند.",
-  "CVE-2023-42793 و CVE-2024-23917 به‌درستی توسط موتور out_of_range رد شدند (بازه‌های آن‌ها قبل از 2023.05.4 و 2023.11.3 است).",
-  "CVE-2024-36470 تنها در edge caseهای خاص پیکربندی احراز هویت قابل بهره‌برداری است؛ تا تأیید پیکربندی، قطعیت ندارد.",
-  "relabel CVE-2024-27198->high by analyst evidence teamcity:CVE-2024-27198::nvd::0e0aa47d, teamcity:CVE-2024-27198::cisa_kev::7947132c",
-  "o1: افزونه رسمی Security Patch که JetBrains صرفاً برای CVE-2024-27198 و CVE-2024-27199 منتشر کرده نصب و فعال است؛ بنابراین mitigation این دو CVE تأیید‌شده است (رفع موقت، نه ارتقا)."
+  "مشاهدهٔ جدید (ساخت حساب ادمین ناشناس در audit log، دو روز پیش از نصب افزونه) به هیچ پیش‌نیاز ثبت‌شده‌ای گره نمی‌خورد و تصمیم CVEها را تغییر نداد؛ به‌عنوان نکتهٔ امنیتی جداگانه ثبت شد.",
+  "بررسی‌های پیشنهادی دور قبل که به Jenkins و jenkins.version اشاره داشتند برای دارایی TeamCity نامعتبرند و با بررسی نسخهٔ TeamCity جایگزین شدند.",
+  "CVE-2024-27198 و CVE-2024-27199 به‌دلیل نصب افزونهٔ رسمی security patch plugin با دلیل vendor_patch_applied رد شده‌اند (حتی با وجود حضور در CISA KEV؛ KEV فقط سیگنال ریسک است).",
+  "نسخهٔ 2023.11.3 فقط از پاورقی صفحهٔ ورود آمده (شاهد ضعیف)؛ تا تأیید از منبع قوی، پیش‌نیاز نسخه برای ۱۸ CVE نامشخص باز می‌ماند."
+ ],
+ "next_actions": [
+  "این دستور را اجرا کن و خروجی را بفرست: curl -s http://localhost:8111/app/rest/server",
+  "در TeamCity به Administration › Build Features برو و وضعیت Pull Requests و Commit Status Publisher را بگو.",
+  "در TeamCity به Administration › OAuth Providers برو و بگو OAuth Provider پیکربندی شده است یا نه.",
+  "در TeamCity به Administration › Issue Trackers برو و بگو یکپارچه‌سازی Issue Tracker فعال است یا نه.",
+  "در TeamCity به Administration › Build Step Types برو و بگو Maven build steps detector در دسترس است یا نه.",
+  "در TeamCity به Administration › Plugins برو و بگو افزونهٔ S3 Artifact Storage نصب و فعال است یا نه.",
+  "در TeamCity به Administration › VCS Roots برو و بگو آیا VCS root پیکربندی شده است.",
+  "در TeamCity به Administration › Agents برو و بگو agent شخص ثالث یا cloud agent متصل است یا نه.",
+  "در TeamCity به Administration › Authentication برو و روش‌های احراز هویت فعال و شرایط خاص را بگو.",
+  "در TeamCity به Administration › Inspection Reports برو و بگو گزارش code inspection تولید/نمایش می‌شود یا نه.",
+  "در TeamCity به صفحهٔ گزارش‌های build برو و بگو گزارش third-party نمایش داده می‌شود یا نه.",
+  "در TeamCity به صفحهٔ گزارش‌های build برو و بگو گروه‌بندی/فیلتر گزارش‌ها در دسترس است یا نه."
  ],
  "usage": {
-  "tool_calls": 37,
-  "tokens": 312558,
-  "seconds": 85.6
+  "tool_calls": 4,
+  "seconds": 72.3
  }
 }
