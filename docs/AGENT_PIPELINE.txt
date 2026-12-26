@@ -29,7 +29,7 @@ agent/
   prompts.py        شش پرامپت سیستمی + الحاق Skillها
   skills.py         خواندن cve-agent-skills/*/SKILL.md
   llm.py            کلاینت درگاه OpenAI (ask/stream، استخراج JSON، enable_thinking=False)
-  query_builder.py  کیفیت شاهد نسخه (strong/weak) و ساخت کوئری
+  query_builder.py  کیفیت شاهد نسخه (strong/weak)، نرمال‌سازی دارایی و کوئری جایگزین
   session.py        نگهداری نشست چنددوره‌ای در حافظه (AnalysisSession)
   config.py         llm_url/api_key/llm_model/qdrant_url/search_limit/batch_size/...
   app.py            FastAPI: GET / ، POST /api/analyze ، POST /api/analyze/stream
@@ -52,6 +52,8 @@ tools/
   observe.py        ابزار observe: تحلیل مشاهده در دورهای بعد (دامنه = همهٔ CVEها)
   finish.py         ابزار finish: ذخیرهٔ نشست، رویداد final، پایان دور
   kb_stats.py       آمار پایگاه دانش برای DATA.md (ابزار، نه ابزار ایجنت)
+  assemble_official.py  کپی خروجی‌های رسمی + اجرای run_eval + نوشتن run.log
+  gen_outputs.py    بازتولید نمونه‌خروجی‌های بند ۸ (سه مثال + S02/S09)
 core/
   assets.py         تشخیص محصول/نسخه/توزیع/بسته از متن + confidence
   products.py       فهرست ۲۰ محصول دامنه و نام‌های رایج/CPE/بسته‌ها
@@ -62,6 +64,7 @@ core/
 kb/
   collect_*.py      جمع‌آوری منابع خام → data/raw (NVD، KEV، Ubuntu، distros،
                     cveorg، ghsa، gitlab، vendor، advisories، cert، exploits)
+                    (collect_gitlab.py موجود است ولی برش فعلی رکورد gitlab ندارد)
   records.py        ساخت رکورد واحد JSON (source/vulnerability/severity/versions/...)
   normalize.py      شش مجموعه قاعدهٔ regex/lookup (dates/package/version/cwe/bool/type)
   texts.py          ساخت دو متن بازیابی: Dense (سقف ۱۷۰۰ نویسه، حذف خط کامل) و Sparse
@@ -198,7 +201,10 @@ synthesis/followup→ همان‌ها بدون asset-identification).
 llm.py: درخواست به {llm_url}/chat/completions با temperature=0،
 chat_template_kwargs={"enable_thinking": false} (پاسخ سریع و JSON سالم)
 و max_tokens از config؛ پاسخ JSON از بلوک کد یا متن استخراج و در صورت خرابی
-یک بار retry می‌شود. هیچ پرامپتی پاسخ مرجع سناریوها را ندارد؛ فقط قواعد عمومی.
+یک بار retry می‌شود. خطای انتقال/شبکهٔ درگاه (requests.RequestException) تا ۳ بار
+با تأخیر پله‌ای ۲/۶/۱۲ ثانیه تکرار می‌شود (رویداد retry برای UI) و در صورت شکست
+پاسخ خام در data/ ذخیره می‌شود.
+هیچ پرامپتی پاسخ مرجع سناریوها را ندارد؛ فقط قواعد عمومی.
 
 ۷) نشست، API و رابط (agent/session.py, agent/app.py, agent/web/index.html)
 --------------------------------------------------------------------------------

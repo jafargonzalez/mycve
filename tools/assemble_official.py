@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """جمع کردن خروجی‌های رسمی agent/baseline در deliverables/official + run.log.
 
-اجرا:  .\\.venv\\Scripts\\python.exe _docs_new\\assemble_official.py
+اجرا:  .\\.venv\\Scripts\\python.exe tools\\assemble_official.py
 """
 from __future__ import annotations
 

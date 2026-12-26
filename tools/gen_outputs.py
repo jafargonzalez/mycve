@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """بازتولید deliverables/outputs با کد فعلی (سه نمونهٔ بند ۸ + دو سناریوی توسعه).
 
-اجرا:  .\\.venv\\Scripts\\python.exe _docs_new\\gen_outputs.py
+اجرا:  .\\.venv\\Scripts\\python.exe tools\\gen_outputs.py
 """
 from __future__ import annotations
 

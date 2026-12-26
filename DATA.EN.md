@@ -170,7 +170,7 @@ python -m kb.ingest_qdrant
 python tools\kb_stats.py        # -> data/kb_stats.json
 ```
 
-The full data (~1.2 GB raw + ~440 MB records + ~260 MB models) and the Qdrant
+The full data (~640 MB raw = 12,624 files + ~440 MB normalised records = 21,335 files + ~260 MB models/embedding cache, ~1.3 GB in total) and the Qdrant
 storage are not in Git. The committed slice `data/samples/` (raw NVD/Ubuntu/
 KEV shapes, a normalized record, real chunk texts) plus the collectors and
 scripts make the build reproducible with stable content identity and UUID5

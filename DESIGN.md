@@ -15,7 +15,7 @@
 جریان دور اول:
 
 ```text
-ورودی کاربر → baseline (قطع‌ی) → extract_asset → kb_search (هیبریدی)
+ورودی کاربر → baseline (قطعی) → extract_asset → kb_search (هیبریدی)
    → [add_cve | extract_version] → analyze_batch × n (دسته‌های ۱۰تایی، مدل)
    → investigate_conflicts × m → finalize (قواعد قطعی + امتیاز) → plan
    → [requery ↺ | synthesize → report → finish]
@@ -35,7 +35,7 @@
 | --- | --- |
 | `baseline_done == False` | `baseline` |
 | `asset` خالی | `extract_asset` (مدل + تکمیل با تشخیص قطعی) |
-| `search_done == False` | `kb_search` (و در صورت کم‌بودن کاندیدای «در بازه»/بدون نسخه، بسط کوئری: واژگانی + HyDE `query_builder`) |
+| `search_done == False` | `kb_search` (و در صورت کم‌بودن کاندیدای «در بازه»/بدون نسخه، بسط کوئری: واژگان دستهٔ آسیب‌پذیری از `policy.VULN_CLASS_TERMS` + سند فرضی HyDE و ترجمهٔ پیام با مدل — `tools/kb_search.py` + `prompts.EXPANSION`) |
 | درخواست مدل برای CVE ارجاعی (حداکثر ۱۵) | `add_cve` (فقط CVE موجود در KB پذیرفته می‌شود) |
 | درخواست مدل برای استخراج بازه (حداکثر ۱۵) | `extract_version` |
 | کاندیدای بررسی‌نشده | `analyze_batch` (دسته‌های ۱۰تایی، `BATCH_SIZE`) |

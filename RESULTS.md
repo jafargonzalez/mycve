@@ -71,7 +71,7 @@ because that is where search + batch checks happen).
 | S10 nginx_118_ubuntu_quiet | 0.58 | 0.57 | 1.00 | 0.72 |
 | **mean** | | | | **0.55** |
 
-Baseline total cost: 30 tool calls, 10.9 s for all 10 scenarios (deterministic,
+Baseline total cost: 30 tool calls, 11.2 s for all 10 scenarios (deterministic,
 no model). Its recurring failures: (a) no preconditions ⇒ `pre = 0` on almost
 every finding, so all exclusion reasons are version-based; (b) `cve_absent` in
 S02/S05/S06/S09 because pure embedding search ranks a sibling CVE higher when
@@ -95,7 +95,7 @@ the config gate matters; (c) it cannot update evidence in rounds 2–3, so the
 * **Infrastructure incident during the official run:** the LLM gateway
   briefly returned fast errors (429/5xx) in part of one run; the agent then
   fell back to deterministic-only decisions (visible as `usage.seconds ≈ 0`).
-  The affected scenarios (S04/S05/S10) were re-run after adding transport
+  The affected scenarios (S01, S04, S05, S10) were re-run after adding transport
   retries (`agent/llm.py`: 3 retries with backoff on `requests` errors) and
   only model-backed rounds are reported here.
 
@@ -187,8 +187,9 @@ the config gate matters; (c) it cannot update evidence in rounds 2–3, so the
 * **Impact:** this is the only scenario where the agent (0.57) is **below the
   no-LLM baseline** (0.72), and the drop is caused by rules added later in
   the project (risk-first ranking; `version_out_of_range` judgement), not by
-  the retrieval layer. An earlier run of the same code scored 0.72 here
-  (nDCG 0.28 → 0.26 → 1.00) — the variance is in the model's round-2 choice.
+  the retrieval layer. Agent scores on this scenario are not stable across
+  runs and builds (an earlier build scored 0.59, see `data/agent_all_run.txt`);
+  the variance is in the model's round-2 choice.
 
 ## 6. What the agent does better than the baseline (and where it is worse)
 

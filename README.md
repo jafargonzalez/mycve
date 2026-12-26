@@ -22,10 +22,10 @@ annotated agent pipeline: [`docs/AGENT_PIPELINE.txt`](docs/AGENT_PIPELINE.txt)
 | --- | --- |
 | `agent/` | the agent: tool-driven loop (`agent_loop.py`), deterministic scoring & report builder (`analyzer.py`, `report.py`, `version_hint.py`), hybrid retrieval (`search.py`), LLM client (`llm.py`), prompt builder (`prompts.py`), no-LLM baseline (`baseline.py`), session store (`session.py`), FastAPI app (`app.py`), headless CLI (`cli.py`) |
 | `agent/web/index.html` | single-file RTL chat UI (chat · CVE list + detail · agent step chain · JSON report/baseline download) |
-| `tools/` | the agent's tool implementations, one module per tool: `baseline`, `extract_asset`, `kb_search`, `analyze_batch`, `add_cve`, `extract_version`, `investigate_conflicts`, `finalize`, `plan`, `synthesize`, `report`, `observe`, `finish` + `policy.py` (data-driven next-step choice) + `kb_stats.py` |
+| `tools/` | the agent's tool implementations, one module per tool: `baseline`, `extract_asset`, `kb_search`, `analyze_batch`, `add_cve`, `extract_version`, `investigate_conflicts`, `finalize`, `plan`, `synthesize`, `report`, `observe`, `finish` + `policy.py` (data-driven next-step choice) + helpers: `common.py`, `kb_stats.py` (KB statistics → `data/kb_stats.json`), `assemble_official.py` (official outputs + `run_eval` log), `gen_outputs.py` (regenerates §8 example outputs) |
 | `core/` | deterministic, LLM-free shared layer: product/asset recognition (`assets.py`, `products.py`), version comparison incl. dpkg/backport rules (`versions.py`), source-record merging (`kbmatch.py`), config (`config.py`), HTTP helper (`http.py`) |
 | `cve-agent-skills/` | six investigation skills (`SKILL.md` files) appended to the model prompts (asset identification, CVE investigation, evidence evaluation, conflict resolution, investigation planning, user actions) |
-| `kb/` | collectors (NVD, CVE.org/cvelistV5, CISA KEV, Ubuntu/Debian/RedHat/SUSE/Alma/Amazon/Alpine, vendor advisories, GHSA, GitLab, CERT, exploit-metadata) + rule-based normalizer + Qdrant ingest |
+| `kb/` | collectors (NVD, CVE.org/cvelistV5, CISA KEV, Ubuntu/Debian/RedHat/SUSE/Alma/Amazon/Alpine, vendor advisories, GHSA, GitLab, CERT, exploit-metadata) + rule-based normalizer + Qdrant ingest. Note: `collect_gitlab.py` exists, but the committed snapshot has no `gitlab`-source rows (24 sources, see `DATA.md`) |
 | `tests/` | 94 unit tests (version comparison & range prefix rules, observation handling, asset/version extraction, ingestion/normalization, user-facing checks) |
 | `challenge/` | the challenge package (dev scenarios, schema, `run_eval.py`) — unmodified |
 | `deliverables/` | §11 outputs: official agent/baseline round JSONs, example-scenario outputs |
@@ -231,6 +231,10 @@ the format without the 1 GB crawl.
 
 ## 11. Known gaps / honest limitations
 
+* **One scenario scores below the no-LLM baseline:** S10 (0.57 agent vs 0.72
+  baseline). It is the only one of the ten; the cause is an interaction of the
+  risk-first ranking rule with a `version_out_of_range` judgement
+  (`RESULTS.md` §5, E5). Mean over 10 scenarios: 0.81 agent / 0.55 baseline.
 * **KB explorer page is not implemented** in the web UI yet: sources are shown
   with name + link + chunk id + what they support, but the per-chunk text /
   boundary view (§6–§7 of the brief) is only available on disk

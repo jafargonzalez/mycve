@@ -46,7 +46,7 @@ picks the next tool from the **state** (not a fixed sequence):
 | --- | --- |
 | `baseline_done == False` | `baseline` |
 | empty `asset` | `extract_asset` (model + deterministic completion) |
-| `search_done == False` | `kb_search` (+ query expansion when "in-range" candidates are scarce: lexical terms + HyDE, `query_builder`) |
+| `search_done == False` | `kb_search` (+ query expansion when "in-range" candidates are scarce: lexical vuln-class terms from `policy.VULN_CLASS_TERMS` plus a model-written HyDE advisory / translated message — `tools/kb_search.py` + `prompts.EXPANSION`) |
 | model asked for a referenced CVE (max 15) | `add_cve` (only CVEs present in the KB are accepted) |
 | model asked for range extraction (max 15) | `extract_version` |
 | unanalysed candidates | `analyze_batch` (batches of `BATCH_SIZE=10`) |

@@ -10,8 +10,10 @@
 From messy input (banners, HTTP headers, `dpkg -l` output, free text) the system
 recognises the product and version, searches a **21,293-chunk** knowledge base
 (**8,426** unique CVEs from **24 public sources**: NVD, CVE.org, CISA KEV,
-Ubuntu/Debian/RedHat/SUSE/Alma/Amazon/Alpine trackers, vendor advisories, GHSA,
-GitLab, CERT) with hybrid retrieval (BGE dense + BM25 on Qdrant, RRF), and
+Ubuntu/Debian/RedHat/SUSE/Alma/Amazon/Alpine trackers, vendor advisories
+(Apache httpd, Tomcat, Drupal, Joomla, Grafana, Jenkins, nginx, Atlassian,
+Palo Alto, Fortinet, OpenSSH release notes), GHSA, CERT-EU) with hybrid
+retrieval (BGE dense + BM25 on Qdrant, RRF), and
 returns a ranked list that shows **applicability probability** and **impact**
 separately, a status + evidence for every precondition, and concrete
 non-destructive checks for the unknown ones.
@@ -42,7 +44,7 @@ log in `deliverables/official/run.log`.
 | --- | --- | --- | --- |
 | 1 | Git repo with commit history | ✅ | `git log` (scaffolding, development, cleanup commits) |
 | 2 | One-command chat bot, clean-machine setup ≤15 min | ✅ | `docker compose up -d --build` (`qdrant`, `kb`, `api`); key in `.env` (README §3) |
-| 3 | 3–5 min video | ✅ (previous UI build) | `report_video.mp4` — the same flow is walkable in the current UI |
+| 3 | 3–5 min video | ✅ (previous UI build) | `final_report_new.mp4` — the same flow is walkable in the current UI |
 | 4 | Outputs of the 3 examples + 2 dev scenarios, all rounds | ✅ | `deliverables/outputs/` (round JSON + dialogue) and `deliverables/official/` |
 | 5 | `DESIGN.md` (≤3 pages) with 3 decisions + rejected alternatives | ✅ | `DESIGN.md` / `DESIGN_EN.md` |
 | 6 | `DATA.md` (sources, merging, chunking, stats, gaps, fixed slice) | ✅ | `DATA.md` / `DATA.EN.md` + `data/samples/` + `tools/kb_stats.py` |
@@ -84,8 +86,8 @@ log in `deliverables/official/run.log`.
    this claim" and source conflicts (brief example 3) stay visible; merging
    happens at analysis time with a basis-source policy (decision 2).
 3. **Why every follow-up round re-reviews all CVEs:** an observation can
-   refute a confirmed gate; restricting the scope to unknown CVEs made S04
-   round 3 score 0.11 (decision 3).
+   refute a confirmed gate; an intermediate build scored 0.11 on S04 round 3
+   (0.54 total) (decision 3).
 4. **Ranking formula:** `score = 0.65×applicability + 0.35×(risk/10)`, base
    `in_range 0.55`, +0.30 when all preconditions satisfied, cap 0.45 with an
    unknown precondition, −0.90 for a refuted one, `risk = CVSS + 0.7×KEV`
@@ -120,5 +122,5 @@ log in `deliverables/official/run.log`.
 - [ ] `docker compose up -d --build` → open `http://localhost:8000`.
 - [ ] `python -m agent.cli --out out/agent` and
       `python challenge\run_eval.py --scenarios challenge\dev_scenarios --pred out\agent\agent -v`.
-- [ ] Re-record the video (`report_video.mp4`) if the UI changed.
+- [ ] Re-record the video (`final_report_new.mp4`) if the UI changed.
 - [ ] `.env` is never committed (ignored); `.env.example` is committed.

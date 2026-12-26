@@ -120,7 +120,7 @@ final point count. `--retry-failed` replays only those files.
 
 ## Verification done
 
-- 94 unit tests pass overall (19 of them in `tests/test_ingestion.py`).
+- 94 unit tests pass overall (33 of them in `tests/test_ingestion.py`).
 - Full stack run inside Docker Compose from an empty Qdrant volume:
   `read 21,293 · skipped 30 · upserted 21,263 · failed-* 0 ·
   collection: 21,293 points · duration 2,134 s`.

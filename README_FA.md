@@ -18,10 +18,10 @@
 | --- | --- |
 | `agent/` | ایجنت: حلقهٔ ابزارمحور (`agent_loop.py`)، امتیازدهی و سازندهٔ گزارش (`analyzer.py`، `report.py`، `version_hint.py`)، بازیابی هیبریدی (`search.py`)، کلاینت مدل (`llm.py`)، پرامپت‌ها (`prompts.py`)، بیس‌لاین بدون LLM (`baseline.py`)، نشست (`session.py`)، وب‌اپ FastAPI (`app.py`)، خط فرمان (`cli.py`) |
 | `agent/web/index.html` | رابط تک‌فایلی RTL: چت · فهرست و جزئیات CVE · زنجیرهٔ گام‌های ایجنت · دانلود JSON گزارش/بیس‌لاین |
-| `tools/` | ابزارهای ایجنت، هر کدام یک ماژول: `baseline`، `extract_asset`، `kb_search`، `analyze_batch`، `add_cve`، `extract_version`، `investigate_conflicts`، `finalize`، `plan`، `synthesize`، `report`، `observe`، `finish` + `policy.py` (انتخاب گام بعد بر اساس وضعیت) + `kb_stats.py` |
+| `tools/` | ابزارهای ایجنت، هر کدام یک ماژول: `baseline`، `extract_asset`، `kb_search`، `analyze_batch`، `add_cve`، `extract_version`، `investigate_conflicts`، `finalize`، `plan`، `synthesize`، `report`، `observe`، `finish` + `policy.py` (انتخاب گام بعد بر اساس وضعیت) + کمکی‌ها: `common.py`، `kb_stats.py` (آمار KB → `data/kb_stats.json`)، `assemble_official.py` (خروجی رسمی + لاگ `run_eval`)، `gen_outputs.py` (بازتولید نمونه‌خروجی‌های بند ۸) |
 | `core/` | لایهٔ قطعی و مشترک بدون LLM: تشخیص محصول/دارایی (`assets.py`، `products.py`)، مقایسهٔ نسخه با قواعد dpkg/backport (`versions.py`)، ادغام رکوردهای چند منبع (`kbmatch.py`)، تنظیمات (`config.py`)، ابزار HTTP (`http.py`) |
 | `cve-agent-skills/` | شش Skill (`SKILL.md`): تشخیص دارایی، بررسی CVE، ارزیابی شواهد، حل تناقض منابع، برنامه‌ریزی بررسی، اقدام‌های کاربر — به پرامپت‌ها اضافه می‌شوند |
-| `kb/` | جمع‌آوری منابع (NVD، CVE.org، KEV، Ubuntu/Debian/RedHat/SUSE/Alma/Amazon/Alpine، مشاورهٔ فروشنده، GHSA، GitLab، CERT، متادیتای بهره‌برداری) + نرمال‌سازی قاعده‌محور + ایندکس Qdrant |
+| `kb/` | جمع‌آوری منابع (NVD، CVE.org، KEV، Ubuntu/Debian/RedHat/SUSE/Alma/Amazon/Alpine، مشاورهٔ فروشنده، GHSA، GitLab، CERT، متادیتای بهره‌برداری) + نرمال‌سازی قاعده‌محور + ایندکس Qdrant. نکته: `collect_gitlab.py` وجود دارد ولی در برش فعلی مخزن هیچ رکوردی با منبع `gitlab` نیست (۲۴ منبع، جزئیات در `DATA.md`) |
 | `tests/` | ۹۴ تست واحد (مقایسهٔ نسخه و قواعد پیشوند بازه، اعمال مشاهده‌ها، استخراج دارایی/نسخه، ورود داده و نرمال‌سازی، بررسی‌های کاربر) |
 | `challenge/` | بستهٔ چالش (سناریوها، اسکیما، `run_eval.py`) — بدون تغییر |
 | `deliverables/` | خروجی‌های بند ۱۱: راندهای رسمی agent/baseline و نمونه‌های بند ۸ |
@@ -189,6 +189,7 @@ python -m agent.cli --mode baseline --out out\b --only S01
 
 ## ۱۱. شکاف‌ها و محدودیت‌های صادقانه
 
+* **یک سناریو از نسخهٔ بدون LLM پایین‌تر است:** S10 (ایجنت ۰٫۵۷ در برابر بیس‌لاین ۰٫۷۲). تنها سناریوی از ده سناریو است؛ علت تداخل قاعدهٔ رتبه‌بندی ریسک‌محور با حکم `version_out_of_range` است (`RESULTS.md` §۵، E5). میانگین ۱۰ سناریو: ۰٫۸۱ ایجنت / ۰٫۵۵ بیس‌لاین.
 * **صفحهٔ کاوش پایگاه دانش** هنوز در UI نیست: منابع با نام + لینک + `chunk_id` + «پشتیبان چه ادعایی است» نمایش داده می‌شوند، اما نمایش متن تکه و مرز بخش‌ها (بند ۶–۷) فعلاً فقط روی دیسک است (`data/vulnerability_dataset` و `data/samples/05_current_chunks.md`).
 * ورودی **Nmap XML** (امتیاز اضافی) و **بازیابی زندهٔ وب/GHSA** (امتیاز اضافی) پیاده نشده‌اند؛ پایگاه دانش برشی از ۲۲ نوامبر تا ۲۳ دسامبر ۲۰۲۶ است.
 * نوسان مدل زیاد است: یک پرامپت ثابت می‌تواند ۰٫۲± روی `run_eval` جابه‌جا کند (تحلیل خطا در `RESULTS.md`). چند سناریو در دور ۱ یک CVE را جا می‌اندازند.
