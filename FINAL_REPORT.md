@@ -114,27 +114,3 @@ a257bb7 feat(ui): 3-panel console (chat+next-actions, plan/worklog, results, CVE
           generated outputs (EX1-3 + DEV_S02/S09), official runs, repro scripts
 +  delivery: official run log / dedup-safe make_zip script (git log --oneline -2)
 ```
-
-## ۶. کارهایی که فقط خودت می‌توانی بکنی (چک‌لیست قبل از تحویل)
-
-- [ ] **فیلم** ضبط شده: `report_video.mp4`. قبل از ارسال یک‌بار نگاه کن
-      و مطمئن شو ترتیب صحنه‌ها پوشش کامل بدهد: (۱) بارگذاری سناریو؛
-      (۲) مودال جزئیات CVE؛ (۳) کلیک chunk → سند با مرز تکه‌ها (بند ۷)؛
-      (۴) دو دور مشاهده و تغییرات/کنار‌گذاشته‌ها؛ (۵) پنل پلن/گام‌های ابزار؛
-      (۶) ⬇ JSON + اجرای `run_eval.py` و نمایش نمره.
-- [ ] اگر قیمت توکن سازمان را می‌دانی، `RESULTS.md` §۲ را با ریال/دلار پر کن
-      (فعلاً خام: ۶٫۶M توکن برای کل ران).
-- [ ] `README.md` §۳: اگر داور باید کلید خودش را بگذارد، آدرس/نحوه گرفتن
-      کلید را یک خط اضافه کن (فعلاً generic نوشته شده).
-- [ ] در `FINAL_REPORT.md` §۷ نام/امضا و راه تماس را پر کن.
-- [ ] قبل از ارسال: `python -m pytest tests -q` (67 passed) و
-      `python challenge\run_eval.py --pred deliverables/official/agent` را
-      خودت اجرا کن تا تکرارپذیری جلوی داور هم ثابت شود.
-- [ ] زیپ آماده: با `powershell -File tools\make_zip.ps1` ساخته/بازسازی می‌شود
-      (همه فایل‌های گیت + deliverables + mockup؛ بدون `.env` و بدون KB).
-      فعلی: `deliverable.zip` ≈۱٫۲ مگابایت، ۲۷۶ فایل. KB ۵۰۰مگابایتی عمداً
-      بیرون است (اسکریپت بازسازی + برش نمونه `data/samples/` داخل است).
-
-## ۷. تحویل‌دهنده
-
-نام: ..................  ·  تماس: ..................  ·  مخزن: ..................
