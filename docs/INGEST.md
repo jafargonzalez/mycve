@@ -88,8 +88,7 @@ the dataset files.
 # subsets / options
 .\.venv\Scripts\python.exe -m kb.ingest_qdrant --products openssh,activemq
 .\.venv\Scripts\python.exe -m kb.ingest_qdrant --sources nvd,cisa_kev
-.\.venv\Scripts\python.exe -m kb.ingest_qdrant --limit 50 --dry-run   # no writes
-.\.venv\Scripts\python.exe -m kb.ingest_qdrant --recreate              # rebuild collection
+.\.venv\Scripts\python.exe -m kb.ingest_qdrant --limit 50 --dry-run   # no writes.\\.venv\\Scripts\\python.exe -m kb.ingest_qdrant --batch 128             # batch size (env: ingest_batch).\.venv\Scripts\python.exe -m kb.ingest_qdrant --recreate              # rebuild collection
 .\.venv\Scripts\python.exe -m kb.ingest_qdrant --retry-failed          # replay data/ingest_failures.jsonl
 
 # inside the Docker stack (the compose command is the script, so args follow it)

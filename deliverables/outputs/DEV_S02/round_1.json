@@ -2,172 +2,355 @@
  "scenario": "S02_apache_2449_config",
  "round": 1,
  "status": "in_progress",
- "stop_reason": "",
+ "stop_reason": "پیش‌نیازهای پیکربندی چند CVE کلیدی (Require all denied، CGI، ProxyRequests، AllowOverride، mod_rewrite، mod_lua، mod_http2 و ...) هنوز نامشخص است و با بررسی‌های غیرمخرب بالا قابل روشن‌شدن است.",
  "assets": [
   {
-   "input": "profile:input_text",
+   "input": "پورت ۸۰ باز است. هدر پاسخ:\nServer: Apache/2.4.49 (Unix)\n[http_header] port 80: Server: Apache/2.4.49 (Unix)",
    "product": "Apache HTTP Server",
    "version": "2.4.49",
-   "cpe": "cpe:2.3:a:apache:http_server:2.4.49:*:*:*:*:*:*:*",
-   "confidence": 0.7
+   "confidence": 0.95
   }
  ],
  "findings": [
   {
    "rank": 1,
-   "cve": "CVE-2021-42013",
-   "applicability_label": "medium",
-   "applicability": 0.45,
-   "risk": 10.0,
-   "impact": "CVE-2021-42013 Ubuntu Security CVE Page [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: 2.4.49 in = 2.4.49 (nvd) | applicability: 2 required gate(s) unproven",
-   "preconditions": [
-    {
-     "text": "running version 2.4.49 falls inside the affected range all [cve_program]; = 2.4.49 [nvd]; = 2.4.50 [nvd]",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    },
-    {
-     "text": "directories outside the document root are NOT protected by 'Require all denied' - the protection is absent or overridden (Require all denied)",
-     "status": "unknown",
-     "evidence": [
-      "o1"
-     ]
-    },
-    {
-     "text": "mod_cgi (cgid_module) is loaded and an alias such as *.py maps to it (mod_cgi)",
-     "status": "unknown",
-     "evidence": [
-      "o1"
-     ]
-    }
-   ],
-   "checks": [
-    {
-     "action": "verify on the target: directories outside the document root are NOT protected by 'Require all denied' - the protection is absent or overridden (Require all denied)",
-     "expect_if_true": "precondition holds -> CVE applies",
-     "expect_if_false": "precondition fails -> CVE does not apply",
-     "destructive": false
-    },
-    {
-     "action": "verify on the target: mod_cgi (cgid_module) is loaded and an alias such as *.py maps to it (mod_cgi)",
-     "expect_if_true": "precondition holds -> CVE applies",
-     "expect_if_false": "precondition fails -> CVE does not apply",
-     "destructive": false
-    }
-   ],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-42013",
-     "chunk_id": "httpd:CVE-2021-42013::nvd::eed097eb",
-     "supports": "KB version match"
-    },
-    {
-     "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2021-42013",
-     "chunk_id": "httpd:CVE-2021-42013::ubuntu_tracker::1f1c97df",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2021-42013",
-     "chunk_id": "httpd:CVE-2021-42013::cve_program::e2aad178",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cisa_kev",
-     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
-     "chunk_id": "httpd:CVE-2021-42013::cisa_kev::7947132c",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 2,
    "cve": "CVE-2021-41773",
    "applicability_label": "medium",
    "applicability": 0.45,
+   "score": 0.64,
    "risk": 10.0,
-   "impact": "CVE-2021-41773 [CISA KEV]",
-   "kev": true,
-   "why": "KB version match: 2.4.49 in = 2.4.49 (nvd) | applicability: 2 required gate(s) unproven",
+   "impact": "عبور از مسیر (path traversal) برای دسترسی به فایل‌های خارج از document root و در صورت فعال بودن CGI، اجرای کد از راه دور (RCE)؛ در حال بهره‌برداری در دنیای واقعی (KEV).",
+   "why": "حکم نسخه قبلاً «خارج از بازه» بود، ولی استخراج اعتبارسنجی‌شده از متن (cve_program): «This issue only affects Apache 2.4.49 and not earlier versions.» — حکم نسخه با توضیحات رکورد اصلاح شد؛ نسخه 2.4.49 در بازه آسیب‌پذیر است و به‌جای رد قطعی، تصمیم نامشخص شد.",
    "preconditions": [
     {
-     "text": "running version 2.4.49 is older than the fixed version 2.4.50-1",
+     "text": "نسخه Apache HTTP Server 2.4.49 است (تنها نسخه آسیب‌پذیر طبق متن رکورد)",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
-     ]
+      "version_hint:in_range",
+      "استخراج اعتبارسنجی‌شده از متن (cve_program): «This issue only affects Apache 2.4.49 and not earlier versions.» — حکم نسخه با توضیحات رکورد اصلاح شد"
+     ],
+     "category": "version"
     },
     {
-     "text": "directories outside the document root are NOT protected by 'Require all denied' - the protection is absent or overridden (Require all denied)",
+     "text": "فایل‌های خارج از document root (مسیرهای Alias) با «Require all denied» محافظت نشده‌اند",
      "status": "unknown",
      "evidence": [
-      "o1"
-     ]
+      "profile: اطلاعاتی درباره پیکربندی Apache داده نشده"
+     ],
+     "category": "config"
     },
     {
-     "text": "mod_cgi (cgid_module) is loaded and an alias such as *.py maps to it (mod_cgi)",
+     "text": "ماژول CGI فعال است (برای امکان اجرای کد از راه دور)",
      "status": "unknown",
      "evidence": [
-      "o1"
-     ]
+      "profile: اطلاعاتی درباره ماژول‌های بارگذاری‌شده داده نشده"
+     ],
+     "category": "module"
+    },
+    {
+     "text": "سرویس HTTP روی پورت 80 از شبکه در دسترس است",
+     "status": "satisfied",
+     "evidence": [
+      "profile: «پورت ۸۰ باز است. هدر پاسخ: Server: Apache/2.4.49 (Unix)»"
+     ],
+     "category": "endpoint"
     }
    ],
    "checks": [
     {
-     "action": "verify on the target: directories outside the document root are NOT protected by 'Require all denied' - the protection is absent or overridden (Require all denied)",
-     "expect_if_true": "precondition holds -> CVE applies",
-     "expect_if_false": "precondition fails -> CVE does not apply",
-     "destructive": false
+     "action": "این دستور را اجرا کن و خروجی را بفرست: apache2ctl -M (یا httpd -M) و بگو cgi_module یا cgid_module بارگذاری شده یا نه.",
+     "expect_if_true": "اگر cgi_module/cgid_module بارگذاری شده باشد، پیش‌نیاز satisfied می‌شود (امکان RCE).",
+     "expect_if_false": "اگر بارگذاری نشده باشد، پیش‌نیاز refuted می‌شود و اثر به افشای فایل محدود می‌شود.",
+     "destructive": false,
+     "where": "روی سرور: apache2ctl -M یا httpd -M",
+     "category": "module",
+     "for": [
+      "ماژول CGI فعال است (برای امکان اجرای کد از راه دور)"
+     ],
+     "also_resolves": [
+      "CVE-2021-42013",
+      "CVE-2025-65082"
+     ]
     },
     {
-     "action": "verify on the target: mod_cgi (cgid_module) is loaded and an alias such as *.py maps to it (mod_cgi)",
-     "expect_if_true": "precondition holds -> CVE applies",
-     "expect_if_false": "precondition fails -> CVE does not apply",
-     "destructive": false
-    },
-    {
-     "action": "روبرودی غیرمخرب path traversal (بدون CGI): curl -s -o /dev/null -w '%{http_code}' --path-as-is 'http://TARGET:80/icons/.%%32%65/.%%32%65/.%%32%65/.%%32%65/.%%32%65/.%%32%65/etc/passwd' — و تکرار با /cgi-bin/ برای CVE-2021-42013 با الگوی .%%32%65 دو بار encode شده",
-     "expect_if_true": "پاسخ 200 با محتوای /etc/passwd یعنی traversal عملی است (گیت require_all_denied برآورده = ضعیف، بحرانی‌ترین حالت)",
-     "expect_if_false": "پاسخ 403/404 یعنی فایل‌های خارج از DocumentRoot محافظت‌شده‌اند؛ RCE منتفی اما ضعف نرم‌افزاری همچنان پابرجاست و ارتقا لازم است",
-     "destructive": false
-    },
-    {
-     "action": "تأیید گیت‌های پیکربندی روی سرور: httpd -M | grep -Ei 'cgi|alias' و grep -RnE 'Require all denied|ScriptAlias|Alias ' /usr/local/apache2/conf/ (یا مسیر ServerRoot)",
-     "expect_if_true": "mod_cgi/mod_alias فعال و نبود 'Require all denied' روی مسیرهای aliased یعنی هر دو گیت satisfied و RCE محرز",
-     "expect_if_false": "mod_cgi بارگذاری‌نشده یا Require all denied موجود است؛ اثر CVE به افشای فایل/DoS محدود می‌شود",
-     "destructive": false
+     "action": "فایل پیکربندی Apache (httpd.conf یا apache2.conf) را باز کن و بلوک‌های <Directory> و Alias/ScriptAlias را ببین و بگو داخلشان عبارت Require all denied هست یا نه.",
+     "expect_if_true": "اگر Require all denied برای مسیرهای خارج از document root تنظیم شده باشد، پیش‌نیاز refuted و CVE رد می‌شود.",
+     "expect_if_false": "اگر محافظت وجود نداشته باشد، پیش‌نیاز satisfied می‌شود و مسیر بهره‌برداری باز است.",
+     "destructive": false,
+     "where": "فایل پیکربندی Apache: httpd.conf یا apache2.conf (و فایل‌های sites-enabled/conf.d)",
+     "category": "config",
+     "for": [
+      "فایل‌های خارج از document root (مسیرهای Alias) با «Require all denied» محافظت نشده‌اند"
+     ],
+     "also_resolves": [
+      "CVE-2021-42013"
+     ]
     }
    ],
    "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-41773",
-     "chunk_id": "httpd:CVE-2021-41773::nvd::03960952",
-     "supports": "KB version match"
-    },
     {
      "source": "cve_program",
      "url": "https://www.cve.org/CVERecord?id=CVE-2021-41773",
      "chunk_id": "httpd:CVE-2021-41773::cve_program::6be926f7",
-     "supports": "KB version match"
+     "supports": "1 بازه نسخه آسیب‌پذیر · CWE: CWE-22 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-41773",
+     "chunk_id": "httpd:CVE-2021-41773::nvd::03960952",
+     "supports": "7 بازه نسخه آسیب‌پذیر · CVSS 9.8 · شدت CRITICAL · CWE: CWE-22 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "httpd:CVE-2021-41773::alpine_secdb::ffdf7da4",
+     "supports": "15 نسخه وصله"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2/ALAS2-2021-1716.html",
+     "chunk_id": "httpd:CVE-2021-41773::amazon_linux::9c69325d",
+     "supports": "5 نسخه وصله · شدت HIGH"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2021-41773",
+     "chunk_id": "httpd:CVE-2021-41773::debian_tracker::1244f8c5",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2021-41773",
+     "chunk_id": "httpd:CVE-2021-41773::redhat_security::436fbafe",
+     "supports": "4 بازه غیرآسیب‌پذیر · CVSS 7.5 · شدت HIGH · CWE: CWE-22 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2021-41773.html",
+     "chunk_id": "httpd:CVE-2021-41773::suse_security::7fd1e659",
+     "supports": "40 بازه غیرآسیب‌پذیر · 41 نسخه وصله · CVSS 4.3 · شدت HIGH · شرح آسیب‌پذیری"
     },
     {
      "source": "ubuntu_tracker",
      "url": "https://ubuntu.com/security/CVE-2021-41773",
      "chunk_id": "httpd:CVE-2021-41773::ubuntu_tracker::d0b17b48",
-     "supports": "KB version match"
+     "supports": "7 بازه غیرآسیب‌پذیر · 1 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2021-054/",
+     "chunk_id": "httpd:CVE-2021-41773::cert_eu::828daf26",
+     "supports": "شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "httpd:CVE-2021-41773::cisa_kev::7947132c",
+     "supports": "KEV (افزوده‌شده 2021-11-03)"
     },
     {
      "source": "apache_httpd_security",
      "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
      "chunk_id": "httpd:CVE-2021-41773::apache_httpd_security::6d11c95b",
-     "supports": "KB version match"
+     "supports": "شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه آسیب‌پذیر CVE-2021-41773 برای Apache HTTP Server",
+     "between": [
+      "cve_program",
+      "nvd",
+      "suse_security"
+     ],
+     "explanation": "cve_program بازه «<2.4» را ثبت کرده و حکم out_of_range برای 2.4.49 داده، در حالی که متن خودش و nvd/ubuntu صراحتاً «only affects Apache 2.4.49» را می‌گویند و nvd بازه 2.4.49–2.4.49 و suse in_range داده‌اند. بازه ثبت‌شده cve_program با متن آن ناسازگار است؛ درخواست استخراج بازه از متن ثبت شد."
+    },
+    {
+     "about": "CVSS و شدت CVE-2021-41773",
+     "between": [
+      "nvd",
+      "suse_security",
+      "redhat_security",
+      "amazon_linux"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (nvd=9.8، redhat=7.5، suse=4.3) و شدت CRITICAL در برابر HIGH؛ مقدار مبنا 9.8/CRITICAL از nvd."
+    },
+    {
+     "about": "شدت CVE-2021-41773",
+     "between": [
+      "nvd",
+      "suse_security",
+      "redhat_security",
+      "amazon_linux"
+     ],
+     "explanation": "شدت در منابع متفاوت است (nvd=CRITICAL، suse_security=HIGH، redhat_security=HIGH، amazon_linux=HIGH)؛ مقدار مبنا: CRITICAL از منبع nvd."
+    },
+    {
+     "about": "بازه نسخه آسیب‌پذیر CVE-2021-41773",
+     "between": [
+      "cve_program",
+      "cve_program"
+     ],
+     "explanation": "حکم قبلی مقایسه نسخه out_of_range بود، ولی نقل‌قول معتبر از متن توضیحات in_range را نشان می‌دهد: «This issue only affects Apache 2.4.49 and not earlier versions.»"
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "cve": "CVE-2021-42013",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.64,
+   "risk": 10.0,
+   "impact": "Path traversal و در صورت فعال بودن CGI و نبود محافظت، اجرای کد از راه دور (RCE)؛ همچنین افشای فایل‌ها.",
+   "why": "نسخه 2.4.49 در بازه آسیب‌پذیر (2.4.49 و 2.4.50) است و شاهد نسخه قوی است؛ اما پیش‌نیازهای پیکربندی (نبود Require all denied برای مسیرهای خارج از document root و فعال بودن CGI) نامشخص‌اند.",
+   "preconditions": [
+    {
+     "text": "نسخه Apache HTTP Server 2.4.49 یا 2.4.50 باشد",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "معتبرترین منبع دارای حکم (cve_program): نسخه 2.4.49 در بازه <2.4.50 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "فایل‌ها/مسیرهای خارج از document root با گزینه «Require all denied» محافظت نشده باشند",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره پیکربندی Require all denied داده نشده"
+     ],
+     "category": "config"
+    },
+    {
+     "text": "ماژول CGI (mod_cgi) برای مسیرهای alias فعال باشد (برای اجرای کد از راه دور)",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره بارگذاری mod_cgi داده نشده"
+     ],
+     "category": "module"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: apache2ctl -M (یا httpd -M) و بگو cgi_module یا cgid_module بارگذاری شده یا نه.",
+     "expect_if_true": "اگر cgi_module/cgid_module بارگذاری شده باشد، پیش‌نیاز تأیید می‌شود و احتمال RCE وجود دارد.",
+     "expect_if_false": "اگر بارگذاری نشده باشد، پیش‌نیاز رد می‌شود و RCE منتفی است (اما path traversal ممکن است باقی بماند).",
+     "destructive": false,
+     "where": "روی سرور: apache2ctl -M یا httpd -M",
+     "category": "module",
+     "for": [
+      "ماژول CGI (mod_cgi) برای مسیرهای alias فعال باشد (برای اجرای کد از راه دور)"
+     ],
+     "also_resolves": [
+      "CVE-2021-41773",
+      "CVE-2025-65082"
+     ]
+    },
+    {
+     "action": "فایل پیکربندی Apache (httpd.conf یا apache2.conf) را باز کن و بلوک‌های <Directory> و Alias/ScriptAlias را ببین و بگو داخلشان عبارت Require all denied هست یا نه.",
+     "expect_if_true": "اگر Require all denied وجود دارد، این پیش‌نیاز رد می‌شود و CVE ruled_out می‌شود.",
+     "expect_if_false": "اگر وجود ندارد، این پیش‌نیاز تأیید می‌شود و ریسک CVE بالا می‌رود.",
+     "destructive": false,
+     "where": "روی سرور: /etc/apache2/apache2.conf یا /etc/httpd/conf/httpd.conf و فایل‌های sites-enabled/conf.d",
+     "category": "config",
+     "for": [
+      "فایل‌ها/مسیرهای خارج از document root با گزینه «Require all denied» محافظت نشده باشند"
+     ],
+     "also_resolves": [
+      "CVE-2021-41773"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+     "chunk_id": "httpd:CVE-2021-42013::apache_httpd_security::6d11c95b",
+     "supports": "شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2021-42013",
+     "chunk_id": "httpd:CVE-2021-42013::cve_program::e2aad178",
+     "supports": "2 بازه نسخه آسیب‌پذیر · CWE: CWE-22 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-42013",
+     "chunk_id": "httpd:CVE-2021-42013::nvd::eed097eb",
+     "supports": "10 بازه نسخه آسیب‌پذیر · CVSS 9.8 · شدت CRITICAL · CWE: CWE-22 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "httpd:CVE-2021-42013::alpine_secdb::ffdf7da4",
+     "supports": "15 نسخه وصله"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2/ALAS2-2021-1716.html",
+     "chunk_id": "httpd:CVE-2021-42013::amazon_linux::9c69325d",
+     "supports": "5 نسخه وصله · شدت HIGH"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2021-42013",
+     "chunk_id": "httpd:CVE-2021-42013::debian_tracker::af8d7ee8",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2021-42013",
+     "chunk_id": "httpd:CVE-2021-42013::redhat_security::caacaf7e",
+     "supports": "4 بازه غیرآسیب‌پذیر · CVSS 8.1 · شدت HIGH · CWE: CWE-22 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2021-42013.html",
+     "chunk_id": "httpd:CVE-2021-42013::suse_security::74ba64c8",
+     "supports": "40 بازه غیرآسیب‌پذیر · 41 نسخه وصله · CVSS 7.5 · شدت CRITICAL · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2021-42013",
+     "chunk_id": "httpd:CVE-2021-42013::ubuntu_tracker::1f1c97df",
+     "supports": "7 بازه غیرآسیب‌پذیر · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2021-054/",
+     "chunk_id": "httpd:CVE-2021-42013::cert_eu::828daf26",
+     "supports": "شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cisa_kev",
+     "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+     "chunk_id": "httpd:CVE-2021-42013::cisa_kev::7947132c",
+     "supports": "KEV (افزوده‌شده 2021-11-03)"
+    }
+   ],
+   "basis_source": "apache_httpd_security",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2021-42013",
+     "between": [
+      "nvd",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "nvd=9.8، suse_security=7.5، redhat_security=8.1؛ مقدار مبنا 9.8 از nvd."
+    },
+    {
+     "about": "شدت CVE-2021-42013",
+     "between": [
+      "nvd",
+      "amazon_linux",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "nvd=CRITICAL، amazon_linux=HIGH، suse_security=CRITICAL، redhat_security=HIGH؛ مقدار مبنا CRITICAL از nvd."
     }
    ]
   },
@@ -175,1146 +358,2562 @@
    "rank": 3,
    "cve": "CVE-2021-44790",
    "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 10.0,
-   "impact": "CVE-2021-44790",
-   "kev": false,
-   "why": "KB version match: 2.4.49 in <2.4.52 (nvd) | applicability:",
+   "applicability": 0.45,
+   "score": 0.64,
+   "risk": 9.8,
+   "impact": "سرریز بافر در پارسر multipart ماژول mod_lua (r:parsebody) که می‌تواند به اجرای کد از راه دور منجر شود.",
+   "why": "نسخه 2.4.49 در بازه آسیب‌پذیر (<=2.4.51) است و شاهد نسخه قوی است؛ اما پیش‌نیاز فعال بودن mod_lua و فراخوانی r:parsebody از اسکریپت Lua نامشخص است. تناقض بازه با redhat_security (out_of_range) ثبت شد؛ منبع مبنا apache_httpd_security حکم in_range داد.",
    "preconditions": [
     {
-     "text": "running version 2.4.49 is older than the fixed version 2.4.52",
+     "text": "نسخه Apache HTTP Server در بازه <=2.4.51 باشد",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
+      "version_hint:in_range",
+      "نسخه 2.4.49 در بازه <=2.4.51 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "ماژول mod_lua فعال است",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره ماژول‌های بارگذاری‌شده نداده"
+     ],
+     "category": "module"
+    },
+    {
+     "text": "اسکریپت Lua از r:parsebody() برای پردازش multipart استفاده می‌کند",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره اسکریپت‌های Lua نداده"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: apache2ctl -M (یا httpd -M) و بگو lua_module بارگذاری شده یا نه.",
+     "expect_if_true": "lua_module در خروجی دیده می‌شود؛ پیش‌نیاز ماژول تأیید می‌شود.",
+     "expect_if_false": "mod_lua بارگذاری نشده؛ پیش‌نیاز رد و CVE رد می‌شود.",
+     "destructive": false,
+     "where": "روی سرور: apache2ctl -M یا httpd -M",
+     "category": "module",
+     "for": [
+      "ماژول mod_lua فعال است"
+     ]
+    },
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: grep -Rn \"parsebody\" /etc/apache2/ /etc/httpd/ /var/www/ 2>/dev/null",
+     "expect_if_true": "فراخوانی parsebody دیده می‌شود؛ پیش‌نیاز پیکربندی تأیید می‌شود.",
+     "expect_if_false": "هیچ فراخوانی parsebody نیست؛ پیش‌نیاز رد و CVE رد می‌شود.",
+     "destructive": false,
+     "where": "روی سرور: فایل‌های پیکربندی و اسکریپت‌های Lua",
+     "category": "config",
+     "for": [
+      "اسکریپت Lua از r:parsebody() برای پردازش multipart استفاده می‌کند"
      ]
     }
    ],
-   "checks": [],
    "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-44790",
-     "chunk_id": "httpd:CVE-2021-44790::nvd::e06abd49",
-     "supports": "KB version match"
-    },
-    {
-     "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2021-44790",
-     "chunk_id": "httpd:CVE-2021-44790::ubuntu_tracker::cb7e5c98",
-     "supports": "KB version match"
-    },
     {
      "source": "apache_httpd_security",
      "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
      "chunk_id": "httpd:CVE-2021-44790::apache_httpd_security::6d11c95b",
-     "supports": "KB version match"
+     "supports": "1 بازه نسخه آسیب‌پذیر · شرح آسیب‌پذیری"
     },
     {
      "source": "cve_program",
      "url": "https://www.cve.org/CVERecord?id=CVE-2021-44790",
      "chunk_id": "httpd:CVE-2021-44790::cve_program::aa8145d2",
-     "supports": "KB version match"
+     "supports": "1 بازه نسخه آسیب‌پذیر · CWE: CWE-787 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-44790",
+     "chunk_id": "httpd:CVE-2021-44790::nvd::e06abd49",
+     "supports": "35 بازه نسخه آسیب‌پذیر · CVSS 9.8 · شدت CRITICAL · CWE: CWE-787 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2022-0258.html",
+     "chunk_id": "httpd:CVE-2021-44790::almalinux_errata::37eccf0e",
+     "supports": "5 نسخه وصله · شدت HIGH · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "httpd:CVE-2021-44790::alpine_secdb::ffdf7da4",
+     "supports": "14 نسخه وصله"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2023-072.html",
+     "chunk_id": "httpd:CVE-2021-44790::amazon_linux::f690a83a",
+     "supports": "11 نسخه وصله · شدت HIGH"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2021-44790",
+     "chunk_id": "httpd:CVE-2021-44790::debian_tracker::16281be3",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2021-44790",
+     "chunk_id": "httpd:CVE-2021-44790::redhat_security::09be88f0",
+     "supports": "2 بازه غیرآسیب‌پذیر · 9 نسخه وصله · CVSS 9.8 · شدت HIGH · CWE: CWE-787 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2021-44790",
+     "chunk_id": "httpd:CVE-2021-44790::ubuntu_tracker::cb7e5c98",
+     "supports": "8 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2021-078/",
+     "chunk_id": "httpd:CVE-2021-44790::cert_eu::fb46a0cc",
+     "supports": "شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "apache_httpd_security",
+   "source_conflicts": [
+    {
+     "about": "شدت",
+     "between": [
+      "nvd",
+      "amazon_linux",
+      "redhat_security",
+      "almalinux_errata"
+     ],
+     "explanation": "شدت متفاوت (CRITICAL/HIGH/HIGH/HIGH)؛ مبنا CRITICAL از nvd."
+    },
+    {
+     "about": "بازه نسخه",
+     "between": [
+      "apache_httpd_security",
+      "cve_program",
+      "nvd",
+      "redhat_security"
+     ],
+     "explanation": "redhat_security حکم out_of_range داد ولی منبع مبنا apache_httpd_security حکم in_range دارد و مبنا قرار گرفت."
     }
    ]
   },
   {
    "rank": 4,
-   "cve": "CVE-2026-59797",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 9.8,
-   "impact": "Apache HTTP Server 2.4 vulnerabilities - The Apache HTTP Server Project",
-   "kev": false,
-   "why": "KB version match: 2.4.49 in >=2.4.0,<2.4.69 (nvd) | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 2.4.49 is older than the fixed version 2.4, 2.4.69-1",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-59797",
-     "chunk_id": "httpd:CVE-2026-59797::nvd::ec1fe7b7",
-     "supports": "KB version match"
-    },
-    {
-     "source": "apache_httpd_security",
-     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
-     "chunk_id": "httpd:CVE-2026-59797::apache_httpd_security::6d11c95b",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-59797",
-     "chunk_id": "httpd:CVE-2026-59797::cve_program::254a073b",
-     "supports": "KB version match"
-    },
-    {
-     "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2026-59797",
-     "chunk_id": "httpd:CVE-2026-59797::ubuntu_tracker::7bc9d519",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 5,
-   "cve": "CVE-2026-57941",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 9.8,
-   "impact": "CVE-2026-57941",
-   "kev": false,
-   "why": "KB version match: 2.4.49 in >=2.4.0,<2.4.69 (nvd) | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 2.4.49 is older than the fixed version 2.4, 2.4.69-1",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-57941",
-     "chunk_id": "httpd:CVE-2026-57941::nvd::4a336dc3",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-57941",
-     "chunk_id": "httpd:CVE-2026-57941::cve_program::79e14b91",
-     "supports": "KB version match"
-    },
-    {
-     "source": "apache_httpd_security",
-     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
-     "chunk_id": "httpd:CVE-2026-57941::apache_httpd_security::6d11c95b",
-     "supports": "KB version match"
-    },
-    {
-     "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2026-57941",
-     "chunk_id": "httpd:CVE-2026-57941::ubuntu_tracker::a32f9d28",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 6,
-   "cve": "CVE-2026-56154",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 9.8,
-   "impact": "CVE-2026-56154",
-   "kev": false,
-   "why": "KB version match: 2.4.49 in >=2.4.0,<2.4.69 (nvd) | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 2.4.49 is older than the fixed version 2.4.69-1, 2.4",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-56154",
-     "chunk_id": "httpd:CVE-2026-56154::nvd::d69c0042",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-56154",
-     "chunk_id": "httpd:CVE-2026-56154::cve_program::ec04b746",
-     "supports": "KB version match"
-    },
-    {
-     "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2026-56154",
-     "chunk_id": "httpd:CVE-2026-56154::ubuntu_tracker::7c1a58c6",
-     "supports": "KB version match"
-    },
-    {
-     "source": "apache_httpd_security",
-     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
-     "chunk_id": "httpd:CVE-2026-56154::apache_httpd_security::6d11c95b",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 7,
-   "cve": "CVE-2026-44631",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 9.8,
-   "impact": "Apache HTTP Server 2.4 vulnerabilities - The Apache HTTP Server Project",
-   "kev": false,
-   "why": "KB version match: 2.4.49 in >=2.4.0,<2.4.68 (nvd) | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 2.4.49 is older than the fixed version 2.4, 2.4.68",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-44631",
-     "chunk_id": "httpd:CVE-2026-44631::nvd::8cd7430a",
-     "supports": "KB version match"
-    },
-    {
-     "source": "apache_httpd_security",
-     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
-     "chunk_id": "httpd:CVE-2026-44631::apache_httpd_security::6d11c95b",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-44631",
-     "chunk_id": "httpd:CVE-2026-44631::cve_program::562c40f0",
-     "supports": "KB version match"
-    },
-    {
-     "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2026-44631",
-     "chunk_id": "httpd:CVE-2026-44631::ubuntu_tracker::7b0c583f",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 8,
-   "cve": "CVE-2026-29167",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 9.8,
-   "impact": "Apache HTTP Server 2.4 vulnerabilities - The Apache HTTP Server Project",
-   "kev": false,
-   "why": "KB version match: 2.4.49 in >=2.4.0,<2.4.68 (nvd) | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 2.4.49 is older than the fixed version 2.4, 2.4.68",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-29167",
-     "chunk_id": "httpd:CVE-2026-29167::nvd::ddcefdf5",
-     "supports": "KB version match"
-    },
-    {
-     "source": "apache_httpd_security",
-     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
-     "chunk_id": "httpd:CVE-2026-29167::apache_httpd_security::6d11c95b",
-     "supports": "KB version match"
-    },
-    {
-     "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2026-29167",
-     "chunk_id": "httpd:CVE-2026-29167::ubuntu_tracker::8c89bb89",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-29167",
-     "chunk_id": "httpd:CVE-2026-29167::cve_program::e8be5543",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 9,
-   "cve": "CVE-2026-28780",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 9.8,
-   "impact": "CVE-2026-28780",
-   "kev": false,
-   "why": "KB version match: 2.4.49 in <2.4.67 (nvd) | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 2.4.49 is older than the fixed version 2.4.67",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-28780",
-     "chunk_id": "httpd:CVE-2026-28780::nvd::76d7d0e5",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-28780",
-     "chunk_id": "httpd:CVE-2026-28780::cve_program::71b7bbe3",
-     "supports": "KB version match"
-    },
-    {
-     "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2026-28780",
-     "chunk_id": "httpd:CVE-2026-28780::ubuntu_tracker::178556e4",
-     "supports": "KB version match"
-    },
-    {
-     "source": "apache_httpd_security",
-     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
-     "chunk_id": "httpd:CVE-2026-28780::apache_httpd_security::6d11c95b",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 10,
-   "cve": "CVE-2024-38476",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 9.8,
-   "impact": "Apache HTTP Server 2.4 vulnerabilities - The Apache HTTP Server Project",
-   "kev": false,
-   "why": "KB version match: 2.4.49 in <=2.4.59 (apache_httpd_security) | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 2.4.49 is older than the fixed version 2.4.60-1",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-38476",
-     "chunk_id": "httpd:CVE-2024-38476::nvd::c840fe7c",
-     "supports": "KB version match"
-    },
-    {
-     "source": "apache_httpd_security",
-     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
-     "chunk_id": "httpd:CVE-2024-38476::apache_httpd_security::6d11c95b",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2024-38476",
-     "chunk_id": "httpd:CVE-2024-38476::cve_program::5cfe8eae",
-     "supports": "KB version match"
-    },
-    {
-     "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2024-38476",
-     "chunk_id": "httpd:CVE-2024-38476::ubuntu_tracker::3aa1bbf3",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 11,
    "cve": "CVE-2024-38474",
    "applicability_label": "medium",
-   "applicability": 0.55,
+   "applicability": 0.45,
+   "score": 0.64,
    "risk": 9.8,
-   "impact": "CVE-2024-38474",
-   "kev": false,
-   "why": "KB version match: 2.4.49 in >=2.4.0,<2.4.60 (nvd) | applicability:",
+   "impact": "اجرای اسکریپت در دایرکتوری‌های مجاز پیکربندی که مستقیماً از URL قابل دسترسی نیستند یا افشای منبع اسکریپت‌های CGI (CWE-116).",
+   "why": "نسخه 2.4.49 در بازه آسیب‌پذیر (<=2.4.59) است و شاهد نسخه قوی است؛ اما پیش‌نیاز فعال بودن mod_rewrite و وجود RewriteRule با جایگزینی ناامن نامشخص است. تناقض بازه با redhat_security (out_of_range) ثبت شد؛ منبع مبنا apache_httpd_security حکم in_range داد.",
    "preconditions": [
     {
-     "text": "running version 2.4.49 is older than the fixed version 2.4.60-1",
+     "text": "نسخه Apache HTTP Server در بازه <=2.4.59 باشد",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
+      "version_hint:in_range",
+      "نسخه 2.4.49 در بازه <=2.4.59 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "ماژول mod_rewrite فعال است",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره ماژول‌های بارگذاری‌شده نداده"
+     ],
+     "category": "module"
+    },
+    {
+     "text": "قواعد RewriteRule با جایگزینی ناامن (بدون پرچم UnsafeAllow3F) در پیکربندی وجود دارد",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره RewriteRule نداده"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: apache2ctl -M (یا httpd -M) و بگو rewrite_module بارگذاری شده یا نه.",
+     "expect_if_true": "rewrite_module در خروجی دیده می‌شود؛ پیش‌نیاز ماژول تأیید می‌شود.",
+     "expect_if_false": "mod_rewrite بارگذاری نشده؛ پیش‌نیاز رد و CVE رد می‌شود.",
+     "destructive": false,
+     "where": "روی سرور: apache2ctl -M یا httpd -M",
+     "category": "module",
+     "for": [
+      "ماژول mod_rewrite فعال است"
+     ]
+    },
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: grep -Rn \"RewriteRule\" /etc/apache2/ /etc/httpd/ 2>/dev/null",
+     "expect_if_true": "قواعد RewriteRule با جایگزینی دیده می‌شود؛ پیش‌نیاز پیکربندی تأیید می‌شود.",
+     "expect_if_false": "هیچ RewriteRule نیست؛ پیش‌نیاز رد و CVE رد می‌شود.",
+     "destructive": false,
+     "where": "روی سرور: فایل‌های پیکربندی Apache",
+     "category": "config",
+     "for": [
+      "قواعد RewriteRule با جایگزینی ناامن (بدون پرچم UnsafeAllow3F) در پیکربندی وجود دارد"
      ]
     }
    ],
-   "checks": [],
    "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-38474",
-     "chunk_id": "httpd:CVE-2024-38474::nvd::7359311e",
-     "supports": "KB version match"
-    },
     {
      "source": "apache_httpd_security",
      "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
      "chunk_id": "httpd:CVE-2024-38474::apache_httpd_security::6d11c95b",
-     "supports": "KB version match"
-    },
-    {
-     "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2024-38474",
-     "chunk_id": "httpd:CVE-2024-38474::ubuntu_tracker::c27a2d26",
-     "supports": "KB version match"
+     "supports": "1 بازه نسخه آسیب‌پذیر · شرح آسیب‌پذیری"
     },
     {
      "source": "cve_program",
      "url": "https://www.cve.org/CVERecord?id=CVE-2024-38474",
      "chunk_id": "httpd:CVE-2024-38474::cve_program::4632fc2d",
-     "supports": "KB version match"
+     "supports": "1 بازه نسخه آسیب‌پذیر · CWE: CWE-116 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-38474",
+     "chunk_id": "httpd:CVE-2024-38474::nvd::7359311e",
+     "supports": "2 بازه نسخه آسیب‌پذیر · CVSS 9.8 · شدت CRITICAL · CWE: CWE-116 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2024-4720.html",
+     "chunk_id": "httpd:CVE-2024-38474::almalinux_errata::6da2108a",
+     "supports": "11 نسخه وصله · شدت HIGH · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "httpd:CVE-2024-38474::alpine_secdb::ffdf7da4",
+     "supports": "9 نسخه وصله"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2024-656.html",
+     "chunk_id": "httpd:CVE-2024-38474::amazon_linux::f752a568",
+     "supports": "11 نسخه وصله · شدت HIGH"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2024-38474",
+     "chunk_id": "httpd:CVE-2024-38474::debian_tracker::458de0db",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2024-38474",
+     "chunk_id": "httpd:CVE-2024-38474::redhat_security::01f0be37",
+     "supports": "2 بازه غیرآسیب‌پذیر · 5 نسخه وصله · CVSS 9.8 · شدت HIGH · CWE: CWE-116 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2024-38474.html",
+     "chunk_id": "httpd:CVE-2024-38474::suse_security::ab5ea7a9",
+     "supports": "19 بازه غیرآسیب‌پذیر · 60 نسخه وصله · CVSS 8.2 · شدت HIGH · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2024-38474",
+     "chunk_id": "httpd:CVE-2024-38474::ubuntu_tracker::c27a2d26",
+     "supports": "10 نسخه وصله · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "apache_httpd_security",
+   "source_conflicts": [
+    {
+     "about": "CVSS",
+     "between": [
+      "nvd",
+      "redhat_security",
+      "suse_security"
+     ],
+     "explanation": "CVSS متفاوت (9.8/9.8/8.2)؛ مبنا 9.8 از nvd."
+    },
+    {
+     "about": "شدت",
+     "between": [
+      "nvd",
+      "redhat_security",
+      "almalinux_errata",
+      "amazon_linux",
+      "suse_security"
+     ],
+     "explanation": "شدت متفاوت (CRITICAL/HIGH/HIGH/HIGH/HIGH)؛ مبنا CRITICAL از nvd."
+    },
+    {
+     "about": "بازه نسخه",
+     "between": [
+      "apache_httpd_security",
+      "cve_program",
+      "nvd",
+      "redhat_security",
+      "suse_security"
+     ],
+     "explanation": "redhat_security حکم out_of_range داد ولی منبع مبنا apache_httpd_security حکم in_range دارد و مبنا قرار گرفت."
+    }
+   ]
+  },
+  {
+   "rank": 5,
+   "cve": "CVE-2024-38476",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.64,
+   "risk": 9.8,
+   "impact": "افشای اطلاعات، SSRF یا اجرای اسکریپت محلی از طریق پاسخ‌های هدر مخرب/قابل بهره‌برداری از برنامه‌های backend.",
+   "why": "نسخه 2.4.49 در بازه آسیب‌پذیر (<=2.4.59) است و شاهد نسخه قوی است؛ اما پیش‌نیاز وجود برنامه backend با هدرهای مخرب/قابل بهره‌برداری نامشخص است.",
+   "preconditions": [
+    {
+     "text": "نسخه Apache HTTP Server <= 2.4.59 باشد",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "نسخه 2.4.49 در بازه <=2.4.59 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "برنامه backend با هدرهای پاسخ مخرب یا قابل بهره‌برداری وجود داشته باشد",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره برنامه‌های backend داده نشده"
+     ],
+     "category": "other"
+    }
+   ],
+   "checks": [
+    {
+     "action": "فایل پیکربندی Apache را باز کن و بگو آیا ماژول‌های proxy (مثل mod_proxy) و مسیرهای ProxyPass به backend فعال هستند یا نه.",
+     "expect_if_true": "اگر proxy به backend فعال باشد، پیش‌نیاز تأیید می‌شود و CVE قابل اعمال است.",
+     "expect_if_false": "اگر هیچ backend/proxy فعال نباشد، پیش‌نیاز رد می‌شود و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "روی سرور: /etc/apache2/apache2.conf یا /etc/httpd/conf/httpd.conf و فایل‌های sites-enabled/conf.d",
+     "category": "other",
+     "for": [
+      "برنامه backend با هدرهای پاسخ مخرب یا قابل بهره‌برداری وجود داشته باشد"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+     "chunk_id": "httpd:CVE-2024-38476::apache_httpd_security::6d11c95b",
+     "supports": "1 بازه نسخه آسیب‌پذیر · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2024-38476",
+     "chunk_id": "httpd:CVE-2024-38476::cve_program::5cfe8eae",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CWE: CWE-829 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-38476",
+     "chunk_id": "httpd:CVE-2024-38476::nvd::c840fe7c",
+     "supports": "2 بازه نسخه آسیب‌پذیر · CVSS 9.8 · شدت CRITICAL · CWE: CWE-829 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2024-5193.html",
+     "chunk_id": "httpd:CVE-2024-38476::almalinux_errata::35006ef7",
+     "supports": "11 نسخه وصله · شدت HIGH · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "httpd:CVE-2024-38476::alpine_secdb::ffdf7da4",
+     "supports": "9 نسخه وصله"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2024-656.html",
+     "chunk_id": "httpd:CVE-2024-38476::amazon_linux::f752a568",
+     "supports": "11 نسخه وصله · شدت HIGH"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2024-38476",
+     "chunk_id": "httpd:CVE-2024-38476::debian_tracker::739fc72b",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2024-38476",
+     "chunk_id": "httpd:CVE-2024-38476::redhat_security::056f1806",
+     "supports": "2 بازه غیرآسیب‌پذیر · 5 نسخه وصله · CVSS 9.1 · شدت HIGH · CWE: CWE-829 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2024-38476.html",
+     "chunk_id": "httpd:CVE-2024-38476::suse_security::314d2228",
+     "supports": "60 نسخه وصله · CVSS 8.1 · شدت HIGH · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2024-38476",
+     "chunk_id": "httpd:CVE-2024-38476::ubuntu_tracker::3aa1bbf3",
+     "supports": "12 نسخه وصله · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "apache_httpd_security",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2024-38476",
+     "between": [
+      "nvd",
+      "redhat_security",
+      "suse_security"
+     ],
+     "explanation": "nvd=9.8، redhat_security=9.1، suse_security=8.1؛ مقدار مبنا 9.8 از nvd."
+    },
+    {
+     "about": "شدت CVE-2024-38476",
+     "between": [
+      "nvd",
+      "redhat_security",
+      "suse_security",
+      "amazon_linux",
+      "almalinux_errata"
+     ],
+     "explanation": "nvd=CRITICAL، redhat_security=HIGH، suse_security=HIGH، amazon_linux=HIGH، almalinux_errata=HIGH؛ مقدار مبنا CRITICAL از nvd."
+    },
+    {
+     "about": "بازه نسخه CVE-2024-38476",
+     "between": [
+      "apache_httpd_security",
+      "cve_program",
+      "nvd",
+      "redhat_security",
+      "suse_security"
+     ],
+     "explanation": "apache_httpd_security=in_range، cve_program=in_range، nvd=in_range، redhat_security=out_of_range، suse_security=in_range؛ منبع مبنا (apache_httpd_security) مبنا قرار گرفت و حکم in_range دارد."
+    }
+   ]
+  },
+  {
+   "rank": 6,
+   "cve": "CVE-2026-24072",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.6,
+   "risk": 8.8,
+   "impact": "ارتقای دسترسی محلی برای نویسندگان .htaccess جهت خواندن فایل‌ها با دسترسی کاربر httpd (افشای اطلاعات).",
+   "why": "نسخه 2.4.49 در بازه آسیب‌پذیر (<=2.4.66) است و شاهد نسخه قوی است؛ اما پیش‌نیاز امکان نوشتن .htaccess توسط کاربر محلی نامشخص است.",
+   "preconditions": [
+    {
+     "text": "نسخه Apache HTTP Server <= 2.4.66 باشد",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "نسخه 2.4.49 در بازه <=2.4.66 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "امکان نوشتن فایل .htaccess توسط کاربر محلی (نویسنده .htaccess) وجود داشته باشد",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره دسترسی نوشتن .htaccess داده نشده"
+     ],
+     "category": "access"
+    }
+   ],
+   "checks": [
+    {
+     "action": "فایل پیکربندی Apache را باز کن و بگو مقدار AllowOverride برای دایرکتوری‌ها چیست (مثلاً AllowOverride All یا None).",
+     "expect_if_true": "اگر AllowOverride اجازه .htaccess بدهد، پیش‌نیاز تأیید می‌شود و CVE قابل اعمال است.",
+     "expect_if_false": "اگر AllowOverride None باشد، پیش‌نیاز رد می‌شود و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "روی سرور: /etc/apache2/apache2.conf یا /etc/httpd/conf/httpd.conf و فایل‌های sites-enabled/conf.d",
+     "category": "access",
+     "for": [
+      "امکان نوشتن فایل .htaccess توسط کاربر محلی (نویسنده .htaccess) وجود داشته باشد"
+     ],
+     "also_resolves": [
+      "CVE-2026-44119"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+     "chunk_id": "httpd:CVE-2026-24072::apache_httpd_security::6d11c95b",
+     "supports": "1 بازه نسخه آسیب‌پذیر · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-24072",
+     "chunk_id": "httpd:CVE-2026-24072::cve_program::72a552c3",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CWE: CWE-269 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-24072",
+     "chunk_id": "httpd:CVE-2026-24072::nvd::b7294a27",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 8.8 · شدت HIGH · CWE: CWE-269 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/9/ALSA-2026-41906.html",
+     "chunk_id": "httpd:CVE-2026-24072::almalinux_errata::031f51c8",
+     "supports": "6 نسخه وصله · شدت HIGH · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "httpd:CVE-2026-24072::alpine_secdb::ffdf7da4",
+     "supports": "6 نسخه وصله"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-1720.html",
+     "chunk_id": "httpd:CVE-2026-24072::amazon_linux::425f7eca",
+     "supports": "11 نسخه وصله · شدت HIGH"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-24072",
+     "chunk_id": "httpd:CVE-2026-24072::debian_tracker::9237fa20",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-24072",
+     "chunk_id": "httpd:CVE-2026-24072::redhat_security::43983643",
+     "supports": "4 نسخه وصله · CVSS 5.5 · شدت MEDIUM · CWE: CWE-73 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-24072.html",
+     "chunk_id": "httpd:CVE-2026-24072::suse_security::915fab71",
+     "supports": "60 نسخه وصله · CVSS 7.3 · شدت HIGH · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-24072",
+     "chunk_id": "httpd:CVE-2026-24072::ubuntu_tracker::458edaf0",
+     "supports": "1 بازه غیرآسیب‌پذیر · 9 نسخه وصله · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "apache_httpd_security",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2026-24072",
+     "between": [
+      "nvd",
+      "redhat_security",
+      "suse_security"
+     ],
+     "explanation": "nvd=8.8، redhat_security=5.5، suse_security=7.3؛ مقدار مبنا 8.8 از nvd."
+    },
+    {
+     "about": "شدت CVE-2026-24072",
+     "between": [
+      "nvd",
+      "redhat_security",
+      "almalinux_errata",
+      "suse_security",
+      "amazon_linux"
+     ],
+     "explanation": "nvd=HIGH، redhat_security=MEDIUM، almalinux_errata=HIGH، suse_security=HIGH، amazon_linux=HIGH؛ مقدار مبنا HIGH از nvd."
+    },
+    {
+     "about": "CWE CVE-2026-24072",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security"
+     ],
+     "explanation": "cve_program=CWE-269، nvd=CWE-269، redhat_security=CWE-73؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+    }
+   ]
+  },
+  {
+   "rank": 7,
+   "cve": "CVE-2021-44224",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.58,
+   "risk": 8.2,
+   "impact": "در پیکربندی forward proxy (ProxyRequests on): از کار افتادن سرویس با NULL pointer dereference یا SSRF به Unix Domain Socket در پیکربندی‌های ترکیبی forward/reverse proxy.",
+   "why": "نسخه 2.4.49 طبق منبع مبنا (apache_httpd_security: <=2.4.51) در بازه آسیب‌پذیر است و شاهد نسخه قوی است؛ اما پیش‌نیاز اصلی بهره‌برداری — پیکربندی httpd به‌عنوان forward proxy (ProxyRequests on) — نامشخص است. تا روشن شدن آن، تصمیم unknown می‌ماند.",
+   "preconditions": [
+    {
+     "text": "نسخه Apache HTTP Server در بازه 2.4.7 تا 2.4.51 است",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "نسخه 2.4.49 در بازه <=2.4.51 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "httpd به‌عنوان forward proxy پیکربندی شده است (ProxyRequests on)",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره پیکربندی proxy داده نشده"
+     ],
+     "category": "config"
+    },
+    {
+     "text": "سرویس HTTP روی پورت 80 از شبکه در دسترس است",
+     "status": "satisfied",
+     "evidence": [
+      "profile: «پورت ۸۰ باز است. هدر پاسخ: Server: Apache/2.4.49 (Unix)»"
+     ],
+     "category": "endpoint"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: grep -RnE \"ProxyRequests|ProxyPass|ProxyPassReverse\" /etc/apache2/ /etc/httpd/ 2>/dev/null",
+     "expect_if_true": "اگر ProxyRequests On تنظیم شده باشد، پیش‌نیاز satisfied می‌شود و CVE قابل اعمال است.",
+     "expect_if_false": "اگر ProxyRequests On نباشد (یا فقط reverse proxy باشد)، پیش‌نیاز refuted و CVE رد می‌شود.",
+     "destructive": false,
+     "where": "روی سرور: فایل‌های پیکربندی Apache در /etc/apache2/ یا /etc/httpd/",
+     "category": "config",
+     "for": [
+      "httpd به‌عنوان forward proxy پیکربندی شده است (ProxyRequests on)"
+     ],
+     "also_resolves": [
+      "CVE-2024-38476"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+     "chunk_id": "httpd:CVE-2021-44224::apache_httpd_security::6d11c95b",
+     "supports": "1 بازه نسخه آسیب‌پذیر · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2021-44224",
+     "chunk_id": "httpd:CVE-2021-44224::cve_program::7dca93c5",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CWE: CWE-476 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-44224",
+     "chunk_id": "httpd:CVE-2021-44224::nvd::31328c94",
+     "supports": "37 بازه نسخه آسیب‌پذیر · CVSS 8.2 · شدت HIGH · CWE: CWE-476 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2022-1915.html",
+     "chunk_id": "httpd:CVE-2021-44224::almalinux_errata::9bc944b8",
+     "supports": "10 نسخه وصله · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "httpd:CVE-2021-44224::alpine_secdb::ffdf7da4",
+     "supports": "14 نسخه وصله"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2023-072.html",
+     "chunk_id": "httpd:CVE-2021-44224::amazon_linux::f690a83a",
+     "supports": "11 نسخه وصله · شدت HIGH"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2021-44224",
+     "chunk_id": "httpd:CVE-2021-44224::debian_tracker::cdd0aeca",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2021-44224",
+     "chunk_id": "httpd:CVE-2021-44224::redhat_security::01f3f0d8",
+     "supports": "3 بازه غیرآسیب‌پذیر · CVSS 7.1 · شدت MEDIUM · CWE: CWE-918 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2021-44224",
+     "chunk_id": "httpd:CVE-2021-44224::ubuntu_tracker::7f953939",
+     "supports": "8 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cert_eu",
+     "url": "https://www.cert.europa.eu/publications/security-advisories/2021-078/",
+     "chunk_id": "httpd:CVE-2021-44224::cert_eu::fb46a0cc",
+     "supports": "شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "apache_httpd_security",
+   "source_conflicts": [
+    {
+     "about": "CVSS و شدت CVE-2021-44224",
+     "between": [
+      "nvd",
+      "redhat_security",
+      "almalinux_errata",
+      "amazon_linux"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (nvd=8.2، redhat=7.1) و شدت HIGH در برابر MEDIUM؛ مقدار مبنا 8.2/HIGH از nvd."
+    },
+    {
+     "about": "CWE CVE-2021-44224",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security"
+     ],
+     "explanation": "cve_program و nvd هر دو CWE-476 را ثبت کرده‌اند و redhat CWE-918؛ CWE منبع مبنا (CWE-476) مبنا قرار گرفت."
+    },
+    {
+     "about": "شدت CVE-2021-44224",
+     "between": [
+      "nvd",
+      "amazon_linux",
+      "redhat_security",
+      "almalinux_errata"
+     ],
+     "explanation": "شدت در منابع متفاوت است (nvd=HIGH، amazon_linux=HIGH، redhat_security=MEDIUM، almalinux_errata=MEDIUM)؛ مقدار مبنا: HIGH از منبع nvd."
+    }
+   ]
+  },
+  {
+   "rank": 8,
+   "cve": "CVE-2021-41524",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.55,
+   "risk": 7.5,
+   "impact": "NULL pointer dereference در پردازش درخواست HTTP/2 که می‌تواند باعث از کار افتادن سرویس (DoS) شود.",
+   "why": "نسخه 2.4.49 در بازه آسیب‌پذیر است و شاهد نسخه قوی است؛ اما پیش‌نیاز فعال بودن ماژول HTTP/2 (mod_http2) نامشخص است.",
+   "preconditions": [
+    {
+     "text": "نسخه Apache HTTP Server دقیقاً 2.4.49 باشد",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "معتبرترین منبع دارای حکم (cve_program): نسخه 2.4.49 در بازه = 2.4.49 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "ماژول HTTP/2 (mod_http2) فعال و در دسترس باشد",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره بارگذاری mod_http2 داده نشده"
+     ],
+     "category": "module"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: apache2ctl -M (یا httpd -M) و بگو http2_module بارگذاری شده یا نه.",
+     "expect_if_true": "اگر http2_module بارگذاری شده باشد، پیش‌نیاز تأیید می‌شود و CVE قابل اعمال است.",
+     "expect_if_false": "اگر بارگذاری نشده باشد، پیش‌نیاز رد می‌شود و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "روی سرور: apache2ctl -M یا httpd -M",
+     "category": "module",
+     "for": [
+      "ماژول HTTP/2 (mod_http2) فعال و در دسترس باشد"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+     "chunk_id": "httpd:CVE-2021-41524::apache_httpd_security::6d11c95b",
+     "supports": "شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2021-41524",
+     "chunk_id": "httpd:CVE-2021-41524::cve_program::6adc349c",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CWE: CWE-476 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-41524",
+     "chunk_id": "httpd:CVE-2021-41524::nvd::3b123bd2",
+     "supports": "7 بازه نسخه آسیب‌پذیر · CVSS 7.5 · شدت HIGH · CWE: CWE-476 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "httpd:CVE-2021-41524::alpine_secdb::ffdf7da4",
+     "supports": "15 نسخه وصله"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2/ALAS2-2021-1716.html",
+     "chunk_id": "httpd:CVE-2021-41524::amazon_linux::9c69325d",
+     "supports": "5 نسخه وصله · شدت HIGH"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2021-41524",
+     "chunk_id": "httpd:CVE-2021-41524::debian_tracker::f71a860f",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2021-41524",
+     "chunk_id": "httpd:CVE-2021-41524::redhat_security::c6684e55",
+     "supports": "3 بازه غیرآسیب‌پذیر · CVSS 7.5 · شدت MEDIUM · CWE: CWE-476 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2021-41524.html",
+     "chunk_id": "httpd:CVE-2021-41524::suse_security::a77de1d6",
+     "supports": "40 بازه غیرآسیب‌پذیر · CVSS 5.0 · شدت HIGH · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2021-41524",
+     "chunk_id": "httpd:CVE-2021-41524::ubuntu_tracker::abad972f",
+     "supports": "7 بازه غیرآسیب‌پذیر · 1 نسخه وصله · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "apache_httpd_security",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2021-41524",
+     "between": [
+      "nvd",
+      "redhat_security",
+      "suse_security"
+     ],
+     "explanation": "nvd=7.5، redhat_security=7.5، suse_security=5.0؛ مقدار مبنا 7.5 از nvd."
+    },
+    {
+     "about": "شدت CVE-2021-41524",
+     "between": [
+      "nvd",
+      "amazon_linux",
+      "redhat_security",
+      "suse_security"
+     ],
+     "explanation": "nvd=HIGH، amazon_linux=HIGH، redhat_security=MEDIUM، suse_security=HIGH؛ مقدار مبنا HIGH از nvd."
+    }
+   ]
+  },
+  {
+   "rank": 9,
+   "cve": "CVE-2025-65082",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.52,
+   "risk": 6.5,
+   "impact": "بازنویسی متغیرهای محیطی CGI از طریق پیکربندی Apache (CWE-150) که می‌تواند متغیرهای محاسبه‌شده سرور برای CGI را بازنویسی کند.",
+   "why": "نسخه 2.4.49 در بازه آسیب‌پذیر (2.4.0 تا 2.4.65) است و شاهد نسخه قوی است؛ اما پیش‌نیاز فعال بودن CGI و تنظیم متغیرهای محیطی در پیکربندی نامشخص است.",
+   "preconditions": [
+    {
+     "text": "نسخه Apache HTTP Server در بازه 2.4.0 تا 2.4.65 باشد",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "معتبرترین منبع دارای حکم (cve_program): نسخه 2.4.49 در بازه >=2.4.0 <=2.4.65 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "ماژول CGI فعال است (برای اجرای CGI)",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره ماژول‌های بارگذاری‌شده نداده"
+     ],
+     "category": "module"
+    },
+    {
+     "text": "متغیرهای محیطی از طریق پیکربندی Apache برای CGI تنظیم شده‌اند (SetEnv/PassEnv و مانند آن)",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره پیکربندی CGI/متغیرهای محیطی نداده"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: apache2ctl -M (یا httpd -M) و بگو cgi_module یا cgid_module بارگذاری شده یا نه.",
+     "expect_if_true": "cgi_module/cgid_module در خروجی دیده می‌شود؛ پیش‌نیاز ماژول تأیید می‌شود.",
+     "expect_if_false": "ماژول CGI بارگذاری نشده؛ پیش‌نیاز رد و CVE رد می‌شود.",
+     "destructive": false,
+     "where": "روی سرور: apache2ctl -M یا httpd -M",
+     "category": "module",
+     "for": [
+      "ماژول CGI فعال است (برای اجرای CGI)"
+     ],
+     "also_resolves": [
+      "CVE-2021-41773",
+      "CVE-2021-42013"
+     ]
+    },
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: grep -RnE \"SetEnv|PassEnv|ScriptAlias\" /etc/apache2/ /etc/httpd/ 2>/dev/null",
+     "expect_if_true": "دستورهای SetEnv/PassEnv برای CGI دیده می‌شود؛ پیش‌نیاز پیکربندی تأیید می‌شود.",
+     "expect_if_false": "هیچ SetEnv/PassEnv مرتبطی نیست؛ پیش‌نیاز رد و CVE رد می‌شود.",
+     "destructive": false,
+     "where": "روی سرور: فایل‌های پیکربندی Apache",
+     "category": "config",
+     "for": [
+      "متغیرهای محیطی از طریق پیکربندی Apache برای CGI تنظیم شده‌اند (SetEnv/PassEnv و مانند آن)"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+     "chunk_id": "httpd:CVE-2025-65082::apache_httpd_security::6d11c95b",
+     "supports": "شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2025-65082",
+     "chunk_id": "httpd:CVE-2025-65082::cve_program::55487651",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CWE: CWE-150 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-65082",
+     "chunk_id": "httpd:CVE-2025-65082::nvd::1ade42ba",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 6.5 · شدت MEDIUM · CWE: CWE-150 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2025-23732.html",
+     "chunk_id": "httpd:CVE-2025-65082::almalinux_errata::766d4a73",
+     "supports": "11 نسخه وصله · شدت HIGH · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "httpd:CVE-2025-65082::alpine_secdb::ffdf7da4",
+     "supports": "6 نسخه وصله"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2025-1318.html",
+     "chunk_id": "httpd:CVE-2025-65082::amazon_linux::acee700d",
+     "supports": "11 نسخه وصله · شدت HIGH"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2025-65082",
+     "chunk_id": "httpd:CVE-2025-65082::debian_tracker::5b29c999",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2025-65082",
+     "chunk_id": "httpd:CVE-2025-65082::redhat_security::8cc62163",
+     "supports": "3 نسخه وصله · CVSS 6.5 · شدت MEDIUM · CWE: CWE-150 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2025-65082.html",
+     "chunk_id": "httpd:CVE-2025-65082::suse_security::136c4b26",
+     "supports": "19 بازه غیرآسیب‌پذیر · 60 نسخه وصله · CVSS 5.5 · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2025-65082",
+     "chunk_id": "httpd:CVE-2025-65082::ubuntu_tracker::32bb380c",
+     "supports": "9 نسخه وصله · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "apache_httpd_security",
+   "source_conflicts": [
+    {
+     "about": "CVSS",
+     "between": [
+      "nvd",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "CVSS متفاوت (6.5/5.5/6.5)؛ مبنا 6.5 از nvd."
+    },
+    {
+     "about": "شدت",
+     "between": [
+      "nvd",
+      "suse_security",
+      "amazon_linux",
+      "almalinux_errata",
+      "redhat_security"
+     ],
+     "explanation": "شدت متفاوت (MEDIUM/MEDIUM/HIGH/HIGH/MEDIUM)؛ مبنا MEDIUM از nvd."
+    }
+   ]
+  },
+  {
+   "rank": 10,
+   "cve": "CVE-2026-44119",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.49,
+   "risk": 5.5,
+   "impact": "ارتقای دسترسی محلی: نویسندگان محلی .htaccess می‌توانند فایل‌ها را با دسترسی کاربر httpd بخوانند",
+   "why": "نسخه 2.4.49 در بازه آسیب‌پذیر (<=2.4.67) است و شاهد نسخه قوی است؛ اما پیش‌نیاز امکان نوشتن .htaccess توسط کاربر محلی (AllowOverride) نامشخص است.",
+   "preconditions": [
+    {
+     "text": "نسخه Apache HTTP Server در بازه آسیب‌پذیر (<=2.4.67) باشد",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "نسخه 2.4.49 در بازه <=2.4.67 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "امکان نوشتن .htaccess توسط کاربر محلی (AllowOverride) وجود داشته باشد",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره AllowOverride نداده"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "فایل پیکربندی Apache را باز کن و بگو مقدار AllowOverride برای دایرکتوری‌ها چیست (مثلاً AllowOverride All یا None).",
+     "expect_if_true": "AllowOverride مقدار All یا AuthConfig/FileInfo را دارد؛ پیش‌نیاز satisfied می‌شود و CVE confirmed می‌شود.",
+     "expect_if_false": "AllowOverride None است؛ پیش‌نیاز refuted و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "فایل httpd.conf یا apache2.conf و فایل‌های sites-enabled",
+     "category": "config",
+     "for": [
+      "امکان نوشتن .htaccess توسط کاربر محلی (AllowOverride) وجود داشته باشد"
+     ],
+     "also_resolves": [
+      "CVE-2026-24072"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+     "chunk_id": "httpd:CVE-2026-44119::apache_httpd_security::6d11c95b",
+     "supports": "1 بازه نسخه آسیب‌پذیر · 1 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-44119",
+     "chunk_id": "httpd:CVE-2026-44119::cve_program::7babeab0",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CWE: CWE-269 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-44119",
+     "chunk_id": "httpd:CVE-2026-44119::nvd::2a5ffb9d",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 5.5 · شدت MEDIUM · CWE: CWE-269 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/9/ALSA-2026-41906.html",
+     "chunk_id": "httpd:CVE-2026-44119::almalinux_errata::031f51c8",
+     "supports": "6 نسخه وصله · شدت HIGH · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "httpd:CVE-2026-44119::alpine_secdb::ffdf7da4",
+     "supports": "5 نسخه وصله"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-1880.html",
+     "chunk_id": "httpd:CVE-2026-44119::amazon_linux::e14ddd93",
+     "supports": "11 نسخه وصله · شدت MEDIUM"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-44119",
+     "chunk_id": "httpd:CVE-2026-44119::debian_tracker::dc3fecee",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-44119",
+     "chunk_id": "httpd:CVE-2026-44119::redhat_security::89fd4373",
+     "supports": "3 نسخه وصله · CVSS 5.5 · شدت MEDIUM · CWE: CWE-266 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-44119.html",
+     "chunk_id": "httpd:CVE-2026-44119::suse_security::1954f94f",
+     "supports": "60 نسخه وصله · CVSS 6.5 · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-44119",
+     "chunk_id": "httpd:CVE-2026-44119::ubuntu_tracker::1765bd90",
+     "supports": "1 بازه غیرآسیب‌پذیر · 8 نسخه وصله · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "apache_httpd_security",
+   "source_conflicts": [
+    {
+     "about": "CVSS و شدت",
+     "between": [
+      "nvd",
+      "redhat_security",
+      "suse_security",
+      "amazon_linux",
+      "almalinux_errata"
+     ],
+     "explanation": "CVSS: nvd=5.5، redhat=5.5، suse=6.5؛ شدت: nvd/redhat/suse/amazon=MEDIUM، almalinux=HIGH؛ مقدار مبنا 5.5/MEDIUM از nvd."
+    },
+    {
+     "about": "CWE",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security"
+     ],
+     "explanation": "cve_program=CWE-269، nvd=CWE-269، redhat=CWE-266؛ CWE منبع مبنا مبنا قرار گرفت."
+    },
+    {
+     "about": "شدت CVE-2026-44119",
+     "between": [
+      "nvd",
+      "redhat_security",
+      "suse_security",
+      "amazon_linux",
+      "almalinux_errata"
+     ],
+     "explanation": "شدت در منابع متفاوت است (nvd=MEDIUM، redhat_security=MEDIUM، suse_security=MEDIUM، amazon_linux=MEDIUM، almalinux_errata=HIGH)؛ مقدار مبنا: MEDIUM از منبع nvd."
+    }
+   ]
+  },
+  {
+   "rank": 11,
+   "cve": "CVE-2005-3357",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.48,
+   "risk": 5.4,
+   "impact": "از کار افتادن سرویس (NULL pointer dereference) در mod_ssl هنگام درخواست غیر-SSL به پورت SSL با vhost دارای کنترل دسترسی و صفحه خطای 400 سفارشی.",
+   "why": "منبع مبنا cve_program حکم unknown داد؛ suse_security حکم in_range (پایین‌تر از وصله 2.4.49-1.1) و redhat_security out_of_range داد. نسخه 2.4.49 در شاخه 2.4 است اما بازه قطعی برای 2.4 مشخص نیست؛ پیش‌نیازهای mod_ssl و پیکربندی vhost نامشخص است.",
+   "preconditions": [
+    {
+     "text": "نسخه Apache HTTP Server در بازه آسیب‌پذیر باشد (طبق suse: پایین‌تر از 2.4.49-1.1 در شاخه 2.4)",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "معتبرترین منبع دارای حکم (suse_security): طبق مشاوره suse_security: نسخه 2.4.49 پایین‌تر از نسخه وصله 2.4.49-1.1 در شاخه 2.4 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "ماژول mod_ssl فعال است",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره ماژول‌های بارگذاری‌شده نداده"
+     ],
+     "category": "module"
+    },
+    {
+     "text": "vhost SSL با کنترل دسترسی و صفحه خطای 400 سفارشی پیکربندی شده است",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره پیکربندی vhost SSL نداده"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: apache2ctl -M (یا httpd -M) و بگو ssl_module بارگذاری شده یا نه.",
+     "expect_if_true": "ssl_module در خروجی دیده می‌شود؛ پیش‌نیاز ماژول تأیید می‌شود.",
+     "expect_if_false": "mod_ssl بارگذاری نشده؛ پیش‌نیاز رد و CVE رد می‌شود.",
+     "destructive": false,
+     "where": "روی سرور: apache2ctl -M یا httpd -M",
+     "category": "module",
+     "for": [
+      "ماژول mod_ssl فعال است"
+     ]
+    },
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: grep -RnE \"ErrorDocument 400|<VirtualHost.*:443|Require|Allow\" /etc/apache2/ /etc/httpd/ 2>/dev/null",
+     "expect_if_true": "vhost SSL با کنترل دسترسی و ErrorDocument 400 دیده می‌شود؛ پیش‌نیاز پیکربندی تأیید می‌شود.",
+     "expect_if_false": "این پیکربندی وجود ندارد؛ پیش‌نیاز رد و CVE رد می‌شود.",
+     "destructive": false,
+     "where": "روی سرور: فایل‌های پیکربندی Apache",
+     "category": "config",
+     "for": [
+      "vhost SSL با کنترل دسترسی و صفحه خطای 400 سفارشی پیکربندی شده است"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2005-3357",
+     "chunk_id": "httpd:CVE-2005-3357::cve_program::5101f75a",
+     "supports": "1 بازه نسخه آسیب‌پذیر · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2005-3357",
+     "chunk_id": "httpd:CVE-2005-3357::debian_tracker::5dddced5",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2005-3357",
+     "chunk_id": "httpd:CVE-2005-3357::redhat_security::26123104",
+     "supports": "2 نسخه وصله · شدت LOW · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2005-3357.html",
+     "chunk_id": "httpd:CVE-2005-3357::suse_security::1ef61573",
+     "supports": "29 نسخه وصله · CVSS 5.4 · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2005-3357",
+     "chunk_id": "httpd:CVE-2005-3357::ubuntu_tracker::43865c16",
+     "supports": "3 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_22.html",
+     "chunk_id": "httpd:CVE-2005-3357::apache_httpd_security::512004ec",
+     "supports": "شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "شدت",
+     "between": [
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "شدت متفاوت (MEDIUM/LOW)؛ مبنا MEDIUM از suse_security."
+    },
+    {
+     "about": "بازه نسخه",
+     "between": [
+      "cve_program",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "cve_program=unknown، suse_security=in_range، redhat_security=out_of_range؛ منبع مبنا cve_program حکم unknown دارد."
     }
    ]
   },
   {
    "rank": 12,
-   "cve": "CVE-2023-25690",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 9.8,
-   "impact": "CVE-2023-25690",
-   "kev": false,
-   "why": "KB version match: 2.4.49 in >=2.4.0,<=2.4.55 (nvd) | applicability:",
+   "cve": "CVE-2003-0020",
+   "applicability_label": "low",
+   "applicability": 0.35,
+   "score": 0.4,
+   "risk": 5.0,
+   "impact": "عدم فیلتر توالی‌های escape ترمینال در لاگ‌های خطا که می‌تواند در ترمینال‌های آسیب‌پذیر منجر به تزریق توالی شود.",
+   "why": "بازه نسخه‌ای برای این محصول ثبت نشده (no_range) و منبع مبنا debian_tracker حکمی درباره نسخه 2.4.49 ندارد؛ متن توضیح هم بازه روشنی برای نسخه‌های آسیب‌پذیر ذکر نکرده است.",
    "preconditions": [
     {
-     "text": "running version 2.4.49 is older than the fixed version 2.4.56",
-     "status": "satisfied",
+     "text": "نسخه Apache HTTP Server در بازه آسیب‌پذیر باشد",
+     "status": "unknown",
      "evidence": [
-      "profile:input_text"
+      "version_hint:no_range",
+      "بازه نسخه‌ای برای این محصول ثبت نشده است"
+     ],
+     "category": "version"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: apache2 -v (یا httpd -v) و بسته نصب‌شده را با dpkg -l apache2 یا rpm -q httpd بگو.",
+     "expect_if_true": "نسخه دقیق بسته/باینری تأیید می‌شود و مقایسه با بازه آسیب‌پذیر روشن می‌شود.",
+     "expect_if_false": "نسخه وصله‌شده است؛ پیش‌نیاز رد و CVE رد می‌شود.",
+     "destructive": false,
+     "where": "روی سرور: apache2 -v / httpd -v و dpkg -l apache2 یا rpm -q httpd",
+     "category": "version",
+     "for": [
+      "نسخه Apache HTTP Server در بازه آسیب‌پذیر باشد"
      ]
     }
    ],
-   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2023-25690",
-     "chunk_id": "httpd:CVE-2023-25690::nvd::bbaf9968",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2023-25690",
-     "chunk_id": "httpd:CVE-2023-25690::cve_program::0a11eb74",
-     "supports": "KB version match"
-    },
-    {
-     "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2023-25690",
-     "chunk_id": "httpd:CVE-2023-25690::ubuntu_tracker::c1af5926",
-     "supports": "KB version match"
-    },
-    {
-     "source": "apache_httpd_security",
-     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
-     "chunk_id": "httpd:CVE-2023-25690::apache_httpd_security::6d11c95b",
-     "supports": "KB version match"
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2003-0020",
+     "chunk_id": "httpd:CVE-2003-0020::debian_tracker::22190d12",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
     }
-   ]
+   ],
+   "basis_source": "debian_tracker"
   },
   {
    "rank": 13,
-   "cve": "CVE-2022-31813",
+   "cve": "CVE-2007-3304",
    "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 9.8,
-   "impact": "CVE-2022-31813",
-   "kev": false,
-   "why": "KB version match: 2.4.49 in <=2.4.53 (apache_httpd_security) | applicability:",
+   "applicability": 0.45,
+   "score": 0.46,
+   "risk": 4.7,
+   "impact": "DoS محلی با ارسال SIGUSR1 به فرآیند دلخواه از طریق دستکاری آرایه‌های worker_score/process_score در MPM Prefork",
+   "why": "منبع مبنا apache_httpd_security حکمی درباره نسخه ندارد؛ cve_program حکم unknown و suse_security in_range و redhat out_of_range دادند. متن رکورد صراحتاً 1.3.37، 2.0.59 و 2.2.4 با Prefork MPM را آسیب‌پذیر می‌داند و درباره 2.4.49 حکم قطعی ندارد؛ پیش‌نیاز فعال بودن MPM Prefork و دسترسی محلی نامشخص است.",
    "preconditions": [
     {
-     "text": "running version 2.4.49 is older than the fixed version 2.4.54-1",
+     "text": "نسخه Apache HTTP Server در بازه آسیب‌پذیر باشد",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
+      "version_hint:in_range",
+      "معتبرترین منبع دارای حکم (suse_security): طبق مشاوره suse_security: نسخه 2.4.49 پایین‌تر از نسخه وصله 2.4.63-160000.2.2 در شاخه 2.4 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "MPM Prefork فعال باشد",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره MPM فعال نداده"
+     ],
+     "category": "module"
+    },
+    {
+     "text": "مهاجم دسترسی محلی به سرور داشته باشد",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره دسترسی محلی نداده"
+     ],
+     "category": "access"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: apache2ctl -M (یا httpd -M) و بگو prefork_module بارگذاری شده یا نه.",
+     "expect_if_true": "prefork_module در خروجی دیده می‌شود؛ پیش‌نیاز MPM satisfied می‌شود.",
+     "expect_if_false": "prefork_module بارگذاری نشده؛ پیش‌نیاز refuted و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "روی سرور: apache2ctl -M یا httpd -M",
+     "category": "module",
+     "for": [
+      "MPM Prefork فعال باشد"
      ]
     }
    ],
-   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-31813",
-     "chunk_id": "httpd:CVE-2022-31813::nvd::41b43b4a",
-     "supports": "KB version match"
+     "source": "apache_httpd_security",
+     "url": "https://httpd.apache.org/security/vulnerabilities_22.html",
+     "chunk_id": "httpd:CVE-2007-3304::apache_httpd_security::512004ec",
+     "supports": "شرح آسیب‌پذیری"
     },
     {
      "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2022-31813",
-     "chunk_id": "httpd:CVE-2022-31813::cve_program::e298c3f2",
-     "supports": "KB version match"
+     "url": "https://www.cve.org/CVERecord?id=CVE-2007-3304",
+     "chunk_id": "httpd:CVE-2007-3304::cve_program::7343a736",
+     "supports": "1 بازه نسخه آسیب‌پذیر · شرح آسیب‌پذیری"
     },
     {
-     "source": "apache_httpd_security",
-     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
-     "chunk_id": "httpd:CVE-2022-31813::apache_httpd_security::6d11c95b",
-     "supports": "KB version match"
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2007-3304",
+     "chunk_id": "httpd:CVE-2007-3304::debian_tracker::b6f8562c",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2007-3304",
+     "chunk_id": "httpd:CVE-2007-3304::redhat_security::d006dc94",
+     "supports": "4 نسخه وصله · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2007-3304.html",
+     "chunk_id": "httpd:CVE-2007-3304::suse_security::fef584f6",
+     "supports": "60 نسخه وصله · CVSS 4.7 · شدت MEDIUM · شرح آسیب‌پذیری"
     },
     {
      "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2022-31813",
-     "chunk_id": "httpd:CVE-2022-31813::ubuntu_tracker::1eecf7fb",
-     "supports": "KB version match"
+     "url": "https://ubuntu.com/security/CVE-2007-3304",
+     "chunk_id": "httpd:CVE-2007-3304::ubuntu_tracker::adca673b",
+     "supports": "3 نسخه وصله · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "apache_httpd_security",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه آسیب‌پذیر برای نسخه 2.4.49",
+     "between": [
+      "cve_program",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "cve_program=unknown، suse_security=in_range، redhat_security=out_of_range؛ منبع مبنا apache_httpd_security حکمی ندارد و معتبرترین منبع دارای حکم cve_program حکم unknown دارد."
     }
    ]
   },
   {
    "rank": 14,
-   "cve": "CVE-2022-23943",
+   "cve": "CVE-2005-3352",
    "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 9.8,
-   "impact": "CVE-2022-23943",
-   "kev": false,
-   "why": "KB version match: 2.4.49 in >=2.4.0,<2.4.53 (nvd) | applicability:",
+   "applicability": 0.45,
+   "score": 0.44,
+   "risk": 4.3,
+   "impact": "XSS از طریق Referer هنگام استفاده از image maps در mod_imap.",
+   "why": "منبع مبنا apache_httpd_security حکمی درباره نسخه ندارد؛ cve_program حکم unknown و suse_security حکم in_range داد (بر پایه وصله 2.4.49-1.1 در openSUSE Tumbleweed) در حالی که redhat_security out_of_range داد. نسخه 2.4.49 در شاخه 2.4 است و طبق suse پایین‌تر از وصله 2.4.49-1.1؛ اما پیش‌نیاز فعال بودن mod_imap نامشخص است.",
    "preconditions": [
     {
-     "text": "running version 2.4.49 falls inside the affected range >=2.4.0,<2.4.53 [nvd]; = 12.2.1.3.0 [nvd]; = 12.2.1.4.0 [nvd]",
+     "text": "نسخه Apache HTTP Server در بازه آسیب‌پذیر باشد (طبق suse: پایین‌تر از 2.4.49-1.1 در شاخه 2.4)",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
+      "version_hint:in_range",
+      "معتبرترین منبع دارای حکم (suse_security): طبق مشاوره suse_security: نسخه 2.4.49 پایین‌تر از نسخه وصله 2.4.49-1.1 در شاخه 2.4 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "ماژول mod_imap فعال است",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره ماژول‌های بارگذاری‌شده نداده"
+     ],
+     "category": "module"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: apache2ctl -M (یا httpd -M) و بگو imap_module بارگذاری شده یا نه.",
+     "expect_if_true": "imap_module در خروجی دیده می‌شود؛ پیش‌نیاز ماژول تأیید می‌شود.",
+     "expect_if_false": "mod_imap بارگذاری نشده؛ پیش‌نیاز رد و CVE رد می‌شود.",
+     "destructive": false,
+     "where": "روی سرور: apache2ctl -M یا httpd -M",
+     "category": "module",
+     "for": [
+      "ماژول mod_imap فعال است"
      ]
     }
    ],
-   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-23943",
-     "chunk_id": "httpd:CVE-2022-23943::nvd::ef964ac4",
-     "supports": "KB version match"
-    },
-    {
      "source": "apache_httpd_security",
-     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
-     "chunk_id": "httpd:CVE-2022-23943::apache_httpd_security::6d11c95b",
-     "supports": "KB version match"
+     "url": "https://httpd.apache.org/security/vulnerabilities_22.html",
+     "chunk_id": "httpd:CVE-2005-3352::apache_httpd_security::512004ec",
+     "supports": "شرح آسیب‌پذیری"
     },
     {
      "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2022-23943",
-     "chunk_id": "httpd:CVE-2022-23943::cve_program::5f3a5111",
-     "supports": "KB version match"
+     "url": "https://www.cve.org/CVERecord?id=CVE-2005-3352",
+     "chunk_id": "httpd:CVE-2005-3352::cve_program::c7e889bc",
+     "supports": "1 بازه نسخه آسیب‌پذیر · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2005-3352",
+     "chunk_id": "httpd:CVE-2005-3352::debian_tracker::438c53a9",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2005-3352",
+     "chunk_id": "httpd:CVE-2005-3352::redhat_security::dfd0a102",
+     "supports": "2 نسخه وصله · شدت MEDIUM · CWE: CWE-79 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2005-3352.html",
+     "chunk_id": "httpd:CVE-2005-3352::suse_security::6c13a9b5",
+     "supports": "29 نسخه وصله · CVSS 4.3 · شدت MEDIUM · شرح آسیب‌پذیری"
     },
     {
      "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2022-23943",
-     "chunk_id": "httpd:CVE-2022-23943::ubuntu_tracker::64f8b9cc",
-     "supports": "KB version match"
+     "url": "https://ubuntu.com/security/CVE-2005-3352",
+     "chunk_id": "httpd:CVE-2005-3352::ubuntu_tracker::a5c88ca7",
+     "supports": "6 نسخه وصله · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "apache_httpd_security",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه",
+     "between": [
+      "cve_program",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "cve_program=unknown، suse_security=in_range، redhat_security=out_of_range؛ منبع مبنا apache_httpd_security حکمی ندارد و معتبرترین منبع دارای حکم (cve_program) unknown است."
     }
    ]
   },
   {
    "rank": 15,
-   "cve": "CVE-2022-22720",
+   "cve": "CVE-2006-5752",
    "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 9.8,
-   "impact": "CVE-2022-22720 Ubuntu Security CVE Page",
-   "kev": false,
-   "why": "KB version match: 2.4.49 in <=2.4.52 (apache_httpd_security) | applicability:",
+   "applicability": 0.45,
+   "score": 0.44,
+   "risk": 4.3,
+   "impact": "XSS از راه دور در mod_status وقتی ExtendedStatus فعال و صفحه server-status عمومی باشد",
+   "why": "منبع مبنا apache_httpd_security حکمی درباره نسخه ندارد؛ cve_program حکم unknown و suse_security in_range و redhat out_of_range دادند. متن رکورد صراحتاً شرط ExtendedStatus فعال و صفحه server-status عمومی را ذکر می‌کند؛ این پیش‌نیازها نامشخص‌اند.",
    "preconditions": [
     {
-     "text": "running version 2.4.49 is older than the fixed version 2.4.53",
+     "text": "نسخه Apache HTTP Server در بازه آسیب‌پذیر باشد",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
+      "version_hint:in_range",
+      "معتبرترین منبع دارای حکم (suse_security): طبق مشاوره suse_security: نسخه 2.4.49 پایین‌تر از نسخه وصله 2.4.63-160000.2.2 در شاخه 2.4 است"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "ماژول mod_status فعال باشد",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره بارگذاری mod_status نداده"
+     ],
+     "category": "module"
+    },
+    {
+     "text": "ExtendedStatus فعال باشد",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره ExtendedStatus نداده"
+     ],
+     "category": "config"
+    },
+    {
+     "text": "صفحه server-status به‌صورت عمومی در دسترس باشد",
+     "status": "unknown",
+     "evidence": [
+      "profile: اطلاعاتی درباره دسترسی به /server-status نداده"
+     ],
+     "category": "endpoint"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: apache2ctl -M (یا httpd -M) و بگو status_module بارگذاری شده یا نه.",
+     "expect_if_true": "status_module در خروجی دیده می‌شود؛ پیش‌نیاز ماژول satisfied می‌شود.",
+     "expect_if_false": "status_module بارگذاری نشده؛ پیش‌نیاز ماژول refuted و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "روی سرور: apache2ctl -M یا httpd -M",
+     "category": "module",
+     "for": [
+      "ماژول mod_status فعال باشد"
+     ]
+    },
+    {
+     "action": "فایل پیکربندی Apache را باز کن و بگو دستور ExtendedStatus On تنظیم شده است یا نه.",
+     "expect_if_true": "ExtendedStatus On تنظیم شده؛ پیش‌نیاز satisfied می‌شود.",
+     "expect_if_false": "ExtendedStatus تنظیم نشده یا Off است؛ پیش‌نیاز refuted و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "فایل httpd.conf یا apache2.conf",
+     "category": "config",
+     "for": [
+      "ExtendedStatus فعال باشد"
+     ]
+    },
+    {
+     "action": "این آدرس را در مرورگر باز کن و بگو صفحه باز می‌شود یا خطای 403/404 می‌دهد: http://<host>/server-status",
+     "expect_if_true": "صفحه server-status باز می‌شود؛ پیش‌نیاز endpoint satisfied می‌شود.",
+     "expect_if_false": "خطای 403/404 می‌دهد؛ پیش‌نیاز endpoint refuted و CVE ruled_out می‌شود.",
+     "destructive": false,
+     "where": "مرورگر: http://<host>/server-status",
+     "category": "endpoint",
+     "for": [
+      "صفحه server-status به‌صورت عمومی در دسترس باشد"
      ]
     }
    ],
-   "checks": [],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2022-22720",
-     "chunk_id": "httpd:CVE-2022-22720::nvd::0993dd82",
-     "supports": "KB version match"
-    },
-    {
-     "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2022-22720",
-     "chunk_id": "httpd:CVE-2022-22720::ubuntu_tracker::66cbb39f",
-     "supports": "KB version match"
-    },
-    {
      "source": "apache_httpd_security",
-     "url": "https://httpd.apache.org/security/vulnerabilities_24.html",
-     "chunk_id": "httpd:CVE-2022-22720::apache_httpd_security::6d11c95b",
-     "supports": "KB version match"
+     "url": "https://httpd.apache.org/security/vulnerabilities_22.html",
+     "chunk_id": "httpd:CVE-2006-5752::apache_httpd_security::512004ec",
+     "supports": "شرح آسیب‌پذیری"
     },
     {
      "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2022-22720",
-     "chunk_id": "httpd:CVE-2022-22720::cve_program::522445ad",
-     "supports": "KB version match"
+     "url": "https://www.cve.org/CVERecord?id=CVE-2006-5752",
+     "chunk_id": "httpd:CVE-2006-5752::cve_program::f6b62e8c",
+     "supports": "1 بازه نسخه آسیب‌پذیر · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2006-5752",
+     "chunk_id": "httpd:CVE-2006-5752::debian_tracker::893c3625",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2006-5752",
+     "chunk_id": "httpd:CVE-2006-5752::redhat_security::7883ca4d",
+     "supports": "4 نسخه وصله · شدت MEDIUM · CWE: CWE-79 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2006-5752.html",
+     "chunk_id": "httpd:CVE-2006-5752::suse_security::b6c48060",
+     "supports": "60 نسخه وصله · CVSS 4.3 · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2006-5752",
+     "chunk_id": "httpd:CVE-2006-5752::ubuntu_tracker::12e5c673",
+     "supports": "3 نسخه وصله · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "apache_httpd_security",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه آسیب‌پذیر برای نسخه 2.4.49",
+     "between": [
+      "cve_program",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "cve_program=unknown، suse_security=in_range، redhat_security=out_of_range؛ منبع مبنا apache_httpd_security حکمی ندارد و معتبرترین منبع دارای حکم cve_program حکم unknown دارد."
     }
    ]
   }
  ],
  "ruled_out": [
   {
-   "cve": "CVE-2020-11984",
-   "reason": "2.4.49 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2021-26691",
-   "reason": "2.4.49 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
    "cve": "CVE-2021-39275",
-   "reason": "2.4.49 outside all trusted ranges (apache_httpd_security, nvd)",
+   "reason": "نسخه 2.4.49 خارج از بازه آسیب‌پذیر (<=2.4.48) است؛ حکم منبع مبنا out_of_range.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2019-10082",
-   "reason": "2.4.49 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://httpd.apache.org/security/vulnerabilities_24.html",
+    "https://www.cve.org/CVERecord?id=CVE-2021-39275",
+    "https://nvd.nist.gov/vuln/detail/CVE-2021-39275",
+    "https://errata.almalinux.org/8/ALSA-2022-0891.html",
+    "https://secdb.alpinelinux.org/",
+    "https://alas.aws.amazon.com/AL2/ALAS2-2021-1716.html",
+    "https://security-tracker.debian.org/tracker/CVE-2021-39275",
+    "https://access.redhat.com/security/cve/CVE-2021-39275",
+    "https://www.suse.com/security/cve/CVE-2021-39275.html",
+    "https://ubuntu.com/security/CVE-2021-39275"
+   ]
   },
   {
    "cve": "CVE-2021-40438",
-   "reason": "2.4.49 outside all trusted ranges (apache_httpd_security, nvd)",
+   "reason": "نسخه 2.4.49 خارج از بازه آسیب‌پذیر (<=2.4.48) است؛ حکم منبع مبنا out_of_range.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-23918",
-   "reason": "2.4.49 not in the explicit version list (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2017-15715",
-   "reason": "2.4.49 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-119618",
-   "reason": "2.4.49 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2019-0211",
-   "reason": "2.4.49 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2018-1303",
-   "reason": "2.4.49 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2018-1333",
-   "reason": "2.4.49 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2018-17199",
-   "reason": "2.4.49 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2019-0215",
-   "reason": "2.4.49 not in the explicit version list (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2019-0217",
-   "reason": "2.4.49 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2019-10081",
-   "reason": "2.4.49 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://httpd.apache.org/security/vulnerabilities_24.html",
+    "https://www.cve.org/CVERecord?id=CVE-2021-40438",
+    "https://nvd.nist.gov/vuln/detail/CVE-2021-40438",
+    "https://secdb.alpinelinux.org/",
+    "https://alas.aws.amazon.com/AL2/ALAS2-2021-1716.html",
+    "https://security-tracker.debian.org/tracker/CVE-2021-40438",
+    "https://access.redhat.com/security/cve/CVE-2021-40438",
+    "https://ubuntu.com/security/CVE-2021-40438",
+    "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+   ]
   },
   {
    "cve": "CVE-2020-11993",
-   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "reason": "نسخه 2.4.49 خارج از بازه آسیب‌پذیر (2.4.20 تا 2.4.43) است؛ حکم معتبرترین منبع دارای حکم out_of_range.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2020-13950",
-   "reason": "2.4.49 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://httpd.apache.org/security/vulnerabilities_24.html",
+    "https://www.cve.org/CVERecord?id=CVE-2020-11993",
+    "https://nvd.nist.gov/vuln/detail/CVE-2020-11993",
+    "https://secdb.alpinelinux.org/",
+    "https://alas.aws.amazon.com/AL2/ALAS2-2020-1490.html",
+    "https://security-tracker.debian.org/tracker/CVE-2020-11993",
+    "https://access.redhat.com/security/cve/CVE-2020-11993",
+    "https://www.suse.com/security/cve/CVE-2020-11993.html",
+    "https://ubuntu.com/security/CVE-2020-11993"
+   ]
   },
   {
    "cve": "CVE-2020-9490",
-   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "reason": "نسخه 2.4.49 خارج از بازه آسیب‌پذیر (2.4.20 تا 2.4.43) است؛ حکم منبع معتبر out_of_range.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2021-26690",
-   "reason": "2.4.49 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2021-31618",
-   "reason": "2.4.49 not in the explicit version list (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://httpd.apache.org/security/vulnerabilities_24.html",
+    "https://www.cve.org/CVERecord?id=CVE-2020-9490",
+    "https://nvd.nist.gov/vuln/detail/CVE-2020-9490",
+    "https://secdb.alpinelinux.org/",
+    "https://alas.aws.amazon.com/AL2/ALAS2-2020-1490.html",
+    "https://security-tracker.debian.org/tracker/CVE-2020-9490",
+    "https://access.redhat.com/security/cve/CVE-2020-9490",
+    "https://www.suse.com/security/cve/CVE-2020-9490.html",
+    "https://ubuntu.com/security/CVE-2020-9490"
+   ]
   },
   {
    "cve": "CVE-2021-33193",
-   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "reason": "نسخه 2.4.49 خارج از بازه آسیب‌پذیر (2.4.17 تا 2.4.48) است؛ حکم منبع معتبر out_of_range.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://httpd.apache.org/security/vulnerabilities_24.html",
+    "https://www.cve.org/CVERecord?id=CVE-2021-33193",
+    "https://nvd.nist.gov/vuln/detail/CVE-2021-33193",
+    "https://errata.almalinux.org/8/ALSA-2022-1915.html",
+    "https://secdb.alpinelinux.org/",
+    "https://alas.aws.amazon.com/AL2/ALAS2-2021-1716.html",
+    "https://security-tracker.debian.org/tracker/CVE-2021-33193",
+    "https://access.redhat.com/security/cve/CVE-2021-33193",
+    "https://www.suse.com/security/cve/CVE-2021-33193.html",
+    "https://ubuntu.com/security/CVE-2021-33193"
+   ]
   },
   {
    "cve": "CVE-2021-34798",
-   "reason": "2.4.49 outside all trusted ranges (apache_httpd_security, nvd)",
+   "reason": "نسخه 2.4.49 خارج از بازه آسیب‌پذیر (<=2.4.48) است؛ حکم منبع مبنا out_of_range.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://httpd.apache.org/security/vulnerabilities_24.html",
+    "https://www.cve.org/CVERecord?id=CVE-2021-34798",
+    "https://nvd.nist.gov/vuln/detail/CVE-2021-34798",
+    "https://errata.almalinux.org/8/ALSA-2022-0891.html",
+    "https://secdb.alpinelinux.org/",
+    "https://alas.aws.amazon.com/AL2/ALAS2-2021-1716.html",
+    "https://security-tracker.debian.org/tracker/CVE-2021-34798",
+    "https://access.redhat.com/security/cve/CVE-2021-34798",
+    "https://www.suse.com/security/cve/CVE-2021-34798.html",
+    "https://ubuntu.com/security/CVE-2021-34798"
+   ]
   },
   {
    "cve": "CVE-2021-36160",
-   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "reason": "نسخه 2.4.49 خارج از بازه آسیب‌پذیر (2.4.30 تا 2.4.48) است؛ حکم معتبرترین منبع دارای حکم out_of_range.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://httpd.apache.org/security/vulnerabilities_24.html",
+    "https://www.cve.org/CVERecord?id=CVE-2021-36160",
+    "https://nvd.nist.gov/vuln/detail/CVE-2021-36160",
+    "https://errata.almalinux.org/8/ALSA-2022-1915.html",
+    "https://secdb.alpinelinux.org/",
+    "https://alas.aws.amazon.com/AL2/ALAS2-2021-1716.html",
+    "https://security-tracker.debian.org/tracker/CVE-2021-36160",
+    "https://access.redhat.com/security/cve/CVE-2021-36160",
+    "https://www.suse.com/security/cve/CVE-2021-36160.html",
+    "https://ubuntu.com/security/CVE-2021-36160"
+   ]
   },
   {
-   "cve": "CVE-2022-30522",
-   "reason": "2.4.49 not in the explicit version list (cve_program, nvd)",
+   "cve": "CVE-2026-49975",
+   "reason": "منبع مبنا apache_httpd_security حکم out_of_range داد (نسخه 2.4.49 برابر/بالاتر از وصله 2.4 در شاخه 2.4)؛ هرچند cve_program/nvd/redhat/suse بازه 2.4.17–2.4.67 را in_range می‌دانند، طبق سیاست اولویت، حکم منبع مبنا ملاک است.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2023-43622",
-   "reason": "2.4.49 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-47360",
-   "reason": "2.4.49 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2020-35452",
-   "reason": "2.4.49 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://httpd.apache.org/security/vulnerabilities_24.html",
+    "https://www.cve.org/CVERecord?id=CVE-2026-49975",
+    "https://nvd.nist.gov/vuln/detail/CVE-2026-49975",
+    "https://errata.almalinux.org/8/ALSA-2026-25090.html",
+    "https://secdb.alpinelinux.org/",
+    "https://security-tracker.debian.org/tracker/CVE-2026-49975",
+    "https://access.redhat.com/security/cve/CVE-2026-49975",
+    "https://www.suse.com/security/cve/CVE-2026-49975.html",
+    "https://ubuntu.com/security/CVE-2026-49975"
+   ]
   },
   {
    "cve": "CVE-2026-48913",
-   "reason": "2.4.49 outside all trusted ranges (cve_program, nvd)",
+   "reason": "منبع مبنا apache_httpd_security حکم out_of_range داد (نسخه 2.4.49 برابر/بالاتر از وصله 2.4 در شاخه 2.4)؛ cve_program و nvd نیز out_of_range (بازه 2.4.55–2.4.67) هستند. هرچند redhat/suse in_range دادند، طبق سیاست اولویت، حکم منبع مبنا ملاک است.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://httpd.apache.org/security/vulnerabilities_24.html",
+    "https://www.cve.org/CVERecord?id=CVE-2026-48913",
+    "https://nvd.nist.gov/vuln/detail/CVE-2026-48913",
+    "https://secdb.alpinelinux.org/",
+    "https://security-tracker.debian.org/tracker/CVE-2026-48913",
+    "https://access.redhat.com/security/cve/CVE-2026-48913",
+    "https://www.suse.com/security/cve/CVE-2026-48913.html",
+    "https://ubuntu.com/security/CVE-2026-48913"
+   ]
   },
   {
-   "cve": "CVE-2017-12171",
-   "reason": "2.4.49 not in the explicit version list (cve_program, nvd)",
+   "cve": "CVE-2014-0226",
+   "reason": "نسخه 2.4.49 خارج از بازه آسیب‌پذیر (قبل از 2.4.10) است؛ حکم منبع مبنا/معتبر out_of_range.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2025-54090",
-   "reason": "2.4.49 not in the explicit version list (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2024-39884",
-   "reason": "2.4.49 not in the explicit version list (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2019-10092",
-   "reason": "2.4.49 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2019-10098",
-   "reason": "2.4.49 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2020-1927",
-   "reason": "2.4.49 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2018-11763",
-   "reason": "2.4.49 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2018-1301",
-   "reason": "2.4.49 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2018-1302",
-   "reason": "2.4.49 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2020-13938",
-   "reason": "2.4.49 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2024-36387",
-   "reason": "2.4.49 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2018-1283",
-   "reason": "2.4.49 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://httpd.apache.org/security/vulnerabilities_22.html",
+    "https://www.cve.org/CVERecord?id=CVE-2014-0226",
+    "https://security-tracker.debian.org/tracker/CVE-2014-0226",
+    "https://access.redhat.com/security/cve/CVE-2014-0226",
+    "https://www.suse.com/security/cve/CVE-2014-0226.html",
+    "https://ubuntu.com/security/CVE-2014-0226",
+    "https://httpd.apache.org/security/vulnerabilities_24.html"
+   ]
   },
   {
    "cve": "CVE-2019-0196",
-   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "reason": "نسخه 2.4.49 خارج از بازه آسیب‌پذیر (2.4.17 تا 2.4.38) است؛ حکم منبع معتبر out_of_range.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://httpd.apache.org/security/vulnerabilities_24.html",
+    "https://www.cve.org/CVERecord?id=CVE-2019-0196",
+    "https://nvd.nist.gov/vuln/detail/CVE-2019-0196",
+    "https://secdb.alpinelinux.org/",
+    "https://alas.aws.amazon.com/AL2/ALAS2-2019-1189.html",
+    "https://security-tracker.debian.org/tracker/CVE-2019-0196",
+    "https://access.redhat.com/security/cve/CVE-2019-0196",
+    "https://www.suse.com/security/cve/CVE-2019-0196.html",
+    "https://ubuntu.com/security/CVE-2019-0196"
+   ]
   },
   {
-   "cve": "CVE-2019-0220",
-   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "cve": "CVE-2011-3368",
+   "reason": "نسخه 2.4.49 خارج از بازه آسیب‌پذیر (1.3.x تا 1.3.42، 2.0.x تا 2.0.64، 2.2.x تا 2.2.21) است؛ حکم منبع معتبر out_of_range.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2019-17567",
-   "reason": "2.4.49 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2020-11985",
-   "reason": "2.4.49 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2020-1934",
-   "reason": "2.4.49 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2021-30641",
-   "reason": "2.4.49 outside all trusted ranges (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2024-40725",
-   "reason": "2.4.49 not in the explicit version list (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2016-8612",
-   "reason": "2.4.49 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://httpd.apache.org/security/vulnerabilities_22.html",
+    "https://www.cve.org/CVERecord?id=CVE-2011-3368",
+    "https://security-tracker.debian.org/tracker/CVE-2011-3368",
+    "https://access.redhat.com/security/cve/CVE-2011-3368",
+    "https://www.suse.com/security/cve/CVE-2011-3368.html",
+    "https://ubuntu.com/security/CVE-2011-3368"
+   ]
   },
   {
    "cve": "CVE-2019-0197",
-   "reason": "2.4.49 outside all trusted ranges (nvd)",
+   "reason": "نسخه 2.4.49 خارج از بازه آسیب‌پذیر (2.4.34 تا 2.4.38) است؛ حکم منبع معتبر cve_program و nvd و suse همگی out_of_range.",
+   "reason_key": "version_out_of_range",
    "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2016-8740",
-   "reason": "2.4.49 outside all trusted ranges (cve_program)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2017-9789",
-   "reason": "2.4.49 not in the explicit version list (cve_program)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2017-9798",
-   "reason": "2.4.49 outside all trusted ranges (cve_program)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-106023",
-   "reason": "2.4.49 not in the explicit version list (cve_program)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-109163",
-   "reason": "2.4.49 not in the explicit version list (cve_program)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
+    "version_hint:out_of_range",
+    "https://httpd.apache.org/security/vulnerabilities_24.html",
+    "https://www.cve.org/CVERecord?id=CVE-2019-0197",
+    "https://nvd.nist.gov/vuln/detail/CVE-2019-0197",
+    "https://secdb.alpinelinux.org/",
+    "https://alas.aws.amazon.com/AL2/ALAS2-2019-1189.html",
+    "https://security-tracker.debian.org/tracker/CVE-2019-0197",
+    "https://access.redhat.com/security/cve/CVE-2019-0197",
+    "https://www.suse.com/security/cve/CVE-2019-0197.html",
+    "https://ubuntu.com/security/CVE-2019-0197"
+   ]
   }
  ],
  "changes": [
   {
-   "cve": "CVE-2021-42013",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 1
-  },
-  {
    "cve": "CVE-2021-41773",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 2
-  },
-  {
-   "cve": "CVE-2021-44790",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 3
-  },
-  {
-   "cve": "CVE-2026-59797",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 4
-  },
-  {
-   "cve": "CVE-2026-57941",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 5
-  },
-  {
-   "cve": "CVE-2026-56154",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 6
-  },
-  {
-   "cve": "CVE-2026-44631",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 7
-  },
-  {
-   "cve": "CVE-2026-29167",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 8
-  },
-  {
-   "cve": "CVE-2026-28780",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 9
-  },
-  {
-   "cve": "CVE-2024-38476",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 10
-  },
-  {
-   "cve": "CVE-2024-38474",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 11
-  },
-  {
-   "cve": "CVE-2023-25690",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 12
-  },
-  {
-   "cve": "CVE-2022-31813",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 13
-  },
-  {
-   "cve": "CVE-2022-23943",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 14
-  },
-  {
-   "cve": "CVE-2022-22720",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 0,
-   "to_rank": 15
-  },
-  {
-   "cve": "CVE-2018-1312",
-   "reason": "moved to ruled_out (other)",
-   "from_rank": 0
-  },
-  {
-   "cve": "CVE-2026-4739",
-   "reason": "moved to ruled_out (other)",
-   "from_rank": 0
+   "reason": "حکم نسخه از «خارج از بازه» به «در بازه» اصلاح شد، چون متن صریح رکورد CVE Program می‌گوید فقط Apache 2.4.49 آسیب‌پذیر است و نسخه شما 2.4.49 است؛ بنابراین تصمیم از رد قطعی به نامشخص تغییر کرد تا پیش‌نیازهای پیکربندی (Require all denied و CGI) بررسی شوند."
   }
  ],
- "contradictions": [],
+ "contradictions": [
+  {
+   "about": "شدت CVE-2014-0226",
+   "between": [
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "suse_security=MEDIUM و redhat_security=HIGH؛ مقدار مبنا MEDIUM از suse_security."
+  },
+  {
+   "about": "CVSS CVE-2021-42013",
+   "between": [
+    "nvd",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "nvd=9.8، suse_security=7.5، redhat_security=8.1؛ مقدار مبنا 9.8 از nvd."
+  },
+  {
+   "about": "شدت CVE-2021-42013",
+   "between": [
+    "nvd",
+    "amazon_linux",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "nvd=CRITICAL، amazon_linux=HIGH، suse_security=CRITICAL، redhat_security=HIGH؛ مقدار مبنا CRITICAL از nvd."
+  },
+  {
+   "about": "CVSS CVE-2021-41524",
+   "between": [
+    "nvd",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "nvd=7.5، redhat_security=7.5، suse_security=5.0؛ مقدار مبنا 7.5 از nvd."
+  },
+  {
+   "about": "شدت CVE-2021-41524",
+   "between": [
+    "nvd",
+    "amazon_linux",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "nvd=HIGH، amazon_linux=HIGH، redhat_security=MEDIUM، suse_security=HIGH؛ مقدار مبنا HIGH از nvd."
+  },
+  {
+   "about": "CVSS CVE-2024-38476",
+   "between": [
+    "nvd",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "nvd=9.8، redhat_security=9.1، suse_security=8.1؛ مقدار مبنا 9.8 از nvd."
+  },
+  {
+   "about": "شدت CVE-2024-38476",
+   "between": [
+    "nvd",
+    "redhat_security",
+    "suse_security",
+    "amazon_linux",
+    "almalinux_errata"
+   ],
+   "explanation": "nvd=CRITICAL، redhat_security=HIGH، suse_security=HIGH، amazon_linux=HIGH، almalinux_errata=HIGH؛ مقدار مبنا CRITICAL از nvd."
+  },
+  {
+   "about": "بازه نسخه CVE-2024-38476",
+   "between": [
+    "apache_httpd_security",
+    "cve_program",
+    "nvd",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "apache_httpd_security=in_range، cve_program=in_range، nvd=in_range، redhat_security=out_of_range، suse_security=in_range؛ منبع مبنا (apache_httpd_security) مبنا قرار گرفت و حکم in_range دارد."
+  },
+  {
+   "about": "CVSS CVE-2021-34798",
+   "between": [
+    "nvd",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "nvd=7.5، redhat_security=7.5، suse_security=5.0؛ مقدار مبنا 7.5 از nvd."
+  },
+  {
+   "about": "شدت CVE-2021-34798",
+   "between": [
+    "nvd",
+    "almalinux_errata",
+    "redhat_security",
+    "amazon_linux",
+    "suse_security"
+   ],
+   "explanation": "nvd=HIGH، almalinux_errata=MEDIUM، redhat_security=MEDIUM، amazon_linux=HIGH، suse_security=HIGH؛ مقدار مبنا HIGH از nvd."
+  },
+  {
+   "about": "بازه نسخه CVE-2021-34798",
+   "between": [
+    "apache_httpd_security",
+    "cve_program",
+    "nvd",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "apache_httpd_security، cve_program، nvd، redhat_security، suse_security نسخه کاربر را خارج از بازه می‌دانند؛ منبع مبنا (apache_httpd_security) حکم out_of_range دارد."
+  },
+  {
+   "about": "CVSS CVE-2026-24072",
+   "between": [
+    "nvd",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "nvd=8.8، redhat_security=5.5، suse_security=7.3؛ مقدار مبنا 8.8 از nvd."
+  },
+  {
+   "about": "شدت CVE-2026-24072",
+   "between": [
+    "nvd",
+    "redhat_security",
+    "almalinux_errata",
+    "suse_security",
+    "amazon_linux"
+   ],
+   "explanation": "nvd=HIGH، redhat_security=MEDIUM، almalinux_errata=HIGH، suse_security=HIGH، amazon_linux=HIGH؛ مقدار مبنا HIGH از nvd."
+  },
+  {
+   "about": "CWE CVE-2026-24072",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security"
+   ],
+   "explanation": "cve_program=CWE-269، nvd=CWE-269، redhat_security=CWE-73؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+  },
+  {
+   "about": "شدت CVE-2021-40438",
+   "between": [
+    "nvd",
+    "redhat_security",
+    "amazon_linux"
+   ],
+   "explanation": "nvd=CRITICAL، redhat_security=HIGH، amazon_linux=HIGH؛ مقدار مبنا CRITICAL از nvd."
+  },
+  {
+   "about": "CVSS CVE-2021-39275",
+   "between": [
+    "nvd",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "nvd=9.8، suse_security=7.5، redhat_security=8.1؛ مقدار مبنا 9.8 از nvd."
+  },
+  {
+   "about": "شدت CVE-2021-39275",
+   "between": [
+    "nvd",
+    "almalinux_errata",
+    "suse_security",
+    "amazon_linux",
+    "redhat_security"
+   ],
+   "explanation": "nvd=CRITICAL، almalinux_errata=MEDIUM، suse_security=HIGH، amazon_linux=HIGH، redhat_security=MEDIUM؛ مقدار مبنا CRITICAL از nvd."
+  },
+  {
+   "about": "بازه نسخه CVE-2021-39275",
+   "between": [
+    "apache_httpd_security",
+    "cve_program",
+    "nvd",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "apache_httpd_security، cve_program، nvd، suse_security، redhat_security نسخه کاربر را خارج از بازه می‌دانند؛ منبع مبنا (apache_httpd_security) حکم out_of_range دارد."
+  },
+  {
+   "about": "CVSS CVE-2020-11993",
+   "between": [
+    "nvd",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "nvd=7.5، redhat_security=7.5، suse_security=4.3؛ مقدار مبنا 7.5 از nvd."
+  },
+  {
+   "about": "شدت CVE-2020-11993",
+   "between": [
+    "nvd",
+    "redhat_security",
+    "amazon_linux",
+    "suse_security"
+   ],
+   "explanation": "nvd=HIGH، redhat_security=MEDIUM، amazon_linux=HIGH، suse_security=MEDIUM؛ مقدار مبنا HIGH از nvd."
+  },
+  {
+   "about": "CWE CVE-2020-11993",
+   "between": [
+    "nvd",
+    "redhat_security"
+   ],
+   "explanation": "nvd=CWE-444، redhat_security=CWE-400؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+  },
+  {
+   "about": "بازه نسخه CVE-2020-11993",
+   "between": [
+    "cve_program",
+    "nvd",
+    "suse_security",
+    "amazon_linux",
+    "ubuntu_tracker"
+   ],
+   "explanation": "cve_program، nvd، suse_security نسخه کاربر را خارج از بازه می‌دانند؛ معتبرترین منبع دارای حکم (cve_program) حکم out_of_range دارد."
+  },
+  {
+   "about": "CVSS CVE-2021-36160",
+   "between": [
+    "nvd",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "nvd=7.5، suse_security=5.0، redhat_security=7.5؛ مقدار مبنا 7.5 از nvd."
+  },
+  {
+   "about": "شدت CVE-2021-36160",
+   "between": [
+    "nvd",
+    "suse_security",
+    "redhat_security",
+    "amazon_linux",
+    "almalinux_errata"
+   ],
+   "explanation": "nvd=HIGH، suse_security=HIGH، redhat_security=MEDIUM، amazon_linux=HIGH، almalinux_errata=MEDIUM؛ مقدار مبنا HIGH از nvd."
+  },
+  {
+   "about": "بازه نسخه CVE-2021-36160",
+   "between": [
+    "cve_program",
+    "nvd",
+    "suse_security",
+    "debian_tracker",
+    "alpine_secdb"
+   ],
+   "explanation": "cve_program، nvd، suse_security نسخه کاربر را خارج از بازه می‌دانند؛ معتبرترین منبع دارای حکم (cve_program) حکم out_of_range دارد."
+  },
+  {
+   "about": "CVE-2019-0196 — CVSS",
+   "between": [
+    "nvd",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "CVSS متفاوت (5.3/5.0/5.3)؛ مبنا 5.3 از nvd."
+  },
+  {
+   "about": "CVE-2019-0196 — شدت",
+   "between": [
+    "nvd",
+    "amazon_linux",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "شدت متفاوت (MEDIUM/HIGH/MEDIUM/LOW)؛ مبنا MEDIUM از nvd."
+  },
+  {
+   "about": "CVE-2020-9490 — CVSS",
+   "between": [
+    "nvd",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "CVSS متفاوت (7.5/5.0/7.5)؛ مبنا 7.5 از nvd."
+  },
+  {
+   "about": "CVE-2020-9490 — CWE",
+   "between": [
+    "nvd",
+    "redhat_security"
+   ],
+   "explanation": "CWE متفاوت (CWE-444 در برابر CWE-400)."
+  },
+  {
+   "about": "CVE-2021-33193 — CVSS",
+   "between": [
+    "nvd",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "CVSS متفاوت (7.5/7.5/5.0)؛ مبنا 7.5 از nvd."
+  },
+  {
+   "about": "CVE-2021-33193 — شدت",
+   "between": [
+    "nvd",
+    "redhat_security",
+    "suse_security",
+    "amazon_linux",
+    "almalinux_errata"
+   ],
+   "explanation": "شدت متفاوت (HIGH/MEDIUM/CRITICAL/HIGH/MEDIUM)؛ مبنا HIGH از nvd."
+  },
+  {
+   "about": "CVE-2025-65082 — CVSS",
+   "between": [
+    "nvd",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "CVSS متفاوت (6.5/5.5/6.5)؛ مبنا 6.5 از nvd."
+  },
+  {
+   "about": "CVE-2025-65082 — شدت",
+   "between": [
+    "nvd",
+    "suse_security",
+    "amazon_linux",
+    "almalinux_errata",
+    "redhat_security"
+   ],
+   "explanation": "شدت متفاوت (MEDIUM/MEDIUM/HIGH/HIGH/MEDIUM)؛ مبنا MEDIUM از nvd."
+  },
+  {
+   "about": "CVE-2024-38474 — CVSS",
+   "between": [
+    "nvd",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "CVSS متفاوت (9.8/9.8/8.2)؛ مبنا 9.8 از nvd."
+  },
+  {
+   "about": "CVE-2024-38474 — شدت",
+   "between": [
+    "nvd",
+    "redhat_security",
+    "almalinux_errata",
+    "amazon_linux",
+    "suse_security"
+   ],
+   "explanation": "شدت متفاوت (CRITICAL/HIGH/HIGH/HIGH/HIGH)؛ مبنا CRITICAL از nvd."
+  },
+  {
+   "about": "CVE-2024-38474 — بازه نسخه",
+   "between": [
+    "apache_httpd_security",
+    "cve_program",
+    "nvd",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "redhat_security حکم out_of_range داد ولی منبع مبنا apache_httpd_security حکم in_range دارد و مبنا قرار گرفت."
+  },
+  {
+   "about": "CVE-2005-3352 — بازه نسخه",
+   "between": [
+    "cve_program",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "cve_program=unknown، suse_security=in_range، redhat_security=out_of_range؛ منبع مبنا apache_httpd_security حکمی ندارد و معتبرترین منبع دارای حکم (cve_program) unknown است."
+  },
+  {
+   "about": "CVE-2021-44790 — شدت",
+   "between": [
+    "nvd",
+    "amazon_linux",
+    "redhat_security",
+    "almalinux_errata"
+   ],
+   "explanation": "شدت متفاوت (CRITICAL/HIGH/HIGH/HIGH)؛ مبنا CRITICAL از nvd."
+  },
+  {
+   "about": "CVE-2021-44790 — بازه نسخه",
+   "between": [
+    "apache_httpd_security",
+    "cve_program",
+    "nvd",
+    "redhat_security"
+   ],
+   "explanation": "redhat_security حکم out_of_range داد ولی منبع مبنا apache_httpd_security حکم in_range دارد و مبنا قرار گرفت."
+  },
+  {
+   "about": "CVE-2005-3357 — شدت",
+   "between": [
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "شدت متفاوت (MEDIUM/LOW)؛ مبنا MEDIUM از suse_security."
+  },
+  {
+   "about": "CVE-2005-3357 — بازه نسخه",
+   "between": [
+    "cve_program",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "cve_program=unknown، suse_security=in_range، redhat_security=out_of_range؛ منبع مبنا cve_program حکم unknown دارد."
+  },
+  {
+   "about": "CVE-2026-49975 — بازه نسخه آسیب‌پذیر برای نسخه 2.4.49",
+   "between": [
+    "apache_httpd_security",
+    "cve_program",
+    "nvd",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "apache_httpd_security حکم out_of_range داد (وصله 2.4 در شاخه 2.4)، اما cve_program/nvd/redhat/suse بازه 2.4.17–2.4.67 را in_range می‌دانند؛ منبع مبنا apache_httpd_security مبنا قرار گرفت."
+  },
+  {
+   "about": "CVE-2026-49975 — CWE",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security"
+   ],
+   "explanation": "cve_program=CWE-789، nvd=CWE-409/CWE-789، redhat=CWE-409؛ CWE منبع مبنا مبنا قرار گرفت."
+  },
+  {
+   "about": "CVE-2007-6420 — بازه نسخه آسیب‌پذیر برای نسخه 2.4.49",
+   "between": [
+    "cve_program",
+    "suse_security"
+   ],
+   "explanation": "cve_program=unknown (بازه «همه نسخه‌ها» با اطمینان پایین)، suse_security=in_range (پایین‌تر از وصله 2.4.63-160000.2.2)؛ منبع مبنا cve_program حکم unknown دارد."
+  },
+  {
+   "about": "CVE-2008-2939 — بازه نسخه آسیب‌پذیر برای نسخه 2.4.49",
+   "between": [
+    "cve_program",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "cve_program=unknown، suse_security=in_range، redhat_security=out_of_range؛ منبع مبنا cve_program حکم unknown دارد."
+  },
+  {
+   "about": "CVE-2008-2939 — شدت",
+   "between": [
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "suse_security=MEDIUM، redhat_security=LOW؛ مقدار مبنا MEDIUM از suse_security."
+  },
+  {
+   "about": "CVE-2026-44119 — CVSS و شدت",
+   "between": [
+    "nvd",
+    "redhat_security",
+    "suse_security",
+    "amazon_linux",
+    "almalinux_errata"
+   ],
+   "explanation": "CVSS: nvd=5.5، redhat=5.5، suse=6.5؛ شدت: nvd/redhat/suse/amazon=MEDIUM، almalinux=HIGH؛ مقدار مبنا 5.5/MEDIUM از nvd."
+  },
+  {
+   "about": "CVE-2026-44119 — CWE",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security"
+   ],
+   "explanation": "cve_program=CWE-269، nvd=CWE-269، redhat=CWE-266؛ CWE منبع مبنا مبنا قرار گرفت."
+  },
+  {
+   "about": "شدت CVE-2026-44119",
+   "between": [
+    "nvd",
+    "redhat_security",
+    "suse_security",
+    "amazon_linux",
+    "almalinux_errata"
+   ],
+   "explanation": "شدت در منابع متفاوت است (nvd=MEDIUM، redhat_security=MEDIUM، suse_security=MEDIUM، amazon_linux=MEDIUM، almalinux_errata=HIGH)؛ مقدار مبنا: MEDIUM از منبع nvd."
+  },
+  {
+   "about": "CVE-2007-4465 — بازه نسخه آسیب‌پذیر برای نسخه 2.4.49",
+   "between": [
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "suse_security=in_range، redhat_security=out_of_range؛ منبع مبنا suse_security حکم in_range دارد."
+  },
+  {
+   "about": "CVE-2007-4465 — شدت",
+   "between": [
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "suse_security=MEDIUM، redhat_security=LOW؛ مقدار مبنا MEDIUM از suse_security."
+  },
+  {
+   "about": "CVE-2008-0005 — بازه نسخه آسیب‌پذیر برای نسخه 2.4.49",
+   "between": [
+    "cve_program",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "cve_program=unknown، suse_security=in_range، redhat_security=out_of_range؛ منبع مبنا cve_program حکم unknown دارد."
+  },
+  {
+   "about": "CVE-2008-0005 — شدت",
+   "between": [
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "suse_security=MEDIUM، redhat_security=LOW؛ مقدار مبنا MEDIUM از suse_security."
+  },
+  {
+   "about": "CVE-2007-3304 — بازه نسخه آسیب‌پذیر برای نسخه 2.4.49",
+   "between": [
+    "cve_program",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "cve_program=unknown، suse_security=in_range، redhat_security=out_of_range؛ منبع مبنا apache_httpd_security حکمی ندارد و معتبرترین منبع دارای حکم cve_program حکم unknown دارد."
+  },
+  {
+   "about": "CVE-2019-0197 — CVSS و شدت",
+   "between": [
+    "nvd",
+    "suse_security",
+    "redhat_security",
+    "amazon_linux"
+   ],
+   "explanation": "CVSS: nvd=4.2، suse=4.9، redhat=4.2؛ شدت: nvd/suse=MEDIUM، redhat=LOW، amazon=HIGH؛ مقدار مبنا 4.2/MEDIUM از nvd."
+  },
+  {
+   "about": "شدت CVE-2019-0197",
+   "between": [
+    "nvd",
+    "suse_security",
+    "redhat_security",
+    "amazon_linux"
+   ],
+   "explanation": "شدت در منابع متفاوت است (nvd=MEDIUM، suse_security=MEDIUM، redhat_security=LOW، amazon_linux=HIGH)؛ مقدار مبنا: MEDIUM از منبع nvd."
+  },
+  {
+   "about": "CVE-2006-5752 — بازه نسخه آسیب‌پذیر برای نسخه 2.4.49",
+   "between": [
+    "cve_program",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "cve_program=unknown، suse_security=in_range، redhat_security=out_of_range؛ منبع مبنا apache_httpd_security حکمی ندارد و معتبرترین منبع دارای حکم cve_program حکم unknown دارد."
+  },
+  {
+   "about": "CVE-2026-48913 — بازه نسخه آسیب‌پذیر برای نسخه 2.4.49",
+   "between": [
+    "apache_httpd_security",
+    "cve_program",
+    "nvd",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "apache_httpd_security=out_of_range، cve_program=out_of_range، nvd=out_of_range، redhat=in_range، suse=in_range؛ منبع مبنا apache_httpd_security مبنا قرار گرفت."
+  },
+  {
+   "about": "CVE-2026-48913 — CVSS و شدت",
+   "between": [
+    "nvd",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "CVSS: nvd=7.3، redhat=7.3، suse=5.9؛ شدت: nvd=HIGH، redhat=MEDIUM، suse=MEDIUM؛ مقدار مبنا 7.3/HIGH از nvd."
+  },
+  {
+   "about": "CVE-2026-48913 — CWE",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security"
+   ],
+   "explanation": "cve_program=CWE-416، nvd=CWE-416، redhat=CWE-825؛ CWE منبع مبنا مبنا قرار گرفت."
+  },
+  {
+   "about": "شدت CVE-2026-48913",
+   "between": [
+    "nvd",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "شدت در منابع متفاوت است (nvd=HIGH، redhat_security=MEDIUM، suse_security=MEDIUM)؛ مقدار مبنا: HIGH از منبع nvd."
+  },
+  {
+   "about": "بازه نسخه آسیب‌پذیر CVE-2021-41773 برای Apache HTTP Server",
+   "between": [
+    "cve_program",
+    "nvd",
+    "suse_security"
+   ],
+   "explanation": "cve_program بازه «<2.4» را ثبت کرده و حکم out_of_range برای 2.4.49 داده، در حالی که متن خودش و nvd/ubuntu صراحتاً «only affects Apache 2.4.49» را می‌گویند و nvd بازه 2.4.49–2.4.49 و suse in_range داده‌اند. بازه ثبت‌شده cve_program با متن آن ناسازگار است؛ درخواست استخراج بازه از متن ثبت شد."
+  },
+  {
+   "about": "CVSS و شدت CVE-2021-41773",
+   "between": [
+    "nvd",
+    "suse_security",
+    "redhat_security",
+    "amazon_linux"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (nvd=9.8، redhat=7.5، suse=4.3) و شدت CRITICAL در برابر HIGH؛ مقدار مبنا 9.8/CRITICAL از nvd."
+  },
+  {
+   "about": "شدت CVE-2021-41773",
+   "between": [
+    "nvd",
+    "suse_security",
+    "redhat_security",
+    "amazon_linux"
+   ],
+   "explanation": "شدت در منابع متفاوت است (nvd=CRITICAL، suse_security=HIGH، redhat_security=HIGH، amazon_linux=HIGH)؛ مقدار مبنا: CRITICAL از منبع nvd."
+  },
+  {
+   "about": "CVSS و شدت CVE-2021-44224",
+   "between": [
+    "nvd",
+    "redhat_security",
+    "almalinux_errata",
+    "amazon_linux"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (nvd=8.2، redhat=7.1) و شدت HIGH در برابر MEDIUM؛ مقدار مبنا 8.2/HIGH از nvd."
+  },
+  {
+   "about": "CWE CVE-2021-44224",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security"
+   ],
+   "explanation": "cve_program و nvd هر دو CWE-476 را ثبت کرده‌اند و redhat CWE-918؛ CWE منبع مبنا (CWE-476) مبنا قرار گرفت."
+  },
+  {
+   "about": "شدت CVE-2021-44224",
+   "between": [
+    "nvd",
+    "amazon_linux",
+    "redhat_security",
+    "almalinux_errata"
+   ],
+   "explanation": "شدت در منابع متفاوت است (nvd=HIGH، amazon_linux=HIGH، redhat_security=MEDIUM، almalinux_errata=MEDIUM)؛ مقدار مبنا: HIGH از منبع nvd."
+  },
+  {
+   "about": "بازه نسخه آسیب‌پذیر CVE-2021-41773",
+   "between": [
+    "cve_program (بازه ثبت‌شده <2.4 و حکم out_of_range)",
+    "متن صریح cve_program («only affects Apache 2.4.49»)",
+    "nvd (2.4.49–2.4.49)",
+    "ubuntu (only affects 2.4.49)"
+   ],
+   "explanation": "بازه ساختاریافته cve_program با متن خودش و با NVD/Ubuntu ناسازگار است. منبع مبنا cve_program است، اما حکم نسخه بر پایه متن صریح رکورد اصلاح شد و نسخه 2.4.49 در بازه آسیب‌پذیر در نظر گرفته شد؛ به همین دلیل تصمیم از رد قطعی به نامشخص تغییر کرد."
+  },
+  {
+   "about": "بازه نسخه CVE-2024-38474 و CVE-2024-38476 و CVE-2021-44790",
+   "between": [
+    "apache_httpd_security (in_range)",
+    "redhat_security (out_of_range)"
+   ],
+   "explanation": "منبع مبنا apache_httpd_security حکم in_range داد و طبق سیاست اولویت ملاک قرار گرفت؛ حکم Red Hat به‌عنوان تناقض ثبت شد."
+  },
+  {
+   "about": "بازه نسخه CVE-2026-49975 و CVE-2026-48913",
+   "between": [
+    "apache_httpd_security (out_of_range)",
+    "cve_program/nvd/redhat_security/suse_security (in_range)"
+   ],
+   "explanation": "منبع مبنا apache_httpd_security حکم out_of_range داد و طبق سیاست اولویت ملاک شد؛ هرچند سایر منابع بازه را in_range می‌دانند."
+  },
+  {
+   "about": "بازه نسخه CVE-2005-3352، CVE-2005-3357، CVE-2007-3304، CVE-2007-6420، CVE-2008-0005، CVE-2008-2939، CVE-2006-5752",
+   "between": [
+    "cve_program (unknown)",
+    "suse_security (in_range)",
+    "redhat_security (out_of_range)"
+   ],
+   "explanation": "منبع مبنا حکم قطعی ندارد و معتبرترین منبع دارای حکم (cve_program) unknown است؛ بنابراین وضعیت نامشخص ماند."
+  },
+  {
+   "about": "بازه نسخه CVE-2007-4465",
+   "between": [
+    "suse_security (in_range)",
+    "redhat_security (out_of_range)",
+    "متن رکورد (before 2.2.6)"
+   ],
+   "explanation": "منبع مبنا suse_security حکم in_range داد و ملاک قرار گرفت؛ حکم Red Hat و متن رکورد به‌عنوان تناقض ثبت شد."
+  }
+ ],
  "notes": [
-  "پروفایل فقط یک مشاهده دارد: پورت 80 باز و هدر Server: Apache/2.4.49 (Unix) (o1). هیچ شواهدی از پیکربندی (Alias, Require all denied, بارگذاری mod_cgi) یا از وجود پچ امنیتی در دسترس نیست، بنابراین گیت‌های config-محور نامشخص باقی می‌مانند.",
-  "نسخه 2.4.49 دقیقاً نسخه‌ای است که CVE-2021-41773 در آن معرفی شد و رفع ناقص آن در 2.4.50 منجر به CVE-2021-42013 شد؛ هر دو در CISA KEV و در حال بهره‌برداری فعال در طبیعت هستند.",
-  "ارتقا به 2.4.50 به‌تنهایی کافی نیست (رفع ناقص)؛ حداقل نسخهٔ ایمن برای این دو CVE نسخهٔ 2.4.51 و برای بقیه CVEهای in-range نسخه‌های جدیدتر است."
+  "شاهد نسخه از هدر پاسخ «Server: Apache/2.4.49 (Unix)» قوی تلقی شد و پیش‌نیاز نسخه برای CVEهای in_range تأیید شد.",
+  "CVE-2021-41773 در KEV است و در صورت تأیید پیش‌نیازها اولویت بالایی دارد.",
+  "بررسی apache2ctl -M هم‌زمان چندین CVE را روشن می‌کند و باید اول انجام شود.",
+  "برای CVE-2003-0020 بازه نسخه‌ای روشن ثبت نشده و نیاز به بررسی نسخه بسته نصب‌شده دارد."
+ ],
+ "next_actions": [
+  "این دستور را اجرا کن و خروجی را بفرست: apache2ctl -M (یا httpd -M)",
+  "فایل httpd.conf/apache2.conf را باز کن و بلوک‌های <Directory> و Alias/ScriptAlias را برای Require all denied بگو.",
+  "این دستور را اجرا کن و خروجی را بفرست: grep -RnE \"ProxyRequests|ProxyPass|ProxyPassReverse\" /etc/apache2/ /etc/httpd/ 2>/dev/null",
+  "فایل پیکربندی Apache را باز کن و مقدار AllowOverride را بگو.",
+  "این دستور را اجرا کن و خروجی را بفرست: grep -Rn \"RewriteRule\" /etc/apache2/ /etc/httpd/ 2>/dev/null",
+  "این دستور را اجرا کن و خروجی را بفرست: grep -Rn \"parsebody\" /etc/apache2/ /etc/httpd/ /var/www/ 2>/dev/null",
+  "این دستور را اجرا کن و خروجی را بفرست: grep -RnE \"SetEnv|PassEnv|ScriptAlias\" /etc/apache2/ /etc/httpd/ 2>/dev/null",
+  "این دستور را اجرا کن و خروجی را بفرست: grep -RnE \"ErrorDocument 400|<VirtualHost.*:443|Require|Allow\" /etc/apache2/ /etc/httpd/ 2>/dev/null",
+  "فایل پیکربندی Apache را باز کن و بگو AddDefaultCharset یا AddCharset تنظیم شده است یا نه.",
+  "فایل پیکربندی Apache را باز کن و بگو ExtendedStatus On تنظیم شده است یا نه.",
+  "این آدرس را در مرورگر باز کن و بگو صفحه باز می‌شود یا خطای 403/404 می‌دهد: http://<host>/server-status",
+  "این دستور را اجرا کن و خروجی را بفرست: apache2 -v و dpkg -l apache2 یا rpm -q httpd"
  ],
  "usage": {
-  "tool_calls": 16,
-  "tokens": 95112,
-  "seconds": 65.2
+  "tool_calls": 7,
+  "seconds": 134.6
  }
 }

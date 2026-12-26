@@ -188,8 +188,7 @@ the config gate matters; (c) it cannot update evidence in rounds 2–3, so the
   no-LLM baseline** (0.72), and the drop is caused by rules added later in
   the project (risk-first ranking; `version_out_of_range` judgement), not by
   the retrieval layer. Agent scores on this scenario are not stable across
-  runs and builds (an earlier build scored 0.59, see `data/agent_all_run.txt`);
-  the variance is in the model's round-2 choice.
+  runs and builds; the variance is in the model's round-2 choice.
 
 ## 6. What the agent does better than the baseline (and where it is worse)
 

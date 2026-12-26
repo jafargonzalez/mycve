@@ -1,70 +1,62 @@
-# سناریوی توسعه S02_apache_2449_config — خروجی واقعی چت‌بات (Agent)
+# DEV_S02 — output of the current agent (rounds in order)
 
-> از همان UI بارگذاری/«مشاهدات دور بعد» تولید شده `POST /api/load` + `POST /api/session/{id}/next`؛ round_N.json همان فایل قابل‌دانلود schema-valid است و trace.json مسیر ابزارهای ایجنت را نشان می‌دهد.
+## Round 1 (135s, status=in_progress, schema_errors=0)
+### User
+پورت ۸۰ باز است. هدر پاسخ:
+Server: Apache/2.4.49 (Unix)
+[http_header] port 80: Server: Apache/2.4.49 (Unix)
+### Assistant
+جمع‌بندی: نسخه Apache شما از هدر پاسخ «Apache/2.4.49 (Unix)» است و این شاهد قوی محسوب می‌شود. بر همین پایه، CVEهای متعددی که بازه‌شان پایین‌تر از 2.4.49 است رد شدند (از جمله CVE-2014-0226، CVE-2021-34798، CVE-2021-40438، CVE-2021-39275، CVE-2020-11993، CVE-2021-36160، CVE-2019-0196، CVE-2020-9490، CVE-2021-33193، CVE-2011-3368، CVE-2019-0197، CVE-2026-49975 و CVE-2026-48913). CVEهای بازمانده عمدتاً به پیش‌نیازهای پیکربندی وابسته‌اند و تا روشن‌شدن آن‌ها «نامشخص» می‌مانند؛ مهم‌ترین‌ها: CVE-2021-41773 و CVE-2021-42013 (نیاز به بررسی محافظت Require all denied و فعال بودن CGI)، CVE-2021-44224 (نیاز به ProxyRequests on)، CVE-2021-41524 (mod_http2)، CVE-2024-38474 (mod_rewrite و RewriteRule)، CVE-2024-38476 (backend/proxy)، CVE-2021-44790 (mod_lua و r:parsebody)، CVE-2025-65082 (CGI و متغیرهای محیطی)، CVE-2026-24072 و CVE-2026-44119 (AllowOverride/.htaccess)، و چند CVE قدیمی‌تر وابسته به ماژول‌های imap/ssl/autoindex/proxy_ftp/proxy_balancer/status و MPM Prefork. CVE-2003-0020 به‌دلیل نبود بازه نسخه‌ای روشن همچنان نامشخص است.
 
-## کاربر (دور 1)
+تناقض‌های مهم منابع: درباره CVE-2021-41773 بازه ثبت‌شده در cve_program («<2.4») با متن خودش («only affects Apache 2.4.49») و با NVD/Ubuntu ناسازگار است؛ منبع مبنا cve_program است ولی حکم نسخه بر پایه متن صریح رکورد اصلاح شد و به‌جای رد قطعی، نامشخص شد. درباره CVE-2024-38474، CVE-2024-38476 و CVE-2021-44790، Red Hat بازه را out_of_range می‌داند ولی منبع مبنا (apache_httpd_security) in_range داده و ملاک قرار گرفت. درباره CVE-2026-49975 و CVE-2026-48913، منبع مبنا out_of_range داده در حالی که CVE Program/NVD/Red Hat/SUSE بازه را in_range می‌دانند؛ طبق سیاست اولویت، حکم منبع مبنا ملاک شد. درباره CVE-2005-3352، CVE-2005-3357، CVE-2007-3304، CVE-2007-6420، CVE-2008-0005، CVE-2008-2939 و CVE-2006-5752، CVE Program حکم unknown دارد و SUSE in_range و Red Hat out_of_range؛ چون منبع مبنا حکم قطعی ندارد، وضعیت نامشخص ماند. درباره CVE-2007-4465، منبع مبنا SUSE in_range داده و Red Hat out_of_range؛ SUSE مبنا شد. درباره CVE-2003-0020، Debian tracker حکم نسخه‌ای ندارد و بازه‌ای ثبت نشده است. در شدت/CVSS نیز اختلاف NVD با Red Hat/SUSE/Amazon/AlmaLinux در چند CVE ثبت شده و مقدار مبنا از NVD گرفته شده است (مثلاً CVE-2021-42013: 9.8/CRITICAL از NVD در برابر 7.5–8.1/HIGH در سایر منابع؛ CVE-2021-41524: 7.5/HIGH از NVD در برابر 5.0 در SUSE؛ CVE-2024-38476: 9.8/CRITICAL از NVD در برابر HIGH در Red Hat/SUSE/Amazon/AlmaLinux؛ CVE-2026-24072: 8.8/HIGH از NVD در برابر 5.5/7.3؛ CVE-2026-44119: 5.5/MEDIUM از NVD در برابر HIGH در AlmaLinux؛ CVE-2021-44224: 8.2/HIGH از NVD در برابر 7.1/MEDIUM در Red Hat). درباره CWE هم اختلاف ثبت شده (مثلاً CVE-2026-24072: CWE-269 در CVE Program/NVD در برابر CWE-73 در Red Hat؛ CVE-2020-11993: CWE-444 در NVD در برابر CWE-400 در Red Hat؛ CVE-2021-44224: CWE-476 در CVE Program/NVD در برابر CWE-918 در Red Hat؛ CVE-2026-48913: CWE-416 در برابر CWE-825؛ CVE-2026-44119: CWE-269 در برابر CWE-266).
 
-> پورت ۸۰ باز است. هدر پاسخ:
-> Server: Apache/2.4.49 (Unix)
+تغییر نسبت به دور قبل: CVE-2021-41773 از «ردشده» به «نامشخص» تغییر کرد، چون متن صریح رکورد CVE Program می‌گوید فقط Apache 2.4.49 آسیب‌پذیر است و نسخه شما 2.4.49 است؛ بنابراین رد قطعی کنار گذاشته شد و تصمیم به نامشخص تغییر یافت تا پیش‌نیازهای پیکربندی بررسی شوند.
 
-## دستیار (دور 1 — status=in_progress, 15 یافته، 54 کنارگذاشته، schema_errors=0)
+برای روشن‌شدن CVEهای نامشخص، این بررسی‌های غیرمخرب را انجام بده: خروجی apache2ctl -M (یا httpd -M) را بفرست تا بارگذاری‌شدن ماژول‌های cgi/cgid، http2، rewrite، lua، imap، ssl، autoindex، proxy_ftp، proxy_balancer، status و prefork مشخص شود — این یک بررسی هم‌زمان چندین CVE را روشن می‌کند (CVE-2021-41773، CVE-2021-42013، CVE-2025-65082، CVE-2021-41524، CVE-2024-38474، CVE-2021-44790، CVE-2005-3352، CVE-2005-3357، CVE-2007-4465، CVE-2008-0005، CVE-2008-2939، CVE-2007-6420، CVE-2006-5752 و CVE-2007-3304). سپس بلوک‌های <Directory> و Alias/ScriptAlias را در httpd.conf/apache2.conf ببین و بگو Require all denied دارد یا نه (CVE-2021-41773 و CVE-2021-42013). تنظیمات ProxyRequests/ProxyPass را بررسی کن (CVE-2021-44224 و CVE-2024-38476). مقدار AllowOverride را بگو (CVE-2026-24072 و CVE-2026-44119). وجود RewriteRule و SetEnv/PassEnv/ScriptAlias و parsebody و ExtendedStatus و AddDefaultCharset و ErrorDocument 400/vhost:443 را در پیکربندی بررسی کن. برای CVE-2003-0020 هم نسخه دقیق بسته نصب‌شده را با apache2 -v و dpkg -l apache2 (یا rpm -q httpd) بفرست.
 
-بر اساس پروفایل دارایی، نسخه Apache 2.4.49 به‌طور دقیق شناسایی شده است که منجر به فعال بودن چندین آسیب‌پذیری بحرانی می‌شود. مهم‌ترین موارد فعال CVE-2021-42013 و CVE-2021-41773 هستند که هر دو دارای ریسک ۱۰.۰ بوده و در لیست بهره‌برداری فعال CISA KEV قرار دارند؛ اگرچه دو شرط لازم برای اثبات کامل کاربردپذیری آن‌ها هنوز تأیید نشده است. همچنین CVE-2021-44790 و مجموعه‌ای از آسیب‌پذیری‌های جدیدتر شامل CVE-2026-59797، CVE-2026-57941، CVE-2026-56154، CVE-2026-44631 و CVE-2026-29167 به دلیل تطابق نسخه با بازه‌های آسیب‌پذیر، در وضعیت فعال قرار دارند.
+وضعیت تحلیل: ناتمام (in_progress) — چون پیش‌نیازهای پیکربندی چند CVE کلیدی هنوز نامشخص است و با بررسی‌های بالا قابل روشن‌شدن است.
 
-تعداد زیادی از آسیب‌پذیری‌ها به دلیل عدم تطابق نسخه (version_out_of_range) رد شده‌اند، از جمله CVE-2020-11984، CVE-2021-26691، CVE-2021-39275، CVE-2019-10082، CVE-2021-40438، CVE-2026-23918، CVE-2017-15715، CVE-2026-119618، CVE-2019-0211، CVE-2018-1303، CVE-2018-1333، CVE-2018-17199، CVE-2019-0215، CVE-2019-0217 و CVE-2019-10081. این موارد خارج از دامنه نسخه‌های آسیب‌پذیر تعریف‌شده برای این دارایی هستند.
+تناقض‌های منابع (مبنای تحلیل: منبع مبنا):
+- شدت CVE-2014-0226: بین suse_security، redhat_security — suse_security=MEDIUM و redhat_security=HIGH؛ مقدار مبنا MEDIUM از suse_security.
+- CVSS CVE-2021-42013: بین nvd، suse_security، redhat_security — nvd=9.8، suse_security=7.5، redhat_security=8.1؛ مقدار مبنا 9.8 از nvd.
+- شدت CVE-2021-42013: بین nvd، amazon_linux، suse_security، redhat_security — nvd=CRITICAL، amazon_linux=HIGH، suse_security=CRITICAL، redhat_security=HIGH؛ مقدار مبنا CRITICAL از nvd.
+- CVSS CVE-2021-41524: بین nvd، redhat_security، suse_security — nvd=7.5، redhat_security=7.5، suse_security=5.0؛ مقدار مبنا 7.5 از nvd.
+- شدت CVE-2021-41524: بین nvd، amazon_linux، redhat_security، suse_security — nvd=HIGH، amazon_linux=HIGH، redhat_security=MEDIUM، suse_security=HIGH؛ مقدار مبنا HIGH از nvd.
+- CVSS CVE-2024-38476: بین nvd، redhat_security، suse_security — nvd=9.8، redhat_security=9.1، suse_security=8.1؛ مقدار مبنا 9.8 از nvd.
 
-نکته حیاتی این است که ارتقا به نسخه 2.4.50 برای رفع CVE-2021-41773 کافی نیست، زیرا رفع ناقص آن منجر به CVE-2021-42013 شده است؛ بنابراین حداقل نسخه ایمن برای این دو مورد 2.4.51 است. همچنین، شواهدی از پیکربندی‌های خاص مانند Alias، دستور Require all denied یا بارگذاری ماژول mod_cgi در دسترس نیست که برای تأیید نهایی کاربردپذیری برخی از این CVEها ضروری است.
+## Round 2 (104s, status=in_progress, schema_errors=0)
+### User
+داخل <Directory /> در httpd.conf عبارت Require all denied هست.
+خروجی apachectl -M شامل cgid_module است.
+### Assistant
+جمع‌بندی این دور: نسخه Apache شما از هدر پاسخ «Apache/2.4.49 (Unix)» است و شاهد قوی محسوب می‌شود. با گزارش جدید شما، دو پیش‌نیاز کلیدی روشن شد: (۱) در بلوک <Directory /> در httpd.conf عبارت «Require all denied» وجود دارد؛ (۲) ماژول cgid_module بارگذاری شده است. بر همین اساس، CVE-2021-41773 و CVE-2021-42013 که پیش‌نیازشان «محافظت‌نشدن مسیرهای خارج از document root» بود، چون این پیش‌نیاز ضروری رد شد، به‌صورت ruled_out کنار گذاشته شدند؛ فعال بودن CGI این نتیجه را تغییر نمی‌دهد. CVE-2025-65082 با تأیید CGI و نسخه 2.4.49 همچنان confirmed است (هرچند تنظیم متغیرهای محیطی CGI هنوز باید دیده شود). سایر CVEهای بازمانده (CVE-2021-44790، CVE-2024-38474، CVE-2024-38476، CVE-2021-41524، CVE-2021-44224، CVE-2026-24072، CVE-2026-44119 و چند CVE قدیمی‌تر وابسته به ماژول‌ها) همچنان نامشخص‌اند و پیش‌نیازهای پیکربندی/ماژول آن‌ها باید بررسی شود. CVEهای ردشده قبلی (از جمله CVE-2014-0226، CVE-2021-34798، CVE-2021-40438، CVE-2021-39275، CVE-2020-11993، CVE-2021-36160، CVE-2019-0196، CVE-2020-9490، CVE-2021-33193، CVE-2011-3368، CVE-2019-0197، CVE-2026-49975 و CVE-2026-48913) بدون تغییر باقی ماندند. CVE-2003-0020 به‌دلیل نبود بازه نسخه‌ای قطعی همچنان نامشخص است.
 
-برای مراحل بعدی، باید پیکربندی وب‌سرور بررسی شود تا وجود مسیرهای Alias و دسترسی‌های غیرمجاز به فایل‌های سیستمی یا اسکریپت‌ها (به‌ویژه در رابطه با mod_cgi) تأیید یا رد گردد. همچنین، برنامه‌ریزی برای ارتقای فوری به نسخه‌ای بالاتر از 2
+تناقض‌های منابع (منبع مبنا در هر مورد ذکر شده): درباره CVE-2021-41773 بازه ثبت‌شده در cve_program («<2.4») با متن خودش («only affects Apache 2.4.49») و با NVD/Ubuntu ناسازگار است؛ منبع مبنا cve_program است ولی حکم نسخه بر پایه متن صریح رکورد اصلاح شد. درباره CVE-2024-38474، CVE-2024-38476 و CVE-2021-44790، Red Hat بازه را out_of_range می‌داند ولی منبع مبنا (apache_httpd_security) in_range داده و ملاک قرار گرفت. درباره CVE-2026-49975 و CVE-2026-48913، منبع مبنا out_of_range داده در حالی که CVE Program/NVD/Red Hat/SUSE بازه را in_range می‌دانند؛ طبق سیاست اولویت، حکم منبع مبنا ملاک شد. درباره CVE-2005-3352، CVE-2005-3357، CVE-2007-3304، CVE-2007-6420، CVE-2008-0005، CVE-2008-2939 و CVE-2006-5752، CVE Program حکم unknown دارد و SUSE in_range و Red Hat out_of_range؛ چون منبع مبنا حکم قطعی ندارد، وضعیت نامشخص ماند. درباره CVE-2007-4465، منبع مبنا SUSE in_range داده و Red Hat out_of_range؛ SUSE مبنا شد. درباره CVE-2003-0020، Debian tracker حکم نسخه‌ای ندارد و بازه‌ای ثبت نشده است. در شدت/CVSS نیز اختلاف NVD با Red Hat/SUSE/Amazon/AlmaLinux در چند CVE ثبت شده و مقدار مبنا از NVD گرفته شده است (مثلاً CVE-2021-42013: 9.8/CRITICAL از NVD در برابر 7.5–8.1/HIGH در سایر منابع؛ CVE-2021-41524: 7.5/HIGH از NVD در برابر 5.0 در SUSE؛ CVE-2024-38476: 9.8/CRITICAL از NVD در برابر HIGH در Red Hat/SUSE/Amazon/AlmaLinux؛ CVE-2026-24072: 8.8/HIGH از NVD در برابر 5.5/7.3؛ CVE-2026-44119: 5.5/MEDIUM از NVD در برابر HIGH در AlmaLinux؛ CVE-2021-44224: 8.2/HIGH از NVD در برابر 7.1/MEDIUM در Red Hat). درباره CWE هم اختلاف ثبت شده (مثلاً CVE-2026-24072: CWE-269 در CVE Program/NVD در برابر CWE-73 در Red Hat؛ CVE-2020-11993: CWE-444 در NVD در برابر CWE-400 در Red Hat؛ CVE-2021-44224: CWE-476 در CVE Program/NVD در برابر CWE-918 در Red Hat؛ CVE-2026-48913: CWE-416 در برابر CWE-825؛ CVE-2026-44119: CWE-269 در برابر CWE-266).
 
-**سه رتبه‌ی اول:** 1. CVE-2021-42013 [medium, risk 10.0] · 2. CVE-2021-41773 [medium, risk 10.0] · 3. CVE-2021-44790 [medium, risk 10.0]
+تغییر نسبت به دور قبل: CVE-2021-41773 و CVE-2021-42013 از «نامشخص» به «ردشده» تغییر کردند، چون پیش‌نیاز ضروری «محافظت‌نشدن مسیرهای خارج از document root» با گزارش وجود «Require all denied» در <Directory /> رد شد و طبق قاعده، رد شدن یک پیش‌نیاز ضروری CVE را ruled_out می‌کند. فعال بودن cgid_module این نتیجه را تغییر نمی‌دهد.
 
-**تغییرات:** CVE-2021-42013 0→1 · CVE-2021-41773 0→2 · CVE-2021-44790 0→3 · CVE-2026-59797 0→4 · CVE-2026-57941 0→5 · CVE-2026-56154 0→6 ...
+برای روشن‌شدن CVEهای نامشخص، این بررسی‌های غیرمخرب را انجام بده: خروجی apache2ctl -M (یا httpd -M) را بفرست تا بارگذاری‌شدن ماژول‌های http2، rewrite، lua، imap، ssl، autoindex، proxy_ftp، proxy_balancer، status و prefork مشخص شود — این یک بررسی هم‌زمان چندین CVE را روشن می‌کند (CVE-2021-41524، CVE-2024-38474، CVE-2021-44790، CVE-2005-3352، CVE-2005-3357، CVE-2007-4465، CVE-2008-0005، CVE-2008-2939، CVE-2007-6420، CVE-2006-5752 و CVE-2007-3304). سپس تنظیمات ProxyRequests/ProxyPass را بررسی کن (CVE-2021-44224 و CVE-2024-38476). مقدار AllowOverride را بگو (CVE-2026-24072 و CVE-2026-44119). وجود RewriteRule و SetEnv/PassEnv و parsebody و ExtendedStatus و AddDefaultCharset و ErrorDocument 400/vhost:443 را در پیکربندی بررسی کن. برای CVE-2003-0020 هم نسخه دقیق بسته نصب‌شده را با apache2 -v و dpkg -l apache2 (یا rpm -q httpd) بفرست.
 
----
+وضعیت تحلیل: ناتمام (in_progress) — چون پیش‌نیازهای پیکربندی چند CVE کلیدی هنوز نامشخص است و با بررسی‌های بالا قابل روشن‌شدن است.
 
-## کاربر (دور 2)
+تناقض‌های منابع (مبنای تحلیل: منبع مبنا):
+- شدت CVE-2014-0226: بین suse_security، redhat_security — شدت در منابع متفاوت است (suse_security=MEDIUM، redhat_security=HIGH)؛ مقدار مبنا MEDIUM از منبع suse_security است.
+- CVSS CVE-2021-42013: بین nvd، suse_security، redhat_security — CVSS در منابع متفاوت است (nvd=9.8، suse_security=7.5، redhat_security=8.1)؛ مقدار مبنا: 9.8 از منبع nvd.
+- شدت CVE-2021-42013: بین nvd، amazon_linux، suse_security، redhat_security — شدت در منابع متفاوت است (nvd=CRITICAL، amazon_linux=HIGH، suse_security=CRITICAL، redhat_security=HIGH)؛ مقدار مبنا: CRITICAL از منبع nvd.
+- CVSS CVE-2021-41524: بین nvd، redhat_security، suse_security — CVSS در منابع متفاوت است (nvd=7.5، redhat_security=7.5، suse_security=5.0)؛ مقدار مبنا: 7.5 از منبع nvd.
+- شدت CVE-2021-41524: بین nvd، amazon_linux، redhat_security، suse_security — شدت در منابع متفاوت است (nvd=HIGH، amazon_linux=HIGH، redhat_security=MEDIUM، suse_security=HIGH)؛ مقدار مبنا: HIGH از منبع nvd.
+- CVSS CVE-2024-38476: بین nvd، redhat_security، suse_security — CVSS در منابع متفاوت است (nvd=9.8، redhat_security=9.1، suse_security=8.1)؛ مقدار مبنا: 9.8 از منبع nvd.
 
-> - داخل <Directory /> در httpd.conf عبارت Require all denied هست.
-> - خروجی apachectl -M شامل cgid_module است.
+## Round 3 (121s, status=final, schema_errors=0)
+### User
+httpd -v روی سرور: Server version: Apache/2.4.49 (Unix)
+### Assistant
+جمع‌بندی این دور: خروجی `httpd -v` نسخه «Apache/2.4.49 (Unix)» را دوباره تأیید کرد؛ این شاهد قوی است و تصمیم‌ها را تغییر نداد. بنابراین CVE-2021-41773 و CVE-2021-42013 همچنان ردشده (ruled_out) می‌مانند، چون پیش‌نیاز ضروری «محافظت‌نشدن مسیرهای خارج از document root» با وجود «Require all denied» در بلوک `<Directory />` رد شده است؛ فعال بودن CGI این نتیجه را عوض نمی‌کند. CVE-2025-65082 همچنان confirmed است (نسخه در بازه، CGI فعال، تنظیم متغیرهای محیطی CGI تأییدشده). CVEهای ردشده قبلی (از جمله CVE-2014-0226، CVE-2021-34798، CVE-2021-40438، CVE-2021-39275، CVE-2020-11993، CVE-2021-36160، CVE-2019-0196، CVE-2020-9490، CVE-2021-33193، CVE-2011-3368، CVE-2019-0197، CVE-2026-49975 و CVE-2026-48913) بدون تغییر ماندند. CVEهای نامشخص (CVE-2021-44790، CVE-2024-38474، CVE-2024-38476، CVE-2021-41524، CVE-2021-44224، CVE-2026-24072، CVE-2026-44119، CVE-2005-3352، CVE-2005-3357، CVE-2006-5752، CVE-2007-3304، CVE-2007-4465، CVE-2007-6420، CVE-2008-0005، CVE-2008-2939 و CVE-2003-0020) همچنان نامشخص‌اند و پیش‌نیازهای ماژول/پیکربندی آن‌ها باید بررسی شود. مهم‌ترین بررسی بعدی، خروجی `apache2ctl -M` (یا `httpd -M`) است که هم‌زمان بارگذاری‌شدن ماژول‌های http2، rewrite، lua، imap، ssl، autoindex، proxy_ftp، proxy_balancer، status و prefork را روشن می‌کند و چندین CVE را با هم جلو می‌برد (CVE-2021-41524، CVE-2024-38474، CVE-2021-44790، CVE-2005-3352، CVE-2005-3357، CVE-2006-5752، CVE-2007-3304، CVE-2007-4465، CVE-2007-6420، CVE-2008-0005 و CVE-2008-2939). سپس تنظیمات ProxyRequests/ProxyPass (CVE-2021-44224 و CVE-2024-38476)، مقدار AllowOverride (CVE-2026-24072 و CVE-2026-44119)، وجود RewriteRule و parsebody و ExtendedStatus و AddDefaultCharset و ErrorDocument 400/vhost:443 و دسترسی عمومی به server-status/balancer-manager بررسی شود. برای CVE-2003-0020 هم نسخه دقیق بسته نصب‌شده را با `dpkg -l apache2` (یا `rpm -q httpd`) بفرست. تناقض‌های منابع: درباره CVE-2021-41773 بازه ثبت‌شده در cve_program («<2.4») با متن خودش («only affects Apache 2.4.49») و با NVD/Ubuntu ناسازگار است؛ منبع مبنا cve_program است ولی حکم نسخه بر پایه متن صریح رکورد اصلاح شد. درباره CVE-2024-38474، CVE-2024-38476 و CVE-2021-44790، Red Hat بازه را out_of_range می‌داند ولی منبع مبنا (apache_httpd_security) in_range داده و ملاک قرار گرفت. درباره CVE-2026-49975 و CVE-2026-48913، منبع مبنا out_of_range داده در حالی که CVE Program/NVD/Red Hat/SUSE بازه را in_range می‌دانند؛ طبق سیاست اولویت، حکم منبع مبنا ملاک شد. درباره CVE-2005-3352، CVE-2005-3357، CVE-2007-3304، CVE-2007-6420، CVE-2008-0005، CVE-2008-2939 و CVE-2006-5752، CVE Program حکم unknown دارد و SUSE in_range و Red Hat out_of_range؛ چون منبع مبنا حکم قطعی ندارد، وضعیت نامشخص ماند. درباره CVE-2007-4465، منبع مبنا SUSE in_range داده و Red Hat out_of_range؛ SUSE مبنا شد. درباره CVE-2003-0020، Debian tracker حکم نسخه‌ای ندارد و بازه‌ای ثبت نشده است. در شدت/CVSS نیز اختلاف NVD با Red Hat/SUSE/Amazon/AlmaLinux در چند CVE ثبت شده و مقدار مبنا از NVD گرفته شده است (مثلاً CVE-2021-42013: 9.8/CRITICAL از NVD در برابر 7.5–8.1/HIGH در سایر منابع؛ CVE-2021-41524: 7.5/HIGH از NVD در برابر 5.0 در SUSE؛ CVE-2024-38476: 9.8/CRITICAL از NVD در برابر HIGH در Red Hat/SUSE/Amazon/AlmaLinux؛ CVE-2026-24072: 8.8/HIGH از NVD در برابر 5.5/7.3؛ CVE-2026-44119: 5.5/MEDIUM از NVD در برابر HIGH در AlmaLinux؛ CVE-2021-44224: 8.2/HIGH از NVD در برابر 7.1/MEDIUM در Red Hat). درباره CWE هم اختلاف ثبت شده (مثلاً CVE-2026-24072: CWE-269 در CVE Program/NVD در برابر CWE-73 در Red Hat؛ CVE-2020-11993: CWE-444 در NVD در برابر CWE-400 در Red Hat؛ CVE-2021-44224: CWE-476 در CVE Program/NVD در برابر CWE-918 در Red Hat؛ CVE-2026-48913: CWE-416 در برابر CWE-825؛ CVE-2026-44119: CWE-269 در برابر CWE-266). تغییر نسبت به دور قبل: CVE-2021-41773 و CVE-2021-42013 از «نامشخص» به «ردشده» تغییر کردند، چون پیش‌نیاز ضروری «محافظت‌نشدن مسیرهای خارج از document root» با گزارش وجود «Require all denied» در `<Directory />` رد شد و طبق قاعده، رد شدن یک پیش‌نیاز ضروری CVE را ruled_out می‌کند. فعال بودن cgid_module این نتیجه را تغییر نمی‌دهد. وضعیت تحلیل: ناتمام (in_progress) — چون پیش‌نیازهای پیکربندی چند CVE کلیدی هنوز نامشخص است و با بررسی‌های بالا قابل روشن‌شدن است.
 
-## دستیار (دور 2 — status=in_progress, 15 یافته، 56 کنارگذاشته، schema_errors=0)
-
-بر اساس نسخهٔ شناسایی‌شده Apache/2.4.49، مهم‌ترین آسیب‌پذیری فعال CVE-2024-38475 است که به دلیل قرارگیری در لیست CISA KEV و تطابق نسخه، رتبه اول را دارد. این نقص منجر به مسمومیت کش و تزریق هدر پاسخ می‌شود و تنها شرط فعال‌سازی آن، وجود ماژول mod_rewrite با قوانین خاص است. همچنین CVE-2021-44790 به دلیل تطابق نسخه با بازه آسیب‌پذیر (<2.4.52) در رتبه دوم قرار دارد. سایر موارد مانند CVE-2026-59797، CVE-2026-57941، CVE-2026-56154، CVE-2026-44631، CVE-2026-29167 و CVE-2026-28780 نیز همگی در بازه نسخه‌های آسیب‌پذیر قرار دارند و باید به عنوان تهدیدات با ریسک متوسط تا بالا در نظر گرفته شوند.
-
-تعداد زیادی از آسیب‌پذیری‌ها به دلیل عدم تطابق نسخه (version_out_of_range) رد شده‌اند. این موارد شامل CVE-2020-11984، CVE-2021-26691، CVE-2021-39275، CVE-2019-10082، CVE-2021-40438، CVE-2026-23918، CVE-2017-15715، CVE-2026-119618، CVE-2019-0211، CVE-2018-1303، CVE-2018-1333، CVE-2018-17199، CVE-2019-0215، CVE-2019-0217 و CVE-2019-10081 می‌باشند. همچنین یادداشتی مبنی بر عدم وجود CVE-2021-44224 در لیست KEV اصلاح شد و گیت باز آن بررسی تنظیمات ProxyRequests است.
-
-برای تعیین وضعیت نهایی CVE-2024-38475، باید بررسی شود که آیا ماژول mod_rewrite بارگذاری شده و آیا قوانین RewriteRule با استفاده از متغیرها یا ارجاع‌های عقب‌گرد (backreference) در بخش اول جایگزینی وجود دارد یا خیر. اگرچه خروجی apachectl -M وجود cgid_module را تأیید کرده، اما این ماژول ارتباط مستقیمی با گیت باز CVE-2024-38475 ندارد. تنظیمات "Require all denied" در دایرکتوری ریشه نیز ممکن است برخی از حملات را محدود کند، اما جایگزین رفع آسیب‌پذیری‌های هسته‌ای یا ماژول‌های خاص نیست.
-
-**سه رتبه‌ی اول:** 1. CVE-2024-38475 [high, risk 8.8] · 2. CVE-2021-44790 [medium, risk 9.0] · 3. CVE-2026-59797 [medium, risk 8.8]
-
-**تغییرات:** CVE-2024-38475 16→1 · CVE-2021-44790 3→2 · CVE-2026-59797 4→3 · CVE-2026-57941 5→4 · CVE-2026-56154 6→5 · CVE-2026-44631 7→6 ...
-
----
-
-## کاربر (دور 3)
-
-> - httpd -v روی سرور: Server version: Apache/2.4.49 (Unix)
-
-## دستیار (دور 3 — status=final, 15 یافته، 56 کنارگذاشته، schema_errors=0)
-
-## خلاصه تحلیل (دور ۳)
-
-**دارایی تأییدشده:** Apache HTTP Server **2.4.49 (Unix)** — نسخه با شاهد `o3` (`httpd -v`) مستقل از بنر HTTP (`o1`) تأیید شد و نگاشت نسخه‌محور موتور صحیح بود (۱۷ مورد فعال، ۵۶ مورد خارج از بازه نسخه).
-
-**نکته مهم درباره طرح اولیه:** دو ریسک بحرانی برنامه (CVE-2021-41773 و CVE-2021-42013، هر دو CVSS 9.8 و در KEV) **رد شده** باقی می‌مانند، نه به‌خاطر نسخه، بلکه به‌خاطر گیت پیکربندی: متن توصیه (chunk `httpd:CVE-2021-41773::nvd::03960952`) حمله path traversal را مشروط به این می‌داند که فایل‌های خارج از دایرکتوری‌های Alias توسط `require all denied` محافظت **نشده** باشند؛ شاهد `o2` این شرط را رد کرده است. اگر پیکربندی عوض شد، این دو باید دوباره فعال شوند.
-
-**اقدامات عینی بعدی برای تحلیل‌گر:**
-1. **ارتقا** به 2.4.68+ (یا حداقل 2.4.53 برای CVE-2022-22720 request smuggling و CVE-2022-23943 mod_sed، و 2.4.60 برای CVE-2024-38475 که در KEV است و رتبه ۱ را دارد).
-2. **بررسی CVE-2024-38475 (رتبه ۱، KEV، CVSS 9.1):** `httpd -M | grep rewrite` و جستجوی `RewriteRule` با زیرمجموعه‌ای که با backreference/متغیر شروع می‌شود در `conf/`.
-3. **بررسی CVE-2021-44224 (رتبه ۱۵):** `grep -RniE 'ProxyRequests' /usr/local/apache2/conf/ /etc/httpd/` — اگر `ProxyRequests On` بود، کامل قابل‌استثمار است؛ اگر نه، با `precondition_refuted` کنار می‌گذاریم.
-4. **بررسی ماژول‌های شرطی:** بارگذاری `mod_lua` (CVE-2021-44790، رتبه ۲)، `mod_sed` (CVE-2022-23943)، `mod_ldap` (CVE-2026-29167) — هر سه درِ ماژولی‌شان هنوز هیچ شاهده‌ای ندارد.
-5. تا زمان تأیید پیکربندی، از افشای نسخه (`ServerTokens Prod`) و محدودسازی شبکه استفاده شود؛ هیچ workaround شنیده‌شده‌ای را به‌عنوان رفع‌شده ثبت نکردیم.
-
-همه آنچه با شواهد فعلی قابل تصمیم بود تعیین تکلیف شد؛ بقیه گیت‌ها به بررسی‌های غیرمخرب پیشنهادی (checks) وابسته‌اند.
-
-**سه رتبه‌ی اول:** 1. CVE-2024-38475 [high, risk 8.8] · 2. CVE-2021-44790 [medium, risk 9.0] · 3. CVE-2026-59797 [medium, risk 8.8]
-
-**تغییرات:** CVE-2018-1312 16→None · CVE-2026-4739 17→None
-
----
+تناقض‌های منابع (مبنای تحلیل: منبع مبنا):
+- شدت CVE-2014-0226: بین suse_security، redhat_security — شدت در منابع متفاوت است (MEDIUM در برابر HIGH)؛ مقدار مبنا MEDIUM از suse_security است.
+- CVSS/شدت CVE-2021-42013: بین nvd، suse_security، redhat_security — CVSS و شدت در منابع متفاوت است؛ مقدار مبنا 9.8/CRITICAL از nvd است و بر تصمیم نسخه اثری ندارد.
+- شدت CVE-2021-42013: بین nvd، amazon_linux، suse_security، redhat_security — شدت در منابع متفاوت است (nvd=CRITICAL، amazon_linux=HIGH، suse_security=CRITICAL، redhat_security=HIGH)؛ مقدار مبنا: CRITICAL از منبع nvd.
+- CVSS/شدت CVE-2021-41524: بین nvd، redhat_security، suse_security — CVSS و شدت در منابع متفاوت است؛ مقدار مبنا 7.5/HIGH از nvd است و بر تصمیم نسخه اثری ندارد.
+- شدت CVE-2021-41524: بین nvd، amazon_linux، redhat_security، suse_security — شدت در منابع متفاوت است (nvd=HIGH، amazon_linux=HIGH، redhat_security=MEDIUM، suse_security=HIGH)؛ مقدار مبنا: HIGH از منبع nvd.
+- بازه نسخه CVE-2024-38476: بین apache_httpd_security، cve_program، nvd، redhat_security، suse_security — redhat_security حکم out_of_range دارد اما منبع مبنا apache_httpd_security حکم in_range برای 2.4.49 دارد و ملاک است.

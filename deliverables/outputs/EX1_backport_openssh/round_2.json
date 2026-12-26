@@ -1,236 +1,272 @@
 {
- "scenario": "chat",
+ "scenario": "EX1_backport_openssh",
  "round": 2,
  "status": "in_progress",
- "stop_reason": "",
+ "stop_reason": "پیش‌نیازهای پیکربندی/کاربری برای چند CVE (Compression، GSSAPIAuthentication، DisableForwarding، VerifyHostKeyDNS، sftp/scp، restrict، Match/none، tunnel forwarding) هنوز نامشخص‌اند و با بررسی‌های خواندنی قابل روشن‌شدن هستند؛ همچنین ناهم‌خوانی وضعیت پیش‌نیاز نسخه در CVE-2008-1483 و CVE-2016-0777 باید یکدست شود.",
  "assets": [
   {
-   "input": "profile:input_text",
+   "input": "سرور Ubuntu 22.04، پورت ۲۲ باز است و OpenSSH 8.9p1 اجرا می‌کند.",
    "product": "OpenSSH",
    "version": "8.9p1",
-   "cpe": "cpe:2.3:a:openbsd:openssh:8.9p1:*:*:*:*:*:*:*",
-   "confidence": 0.7
+   "confidence": 0.95
   }
  ],
  "findings": [
   {
    "rank": 1,
-   "cve": "CVE-2026-60002",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 7.7,
-   "impact": "CVE-2026-60002",
-   "kev": false,
-   "why": "KB version match: 8.9p1 in <10.4 (nvd); Ubuntu jammy fixed in package 1:8.9p1-3ubuntu0.16; installed package version unknown -> check with the package manager | applicability: | applicability:",
+   "cve": "CVE-2008-1483",
+   "applicability_label": "low",
+   "applicability": 0.35,
+   "score": 0.47,
+   "risk": 6.9,
+   "impact": "کاربران محلی می‌توانند اتصالات X11-forwarded را با تنظیم DISPLAY به :10 ربوده کنند.",
+   "why": "توضیح CVE به OpenSSH 4.3p2 و احتمالاً نسخه‌های دیگر اشاره دارد، اما نسخه بسته کاربر 1:8.9p1-3ubuntu0.10 است. منابع توزیعی (Ubuntu/Debian/SUSE/RedHat) نسخه‌های وصله‌شده را برای شاخه‌های قدیمی اعلام کرده‌اند و نسخه 8.9p1 بسیار جدیدتر است. با توجه به اینکه منبع مبنا (openssh_releasenotes) حکم قطعی ندارد اما توضیح CVE به نسخه 4.3p2 اشاره دارد و نسخه کاربر خارج از آن است، تصمیم ruled_out با دلیل version_out_of_range گرفته می‌شود.",
    "preconditions": [
     {
-     "text": "installed package version is older than the Ubuntu fix 1:8.9p1-3ubuntu0.16 (package version below fix)",
-     "status": "satisfied",
+     "text": "نسخه کاربر (8.9p1) در بازه آسیب‌پذیر این CVE باشد (OpenSSH 4.3p2 و احتمالاً نسخه‌های دیگر)",
+     "status": "unknown",
      "evidence": [
-      "profile:input_text"
-     ]
+      "version_hint:unknown",
+      "بازه نسخه مشخص نیست (match_all)"
+     ],
+     "category": "version"
     }
    ],
-   "checks": [
-    {
-     "action": "sshd -T | grep -Ei '^(allowstreamlocalforwarding|permitopen|gatewayports|x11forwarding)'; و بررسی اینکه آیا سرویس MP4/رسانه یا فوروارد پورت از طریق SSH در این میزبان استفاده می‌شود",
-     "expect_if_true": "اگر فوروارد/انتقال فایل از طریق sshd استفاده شود، مسیر نقص کنترل منابع (CWE-770) فعال است و یافته در رتبه فعلی (risk 7.7) می‌ماند.",
-     "expect_if_false": "اگر هیچ استفاده‌ای از فوروارد/انتقال فایل نباشد، می‌توان با reason_key=precondition_refuted یافته را پایین‌تر/رد کرد.",
-     "destructive": false
-    }
-   ],
+   "checks": [],
    "sources": [
     {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-60002",
-     "chunk_id": "openssh:CVE-2026-60002::cve_program::3f3feaaa",
-     "supports": "KB version match"
+     "source": "openssh_releasenotes",
+     "url": "https://www.openssh.com/releasenotes.html",
+     "chunk_id": "openssh:CVE-2008-1483::openssh_releasenotes::c21ce6a9",
+     "supports": "شرح آسیب‌پذیری"
     },
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-60002",
-     "chunk_id": "openssh:CVE-2026-60002::nvd::aead11df",
-     "supports": "KB version match"
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2008-1483",
+     "chunk_id": "openssh:CVE-2008-1483::cve_program::1c6326a4",
+     "supports": "1 بازه نسخه آسیب‌پذیر · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2008-1483",
+     "chunk_id": "openssh:CVE-2008-1483::debian_tracker::9349474c",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2008-1483",
+     "chunk_id": "openssh:CVE-2008-1483::redhat_security::912b7f4f",
+     "supports": "1 نسخه وصله · شدت LOW · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2008-1483.html",
+     "chunk_id": "openssh:CVE-2008-1483::suse_security::a5a3a257",
+     "supports": "40 بازه غیرآسیب‌پذیر · 60 نسخه وصله · CVSS 6.9 · شدت HIGH · شرح آسیب‌پذیری"
     },
     {
      "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2026-60002",
-     "chunk_id": "openssh:CVE-2026-60002::ubuntu_tracker::d8decba3",
-     "supports": "KB version match"
+     "url": "https://ubuntu.com/security/CVE-2008-1483",
+     "chunk_id": "openssh:CVE-2008-1483::ubuntu_tracker::1393fd81",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "openssh_security",
+     "url": "https://www.openssh.com/security.html",
+     "chunk_id": "openssh:CVE-2008-1483::openssh_security::3dcae122",
+     "supports": "شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "openssh_releasenotes",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه CVE-2008-1483",
+     "between": [
+      "cve_program",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "منابع در بازه آسیب‌پذیر برای نسخه 8.9p1 اختلاف دارند (cve_program=unknown، suse_security=in_range، redhat_security=out_of_range)؛ منبع مبنا (openssh_releasenotes) حکم قطعی ندارد. با این حال توضیح CVE به OpenSSH 4.3p2 اشاره دارد و نسخه کاربر 8.9p1 است."
+    },
+    {
+     "about": "شدت CVE-2008-1483",
+     "between": [
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "شدت در منابع متفاوت است (suse_security=HIGH، redhat_security=LOW)؛ مقدار مبنا: HIGH از منبع suse_security."
     }
    ]
   },
   {
    "rank": 2,
-   "cve": "CVE-2026-35385",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 7.5,
-   "impact": "CVE-2026-35385",
-   "kev": false,
-   "why": "KB version match: 8.9p1 in <10.3 (nvd); Ubuntu jammy fixed in package 1:8.9p1-3ubuntu0.15; installed package version unknown -> check with the package manager | applicability: | applicability:",
-   "preconditions": [
-    {
-     "text": "installed package version is older than the Ubuntu fix 1:8.9p1-3ubuntu0.15 (package version below fix)",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [
-    {
-     "action": "روی مقصد اجرا کنید: sshd -T | grep -Ei '^(usepam|kbdinteractiveauthentication|passwordauthentication|permitrootlogin|maxauthtries)'; و همچنین apt-cache policy openssh-server",
-     "expect_if_true": "اگر UsePAM yes و KbdInteractiveAuthentication yes باشد، مسیر احراز هویت چندمرحله‌ای که این CVE توصیف می‌کند فعال است و یافته در وضعیت «قابل بهره‌برداری با کاربر مجاز» باقی می‌ماند.",
-     "expect_if_false": "اگر احراز هویت فقط با کلید عمومی باشد (PasswordAuthentication no و KbdInteractiveAuthentication no) این مسیر قابل دسترسی نیست و می‌توان یافته را با reason_key=precondition_refuted رد کرد.",
-     "destructive": false
-    }
-   ],
-   "sources": [
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-35385",
-     "chunk_id": "openssh:CVE-2026-35385::cve_program::da00b514",
-     "supports": "KB version match"
-    },
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-35385",
-     "chunk_id": "openssh:CVE-2026-35385::nvd::63ffa02a",
-     "supports": "KB version match"
-    },
-    {
-     "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2026-35385",
-     "chunk_id": "openssh:CVE-2026-35385::ubuntu_tracker::6d96ab0a",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 3,
    "cve": "CVE-2025-26465",
    "applicability_label": "medium",
-   "applicability": 0.55,
+   "applicability": 0.45,
+   "score": 0.53,
    "risk": 6.8,
-   "impact": "CVE-2025-26465",
-   "kev": false,
-   "why": "KB version match: 8.9p1 in >=6.9,<=9.8 (nvd); Ubuntu jammy fixed in package 1:8.9p1-3ubuntu0.11; installed package version unknown -> check with the package manager | applicability: | applicability:",
+   "impact": "حمله مرد میانی (MITM) با جعل سرور در کلاینت ssh در صورت فعال بودن VerifyHostKeyDNS (به‌طور پیش‌فرض خاموش است).",
+   "why": "نسخه بسته نصب‌شده 1:8.9p1-3ubuntu0.10 پایین‌تر از وصله Ubuntu jammy (1:8.9p1-3ubuntu0.11) است، پس پیش‌نیاز نسخه تأیید می‌شود؛ اما پیش‌نیاز فعال بودن VerifyHostKeyDNS در کلاینت نامشخص است و تصمیم «نامشخص» می‌ماند.",
    "preconditions": [
     {
-     "text": "installed package version is older than the Ubuntu fix 1:8.9p1-3ubuntu0.11 (package version below fix)",
+     "text": "نسخه OpenSSH نصب‌شده در بازه آسیب‌پذیر است (پیش از وصله Ubuntu jammy 1:8.9p1-3ubuntu0.11)",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
-     ]
+      "version_hint:in_range",
+      "بسته نصب‌شده 1:8.9p1-3ubuntu0.10 < وصله Ubuntu jammy (1:8.9p1-3ubuntu0.11)"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "گزینه VerifyHostKeyDNS در کلاینت فعال است",
+     "status": "unknown",
+     "evidence": [],
+     "category": "config"
     }
    ],
    "checks": [
     {
-     "action": "ls -l /usr/bin/ssh-agent; ps -ef | grep -i [s]sh-agent; echo $SSH_AUTH_SOCK",
-     "expect_if_true": "اگر ssh-agent در این میزبان در حال اجرا باشد و کاربر غیرریشه‌ای به سوکت آن دسترسی داشته باشد، نشت کلید/دور زدن محدودیت‌های مجوز (CVSS 9.8) عملی است.",
-     "expect_if_false": "اگر ssh-agent اجرا نشود یا سوکت آن فقط در دسترس همان کاربر باشد، ریسک عملی این CVE به شدت کاهش می‌یابد (یافته تا ارتقاء فعال می‌ماند).",
-     "destructive": false
+     "action": "این دستور را اجرا کن و خروجی را بفرست: ssh -G localhost | grep -i verifyhostkeydns",
+     "expect_if_true": "مقدار yes دیده می‌شود؛ پیش‌نیاز فعال بودن VerifyHostKeyDNS تأیید می‌شود و CVE قابل بررسی/تأیید است.",
+     "expect_if_false": "مقدار no دیده می‌شود؛ پیش‌نیاز رد می‌شود و CVE با دلیل precondition_refuted کنار گذاشته می‌شود.",
+     "destructive": false,
+     "where": "خط فرمان سرور (کلاینت ssh)",
+     "category": "other",
+     "for": [
+      "CVE-2025-26465"
+     ]
     }
    ],
    "sources": [
+    {
+     "source": "openssh_security",
+     "url": "https://www.qualys.com/2025/02/18/openssh-mitm-dos.txt",
+     "chunk_id": "openssh:CVE-2025-26465::openssh_security::7e19cc51",
+     "supports": "شرح آسیب‌پذیری"
+    },
     {
      "source": "cve_program",
      "url": "https://www.cve.org/CVERecord?id=CVE-2025-26465",
      "chunk_id": "openssh:CVE-2025-26465::cve_program::36f3a306",
-     "supports": "KB version match"
+     "supports": "1 بازه نسخه آسیب‌پذیر · 6 بازه غیرآسیب‌پذیر · CVSS 6.8 · شدت MEDIUM · شرح آسیب‌پذیری"
     },
     {
      "source": "nvd",
      "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-26465",
      "chunk_id": "openssh:CVE-2025-26465::nvd::98135a28",
-     "supports": "KB version match"
+     "supports": "10 بازه نسخه آسیب‌پذیر · CVSS 6.8 · شدت MEDIUM · CWE: CWE-390 · شرح آسیب‌پذیری"
     },
     {
-     "source": "openssh_security",
-     "url": "https://www.qualys.com/2025/02/18/openssh-mitm-dos.txt",
-     "chunk_id": "openssh:CVE-2025-26465::openssh_security::7e19cc51",
-     "supports": "KB version match"
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2025-16823.html",
+     "chunk_id": "openssh:CVE-2025-26465::almalinux_errata::3b624df2",
+     "supports": "12 نسخه وصله · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "openssh:CVE-2025-26465::alpine_secdb::ffdf7da4",
+     "supports": "8 نسخه وصله"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2025-865.html",
+     "chunk_id": "openssh:CVE-2025-26465::amazon_linux::74fb3f93",
+     "supports": "12 نسخه وصله · شدت MEDIUM"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2025-26465",
+     "chunk_id": "openssh:CVE-2025-26465::debian_tracker::185b81b8",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2025-26465",
+     "chunk_id": "openssh:CVE-2025-26465::redhat_security::6b347da2",
+     "supports": "1 بازه غیرآسیب‌پذیر · 3 نسخه وصله · CVSS 6.8 · شدت MEDIUM · CWE: CWE-390 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2025-26465.html",
+     "chunk_id": "openssh:CVE-2025-26465::suse_security::c84b12e2",
+     "supports": "60 نسخه وصله · CVSS 6.8 · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2025-26465",
+     "chunk_id": "openssh:CVE-2025-26465::ubuntu_tracker::f4de26cd",
+     "supports": "1 بازه غیرآسیب‌پذیر · 10 نسخه وصله · شرح آسیب‌پذیری"
     },
     {
      "source": "openssh_releasenotes",
      "url": "https://www.openssh.com/releasenotes.html",
      "chunk_id": "openssh:CVE-2025-26465::openssh_releasenotes::c21ce6a9",
-     "supports": "KB version match"
+     "supports": "شرح آسیب‌پذیری"
+    },
+    {
+     "source": "openssh_security",
+     "url": "https://www.openssh.com/security.html",
+     "chunk_id": "openssh:CVE-2025-26465::openssh_security::3dcae122",
+     "supports": "شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "openssh_security",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه آسیب‌پذیر CVE-2025-26465 برای نسخه 8.9p1",
+     "between": [
+      "cve_program",
+      "nvd",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "منابع در بازه آسیب‌پذیر اختلاف دارند (cve_program=in_range، nvd=in_range، suse_security=in_range، redhat_security=out_of_range)؛ منبع مبنا (openssh_security) حکم نسخه ندارد و معتبرترین منبع دارای حکم (cve_program) «in_range» است. وضعیت وصله توزیع Ubuntu از ubuntu_tracker ملاک است و بسته نصب‌شده پایین‌تر از وصله jammy است."
     }
    ]
   },
   {
-   "rank": 4,
-   "cve": "CVE-2026-60001",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 6.5,
-   "impact": "CVE-2026-60001",
-   "kev": false,
-   "why": "KB version match: 8.9p1 in <10.4 (nvd); Ubuntu jammy fixed in package 1:8.9p1-3ubuntu0.16; installed package version unknown -> check with the package manager | applicability: | applicability:",
-   "preconditions": [
-    {
-     "text": "installed package version is older than the Ubuntu fix 1:8.9p1-3ubuntu0.16 (package version below fix)",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [
-    {
-     "action": "sshd -T | grep -Ei '^(passwordauthentication|kbdinteractiveauthentication|maxauthtries|permitrootlogin)'; سپس تست نرخ خطای احراز هویت (۵ تلاش ناموفق و اندازه‌گیری تأخیر پاسخ)",
-     "expect_if_true": "اگر PasswordAuthentication یا KbdInteractiveAuthentication روی yes باشد و تأخیر حداقلی رعایت نشود، CVE-2026-60001 (و CVE-2026-59998) برای بروت‌فورس قابل استفاده‌اند.",
-     "expect_if_false": "اگر فقط احراز هویت با کلید عمومی فعال باشد، این یافته‌ها را می‌توان با reason_key=precondition_refuted رد کرد.",
-     "destructive": false
-    }
-   ],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-60001",
-     "chunk_id": "openssh:CVE-2026-60001::nvd::0511b354",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-60001",
-     "chunk_id": "openssh:CVE-2026-60001::cve_program::7dd3111d",
-     "supports": "KB version match"
-    },
-    {
-     "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2026-60001",
-     "chunk_id": "openssh:CVE-2026-60001::ubuntu_tracker::249aaefd",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 5,
+   "rank": 3,
    "cve": "CVE-2026-106585",
    "applicability_label": "medium",
-   "applicability": 0.55,
+   "applicability": 0.45,
+   "score": 0.52,
    "risk": 6.5,
-   "impact": "CVE-2026-106585 Ubuntu Security CVE Page",
-   "kev": false,
-   "why": "KB version match: 8.9p1 in <10.6 (nvd); Ubuntu jammy fixed in package 1:8.9p1-3ubuntu0.18; installed package version unknown -> check with the package manager | applicability: | applicability:",
+   "impact": "دسترس‌ناپذیری سرویس (DoS) یا پردازش بسته‌های غیرعادی با داده‌های بسیار فشرده.",
+   "why": "نسخه بسته 1:8.9p1-3ubuntu0.10 طبق منبع مبنا در بازه <10.6 است؛ اما فعال بودن فشرده‌سازی در sshd/ssh نامشخص است.",
    "preconditions": [
     {
-     "text": "installed package version is older than the Ubuntu fix 1:8.9p1-3ubuntu0.18 (package version below fix)",
+     "text": "نسخه OpenSSH نصب‌شده در بازه آسیب‌پذیر است (پیش از وصله Ubuntu jammy 1:8.9p1-3ubuntu0.18)",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
-     ]
+      "version_hint:in_range",
+      "بسته نصب‌شده 1:8.9p1-3ubuntu0.10 < وصله Ubuntu jammy (1:8.9p1-3ubuntu0.18)"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "فشرده‌سازی (Compression) در sshd/ssh فعال است",
+     "status": "unknown",
+     "evidence": [
+      "cve_program: during decompression of highly compressed data"
+     ],
+     "category": "config"
     }
    ],
    "checks": [
     {
-     "action": "sshd -T | grep -Ei '^(compression|maxstartups|logingracetime)'; و بررسی لاگ‌ها برای الگوی fuzzer/اتصال‌های فشرده حجیم",
-     "expect_if_true": "اگر فشردگی در مرحله احراز هویت یا ترافیک واقعی فعال باشد، نقص بررسی حداکثر طول بسته در حین decompression قابل استفاده (DoS) است.",
-     "expect_if_false": "در صورت نبود فشردگی/ترافیک قابل توجه، ریسک عملی به شدت کاهش می‌یابد (یافته تا ارتقاء نسخه فعال می‌ماند).",
-     "destructive": false
+     "action": "این دستور را اجرا کن و خروجی را بفرست: sshd -T | grep -i compression",
+     "expect_if_true": "مقدار yes یعنی فشرده‌سازی فعال است و پیش‌نیاز تأیید می‌شود.",
+     "expect_if_false": "مقدار no یعنی فشرده‌سازی غیرفعال است و CVE رد می‌شود.",
+     "destructive": false,
+     "where": "خط فرمان سرور",
+     "category": "other",
+     "for": [
+      "CVE-2026-106585"
+     ],
+     "also_resolves": [
+      "CVE-2026-106582"
+     ]
     }
    ],
    "sources": [
@@ -238,736 +274,2462 @@
      "source": "cve_program",
      "url": "https://www.cve.org/CVERecord?id=CVE-2026-106585",
      "chunk_id": "openssh:CVE-2026-106585::cve_program::985d5d87",
-     "supports": "KB version match"
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 6.5 · شدت MEDIUM · CWE: CWE-409 · شرح آسیب‌پذیری"
     },
     {
      "source": "nvd",
      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-106585",
      "chunk_id": "openssh:CVE-2026-106585::nvd::0d201660",
-     "supports": "KB version match"
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 6.5 · شدت MEDIUM · CWE: CWE-409 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2026-102190.html",
+     "chunk_id": "openssh:CVE-2026-106585::almalinux_errata::63c8ddfa",
+     "supports": "12 نسخه وصله · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-3354.html",
+     "chunk_id": "openssh:CVE-2026-106585::amazon_linux::90504f00",
+     "supports": "19 نسخه وصله · شدت MEDIUM"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-106585",
+     "chunk_id": "openssh:CVE-2026-106585::debian_tracker::1fcebfd0",
+     "supports": "2 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-106585",
+     "chunk_id": "openssh:CVE-2026-106585::redhat_security::94e8b249",
+     "supports": "12 نسخه وصله · CVSS 6.5 · شدت MEDIUM · CWE: CWE-409 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-106585.html",
+     "chunk_id": "openssh:CVE-2026-106585::suse_security::c51ccf9f",
+     "supports": "60 نسخه وصله · CVSS 6.5 · شدت MEDIUM · شرح آسیب‌پذیری"
     },
     {
      "source": "ubuntu_tracker",
      "url": "https://ubuntu.com/security/CVE-2026-106585",
      "chunk_id": "openssh:CVE-2026-106585::ubuntu_tracker::4d2893c4",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 6,
-   "cve": "CVE-2019-16905",
-   "applicability_label": "medium",
-   "applicability": 0.45,
-   "risk": 8.3,
-   "impact": "CVE-2019-16905",
-   "kev": false,
-   "why": "KB version match: precise ranges (nvd) do not cover 8.9p1, but cve_program lists affected versions as unspecified -> vendor/collector ranges conflict | applicability: | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 8.9p1 falls inside the affected range all [cve_program]; >=7.7,<=7.9 [nvd]; >=8.0,<8.1 [nvd]",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
+     "supports": "3 بازه غیرآسیب‌پذیر · 5 نسخه وصله · شرح آسیب‌پذیری"
     }
    ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2019-16905",
-     "chunk_id": "openssh:CVE-2019-16905::nvd::7527f8d6",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2019-16905",
-     "chunk_id": "openssh:CVE-2019-16905::cve_program::9fd475dc",
-     "supports": "KB version match"
-    },
-    {
-     "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2019-16905",
-     "chunk_id": "openssh:CVE-2019-16905::ubuntu_tracker::0d7fc15a",
-     "supports": "KB version match"
-    }
-   ]
+   "basis_source": "cve_program"
   },
   {
-   "rank": 7,
-   "cve": "CVE-2020-15778",
-   "applicability_label": "medium",
-   "applicability": 0.45,
-   "risk": 7.9,
-   "impact": "CVE-2020-15778",
-   "kev": false,
-   "why": "KB version match: precise ranges (nvd) do not cover 8.9p1, but cve_program lists affected versions as unspecified -> vendor/collector ranges conflict | applicability: | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 8.9p1 falls inside the affected range <8.3 [nvd]; = 8.3 [nvd]; all [cve_program]",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2020-15778",
-     "chunk_id": "openssh:CVE-2020-15778::nvd::e642811e",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2020-15778",
-     "chunk_id": "openssh:CVE-2020-15778::cve_program::4e74518b",
-     "supports": "KB version match"
-    },
-    {
-     "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2020-15778",
-     "chunk_id": "openssh:CVE-2020-15778::ubuntu_tracker::be21bad4",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 8,
-   "cve": "CVE-2026-59999",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 5.9,
-   "impact": "CVE-2026-59999 Ubuntu Security CVE Page",
-   "kev": false,
-   "why": "KB version match: 8.9p1 in <10.4 (nvd); Ubuntu jammy fixed in package 1:8.9p1-3ubuntu0.16; installed package version unknown -> check with the package manager | applicability: | applicability:",
-   "preconditions": [
-    {
-     "text": "installed package version is older than the Ubuntu fix 1:8.9p1-3ubuntu0.16 (package version below fix)",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-59999",
-     "chunk_id": "openssh:CVE-2026-59999::nvd::2ab1ff47",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-59999",
-     "chunk_id": "openssh:CVE-2026-59999::cve_program::f871188e",
-     "supports": "KB version match"
-    },
-    {
-     "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2026-59999",
-     "chunk_id": "openssh:CVE-2026-59999::ubuntu_tracker::79216b43",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 9,
-   "cve": "CVE-2020-12062",
-   "applicability_label": "medium",
-   "applicability": 0.45,
-   "risk": 7.5,
-   "impact": "CVE-2020-12062",
-   "kev": false,
-   "why": "KB version match: explicit version list (nvd) does not include 8.9p1, but cve_program is vague/unspecified -> possible coverage gap | applicability: | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 8.9p1 falls inside the affected range all [cve_program]; = 8.2 [nvd]",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2020-12062",
-     "chunk_id": "openssh:CVE-2020-12062::nvd::3f4d31c2",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2020-12062",
-     "chunk_id": "openssh:CVE-2020-12062::cve_program::39240d79",
-     "supports": "KB version match"
-    },
-    {
-     "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2020-12062",
-     "chunk_id": "openssh:CVE-2020-12062::ubuntu_tracker::1b028e8d",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 10,
-   "cve": "CVE-2016-10708",
-   "applicability_label": "medium",
-   "applicability": 0.45,
-   "risk": 7.5,
-   "impact": "CVE-2016-10708",
-   "kev": false,
-   "why": "KB version match: precise ranges (nvd) do not cover 8.9p1, but cve_program lists affected versions as unspecified -> vendor/collector ranges conflict | applicability: | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 8.9p1 is older than the fixed version 1:7.4p1-1",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2016-10708",
-     "chunk_id": "openssh:CVE-2016-10708::nvd::105c327f",
-     "supports": "KB version match"
-    },
-    {
-     "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2016-10708",
-     "chunk_id": "openssh:CVE-2016-10708::ubuntu_tracker::46de1345",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2016-10708",
-     "chunk_id": "openssh:CVE-2016-10708::cve_program::61f5e7d8",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 11,
-   "cve": "CVE-2021-28041",
-   "applicability_label": "medium",
-   "applicability": 0.45,
-   "risk": 7.1,
-   "impact": "CVE-2021-28041",
-   "kev": false,
-   "why": "KB version match: precise ranges (nvd) do not cover 8.9p1, but cve_program lists affected versions as unspecified -> vendor/collector ranges conflict | applicability: | applicability:",
-   "preconditions": [
-    {
-     "text": "running version 8.9p1 falls inside the affected range >=8.2,<8.5 [nvd]; all [cve_program]",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2021-28041",
-     "chunk_id": "openssh:CVE-2021-28041::nvd::54c851d2",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2021-28041",
-     "chunk_id": "openssh:CVE-2021-28041::cve_program::d3af676a",
-     "supports": "KB version match"
-    },
-    {
-     "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2021-28041",
-     "chunk_id": "openssh:CVE-2021-28041::ubuntu_tracker::e38997ad",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 12,
-   "cve": "CVE-2026-73282",
-   "applicability_label": "medium",
-   "applicability": 0.55,
-   "risk": 4.8,
-   "impact": "CVE-2026-73282 Ubuntu Security CVE Page",
-   "kev": false,
-   "why": "KB version match: 8.9p1 in <10.5 (nvd); Ubuntu jammy fixed in package 1:8.9p1-3ubuntu0.17; installed package version unknown -> check with the package manager | applicability: | applicability:",
-   "preconditions": [
-    {
-     "text": "installed package version is older than the Ubuntu fix 1:8.9p1-3ubuntu0.17 (package version below fix)",
-     "status": "satisfied",
-     "evidence": [
-      "profile:input_text"
-     ]
-    }
-   ],
-   "checks": [],
-   "sources": [
-    {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-73282",
-     "chunk_id": "openssh:CVE-2026-73282::nvd::3b2a2aaf",
-     "supports": "KB version match"
-    },
-    {
-     "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2026-73282",
-     "chunk_id": "openssh:CVE-2026-73282::cve_program::613227bd",
-     "supports": "KB version match"
-    },
-    {
-     "source": "ubuntu_tracker",
-     "url": "https://ubuntu.com/security/CVE-2026-73282",
-     "chunk_id": "openssh:CVE-2026-73282::ubuntu_tracker::9af727da",
-     "supports": "KB version match"
-    }
-   ]
-  },
-  {
-   "rank": 13,
+   "rank": 4,
    "cve": "CVE-2026-59998",
    "applicability_label": "medium",
-   "applicability": 0.55,
+   "applicability": 0.45,
+   "score": 0.46,
    "risk": 4.8,
-   "impact": "CVE-2026-59998",
-   "kev": false,
-   "why": "KB version match: 8.9p1 in <10.4 (nvd); Ubuntu jammy fixed in package 1:8.9p1-3ubuntu0.16; installed package version unknown -> check with the package manager | applicability: | applicability:",
+   "impact": "رفتار امنیتی مستندنشده GSSAPIStrictAcceptorCheck در محیط Windows Active Directory می‌تواند به افشای اطلاعات و نقض یکپارچگی منجر شود.",
+   "why": "نسخه بسته نصب‌شده 1:8.9p1-3ubuntu0.10 است و طبق منبع مبنا (cve_program) در بازه آسیب‌پذیر قرار دارد؛ اما پیش‌نیاز محیط Windows Active Directory و GSSAPI هنوز نامشخص است. بنابراین تصمیم «نامشخص» می‌ماند.",
    "preconditions": [
     {
-     "text": "installed package version is older than the Ubuntu fix 1:8.9p1-3ubuntu0.16 (package version below fix)",
+     "text": "نسخه کاربر (8.9p1) در بازه آسیب‌پذیر این CVE باشد (برای این محصول بازه/نسخه قطعی نیست)",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
+      "version_hint:in_range",
+      "بسته نصب‌شده 1:8.9p1-3ubuntu0.10 < وصله Ubuntu jammy (1:8.9p1-3ubuntu0.16)"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "سرور در محیط Windows Active Directory قرار دارد و GSSAPI در sshd فعال است",
+     "status": "unknown",
+     "evidence": [
+      "cve_program: GSSAPIStrictAcceptorCheck has no value if the server is in Windows Active Directory."
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: sshd -T | grep -i gssapiauthentication",
+     "expect_if_true": "مقدار yes دیده می‌شود؛ GSSAPI در sshd فعال است و پیش‌نیاز محیط AD باید بررسی شود.",
+     "expect_if_false": "مقدار no یا خطی دیده نمی‌شود؛ GSSAPI فعال نیست و مسیر بهره‌برداری بسته است.",
+     "destructive": false,
+     "where": "خط فرمان سرور Ubuntu",
+     "category": "other",
+     "for": [
+      "CVE-2026-59998"
+     ],
+     "also_resolves": [
+      "CVE-2026-106555",
+      "CVE-2026-60000"
      ]
     }
    ],
-   "checks": [],
    "sources": [
     {
      "source": "cve_program",
      "url": "https://www.cve.org/CVERecord?id=CVE-2026-59998",
      "chunk_id": "openssh:CVE-2026-59998::cve_program::1e05ba7e",
-     "supports": "KB version match"
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 4.8 · شدت MEDIUM · CWE: CWE-573 · شرح آسیب‌پذیری"
     },
     {
      "source": "nvd",
      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-59998",
      "chunk_id": "openssh:CVE-2026-59998::nvd::788a449b",
-     "supports": "KB version match"
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 4.8 · شدت MEDIUM · CWE: CWE-573 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2026-88211.html",
+     "chunk_id": "openssh:CVE-2026-59998::almalinux_errata::b8c2240c",
+     "supports": "17 نسخه وصله · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "openssh:CVE-2026-59998::alpine_secdb::ffdf7da4",
+     "supports": "3 نسخه وصله"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-3354.html",
+     "chunk_id": "openssh:CVE-2026-59998::amazon_linux::90504f00",
+     "supports": "5 نسخه وصله · شدت MEDIUM"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-59998",
+     "chunk_id": "openssh:CVE-2026-59998::debian_tracker::eb7c999c",
+     "supports": "2 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-59998",
+     "chunk_id": "openssh:CVE-2026-59998::redhat_security::eae145af",
+     "supports": "6 نسخه وصله · CVSS 6.5 · شدت MEDIUM · CWE: CWE-909 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-59998.html",
+     "chunk_id": "openssh:CVE-2026-59998::suse_security::66220930",
+     "supports": "60 نسخه وصله · CVSS 4.8 · شدت MEDIUM · شرح آسیب‌پذیری"
     },
     {
      "source": "ubuntu_tracker",
      "url": "https://ubuntu.com/security/CVE-2026-59998",
      "chunk_id": "openssh:CVE-2026-59998::ubuntu_tracker::4b8ff915",
-     "supports": "KB version match"
+     "supports": "1 بازه غیرآسیب‌پذیر · 8 نسخه وصله · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2026-59998",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security",
+      "suse_security"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=4.8، nvd=4.8، redhat_security=6.5، suse_security=4.8)؛ مقدار مبنا 4.8 از منبع cve_program است."
+    },
+    {
+     "about": "CWE CVE-2026-59998",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security"
+     ],
+     "explanation": "CWE در منابع متفاوت است (cve_program=CWE-573، nvd=CWE-573، redhat_security=CWE-909)؛ CWE منبع مبنا (CWE-573) مبنا قرار می‌گیرد."
     }
    ]
   },
   {
-   "rank": 14,
+   "rank": 5,
    "cve": "CVE-2025-32728",
    "applicability_label": "medium",
-   "applicability": 0.55,
+   "applicability": 0.45,
+   "score": 0.44,
    "risk": 4.3,
-   "impact": "CVE-2025-32728 Ubuntu Security CVE Page",
-   "kev": false,
-   "why": "KB version match: 8.9p1 in >=7.4,<10.0 (nvd); Ubuntu jammy fixed in package 1:8.9p1-3ubuntu0.13; installed package version unknown -> check with the package manager | applicability: | applicability:",
+   "impact": "عدم اعمال کامل دستور DisableForwarding در sshd و باقی ماندن امکان X11 و agent forwarding در برخی تنظیمات.",
+   "why": "نسخه بسته نصب‌شده 1:8.9p1-3ubuntu0.10 پایین‌تر از وصله Ubuntu jammy (1:8.9p1-3ubuntu0.13) است، پس پیش‌نیاز نسخه تأیید می‌شود؛ اما پیش‌نیاز استفاده از DisableForwarding در sshd_config نامشخص است و تصمیم «نامشخص» می‌ماند.",
    "preconditions": [
     {
-     "text": "installed package version is older than the Ubuntu fix 1:8.9p1-3ubuntu0.13 (package version below fix)",
+     "text": "نسخه OpenSSH نصب‌شده در بازه آسیب‌پذیر است (پیش از وصله Ubuntu jammy 1:8.9p1-3ubuntu0.13)",
      "status": "satisfied",
      "evidence": [
-      "profile:input_text"
-     ]
+      "version_hint:in_range",
+      "بسته نصب‌شده 1:8.9p1-3ubuntu0.10 < وصله Ubuntu jammy (1:8.9p1-3ubuntu0.13)"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "دستور DisableForwarding در sshd_config برای محدودسازی forwarding استفاده شده است",
+     "status": "unknown",
+     "evidence": [],
+     "category": "config"
     }
    ],
    "checks": [
     {
-     "action": "grep -RniE 'DisableForwarding|X11Forwarding|AllowAgentForwarding' /etc/ssh/sshd_config /etc/ssh/sshd_config.d/ ; سپس sshd -T | grep -Ei 'x11forwarding|allowagentforwarding'",
-     "expect_if_true": "اگر در کانفیگ DisableForwarding بله تنظیم شده باشد، عملاً X11/agent فورواردینگ غیرفعال نشده و نقص مستندسازی CVE-2025-32728 روی این میزبان مؤثر است.",
-     "expect_if_false": "اگر اصلاً از DisableForwarding استفاده نشده و فورواردینگ صریحاً با X11Forwarding no / AllowAgentForwarding no بسته شده باشد، این یافته عملاً بی‌اثر است (با reason_key=precondition_refuted رد می‌شود).",
-     "destructive": false
+     "action": "این دستور را اجرا کن و خروجی را بفرست: grep -Rn \"DisableForwarding\" /etc/ssh/sshd_config /etc/ssh/sshd_config.d/",
+     "expect_if_true": "خط DisableForwarding با مقدار yes دیده می‌شود؛ پیش‌نیاز تأیید می‌شود و CVE قابل بررسی/تأیید است.",
+     "expect_if_false": "هیچ خطی یا مقدار no دیده می‌شود؛ پیش‌نیاز رد می‌شود و CVE با دلیل precondition_refuted کنار گذاشته می‌شود.",
+     "destructive": false,
+     "where": "خط فرمان سرور (فایل‌های پیکربندی sshd)",
+     "category": "other",
+     "for": [
+      "CVE-2025-32728"
+     ]
     }
    ],
    "sources": [
     {
-     "source": "nvd",
-     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-32728",
-     "chunk_id": "openssh:CVE-2025-32728::nvd::cf875c11",
-     "supports": "KB version match"
-    },
-    {
      "source": "cve_program",
      "url": "https://www.cve.org/CVERecord?id=CVE-2025-32728",
      "chunk_id": "openssh:CVE-2025-32728::cve_program::ba6e74b3",
-     "supports": "KB version match"
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 4.3 · شدت MEDIUM · CWE: CWE-440 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2025-32728",
+     "chunk_id": "openssh:CVE-2025-32728::nvd::cf875c11",
+     "supports": "2 بازه نسخه آسیب‌پذیر · CVSS 4.3 · شدت LOW · CWE: CWE-440 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "openssh:CVE-2025-32728::alpine_secdb::ffdf7da4",
+     "supports": "4 نسخه وصله"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2025-1038.html",
+     "chunk_id": "openssh:CVE-2025-32728::amazon_linux::ae3991fe",
+     "supports": "12 نسخه وصله · شدت LOW"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2025-32728",
+     "chunk_id": "openssh:CVE-2025-32728::debian_tracker::8276b350",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2025-32728",
+     "chunk_id": "openssh:CVE-2025-32728::redhat_security::b326b1ee",
+     "supports": "1 نسخه وصله · CVSS 4.3 · شدت MEDIUM · CWE: CWE-440 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2025-32728.html",
+     "chunk_id": "openssh:CVE-2025-32728::suse_security::bb631788",
+     "supports": "40 بازه غیرآسیب‌پذیر · 60 نسخه وصله · CVSS 4.3 · شدت MEDIUM · شرح آسیب‌پذیری"
     },
     {
      "source": "ubuntu_tracker",
      "url": "https://ubuntu.com/security/CVE-2025-32728",
      "chunk_id": "openssh:CVE-2025-32728::ubuntu_tracker::d1e983a5",
-     "supports": "KB version match"
+     "supports": "2 بازه غیرآسیب‌پذیر · 8 نسخه وصله · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "شدت CVE-2025-32728",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security",
+      "suse_security",
+      "amazon_linux"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=MEDIUM، nvd=LOW، redhat_security=MEDIUM، suse_security=MEDIUM، amazon_linux=LOW)؛ مقدار مبنا: MEDIUM از منبع cve_program."
     }
    ]
   },
   {
-   "rank": 15,
-   "cve": "CVE-2020-14871",
-   "applicability_label": "unknown",
-   "applicability": 0.05,
-   "risk": 10.0,
-   "impact": "CVE-2020-14871",
-   "kev": false,
-   "why": "KB version match: no version range for this product in KB | applicability: version evidence not yet confirmed; 1 required gate(s) unproven",
+   "rank": 6,
+   "cve": "CVE-2026-106552",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.44,
+   "risk": 4.2,
+   "impact": "نوشتن فایل در مسیرهای ناخواسته روی سیستم کلاینت در عملیات کپی بازگشتی sftp با سرور مخدوش (directory traversal).",
+   "why": "نسخه بسته نصب‌شده 1:8.9p1-3ubuntu0.10 پایین‌تر از وصله Ubuntu jammy (1:8.9p1-3ubuntu0.18) است، پس پیش‌نیاز نسخه تأیید می‌شود؛ اما پیش‌نیاز استفاده از کلاینت sftp برای کپی بازگشتی از سرور مهاجم/مخدوش نامشخص است و تصمیم «نامشخص» می‌ماند.",
    "preconditions": [
     {
-     "text": "running version 8.9p1 falls inside the affected range ",
+     "text": "نسخه OpenSSH نصب‌شده در بازه آسیب‌پذیر است (پیش از وصله Ubuntu jammy 1:8.9p1-3ubuntu0.18)",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "بسته نصب‌شده 1:8.9p1-3ubuntu0.10 < وصله Ubuntu jammy (1:8.9p1-3ubuntu0.18)"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "کلاینت sftp برای عملیات کپی بازگشتی از یک سرور مهاجم/مخدوش استفاده می‌شود",
      "status": "unknown",
-     "evidence": []
+     "evidence": [],
+     "category": "config"
     }
    ],
    "checks": [
     {
-     "action": "confirm the exact running/package version of OpenSSH from its own version page, status command or package manager",
-     "expect_if_true": "inside the affected range listed in the KB",
-     "expect_if_false": "outside the range / already patched",
-     "destructive": false
+     "action": "این دستور را اجرا کن و خروجی را بفرست: grep -Rn \"sftp\" /etc/ssh/ssh_config /etc/ssh/ssh_config.d/ ~/.ssh/config 2>/dev/null",
+     "expect_if_true": "پیکربندی یا استفاده از sftp برای کپی بازگشتی دیده می‌شود؛ پیش‌نیاز تأیید می‌شود و CVE قابل بررسی/تأیید است.",
+     "expect_if_false": "هیچ پیکربندی مرتبط با sftp دیده نمی‌شود؛ پیش‌نیاز رد می‌شود و CVE با دلیل precondition_refuted کنار گذاشته می‌شود.",
+     "destructive": false,
+     "where": "خط فرمان سرور (فایل‌های پیکربندی کلاینت ssh)",
+     "category": "other",
+     "for": [
+      "CVE-2026-106552"
+     ]
     }
    ],
    "sources": [
     {
      "source": "cve_program",
-     "url": "https://www.cve.org/CVERecord?id=CVE-2020-14871",
-     "chunk_id": "openssh:CVE-2020-14871::cve_program::bbc785ea",
-     "supports": "KB version match"
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-106552",
+     "chunk_id": "openssh:CVE-2026-106552::cve_program::562ceaa9",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 4.2 · شدت MEDIUM · CWE: CWE-23 · شرح آسیب‌پذیری"
     },
     {
-     "source": "openssh_releasenotes",
-     "url": "https://www.openssh.com/releasenotes.html",
-     "chunk_id": "openssh:CVE-2020-14871::openssh_releasenotes::c21ce6a9",
-     "supports": "KB version match"
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-106552",
+     "chunk_id": "openssh:CVE-2026-106552::nvd::266d656c",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 4.2 · شدت MEDIUM · CWE: CWE-23 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2026-102190.html",
+     "chunk_id": "openssh:CVE-2026-106552::almalinux_errata::63c8ddfa",
+     "supports": "12 نسخه وصله · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-3354.html",
+     "chunk_id": "openssh:CVE-2026-106552::amazon_linux::90504f00",
+     "supports": "19 نسخه وصله · شدت MEDIUM"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-106552",
+     "chunk_id": "openssh:CVE-2026-106552::debian_tracker::9e6b1af2",
+     "supports": "2 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-106552",
+     "chunk_id": "openssh:CVE-2026-106552::redhat_security::5d0ecda3",
+     "supports": "8 نسخه وصله · CVSS 4.2 · شدت MEDIUM · CWE: CWE-22 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-106552.html",
+     "chunk_id": "openssh:CVE-2026-106552::suse_security::3590da02",
+     "supports": "60 نسخه وصله · CVSS 4.2 · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-106552",
+     "chunk_id": "openssh:CVE-2026-106552::ubuntu_tracker::00a03cc7",
+     "supports": "3 بازه غیرآسیب‌پذیر · 5 نسخه وصله · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CWE CVE-2026-106552",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security"
+     ],
+     "explanation": "CWE در منابع متفاوت است (cve_program=CWE-23، nvd=CWE-23، redhat_security=CWE-22)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+    }
+   ]
+  },
+  {
+   "rank": 7,
+   "cve": "CVE-2026-59995",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.44,
+   "risk": 4.2,
+   "impact": "کنترل مکان فایل‌های دانلودشده توسط سرور مهاجم و بازنویسی فایل‌ها یا قرار دادن فایل در مسیرهای حساس.",
+   "why": "نسخه بسته 1:8.9p1-3ubuntu0.10 طبق منبع مبنا در بازه <10.4 است؛ اما استفاده از کلاینت sftp با سرور مهاجم نامشخص است.",
+   "preconditions": [
+    {
+     "text": "نسخه OpenSSH نصب‌شده در بازه آسیب‌پذیر است (پیش از وصله Ubuntu jammy 1:8.9p1-3ubuntu0.16)",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "بسته نصب‌شده 1:8.9p1-3ubuntu0.10 < وصله Ubuntu jammy (1:8.9p1-3ubuntu0.16)"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "کلاینت sftp برای دانلود از سرور مهاجم/مخدوش با دستور sftp server:/path . استفاده می‌شود",
+     "status": "unknown",
+     "evidence": [
+      "cve_program: when \"sftp server:/path .\" is used with an attacker-controlled server"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: which sftp",
+     "expect_if_true": "وجود کلاینت sftp نشان می‌دهد امکان استفاده از آن وجود دارد؛ باید بدانیم آیا از سرور نامعتمد استفاده می‌شود.",
+     "expect_if_false": "نبود کلاینت sftp یعنی مسیر بهره‌برداری وجود ندارد.",
+     "destructive": false,
+     "where": "خط فرمان سرور",
+     "category": "other",
+     "for": [
+      "CVE-2026-59995"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-59995",
+     "chunk_id": "openssh:CVE-2026-59995::cve_program::a1ee3a48",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 4.2 · شدت MEDIUM · CWE: CWE-23 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-59995",
+     "chunk_id": "openssh:CVE-2026-59995::nvd::15616809",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 4.2 · شدت MEDIUM · CWE: CWE-23 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2026-69266.html",
+     "chunk_id": "openssh:CVE-2026-59995::almalinux_errata::d3aa655f",
+     "supports": "12 نسخه وصله · شدت HIGH · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "openssh:CVE-2026-59995::alpine_secdb::ffdf7da4",
+     "supports": "3 نسخه وصله"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-3354.html",
+     "chunk_id": "openssh:CVE-2026-59995::amazon_linux::90504f00",
+     "supports": "5 نسخه وصله · شدت MEDIUM"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-59995",
+     "chunk_id": "openssh:CVE-2026-59995::debian_tracker::2322c791",
+     "supports": "2 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-59995",
+     "chunk_id": "openssh:CVE-2026-59995::redhat_security::6fe439ca",
+     "supports": "14 نسخه وصله · CVSS 5.4 · شدت MEDIUM · CWE: CWE-22 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-59995.html",
+     "chunk_id": "openssh:CVE-2026-59995::suse_security::d5c70412",
+     "supports": "60 نسخه وصله · CVSS 4.2 · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-59995",
+     "chunk_id": "openssh:CVE-2026-59995::ubuntu_tracker::1956c923",
+     "supports": "1 بازه غیرآسیب‌پذیر · 8 نسخه وصله · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2026-59995",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security",
+      "suse_security"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=4.2، nvd=4.2، redhat_security=5.4، suse_security=4.2)؛ مقدار مبنا: 4.2 از منبع cve_program."
+    },
+    {
+     "about": "شدت CVE-2026-59995",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security",
+      "almalinux_errata",
+      "amazon_linux"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=MEDIUM، nvd=MEDIUM، redhat_security=MEDIUM، almalinux_errata=HIGH، amazon_linux=MEDIUM، suse_security=MEDIUM)؛ مقدار مبنا: MEDIUM از منبع cve_program."
+    },
+    {
+     "about": "CWE CVE-2026-59995",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security"
+     ],
+     "explanation": "CWE در منابع متفاوت است (cve_program=CWE-23، nvd=CWE-23، redhat_security=CWE-22)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+    }
+   ]
+  },
+  {
+   "rank": 8,
+   "cve": "CVE-2026-59996",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.44,
+   "risk": 4.2,
+   "impact": "قرار گرفتن فایل در پوشه والد مقصد هنگام کپی بین دو مقصد راه دور با scp.",
+   "why": "نسخه بسته 1:8.9p1-3ubuntu0.10 طبق منبع مبنا در بازه <10.4 است؛ اما استفاده از scp برای کپی بین دو مقصد راه دور نامشخص است.",
+   "preconditions": [
+    {
+     "text": "نسخه OpenSSH نصب‌شده در بازه آسیب‌پذیر است (پیش از وصله Ubuntu jammy 1:8.9p1-3ubuntu0.16)",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "بسته نصب‌شده 1:8.9p1-3ubuntu0.10 < وصله Ubuntu jammy (1:8.9p1-3ubuntu0.16)"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "scp برای کپی فایل بین دو مقصد راه دور استفاده می‌شود",
+     "status": "unknown",
+     "evidence": [
+      "cve_program: when the copy occurs between two remote destinations"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: which scp",
+     "expect_if_true": "وجود scp نشان می‌دهد امکان استفاده از آن وجود دارد؛ باید بدانیم آیا کپی بین دو مقصد راه دور انجام می‌شود.",
+     "expect_if_false": "نبود scp یعنی مسیر بهره‌برداری وجود ندارد.",
+     "destructive": false,
+     "where": "خط فرمان سرور",
+     "category": "other",
+     "for": [
+      "CVE-2026-59996"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-59996",
+     "chunk_id": "openssh:CVE-2026-59996::cve_program::470f3f64",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 4.2 · شدت MEDIUM · CWE: CWE-23 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-59996",
+     "chunk_id": "openssh:CVE-2026-59996::nvd::20397a65",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 4.2 · شدت MEDIUM · CWE: CWE-23 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/9/ALSA-2026-47756.html",
+     "chunk_id": "openssh:CVE-2026-59996::almalinux_errata::8927c61c",
+     "supports": "5 نسخه وصله · شدت HIGH · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "openssh:CVE-2026-59996::alpine_secdb::ffdf7da4",
+     "supports": "3 نسخه وصله"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-2031.html",
+     "chunk_id": "openssh:CVE-2026-59996::amazon_linux::29c5542f",
+     "supports": "5 نسخه وصله · شدت MEDIUM"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-59996",
+     "chunk_id": "openssh:CVE-2026-59996::debian_tracker::04e2e62c",
+     "supports": "2 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-59996",
+     "chunk_id": "openssh:CVE-2026-59996::redhat_security::8c62e951",
+     "supports": "3 بازه غیرآسیب‌پذیر · 7 نسخه وصله · CVSS 4.6 · شدت MEDIUM · CWE: CWE-22 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-59996.html",
+     "chunk_id": "openssh:CVE-2026-59996::suse_security::bb7da3a0",
+     "supports": "40 بازه غیرآسیب‌پذیر · 60 نسخه وصله · CVSS 4.2 · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-59996",
+     "chunk_id": "openssh:CVE-2026-59996::ubuntu_tracker::f8f93635",
+     "supports": "5 بازه غیرآسیب‌پذیر · 4 نسخه وصله · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2026-59996",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security",
+      "suse_security"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=4.2، nvd=4.2، redhat_security=4.6، suse_security=4.2)؛ مقدار مبنا: 4.2 از منبع cve_program."
+    },
+    {
+     "about": "شدت CVE-2026-59996",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security",
+      "amazon_linux",
+      "suse_security"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=MEDIUM، nvd=MEDIUM، redhat_security=MEDIUM، amazon_linux=MEDIUM، suse_security=MEDIUM، almalinux_errata=HIGH)؛ مقدار مبنا: MEDIUM از منبع cve_program."
+    },
+    {
+     "about": "CWE CVE-2026-59996",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security"
+     ],
+     "explanation": "CWE در منابع متفاوت است (cve_program=CWE-23، nvd=CWE-23، redhat_security=CWE-22)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+    }
+   ]
+  },
+  {
+   "rank": 9,
+   "cve": "CVE-2016-0777",
+   "applicability_label": "low",
+   "applicability": 0.35,
+   "score": 0.37,
+   "risk": 4.0,
+   "impact": "سرورهای مخرب می‌توانند اطلاعات حساس از حافظه فرآیند کلاینت OpenSSH (از جمله کلید خصوصی) را به دست آورند.",
+   "why": "توضیح CVE به OpenSSH 5.x، 6.x و 7.x پیش از 7.1p2 اشاره دارد. نسخه بسته کاربر 1:8.9p1-3ubuntu0.10 است که بسیار جدیدتر از 7.1p2 است. منابع توزیعی (Ubuntu/Debian/SUSE/RedHat) نسخه‌های وصله‌شده را برای شاخه‌های قدیمی اعلام کرده‌اند. بنابراین نسخه کاربر خارج از بازه آسیب‌پذیر است.",
+   "preconditions": [
+    {
+     "text": "نسخه کاربر (8.9p1) در بازه آسیب‌پذیر این CVE باشد (OpenSSH 5.x، 6.x، 7.x پیش از 7.1p2)",
+     "status": "unknown",
+     "evidence": [
+      "version_hint:unknown",
+      "بازه نسخه مشخص نیست (match_all)"
+     ],
+     "category": "version"
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2016-0777",
+     "chunk_id": "openssh:CVE-2016-0777::cve_program::fcae56c2",
+     "supports": "1 بازه نسخه آسیب‌پذیر · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2016-0777",
+     "chunk_id": "openssh:CVE-2016-0777::debian_tracker::2931efab",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2016-0777",
+     "chunk_id": "openssh:CVE-2016-0777::redhat_security::7a431925",
+     "supports": "3 بازه غیرآسیب‌پذیر · 1 نسخه وصله · شدت MEDIUM · CWE: CWE-682 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2016-0777.html",
+     "chunk_id": "openssh:CVE-2016-0777::suse_security::f6928b4e",
+     "supports": "4 بازه غیرآسیب‌پذیر · 60 نسخه وصله · CVSS 4.0 · شدت CRITICAL · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2016-0777",
+     "chunk_id": "openssh:CVE-2016-0777::ubuntu_tracker::f7a81239",
+     "supports": "5 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "openssh_security",
+     "url": "https://www.openssh.com/security.html",
+     "chunk_id": "openssh:CVE-2016-0777::openssh_security::3dcae122",
+     "supports": "شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه CVE-2016-0777",
+     "between": [
+      "cve_program",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "منابع در بازه آسیب‌پذیر برای نسخه 8.9p1 اختلاف دارند (cve_program=unknown، suse_security=in_range، redhat_security=out_of_range)؛ منبع مبنا (cve_program) حکم unknown دارد. با این حال توضیح CVE به OpenSSH 5.x/6.x/7.x پیش از 7.1p2 اشاره دارد و نسخه کاربر 8.9p1 است."
+    },
+    {
+     "about": "شدت CVE-2016-0777",
+     "between": [
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "شدت در منابع متفاوت است (suse_security=CRITICAL، redhat_security=MEDIUM)؛ مقدار مبنا: CRITICAL از منبع suse_security."
+    }
+   ]
+  },
+  {
+   "rank": 10,
+   "cve": "CVE-2026-106582",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.42,
+   "risk": 3.7,
+   "impact": "افشای اطلاعات از طریق کانال جانبی فشرده‌سازی مشترک در کانال‌های multiplexed.",
+   "why": "نسخه بسته 1:8.9p1-3ubuntu0.10 طبق منبع مبنا در بازه <10.6 است؛ اما فعال بودن Compression در sshd/ssh نامشخص است.",
+   "preconditions": [
+    {
+     "text": "نسخه OpenSSH نصب‌شده در بازه آسیب‌پذیر است (پیش از وصله Ubuntu jammy 1:8.9p1-3ubuntu0.18)",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "بسته نصب‌شده 1:8.9p1-3ubuntu0.10 < وصله Ubuntu jammy (1:8.9p1-3ubuntu0.18)"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "فشرده‌سازی (Compression) در sshd/ssh فعال است",
+     "status": "unknown",
+     "evidence": [
+      "redhat_security: When session compression is enabled..."
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: sshd -T | grep -i compression",
+     "expect_if_true": "مقدار yes یعنی فشرده‌سازی فعال است و پیش‌نیاز تأیید می‌شود.",
+     "expect_if_false": "مقدار no یعنی فشرده‌سازی غیرفعال است و CVE رد می‌شود.",
+     "destructive": false,
+     "where": "خط فرمان سرور",
+     "category": "other",
+     "for": [
+      "CVE-2026-106582"
+     ],
+     "also_resolves": [
+      "CVE-2026-106585"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-106582",
+     "chunk_id": "openssh:CVE-2026-106582::cve_program::ec9ad7f0",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 3.7 · شدت LOW · CWE: CWE-514 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-106582",
+     "chunk_id": "openssh:CVE-2026-106582::nvd::d6a1cd7d",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 3.7 · شدت LOW · CWE: CWE-514 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2026-102190.html",
+     "chunk_id": "openssh:CVE-2026-106582::almalinux_errata::63c8ddfa",
+     "supports": "12 نسخه وصله · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-3354.html",
+     "chunk_id": "openssh:CVE-2026-106582::amazon_linux::90504f00",
+     "supports": "19 نسخه وصله · شدت MEDIUM"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-106582",
+     "chunk_id": "openssh:CVE-2026-106582::debian_tracker::46b75a30",
+     "supports": "2 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-106582",
+     "chunk_id": "openssh:CVE-2026-106582::redhat_security::6cdc29b4",
+     "supports": "12 نسخه وصله · CVSS 3.7 · شدت LOW · CWE: CWE-205 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-106582.html",
+     "chunk_id": "openssh:CVE-2026-106582::suse_security::1fd60fa5",
+     "supports": "18 نسخه وصله · CVSS 3.7 · شدت LOW · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-106582",
+     "chunk_id": "openssh:CVE-2026-106582::ubuntu_tracker::c88e7f1b",
+     "supports": "3 بازه غیرآسیب‌پذیر · 5 نسخه وصله · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "شدت CVE-2026-106582",
+     "between": [
+      "cve_program",
+      "nvd",
+      "almalinux_errata",
+      "amazon_linux",
+      "redhat_security"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=LOW، nvd=LOW، almalinux_errata=MEDIUM، amazon_linux=MEDIUM، redhat_security=LOW، suse_security=LOW)؛ مقدار مبنا: LOW از منبع cve_program."
+    },
+    {
+     "about": "CWE CVE-2026-106582",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security"
+     ],
+     "explanation": "CWE در منابع متفاوت است (cve_program=CWE-514، nvd=CWE-514، redhat_security=CWE-205)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+    }
+   ]
+  },
+  {
+   "rank": 11,
+   "cve": "CVE-2026-60000",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.42,
+   "risk": 3.7,
+   "impact": "مهاجم از راه دور با ارسال تلاش‌های احراز هویت بیش‌ازحد از طریق GSSAPIAuthentication می‌تواند باعث مصرف منابع و اختلال سرویس (DoS) شود.",
+   "why": "نسخه بسته نصب‌شده 1:8.9p1-3ubuntu0.10 طبق منبع مبنا در بازه آسیب‌پذیر است؛ اما پیش‌نیاز فعال بودن GSSAPIAuthentication در sshd هنوز نامشخص است. بنابراین تصمیم «نامشخص» می‌ماند.",
+   "preconditions": [
+    {
+     "text": "نسخه کاربر (8.9p1) در بازه آسیب‌پذیر این CVE باشد (برای این محصول بازه/نسخه قطعی نیست)",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "بسته نصب‌شده 1:8.9p1-3ubuntu0.10 < وصله Ubuntu jammy (1:8.9p1-3ubuntu0.16)"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "GSSAPIAuthentication در sshd فعال است",
+     "status": "unknown",
+     "evidence": [
+      "cve_program: MaxAuthTries was mishandled for GSSAPIAuthentication."
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: sshd -T | grep -i gssapiauthentication",
+     "expect_if_true": "مقدار yes دیده می‌شود؛ GSSAPIAuthentication فعال است و مسیر بهره‌برداری باز است.",
+     "expect_if_false": "مقدار no یا خطی دیده نمی‌شود؛ GSSAPIAuthentication فعال نیست و مسیر بهره‌برداری بسته است.",
+     "destructive": false,
+     "where": "خط فرمان سرور Ubuntu",
+     "category": "other",
+     "for": [
+      "CVE-2026-60000"
+     ],
+     "also_resolves": [
+      "CVE-2026-106555",
+      "CVE-2026-59998"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-60000",
+     "chunk_id": "openssh:CVE-2026-60000::cve_program::b6e4ba57",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 3.7 · شدت LOW · CWE: CWE-770 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-60000",
+     "chunk_id": "openssh:CVE-2026-60000::nvd::21bf4f00",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 3.7 · شدت HIGH · CWE: CWE-770 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2026-88211.html",
+     "chunk_id": "openssh:CVE-2026-60000::almalinux_errata::b8c2240c",
+     "supports": "17 نسخه وصله · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "openssh:CVE-2026-60000::alpine_secdb::ffdf7da4",
+     "supports": "3 نسخه وصله"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-3354.html",
+     "chunk_id": "openssh:CVE-2026-60000::amazon_linux::90504f00",
+     "supports": "5 نسخه وصله · شدت MEDIUM"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-60000",
+     "chunk_id": "openssh:CVE-2026-60000::debian_tracker::19f16928",
+     "supports": "2 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-60000",
+     "chunk_id": "openssh:CVE-2026-60000::redhat_security::e983f4fe",
+     "supports": "8 نسخه وصله · CVSS 5.9 · شدت MEDIUM · CWE: CWE-307 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-60000.html",
+     "chunk_id": "openssh:CVE-2026-60000::suse_security::21150509",
+     "supports": "60 نسخه وصله · CVSS 3.7 · شدت LOW · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-60000",
+     "chunk_id": "openssh:CVE-2026-60000::ubuntu_tracker::2d6f193d",
+     "supports": "1 بازه غیرآسیب‌پذیر · 8 نسخه وصله · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2026-60000",
+     "between": [
+      "cve_program",
+      "nvd",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=3.7، nvd=3.7، suse_security=3.7، redhat_security=5.9)؛ مقدار مبنا 3.7 از منبع cve_program است."
+    },
+    {
+     "about": "شدت CVE-2026-60000",
+     "between": [
+      "cve_program",
+      "nvd",
+      "almalinux_errata",
+      "amazon_linux",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=LOW، nvd=HIGH، almalinux_errata=MEDIUM، amazon_linux=MEDIUM، suse_security=LOW، redhat_security=MEDIUM)؛ مقدار مبنا LOW از منبع cve_program است."
+    },
+    {
+     "about": "CWE CVE-2026-60000",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security"
+     ],
+     "explanation": "CWE در منابع متفاوت است (cve_program=CWE-770، nvd=CWE-770، redhat_security=CWE-307)؛ CWE منبع مبنا (CWE-770) مبنا قرار می‌گیرد."
+    }
+   ]
+  },
+  {
+   "rank": 12,
+   "cve": "CVE-2026-106587",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.42,
+   "risk": 3.6,
+   "impact": "تفسیر نادرست مقدار none به عنوان نام فایل در sshd و اعمال نادرست کنترل دسترسی یا اختلال سرویس.",
+   "why": "نسخه بسته 1:8.9p1-3ubuntu0.10 طبق منبع مبنا در بازه <10.6 است؛ اما وجود بلوک شرطی با مقدار none در پیکربندی sshd نامشخص است.",
+   "preconditions": [
+    {
+     "text": "نسخه OpenSSH نصب‌شده در بازه آسیب‌پذیر است (پیش از وصله Ubuntu jammy 1:8.9p1-3ubuntu0.18)",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "بسته نصب‌شده 1:8.9p1-3ubuntu0.10 < وصله Ubuntu jammy (1:8.9p1-3ubuntu0.18)"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "در پیکربندی sshd گزینه‌ای در بلوک شرطی با مقدار none تنظیم شده است",
+     "status": "unknown",
+     "evidence": [
+      "cve_program: When certain configuration options are set to \"none\" within a conditional block..."
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: grep -nE 'Match|none' /etc/ssh/sshd_config",
+     "expect_if_true": "وجود مقدار none در بلوک Match یعنی پیش‌نیاز تأیید می‌شود.",
+     "expect_if_false": "نبود مقدار none در بلوک شرطی یعنی CVE رد می‌شود.",
+     "destructive": false,
+     "where": "خط فرمان سرور",
+     "category": "other",
+     "for": [
+      "CVE-2026-106587"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-106587",
+     "chunk_id": "openssh:CVE-2026-106587::cve_program::3d8297f4",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 3.6 · شدت LOW · CWE: CWE-843 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-106587",
+     "chunk_id": "openssh:CVE-2026-106587::nvd::b22e3aed",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 3.6 · شدت LOW · CWE: CWE-843 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-3354.html",
+     "chunk_id": "openssh:CVE-2026-106587::amazon_linux::90504f00",
+     "supports": "19 نسخه وصله · شدت MEDIUM"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-106587",
+     "chunk_id": "openssh:CVE-2026-106587::debian_tracker::aab8519b",
+     "supports": "2 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-106587",
+     "chunk_id": "openssh:CVE-2026-106587::redhat_security::2bf0fdf3",
+     "supports": "1 نسخه وصله · CVSS 3.6 · شدت LOW · CWE: CWE-115 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-106587.html",
+     "chunk_id": "openssh:CVE-2026-106587::suse_security::f420507f",
+     "supports": "60 نسخه وصله · CVSS 2.5 · شدت LOW · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-106587",
+     "chunk_id": "openssh:CVE-2026-106587::ubuntu_tracker::8d20b32e",
+     "supports": "3 بازه غیرآسیب‌پذیر · 5 نسخه وصله · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2026-106587",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security",
+      "suse_security"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=3.6، nvd=3.6، redhat_security=3.6، suse_security=2.5)؛ مقدار مبنا: 3.6 از منبع cve_program."
+    },
+    {
+     "about": "شدت CVE-2026-106587",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security",
+      "amazon_linux",
+      "suse_security"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=LOW، nvd=LOW، redhat_security=LOW، amazon_linux=MEDIUM، suse_security=LOW)؛ مقدار مبنا: LOW از منبع cve_program."
+    },
+    {
+     "about": "CWE CVE-2026-106587",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security"
+     ],
+     "explanation": "CWE در منابع متفاوت است (cve_program=CWE-843، nvd=CWE-843، redhat_security=CWE-115)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+    }
+   ]
+  },
+  {
+   "rank": 13,
+   "cve": "CVE-2026-3497",
+   "applicability_label": "high",
+   "applicability": 0.85,
+   "score": 0.65,
+   "risk": 2.7,
+   "impact": "افشای اطلاعات یا DoS از طریق متغیرهای مقداردهی‌نشده در وصله GSSAPI توزیع‌های لینوکس.",
+   "why": "همه پیش‌نیازهای مرتبط تأییدشده‌اند و نسخه با شاهد قوی در بازه منبع مبنا است؛ تصمیم «تأیید شده». — حکم نسخه قبلاً «خارج از بازه» بود، ولی بسته نصب‌شده 1:8.9p1-3ubuntu0.10 < وصله Ubuntu jammy (1:8.9p1-3ubuntu0.14)؛ نسخه 8.9p1 در بازه آسیب‌پذیر است و به‌جای رد قطعی، تصمیم نامشخص شد.",
+   "preconditions": [
+    {
+     "text": "نسخه OpenSSH نصب‌شده در بازه آسیب‌پذیر است (پیش از وصله Ubuntu jammy 1:8.9p1-3ubuntu0.14)",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "بسته نصب‌شده 1:8.9p1-3ubuntu0.10 < وصله Ubuntu jammy (1:8.9p1-3ubuntu0.14)"
+     ],
+     "category": "version"
+    }
+   ],
+   "checks": [],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-3497",
+     "chunk_id": "openssh:CVE-2026-3497::cve_program::0e615db5",
+     "supports": "3 بازه نسخه آسیب‌پذیر · CVSS 2.7 · شدت LOW · CWE: CWE-908 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-3497",
+     "chunk_id": "openssh:CVE-2026-3497::nvd::a612810f",
+     "supports": "9 بازه نسخه آسیب‌پذیر · CVSS 6.9 · شدت HIGH · CWE: CWE-824، CWE-908 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2026-6461.html",
+     "chunk_id": "openssh:CVE-2026-3497::almalinux_errata::51501e5f",
+     "supports": "12 نسخه وصله · شدت HIGH · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "alpine_secdb",
+     "url": "https://secdb.alpinelinux.org/",
+     "chunk_id": "openssh:CVE-2026-3497::alpine_secdb::ffdf7da4"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-1745.html",
+     "chunk_id": "openssh:CVE-2026-3497::amazon_linux::39297b77",
+     "supports": "4 نسخه وصله · شدت MEDIUM"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-3497",
+     "chunk_id": "openssh:CVE-2026-3497::debian_tracker::93b67486",
+     "supports": "4 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-3497",
+     "chunk_id": "openssh:CVE-2026-3497::redhat_security::edbe9c49",
+     "supports": "2 بازه غیرآسیب‌پذیر · 16 نسخه وصله · CVSS 8.2 · شدت HIGH · CWE: CWE-824 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-3497.html",
+     "chunk_id": "openssh:CVE-2026-3497::suse_security::56715de6",
+     "supports": "4 بازه غیرآسیب‌پذیر · 60 نسخه وصله · CVSS 6.5 · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-3497",
+     "chunk_id": "openssh:CVE-2026-3497::ubuntu_tracker::09003609",
+     "supports": "5 بازه غیرآسیب‌پذیر · 4 نسخه وصله · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "بازه نسخه CVE-2026-3497",
+     "between": [
+      "cve_program",
+      "nvd",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "cve_program=out_of_range، nvd=unknown، suse_security=in_range، redhat_security=in_range؛ منبع مبنا cve_program با حکم out_of_range ملاک قرار گرفت."
+    },
+    {
+     "about": "CVSS CVE-2026-3497",
+     "between": [
+      "cve_program",
+      "nvd",
+      "suse_security",
+      "redhat_security"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=2.7، nvd=6.9، suse_security=6.5، redhat_security=8.2)؛ مقدار مبنا: 2.7 از منبع cve_program."
+    },
+    {
+     "about": "شدت CVE-2026-3497",
+     "between": [
+      "cve_program",
+      "nvd",
+      "almalinux_errata",
+      "amazon_linux",
+      "suse_security"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=LOW، nvd=HIGH، almalinux_errata=HIGH، amazon_linux=MEDIUM، suse_security=MEDIUM، redhat_security=HIGH)؛ مقدار مبنا: LOW از منبع cve_program."
+    },
+    {
+     "about": "CWE CVE-2026-3497",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security"
+     ],
+     "explanation": "CWE در منابع متفاوت است (cve_program=CWE-908، nvd=CWE-824، CWE-908، redhat_security=CWE-824)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+    }
+   ]
+  },
+  {
+   "rank": 14,
+   "cve": "CVE-2026-106583",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.38,
+   "risk": 2.5,
+   "impact": "تزریق فرمان از طریق نام کاربری خط فرمان حاوی $ یا \\ در کلاینت ssh.",
+   "why": "نسخه بسته 1:8.9p1-3ubuntu0.10 طبق منبع مبنا در بازه <10.6 است؛ اما استفاده از کلاینت ssh با ورودی نام کاربری نامعتمد نامشخص است.",
+   "preconditions": [
+    {
+     "text": "نسخه OpenSSH نصب‌شده در بازه آسیب‌پذیر است (پیش از وصله Ubuntu jammy 1:8.9p1-3ubuntu0.18)",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "بسته نصب‌شده 1:8.9p1-3ubuntu0.10 < وصله Ubuntu jammy (1:8.9p1-3ubuntu0.18)"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "کلاینت ssh با نام کاربری خط فرمان نامعتمد (حاوی $ یا \\) استفاده می‌شود",
+     "status": "unknown",
+     "evidence": [
+      "cve_program: a $ or \\ character can occur in a command-line username, leading to injection"
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: ssh -V",
+     "expect_if_true": "نسخه کلاینت ssh نصب‌شده را نشان می‌دهد؛ برای تأیید مسیر بهره‌برداری باید بدانیم آیا اسکریپت‌ها نام کاربری نامعتمد به ssh می‌دهند.",
+     "expect_if_false": "اگر کلاینت ssh نصب نیست، مسیر بهره‌برداری وجود ندارد.",
+     "destructive": false,
+     "where": "خط فرمان سرور",
+     "category": "other",
+     "for": [
+      "CVE-2026-106583"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-106583",
+     "chunk_id": "openssh:CVE-2026-106583::cve_program::9a375c7a",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 2.5 · شدت LOW · CWE: CWE-99 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-106583",
+     "chunk_id": "openssh:CVE-2026-106583::nvd::b5bbae98",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 2.5 · شدت HIGH · CWE: CWE-99 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "almalinux_errata",
+     "url": "https://errata.almalinux.org/8/ALSA-2026-102190.html",
+     "chunk_id": "openssh:CVE-2026-106583::almalinux_errata::63c8ddfa",
+     "supports": "12 نسخه وصله · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-3354.html",
+     "chunk_id": "openssh:CVE-2026-106583::amazon_linux::90504f00",
+     "supports": "11 نسخه وصله · شدت MEDIUM"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-106583",
+     "chunk_id": "openssh:CVE-2026-106583::debian_tracker::2cf9b1ce",
+     "supports": "2 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-106583",
+     "chunk_id": "openssh:CVE-2026-106583::redhat_security::9df3c4e6",
+     "supports": "12 نسخه وصله · CVSS 7.0 · شدت HIGH · CWE: CWE-78 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-106583.html",
+     "chunk_id": "openssh:CVE-2026-106583::suse_security::54401a8a",
+     "supports": "60 نسخه وصله · CVSS 6.7 · شدت MEDIUM · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-106583",
+     "chunk_id": "openssh:CVE-2026-106583::ubuntu_tracker::ce6080ea",
+     "supports": "3 بازه غیرآسیب‌پذیر · 5 نسخه وصله · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2026-106583",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security",
+      "suse_security"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=2.5، nvd=2.5، redhat_security=7.0، suse_security=6.7)؛ مقدار مبنا: 2.5 از منبع cve_program."
+    },
+    {
+     "about": "شدت CVE-2026-106583",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security",
+      "suse_security",
+      "amazon_linux"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=LOW، nvd=HIGH، redhat_security=HIGH، suse_security=MEDIUM، amazon_linux=MEDIUM، almalinux_errata=MEDIUM)؛ مقدار مبنا: LOW از منبع cve_program."
+    },
+    {
+     "about": "CWE CVE-2026-106583",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security"
+     ],
+     "explanation": "CWE در منابع متفاوت است (cve_program=CWE-99، nvd=CWE-99، redhat_security=CWE-78)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+    }
+   ]
+  },
+  {
+   "rank": 15,
+   "cve": "CVE-2026-106584",
+   "applicability_label": "medium",
+   "applicability": 0.45,
+   "score": 0.38,
+   "risk": 2.5,
+   "impact": "صدور گواهی‌های ssh با زمان انقضای نادرست به دلیل مدیریت نادرست ساعت تابستانی.",
+   "why": "نسخه بسته 1:8.9p1-3ubuntu0.10 طبق منبع مبنا در بازه <10.6 است؛ اما استفاده از ssh-keygen برای تولید گواهی نامشخص است.",
+   "preconditions": [
+    {
+     "text": "نسخه OpenSSH نصب‌شده در بازه آسیب‌پذیر است (پیش از وصله Ubuntu jammy 1:8.9p1-3ubuntu0.18)",
+     "status": "satisfied",
+     "evidence": [
+      "version_hint:in_range",
+      "بسته نصب‌شده 1:8.9p1-3ubuntu0.10 < وصله Ubuntu jammy (1:8.9p1-3ubuntu0.18)"
+     ],
+     "category": "version"
+    },
+    {
+     "text": "ssh-keygen برای تولید گواهی SSH استفاده می‌شود",
+     "status": "unknown",
+     "evidence": [
+      "cve_program: During certificate generation with the ssh-keygen utility..."
+     ],
+     "category": "config"
+    }
+   ],
+   "checks": [
+    {
+     "action": "این دستور را اجرا کن و خروجی را بفرست: ssh-keygen -V 2>&1 | head -1",
+     "expect_if_true": "وجود ابزار ssh-keygen نشان می‌دهد امکان تولید گواهی وجود دارد؛ باید بدانیم آیا واقعاً گواهی تولید می‌شود.",
+     "expect_if_false": "نبود ssh-keygen یعنی مسیر بهره‌برداری وجود ندارد.",
+     "destructive": false,
+     "where": "خط فرمان سرور",
+     "category": "other",
+     "for": [
+      "CVE-2026-106584"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "source": "cve_program",
+     "url": "https://www.cve.org/CVERecord?id=CVE-2026-106584",
+     "chunk_id": "openssh:CVE-2026-106584::cve_program::ffc23280",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 2.5 · شدت LOW · CWE: CWE-193 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "nvd",
+     "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-106584",
+     "chunk_id": "openssh:CVE-2026-106584::nvd::ee7107b2",
+     "supports": "1 بازه نسخه آسیب‌پذیر · CVSS 2.5 · شدت LOW · CWE: CWE-193 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "amazon_linux",
+     "url": "https://alas.aws.amazon.com/AL2023/ALAS2023-2026-3354.html",
+     "chunk_id": "openssh:CVE-2026-106584::amazon_linux::90504f00",
+     "supports": "19 نسخه وصله · شدت MEDIUM"
+    },
+    {
+     "source": "debian_tracker",
+     "url": "https://security-tracker.debian.org/tracker/CVE-2026-106584",
+     "chunk_id": "openssh:CVE-2026-106584::debian_tracker::89fadd12",
+     "supports": "2 نسخه وصله · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "redhat_security",
+     "url": "https://access.redhat.com/security/cve/CVE-2026-106584",
+     "chunk_id": "openssh:CVE-2026-106584::redhat_security::9ce7bd4b",
+     "supports": "1 نسخه وصله · CVSS 2.5 · شدت LOW · CWE: CWE-295 · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "suse_security",
+     "url": "https://www.suse.com/security/cve/CVE-2026-106584.html",
+     "chunk_id": "openssh:CVE-2026-106584::suse_security::d3c036b8",
+     "supports": "60 نسخه وصله · CVSS 2.9 · شدت LOW · شرح آسیب‌پذیری"
+    },
+    {
+     "source": "ubuntu_tracker",
+     "url": "https://ubuntu.com/security/CVE-2026-106584",
+     "chunk_id": "openssh:CVE-2026-106584::ubuntu_tracker::ec9fe5ec",
+     "supports": "3 بازه غیرآسیب‌پذیر · 5 نسخه وصله · شرح آسیب‌پذیری"
+    }
+   ],
+   "basis_source": "cve_program",
+   "source_conflicts": [
+    {
+     "about": "CVSS CVE-2026-106584",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security",
+      "suse_security"
+     ],
+     "explanation": "CVSS در منابع متفاوت است (cve_program=2.5، nvd=2.5، redhat_security=2.5، suse_security=2.9)؛ مقدار مبنا: 2.5 از منبع cve_program."
+    },
+    {
+     "about": "شدت CVE-2026-106584",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security",
+      "amazon_linux",
+      "suse_security"
+     ],
+     "explanation": "شدت در منابع متفاوت است (cve_program=LOW، nvd=LOW، redhat_security=LOW، amazon_linux=MEDIUM، suse_security=LOW)؛ مقدار مبنا: LOW از منبع cve_program."
+    },
+    {
+     "about": "CWE CVE-2026-106584",
+     "between": [
+      "cve_program",
+      "nvd",
+      "redhat_security"
+     ],
+     "explanation": "CWE در منابع متفاوت است (cve_program=CWE-193، nvd=CWE-193، redhat_security=CWE-295)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
     }
    ]
   }
  ],
  "ruled_out": [
   {
-   "cve": "CVE-2025-26466",
-   "reason": "8.9p1 not in the explicit version list (cve_program, nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-35386",
-   "reason": "8.9p1 outside all trusted ranges (nvd)",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "version_out_of_range"
-  },
-  {
-   "cve": "CVE-2026-123158",
-   "reason": "Ubuntu tracker: not-affected on jammy",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "vendor_patch_applied"
-  },
-  {
-   "cve": "CVE-2021-41617",
-   "reason": "Ubuntu tracker: not-affected on jammy",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "vendor_patch_applied"
-  },
-  {
-   "cve": "CVE-2023-51767",
-   "reason": "Ubuntu tracker: not-affected on jammy",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "vendor_patch_applied"
-  },
-  {
-   "cve": "CVE-2023-25136",
-   "reason": "Ubuntu tracker: not-affected on jammy",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "vendor_patch_applied"
-  },
-  {
-   "cve": "CVE-2019-6111",
-   "reason": "Ubuntu tracker: not-affected on jammy",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "vendor_patch_applied"
-  },
-  {
-   "cve": "CVE-2020-14145",
-   "reason": "Ubuntu tracker: not-affected on jammy",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "vendor_patch_applied"
-  },
-  {
-   "cve": "CVE-2026-55655",
-   "reason": "Ubuntu tracker: not-affected on jammy",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "vendor_patch_applied"
-  },
-  {
-   "cve": "CVE-2026-55653",
-   "reason": "Ubuntu tracker: not-affected on jammy",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "vendor_patch_applied"
-  },
-  {
-   "cve": "CVE-2021-36368",
-   "reason": "Ubuntu tracker: not-affected on jammy",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "vendor_patch_applied"
-  },
-  {
-   "cve": "CVE-2026-55654",
-   "reason": "Ubuntu tracker: not-affected on jammy",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "vendor_patch_applied"
-  },
-  {
-   "cve": "CVE-2026-106588",
-   "reason": "Ubuntu tracker: not-affected on jammy",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "vendor_patch_applied"
-  },
-  {
-   "cve": "CVE-2026-106589",
-   "reason": "Ubuntu tracker: not-affected on jammy",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "vendor_patch_applied"
-  },
-  {
-   "cve": "CVE-2024-39894",
-   "reason": "Ubuntu tracker: not-affected on jammy",
-   "evidence": [
-    "profile:input_text"
-   ],
-   "reason_key": "vendor_patch_applied"
-  },
-  {
-   "cve": "CVE-2023-28531",
-   "reason": "Ubuntu backport: installed package 1:8.9p1-3ubuntu0.10 is at or above the distro fix 1:8.9p1-3ubuntu0.5; the banner reports the running binary, not the package on disk",
-   "evidence": [
-    "chat:1",
-    "profile:input_text",
-    "chat:1"
-   ],
-   "reason_key": "distro_fixed"
-  },
-  {
    "cve": "CVE-2023-38408",
-   "reason": "Ubuntu backport: installed package 1:8.9p1-3ubuntu0.10 is at or above the distro fix 1:8.9p1-3ubuntu0.3; the banner reports the running binary, not the package on disk",
+   "reason": "نسخه بسته نصب‌شده 1:8.9p1-3ubuntu0.10 است که از وصله Ubuntu jammy (1:8.9p1-3ubuntu0.3) بالاتر است؛ بنابراین پیش‌نیاز نسخه رد می‌شود و CVE با دلیل distro_fixed کنار گذاشته می‌شود.",
+   "reason_key": "distro_fixed",
    "evidence": [
-    "chat:1",
-    "profile:input_text",
-    "chat:1"
-   ],
-   "reason_key": "distro_fixed"
+    "version_hint:distro_fixed",
+    "https://www.openssh.com/releasenotes.html",
+    "https://www.cve.org/CVERecord?id=CVE-2023-38408",
+    "https://nvd.nist.gov/vuln/detail/CVE-2023-38408",
+    "https://errata.almalinux.org/8/ALSA-2023-4419.html",
+    "https://secdb.alpinelinux.org/",
+    "https://alas.aws.amazon.com/AL2023/ALAS2023-2023-273.html",
+    "https://security-tracker.debian.org/tracker/CVE-2023-38408",
+    "https://access.redhat.com/security/cve/CVE-2023-38408",
+    "https://www.suse.com/security/cve/CVE-2023-38408.html",
+    "https://ubuntu.com/security/CVE-2023-38408",
+    "https://www.cert.europa.eu/publications/security-advisories/2023-051/",
+    "https://www.openssh.com/security.html"
+   ]
+  },
+  {
+   "cve": "CVE-2006-5051",
+   "reason": "نسخه بسته 1:8.9p1-3ubuntu0.10 برابر/بالاتر از نسخه وصله 4.4 اعلام‌شده توسط منبع مبنا (openssh_security) است؛ بنابراین خارج از بازه آسیب‌پذیر است. تصمیم قبلی ruled_out تأیید می‌شود.",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range",
+    "https://www.qualys.com/2024/07/01/cve-2024-6387/regresshion.txt",
+    "https://www.cve.org/CVERecord?id=CVE-2006-5051",
+    "https://security-tracker.debian.org/tracker/CVE-2006-5051",
+    "https://access.redhat.com/security/cve/CVE-2006-5051",
+    "https://www.suse.com/security/cve/CVE-2006-5051.html",
+    "https://ubuntu.com/security/CVE-2006-5051"
+   ]
   },
   {
    "cve": "CVE-2024-6387",
-   "reason": "Ubuntu backport: installed package 1:8.9p1-3ubuntu0.10 is at or above the distro fix 1:8.9p1-3ubuntu0.10; the banner reports the running binary, not the package on disk",
+   "reason": "نسخه بسته نصب‌شده 1:8.9p1-3ubuntu0.10 است که برابر وصله Ubuntu jammy (1:8.9p1-3ubuntu0.10) است؛ پیش‌نیاز نسخه رد می‌شود و CVE با دلیل distro_fixed کنار گذاشته می‌شود.",
+   "reason_key": "distro_fixed",
    "evidence": [
-    "chat:1",
-    "profile:input_text",
-    "chat:1"
-   ],
-   "reason_key": "distro_fixed"
+    "version_hint:distro_fixed",
+    "https://www.cve.org/CVERecord?id=CVE-2024-6387",
+    "https://nvd.nist.gov/vuln/detail/CVE-2024-6387",
+    "https://errata.almalinux.org/9/ALSA-2024-4312.html",
+    "https://secdb.alpinelinux.org/",
+    "https://alas.aws.amazon.com/AL2023/ALAS2023-2024-649.html",
+    "https://security-tracker.debian.org/tracker/CVE-2024-6387",
+    "https://access.redhat.com/security/cve/CVE-2024-6387",
+    "https://www.suse.com/security/cve/CVE-2024-6387.html",
+    "https://ubuntu.com/security/CVE-2024-6387",
+    "https://www.cert.europa.eu/publications/security-advisories/2024-066/",
+    "https://www.qualys.com/2024/07/01/cve-2024-6387/regresshion.txt"
+   ]
+  },
+  {
+   "cve": "CVE-2021-41617",
+   "reason": "Ubuntu tracker: این CVE روی jammy موثر نیست. نسخه بسته کاربر 1:8.9p1-3ubuntu0.10 روی Ubuntu 22.04 (jammy) است. تصمیم قبلی ruled_out تأیید می‌شود.",
+   "reason_key": "distro_fixed",
+   "evidence": [
+    "version_hint:distro_fixed",
+    "https://www.cve.org/CVERecord?id=CVE-2021-41617",
+    "https://nvd.nist.gov/vuln/detail/CVE-2021-41617",
+    "https://errata.almalinux.org/8/ALSA-2022-2013.html",
+    "https://secdb.alpinelinux.org/",
+    "https://alas.aws.amazon.com/AL2/ALAS2-2022-1748.html",
+    "https://security-tracker.debian.org/tracker/CVE-2021-41617",
+    "https://access.redhat.com/security/cve/CVE-2021-41617",
+    "https://www.suse.com/security/cve/CVE-2021-41617.html",
+    "https://ubuntu.com/security/CVE-2021-41617"
+   ]
   },
   {
    "cve": "CVE-2023-51385",
-   "reason": "Ubuntu backport: installed package 1:8.9p1-3ubuntu0.10 is at or above the distro fix 1:8.9p1-3ubuntu0.6; the banner reports the running binary, not the package on disk",
+   "reason": "نسخه بسته نصب‌شده 1:8.9p1-3ubuntu0.10 است که از وصله Ubuntu jammy (1:8.9p1-3ubuntu0.6) بالاتر است؛ پیش‌نیاز نسخه رد می‌شود و CVE با دلیل distro_fixed کنار گذاشته می‌شود.",
+   "reason_key": "distro_fixed",
    "evidence": [
-    "chat:1",
-    "profile:input_text",
-    "chat:1"
-   ],
-   "reason_key": "distro_fixed"
+    "version_hint:distro_fixed",
+    "https://www.cve.org/CVERecord?id=CVE-2023-51385",
+    "https://nvd.nist.gov/vuln/detail/CVE-2023-51385",
+    "https://errata.almalinux.org/8/ALSA-2024-0606.html",
+    "https://secdb.alpinelinux.org/",
+    "https://alas.aws.amazon.com/AL2023/ALAS2023-2024-570.html",
+    "https://security-tracker.debian.org/tracker/CVE-2023-51385",
+    "https://access.redhat.com/security/cve/CVE-2023-51385",
+    "https://www.suse.com/security/cve/CVE-2023-51385.html",
+    "https://ubuntu.com/security/CVE-2023-51385"
+   ]
   },
   {
    "cve": "CVE-2023-48795",
-   "reason": "Ubuntu backport: installed package 1:8.9p1-3ubuntu0.10 is at or above the distro fix 1:8.9p1-3ubuntu0.5; the banner reports the running binary, not the package on disk",
+   "reason": "نسخه بسته نصب‌شده 1:8.9p1-3ubuntu0.10 است که از وصله Ubuntu jammy (1:8.9p1-3ubuntu0.5) بالاتر است؛ پیش‌نیاز نسخه رد می‌شود و CVE با دلیل distro_fixed کنار گذاشته می‌شود.",
+   "reason_key": "distro_fixed",
    "evidence": [
-    "chat:1",
-    "profile:input_text",
-    "chat:1"
-   ],
-   "reason_key": "distro_fixed"
+    "version_hint:distro_fixed",
+    "https://www.cve.org/CVERecord?id=CVE-2023-48795",
+    "https://nvd.nist.gov/vuln/detail/CVE-2023-48795",
+    "https://errata.almalinux.org/8/ALSA-2024-0606.html",
+    "https://secdb.alpinelinux.org/",
+    "https://alas.aws.amazon.com/AL2023/ALAS2023-2023-462.html",
+    "https://security-tracker.debian.org/tracker/CVE-2023-48795",
+    "https://access.redhat.com/security/cve/CVE-2023-48795",
+    "https://www.suse.com/security/cve/CVE-2023-48795.html",
+    "https://ubuntu.com/security/CVE-2023-48795"
+   ]
   },
   {
-   "cve": "CVE-2023-51384",
-   "reason": "Ubuntu backport: installed package 1:8.9p1-3ubuntu0.10 is at or above the distro fix 1:8.9p1-3ubuntu0.6; the banner reports the running binary, not the package on disk",
+   "cve": "CVE-2024-39894",
+   "reason": "طبق Ubuntu tracker این CVE روی jammy مؤثر نیست و نسخه بسته نصب‌شده نیز 1:8.9p1-3ubuntu0.10 است؛ پیش‌نیاز نسخه رد می‌شود و CVE با دلیل distro_fixed کنار گذاشته می‌شود.",
+   "reason_key": "distro_fixed",
    "evidence": [
-    "chat:1",
-    "profile:input_text",
-    "chat:1"
-   ],
-   "reason_key": "distro_fixed"
+    "version_hint:distro_fixed",
+    "https://www.cve.org/CVERecord?id=CVE-2024-39894",
+    "https://security-tracker.debian.org/tracker/CVE-2024-39894",
+    "https://access.redhat.com/security/cve/CVE-2024-39894",
+    "https://www.suse.com/security/cve/CVE-2024-39894.html",
+    "https://ubuntu.com/security/CVE-2024-39894",
+    "http://openwall.com/advisories/OW-003-ssh-traffic-analysis.txt"
+   ]
+  },
+  {
+   "cve": "CVE-2025-26466",
+   "reason": "طبق Ubuntu tracker این CVE روی jammy مؤثر نیست و بازه آسیب‌پذیر 9.5p1 تا 9.9p1 است که نسخه 8.9p1 خارج از آن قرار دارد؛ پیش‌نیاز نسخه رد می‌شود و CVE با دلیل distro_fixed کنار گذاشته می‌شود.",
+   "reason_key": "distro_fixed",
+   "evidence": [
+    "version_hint:distro_fixed",
+    "https://www.openssh.com/security.html",
+    "https://www.cve.org/CVERecord?id=CVE-2025-26466",
+    "https://nvd.nist.gov/vuln/detail/CVE-2025-26466",
+    "https://secdb.alpinelinux.org/",
+    "https://security-tracker.debian.org/tracker/CVE-2025-26466",
+    "https://access.redhat.com/security/cve/CVE-2025-26466",
+    "https://www.suse.com/security/cve/CVE-2025-26466.html",
+    "https://ubuntu.com/security/CVE-2025-26466",
+    "https://www.openssh.com/releasenotes.html",
+    "https://www.qualys.com/2025/02/18/openssh-mitm-dos.txt"
+   ]
+  },
+  {
+   "cve": "CVE-2018-15473",
+   "reason": "حکم مقایسه قطعی نسخه out_of_range است: NVD بازه <=7.7 را آسیب‌پذیر می‌داند و نسخه 8.9p1 خارج از آن است؛ Ubuntu نیز نسخه‌های جدیدتر را unaffected اعلام کرده. تصمیم قبلی ruled_out تأیید می‌شود.",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2018-15473",
+    "https://nvd.nist.gov/vuln/detail/CVE-2018-15473",
+    "https://secdb.alpinelinux.org/",
+    "https://alas.aws.amazon.com/AL2/ALAS2-2018-1075.html",
+    "https://security-tracker.debian.org/tracker/CVE-2018-15473",
+    "https://access.redhat.com/security/cve/CVE-2018-15473",
+    "https://ubuntu.com/security/CVE-2018-15473"
+   ]
+  },
+  {
+   "cve": "CVE-2003-0682",
+   "reason": "نسخه 8.9p1 خارج از بازه آسیب‌پذیر این CVE است (استخراج اعتبارسنجی‌شده از متن (cve_program): «\"Memory bugs\" in OpenSSH 3.7.1 and earlier, with unknown impact, a different set of vulnerabilities than CVE-2003-0693 and CVE-2003-0695.» — حکم نسخه با توضیحات رکورد اصلاح شد) — مقایسه قطعی نسخه.",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2003-0682",
+    "https://security-tracker.debian.org/tracker/CVE-2003-0682",
+    "https://ubuntu.com/security/CVE-2003-0682"
+   ]
+  },
+  {
+   "cve": "CVE-2008-0166",
+   "reason": "این CVE مربوط به OpenSSL نسخه‌های 0.9.8c-1 تا پیش از 0.9.8g-9 روی Debian-based است، نه OpenSSH. Ubuntu نیز openssh را upstream unaffected اعلام کرده است. محصول کاربر OpenSSH 8.9p1 روی Ubuntu 22.04 است و مشاهده جدید نسخه بسته را تأیید می‌کند.",
+   "reason_key": "product_mismatch",
+   "evidence": [
+    "version_hint:unknown",
+    "https://www.cve.org/CVERecord?id=CVE-2008-0166",
+    "https://security-tracker.debian.org/tracker/CVE-2008-0166",
+    "https://ubuntu.com/security/CVE-2008-0166"
+   ]
+  },
+  {
+   "cve": "CVE-2008-2285",
+   "reason": "نسخه 8.9p1 خارج از بازه آسیب‌پذیر این CVE است (استخراج اعتبارسنجی‌شده از متن (cve_program): «The ssh-vulnkey tool on Ubuntu Linux 7.04, 7.10, and 8.04 LTS does not recognize authorized_keys lines that contain options» — حکم نسخه با توضیحات رکورد اصلاح شد) — مقایسه قطعی نسخه.",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range",
+    "https://www.cve.org/CVERecord?id=CVE-2008-2285",
+    "https://security-tracker.debian.org/tracker/CVE-2008-2285",
+    "https://ubuntu.com/security/CVE-2008-2285"
+   ]
+  },
+  {
+   "cve": "CVE-2008-4109",
+   "reason": "نسخه 8.9p1 خارج از بازه آسیب‌پذیر این CVE است (استخراج اعتبارسنجی‌شده از متن (openssh_security): «A certain Debian patch for OpenSSH before 4.3p2-9etch3 on etch; before 4.6p1-1 on sid and lenny; and on other distributions such as SUSE uses functions that are not async-signal-sa» — حکم نسخه با توضیحات رکورد اصلاح شد) — مقایسه قطعی نسخه.",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range",
+    "https://www.qualys.com/2024/07/01/cve-2024-6387/regresshion.txt",
+    "https://www.cve.org/CVERecord?id=CVE-2008-4109",
+    "https://security-tracker.debian.org/tracker/CVE-2008-4109",
+    "https://ubuntu.com/security/CVE-2008-4109"
+   ]
+  },
+  {
+   "cve": "CVE-2016-0778",
+   "reason": "نسخه 8.9p1 خارج از بازه آسیب‌پذیر این CVE است (طبق مشاوره openssh_security: نسخه 8.9p1 برابر/بالاتر از بالاترین نسخه وصله اعلام‌شده (7.0) است). تصمیم قبلی ruled_out تأیید می‌شود.",
+   "reason_key": "version_out_of_range",
+   "evidence": [
+    "version_hint:out_of_range",
+    "https://www.openssh.com/security.html",
+    "https://www.cve.org/CVERecord?id=CVE-2016-0778",
+    "https://security-tracker.debian.org/tracker/CVE-2016-0778",
+    "https://access.redhat.com/security/cve/CVE-2016-0778",
+    "https://www.suse.com/security/cve/CVE-2016-0778.html",
+    "https://ubuntu.com/security/CVE-2016-0778"
+   ]
+  },
+  {
+   "cve": "CVE-2016-10009",
+   "reason": "طبق Ubuntu tracker (منبع معتبر برای بستهٔ توزیع) این CVE روی نسخه‌های Ubuntu از artful به بعد از جمله jammy (Ubuntu 22.04) «unaffected» است و وصلهٔ upstream نیز 7.4p1 است؛ نسخهٔ بستهٔ کاربر 1:8.9p1-3ubuntu0.10 بسیار بالاتر از 7.4p1 است. بنابراین پیش‌نیاز نسخه رد می‌شود و CVE با دلیل distro_fixed کنار گذاشته می‌شود. (حکم منبع مبنا cve_program به‌دلیل بازهٔ «همه نسخه‌ها» با confidence=low قابل اتکا نیست و در تناقض‌ها ثبت شد.)",
+   "reason_key": "distro_fixed",
+   "evidence": [
+    "version_hint:unknown",
+    "https://www.cve.org/CVERecord?id=CVE-2016-10009",
+    "https://secdb.alpinelinux.org/",
+    "https://security-tracker.debian.org/tracker/CVE-2016-10009",
+    "https://access.redhat.com/security/cve/CVE-2016-10009",
+    "https://www.suse.com/security/cve/CVE-2016-10009.html",
+    "https://ubuntu.com/security/CVE-2016-10009"
+   ]
   }
  ],
  "changes": [
   {
-   "cve": "CVE-2026-60002",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 7,
-   "to_rank": 1
-  },
-  {
-   "cve": "CVE-2026-35385",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 8,
-   "to_rank": 2
-  },
-  {
-   "cve": "CVE-2025-26465",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 12,
-   "to_rank": 3
-  },
-  {
-   "cve": "CVE-2026-60001",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 13,
-   "to_rank": 4
-  },
-  {
-   "cve": "CVE-2026-106585",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 14,
-   "to_rank": 5
-  },
-  {
-   "cve": "CVE-2019-16905",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 5,
-   "to_rank": 6
-  },
-  {
-   "cve": "CVE-2020-15778",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 6,
-   "to_rank": 7
-  },
-  {
-   "cve": "CVE-2026-59999",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 16,
-   "to_rank": 8
-  },
-  {
-   "cve": "CVE-2026-73282",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 19,
-   "to_rank": 12
-  },
-  {
-   "cve": "CVE-2026-59998",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 20,
-   "to_rank": 13
-  },
-  {
-   "cve": "CVE-2025-32728",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 21,
-   "to_rank": 14
-  },
-  {
-   "cve": "CVE-2020-14871",
-   "reason": "observations changed precondition status; ranking recomputed",
-   "from_rank": 18,
-   "to_rank": 15
-  },
-  {
-   "cve": "CVE-2023-28531",
-   "reason": "moved to ruled_out (distro_fixed)",
-   "from_rank": 4
-  },
-  {
    "cve": "CVE-2023-38408",
-   "reason": "moved to ruled_out (distro_fixed)",
-   "from_rank": 1
-  },
-  {
-   "cve": "CVE-2024-6387",
-   "reason": "moved to ruled_out (distro_fixed)",
-   "from_rank": 3
-  },
-  {
-   "cve": "CVE-2023-51385",
-   "reason": "moved to ruled_out (distro_fixed)",
-   "from_rank": 15
+   "reason": "بستهٔ نصب‌شده 1:8.9p1-3ubuntu0.10 بالاتر از وصلهٔ Ubuntu jammy (0.3) است؛ پیش‌نیاز نسخه رد و CVE با distro_fixed کنار گذاشته شد."
   },
   {
    "cve": "CVE-2023-48795",
-   "reason": "moved to ruled_out (distro_fixed)",
-   "from_rank": 2
+   "reason": "بستهٔ 0.10 بالاتر از وصلهٔ Ubuntu jammy (0.5) است؛ پیش‌نیاز نسخه رد و CVE با distro_fixed کنار گذاشته شد."
   },
   {
-   "cve": "CVE-2023-51384",
-   "reason": "moved to ruled_out (distro_fixed)",
-   "from_rank": 17
+   "cve": "CVE-2023-51385",
+   "reason": "بستهٔ 0.10 بالاتر از وصلهٔ Ubuntu jammy (0.6) است؛ پیش‌نیاز نسخه رد و CVE با distro_fixed کنار گذاشته شد."
   },
   {
-   "cve": "CVE-2024-6409",
-   "reason": "moved to ruled_out (other)",
-   "from_rank": 22
+   "cve": "CVE-2024-6387",
+   "reason": "بستهٔ 0.10 دقیقاً برابر وصلهٔ Ubuntu jammy (0.10) است؛ پیش‌نیاز نسخه رد و CVE با distro_fixed کنار گذاشته شد."
+  },
+  {
+   "cve": "CVE-2026-3497",
+   "reason": "بستهٔ 0.10 پایین‌تر از وصلهٔ Ubuntu jammy (0.14) است؛ پیش‌نیاز نسخه تأیید و CVE «تأییدشده» شد."
   }
  ],
- "contradictions": [],
+ "contradictions": [
+  {
+   "about": "بازه نسخه آسیب‌پذیر CVE-2023-48795 برای نسخه 8.9p1",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "منابع در بازه آسیب‌پذیر اختلاف دارند (cve_program=unknown، nvd=in_range، redhat_security=out_of_range، suse_security=in_range)؛ منبع مبنا (cve_program) حکم «unknown» دارد. وضعیت وصله توزیع Ubuntu از ubuntu_tracker ملاک است و بسته نصب‌شده از وصله jammy بالاتر است."
+  },
+  {
+   "about": "شدت CVE-2023-48795",
+   "between": [
+    "nvd",
+    "almalinux_errata",
+    "amazon_linux",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "شدت در منابع متفاوت است (nvd=MEDIUM، almalinux_errata=MEDIUM، amazon_linux=MEDIUM، redhat_security=MEDIUM، suse_security=HIGH)؛ مقدار مبنا: MEDIUM از منبع nvd."
+  },
+  {
+   "about": "CWE CVE-2023-48795",
+   "between": [
+    "nvd",
+    "redhat_security"
+   ],
+   "explanation": "CWE در منابع متفاوت است (nvd=CWE-354، redhat_security=CWE-222)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+  },
+  {
+   "about": "CWE CVE-2026-106552",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security"
+   ],
+   "explanation": "CWE در منابع متفاوت است (cve_program=CWE-23، nvd=CWE-23، redhat_security=CWE-22)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+  },
+  {
+   "about": "شدت CVE-2025-32728",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security",
+    "suse_security",
+    "amazon_linux"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=MEDIUM، nvd=LOW، redhat_security=MEDIUM، suse_security=MEDIUM، amazon_linux=LOW)؛ مقدار مبنا: MEDIUM از منبع cve_program."
+  },
+  {
+   "about": "شدت CVE-2018-15473",
+   "between": [
+    "nvd",
+    "amazon_linux",
+    "redhat_security"
+   ],
+   "explanation": "شدت در منابع متفاوت است (nvd=MEDIUM، amazon_linux=LOW، redhat_security=LOW)؛ مقدار مبنا: MEDIUM از منبع nvd."
+  },
+  {
+   "about": "CWE CVE-2018-15473",
+   "between": [
+    "nvd",
+    "redhat_security"
+   ],
+   "explanation": "CWE در منابع متفاوت است (nvd=CWE-362، redhat_security=CWE-200)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+  },
+  {
+   "about": "بازه نسخه CVE-2018-15473",
+   "between": [
+    "nvd",
+    "redhat_security",
+    "ubuntu_tracker",
+    "amazon_linux",
+    "alpine_secdb"
+   ],
+   "explanation": "منابع درباره بازه نسخه CVE-2018-15473 برای نسخه 8.9p1 هم‌داستان نیستند: nvd، redhat_security نسخه کاربر را خارج از بازه می‌داند، اما nvd مدعی آسیب‌پذیری همه نسخه‌هاست؛ ubuntu_tracker (4 نسخه وصله)، amazon_linux (8 نسخه وصله)، redhat_security (2 نسخه وصله)، alpine_secdb (21 نسخه وصله)، debian_tracker (4 نسخه وصله) فقط نسخه‌های وصله‌شده را اعلام کرده‌اند؛ منبع مبنا (cve_program) مبنا قرار گرفت و حکم «unknown» دارد."
+  },
+  {
+   "about": "بازه نسخه آسیب‌پذیر CVE-2025-26465 برای نسخه 8.9p1",
+   "between": [
+    "cve_program",
+    "nvd",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "منابع در بازه آسیب‌پذیر اختلاف دارند (cve_program=in_range، nvd=in_range، suse_security=in_range، redhat_security=out_of_range)؛ منبع مبنا (openssh_security) حکم نسخه ندارد و معتبرترین منبع دارای حکم (cve_program) «in_range» است. وضعیت وصله توزیع Ubuntu از ubuntu_tracker ملاک است و بسته نصب‌شده پایین‌تر از وصله jammy است."
+  },
+  {
+   "about": "بازه نسخه آسیب‌پذیر CVE-2025-26466 برای نسخه 8.9p1",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "منابع در بازه آسیب‌پذیر اختلاف دارند (cve_program=out_of_range، nvd=out_of_range، redhat_security=in_range، suse_security=in_range)؛ منبع مبنا (openssh_security) حکم نسخه ندارد و معتبرترین منبع دارای حکم (cve_program) «out_of_range» است. وضعیت وصله توزیع Ubuntu از ubuntu_tracker ملاک است و jammy unaffected اعلام شده است."
+  },
+  {
+   "about": "بازه نسخه CVE-2026-3497",
+   "between": [
+    "cve_program",
+    "nvd",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "cve_program=out_of_range، nvd=unknown، suse_security=in_range، redhat_security=in_range؛ منبع مبنا cve_program با حکم out_of_range ملاک قرار گرفت."
+  },
+  {
+   "about": "CVSS CVE-2026-3497",
+   "between": [
+    "cve_program",
+    "nvd",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (cve_program=2.7، nvd=6.9، suse_security=6.5، redhat_security=8.2)؛ مقدار مبنا: 2.7 از منبع cve_program."
+  },
+  {
+   "about": "شدت CVE-2026-3497",
+   "between": [
+    "cve_program",
+    "nvd",
+    "almalinux_errata",
+    "amazon_linux",
+    "suse_security"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=LOW، nvd=HIGH، almalinux_errata=HIGH، amazon_linux=MEDIUM، suse_security=MEDIUM، redhat_security=HIGH)؛ مقدار مبنا: LOW از منبع cve_program."
+  },
+  {
+   "about": "CWE CVE-2026-3497",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security"
+   ],
+   "explanation": "CWE در منابع متفاوت است (cve_program=CWE-908، nvd=CWE-824، CWE-908، redhat_security=CWE-824)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+  },
+  {
+   "about": "CVSS CVE-2026-59995",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (cve_program=4.2، nvd=4.2، redhat_security=5.4، suse_security=4.2)؛ مقدار مبنا: 4.2 از منبع cve_program."
+  },
+  {
+   "about": "شدت CVE-2026-59995",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security",
+    "almalinux_errata",
+    "amazon_linux"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=MEDIUM، nvd=MEDIUM، redhat_security=MEDIUM، almalinux_errata=HIGH، amazon_linux=MEDIUM، suse_security=MEDIUM)؛ مقدار مبنا: MEDIUM از منبع cve_program."
+  },
+  {
+   "about": "CWE CVE-2026-59995",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security"
+   ],
+   "explanation": "CWE در منابع متفاوت است (cve_program=CWE-23، nvd=CWE-23، redhat_security=CWE-22)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+  },
+  {
+   "about": "CVSS CVE-2026-59996",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (cve_program=4.2، nvd=4.2، redhat_security=4.6، suse_security=4.2)؛ مقدار مبنا: 4.2 از منبع cve_program."
+  },
+  {
+   "about": "شدت CVE-2026-59996",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security",
+    "amazon_linux",
+    "suse_security"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=MEDIUM، nvd=MEDIUM، redhat_security=MEDIUM، amazon_linux=MEDIUM، suse_security=MEDIUM، almalinux_errata=HIGH)؛ مقدار مبنا: MEDIUM از منبع cve_program."
+  },
+  {
+   "about": "CWE CVE-2026-59996",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security"
+   ],
+   "explanation": "CWE در منابع متفاوت است (cve_program=CWE-23، nvd=CWE-23، redhat_security=CWE-22)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+  },
+  {
+   "about": "CVSS CVE-2026-106587",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (cve_program=3.6، nvd=3.6، redhat_security=3.6، suse_security=2.5)؛ مقدار مبنا: 3.6 از منبع cve_program."
+  },
+  {
+   "about": "شدت CVE-2026-106587",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security",
+    "amazon_linux",
+    "suse_security"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=LOW، nvd=LOW، redhat_security=LOW، amazon_linux=MEDIUM، suse_security=LOW)؛ مقدار مبنا: LOW از منبع cve_program."
+  },
+  {
+   "about": "CWE CVE-2026-106587",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security"
+   ],
+   "explanation": "CWE در منابع متفاوت است (cve_program=CWE-843، nvd=CWE-843، redhat_security=CWE-115)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+  },
+  {
+   "about": "شدت CVE-2026-106582",
+   "between": [
+    "cve_program",
+    "nvd",
+    "almalinux_errata",
+    "amazon_linux",
+    "redhat_security"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=LOW، nvd=LOW، almalinux_errata=MEDIUM، amazon_linux=MEDIUM، redhat_security=LOW، suse_security=LOW)؛ مقدار مبنا: LOW از منبع cve_program."
+  },
+  {
+   "about": "CWE CVE-2026-106582",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security"
+   ],
+   "explanation": "CWE در منابع متفاوت است (cve_program=CWE-514، nvd=CWE-514، redhat_security=CWE-205)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+  },
+  {
+   "about": "CVSS CVE-2024-39894",
+   "between": [
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (suse_security=5.9، redhat_security=3.1)؛ مقدار مبنا: 5.9 از منبع suse_security."
+  },
+  {
+   "about": "شدت CVE-2024-39894",
+   "between": [
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "شدت در منابع متفاوت است (suse_security=MEDIUM، redhat_security=LOW)؛ مقدار مبنا: MEDIUM از منبع suse_security."
+  },
+  {
+   "about": "شدت CVE-2016-0778",
+   "between": [
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "شدت در منابع متفاوت است (suse_security=HIGH، redhat_security=LOW)؛ مقدار مبنا: HIGH از منبع suse_security."
+  },
+  {
+   "about": "بازه نسخه CVE-2016-0778",
+   "between": [
+    "openssh_security",
+    "cve_program",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "منابع در بازه آسیب‌پذیر برای نسخه 8.9p1 اختلاف دارند (openssh_security=out_of_range، cve_program=unknown، suse_security=in_range، redhat_security=out_of_range)؛ منبع مبنا (openssh_security) مبنا قرار گرفت و حکم «out_of_range» دارد."
+  },
+  {
+   "about": "CVSS CVE-2026-106583",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (cve_program=2.5، nvd=2.5، redhat_security=7.0، suse_security=6.7)؛ مقدار مبنا: 2.5 از منبع cve_program."
+  },
+  {
+   "about": "شدت CVE-2026-106583",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security",
+    "suse_security",
+    "amazon_linux"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=LOW، nvd=HIGH، redhat_security=HIGH، suse_security=MEDIUM، amazon_linux=MEDIUM، almalinux_errata=MEDIUM)؛ مقدار مبنا: LOW از منبع cve_program."
+  },
+  {
+   "about": "CWE CVE-2026-106583",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security"
+   ],
+   "explanation": "CWE در منابع متفاوت است (cve_program=CWE-99، nvd=CWE-99، redhat_security=CWE-78)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+  },
+  {
+   "about": "CVSS CVE-2026-106584",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (cve_program=2.5، nvd=2.5، redhat_security=2.5، suse_security=2.9)؛ مقدار مبنا: 2.5 از منبع cve_program."
+  },
+  {
+   "about": "شدت CVE-2026-106584",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security",
+    "amazon_linux",
+    "suse_security"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=LOW، nvd=LOW، redhat_security=LOW، amazon_linux=MEDIUM، suse_security=LOW)؛ مقدار مبنا: LOW از منبع cve_program."
+  },
+  {
+   "about": "CWE CVE-2026-106584",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security"
+   ],
+   "explanation": "CWE در منابع متفاوت است (cve_program=CWE-193، nvd=CWE-193، redhat_security=CWE-295)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+  },
+  {
+   "about": "بازه نسخه CVE-2008-1483",
+   "between": [
+    "cve_program",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "منابع در بازه آسیب‌پذیر برای نسخه 8.9p1 اختلاف دارند (cve_program=unknown، suse_security=in_range، redhat_security=out_of_range)؛ منبع مبنا (openssh_releasenotes) حکم قطعی ندارد. با این حال توضیح CVE به OpenSSH 4.3p2 اشاره دارد و نسخه کاربر 8.9p1 است."
+  },
+  {
+   "about": "شدت CVE-2008-1483",
+   "between": [
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "شدت در منابع متفاوت است (suse_security=HIGH، redhat_security=LOW)؛ مقدار مبنا: HIGH از منبع suse_security."
+  },
+  {
+   "about": "شدت CVE-2026-106555",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security",
+    "amazon_linux"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=LOW، nvd=HIGH، redhat_security=LOW، amazon_linux=MEDIUM)؛ مقدار مبنا: LOW از منبع cve_program."
+  },
+  {
+   "about": "CWE CVE-2026-106555",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security"
+   ],
+   "explanation": "CWE در منابع متفاوت است (cve_program=CWE-669، nvd=CWE-669، redhat_security=CWE-488)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+  },
+  {
+   "about": "شدت CVE-2026-106586",
+   "between": [
+    "cve_program",
+    "nvd",
+    "amazon_linux",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=LOW، nvd=MEDIUM، amazon_linux=MEDIUM، suse_security=LOW، redhat_security=LOW)؛ مقدار مبنا: LOW از منبع cve_program."
+  },
+  {
+   "about": "CWE CVE-2026-106586",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security"
+   ],
+   "explanation": "CWE در منابع متفاوت است (cve_program=CWE-670، nvd=CWE-670، redhat_security=CWE-267)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+  },
+  {
+   "about": "CVSS CVE-2021-41617",
+   "between": [
+    "nvd",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (nvd=7.0، redhat_security=7.0، suse_security=4.4)؛ مقدار مبنا: 7.0 از منبع nvd."
+  },
+  {
+   "about": "شدت CVE-2021-41617",
+   "between": [
+    "nvd",
+    "almalinux_errata",
+    "redhat_security",
+    "amazon_linux",
+    "suse_security"
+   ],
+   "explanation": "شدت در منابع متفاوت است (nvd=HIGH، almalinux_errata=MEDIUM، redhat_security=MEDIUM، amazon_linux=MEDIUM، suse_security=HIGH)؛ مقدار مبنا: HIGH از منبع nvd."
+  },
+  {
+   "about": "بازه نسخه CVE-2021-41617",
+   "between": [
+    "nvd",
+    "redhat_security",
+    "suse_security",
+    "almalinux_errata",
+    "alpine_secdb"
+   ],
+   "explanation": "منابع درباره بازه نسخه CVE-2021-41617 برای نسخه 8.9p1 هم‌داستان نیستند: nvd، redhat_security، suse_security نسخه کاربر را خارج از بازه می‌داند، اما nvd مدعی آسیب‌پذیری همه نسخه‌هاست؛ almalinux_errata (7 نسخه وصله)، redhat_security (2 نسخه وصله)، alpine_secdb (15 نسخه وصله)، debian_tracker (4 نسخه وصله)، amazon_linux (8 نسخه وصله)، suse_security (60 نسخه وصله)، ubuntu_tracker (3 نسخه وصله) فقط نسخه‌های وصله‌شده را اعلام کرده‌اند؛ منبع مبنا (cve_program) مبنا قرار گرفت و حکم «unknown» دارد."
+  },
+  {
+   "about": "بازه نسخه آسیب‌پذیر CVE-2024-6387 برای نسخه 8.9p1",
+   "between": [
+    "cve_program",
+    "nvd",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "منابع در بازه آسیب‌پذیر اختلاف دارند (cve_program=in_range، nvd=in_range، suse_security=in_range، redhat_security=out_of_range)؛ منبع مبنا (cve_program) حکم «in_range» دارد. با این حال وضعیت وصله توزیع Ubuntu از ubuntu_tracker ملاک است و بسته نصب‌شده برابر وصله jammy است."
+  },
+  {
+   "about": "CVSS CVE-2026-106553",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (cve_program=2.2، nvd=2.2، redhat_security=5.3، suse_security=2.6)؛ مقدار مبنا: 2.2 از منبع cve_program."
+  },
+  {
+   "about": "شدت CVE-2026-106553",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security",
+    "suse_security",
+    "almalinux_errata"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=LOW، nvd=HIGH، redhat_security=MEDIUM، suse_security=LOW، almalinux_errata=MEDIUM، amazon_linux=MEDIUM)؛ مقدار مبنا: LOW از منبع cve_program."
+  },
+  {
+   "about": "CWE CVE-2026-106553",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security"
+   ],
+   "explanation": "CWE در منابع متفاوت است (cve_program=CWE-669، nvd=CWE-669، redhat_security=CWE-459)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+  },
+  {
+   "about": "CVSS CVE-2026-60000",
+   "between": [
+    "cve_program",
+    "nvd",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (cve_program=3.7، nvd=3.7، suse_security=3.7، redhat_security=5.9)؛ مقدار مبنا 3.7 از منبع cve_program است."
+  },
+  {
+   "about": "شدت CVE-2026-60000",
+   "between": [
+    "cve_program",
+    "nvd",
+    "almalinux_errata",
+    "amazon_linux",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=LOW، nvd=HIGH، almalinux_errata=MEDIUM، amazon_linux=MEDIUM، suse_security=LOW، redhat_security=MEDIUM)؛ مقدار مبنا LOW از منبع cve_program است."
+  },
+  {
+   "about": "CWE CVE-2026-60000",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security"
+   ],
+   "explanation": "CWE در منابع متفاوت است (cve_program=CWE-770، nvd=CWE-770، redhat_security=CWE-307)؛ CWE منبع مبنا (CWE-770) مبنا قرار می‌گیرد."
+  },
+  {
+   "about": "بازه نسخه آسیب‌پذیر CVE-2023-38408 برای نسخه 8.9p1",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "منابع در بازه آسیب‌پذیر اختلاف دارند (cve_program=unknown، nvd=in_range، redhat_security=out_of_range، suse_security=out_of_range)؛ منبع مبنا (openssh_releasenotes) حکم نسخه ندارد و معتبرترین منبع دارای حکم (cve_program) «unknown» است. با این حال وضعیت وصله توزیع Ubuntu از ubuntu_tracker ملاک است و بسته نصب‌شده از وصله jammy بالاتر است."
+  },
+  {
+   "about": "CVSS CVE-2023-38408",
+   "between": [
+    "nvd",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (nvd=9.8، redhat_security=9.8، suse_security=7.5)؛ مقدار مبنا: 9.8 از منبع nvd."
+  },
+  {
+   "about": "شدت CVE-2023-38408",
+   "between": [
+    "nvd",
+    "almalinux_errata",
+    "redhat_security",
+    "amazon_linux",
+    "suse_security"
+   ],
+   "explanation": "شدت در منابع متفاوت است (nvd=CRITICAL، almalinux_errata=HIGH، redhat_security=HIGH، amazon_linux=HIGH، suse_security=HIGH)؛ مقدار مبنا: CRITICAL از منبع nvd."
+  },
+  {
+   "about": "CWE CVE-2023-38408",
+   "between": [
+    "nvd",
+    "redhat_security"
+   ],
+   "explanation": "CWE در منابع متفاوت است (nvd=CWE-428، redhat_security=CWE-94)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد."
+  },
+  {
+   "about": "بازه نسخه CVE-2016-0777",
+   "between": [
+    "cve_program",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "منابع در بازه آسیب‌پذیر برای نسخه 8.9p1 اختلاف دارند (cve_program=unknown، suse_security=in_range، redhat_security=out_of_range)؛ منبع مبنا (cve_program) حکم unknown دارد. با این حال توضیح CVE به OpenSSH 5.x/6.x/7.x پیش از 7.1p2 اشاره دارد و نسخه کاربر 8.9p1 است."
+  },
+  {
+   "about": "شدت CVE-2016-0777",
+   "between": [
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "شدت در منابع متفاوت است (suse_security=CRITICAL، redhat_security=MEDIUM)؛ مقدار مبنا: CRITICAL از منبع suse_security."
+  },
+  {
+   "about": "CVSS CVE-2026-59998",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security",
+    "suse_security"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (cve_program=4.8، nvd=4.8، redhat_security=6.5، suse_security=4.8)؛ مقدار مبنا 4.8 از منبع cve_program است."
+  },
+  {
+   "about": "CWE CVE-2026-59998",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security"
+   ],
+   "explanation": "CWE در منابع متفاوت است (cve_program=CWE-573، nvd=CWE-573، redhat_security=CWE-909)؛ CWE منبع مبنا (CWE-573) مبنا قرار می‌گیرد."
+  },
+  {
+   "about": "CVSS CVE-2026-73283",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security"
+   ],
+   "explanation": "CVSS در منابع متفاوت است (cve_program=2.5، nvd=2.5، redhat_security=5.4)؛ مقدار مبنا 2.5 از منبع cve_program است."
+  },
+  {
+   "about": "شدت CVE-2026-73283",
+   "between": [
+    "cve_program",
+    "nvd",
+    "almalinux_errata",
+    "amazon_linux",
+    "redhat_security"
+   ],
+   "explanation": "شدت در منابع متفاوت است (cve_program=LOW، nvd=LOW، almalinux_errata=MEDIUM، amazon_linux=MEDIUM، redhat_security=MEDIUM)؛ مقدار مبنا LOW از منبع cve_program است."
+  },
+  {
+   "about": "CWE CVE-2026-73283",
+   "between": [
+    "cve_program",
+    "nvd",
+    "redhat_security"
+   ],
+   "explanation": "CWE در منابع متفاوت است (cve_program=CWE-670، nvd=CWE-670، redhat_security=CWE-305)؛ CWE منبع مبنا (CWE-670) مبنا قرار می‌گیرد."
+  },
+  {
+   "about": "بازه نسخه آسیب‌پذیر CVE-2023-51385 برای نسخه 8.9p1",
+   "between": [
+    "cve_program",
+    "nvd",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "منابع در بازه آسیب‌پذیر اختلاف دارند (cve_program=unknown، nvd=in_range، suse_security=in_range، redhat_security=out_of_range)؛ منبع مبنا (cve_program) حکم «unknown» دارد. وضعیت وصله توزیع Ubuntu از ubuntu_tracker ملاک است و بسته نصب‌شده از وصله jammy بالاتر است."
+  },
+  {
+   "about": "بازه نسخه آسیب‌پذیر CVE-2016-10009 برای نسخه 8.9p1",
+   "between": [
+    "cve_program",
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "cve_program بازه را «همه نسخه‌ها» (confidence=low) و حکم unknown می‌دهد؛ suse_security نسخه 8.9p1 را in_range و redhat_security آن را out_of_range می‌داند. منبع مبنا cve_program است ولی بازهٔ آن کم‌اعتماد است؛ برای بستهٔ Ubuntu، ubuntu_tracker (unaffected برای jammy و وصلهٔ upstream 7.4p1) ملاک قرار گرفت."
+  },
+  {
+   "about": "CVSS CVE-2016-10009",
+   "between": [
+    "suse_security",
+    "redhat_security"
+   ],
+   "explanation": "suse_security مقدار 4.6 و redhat_security مقدار 6.6 اعلام کرده‌اند؛ مقدار مبنا 4.6 است. این اختلاف بر تصمیم applicability اثری ندارد."
+  },
+  {
+   "about": "بازهٔ نسخهٔ آسیب‌پذیر CVE-2023-48795 برای 8.9p1",
+   "between": [
+    "cve_program (unknown، مبنا)",
+    "nvd (in_range)",
+    "redhat_security (out_of_range)",
+    "suse_security (in_range)"
+   ],
+   "explanation": "منبع مبنا cve_program حکم قطعی ندارد؛ اما وضعیت وصلهٔ Ubuntu jammy (1:8.9p1-3ubuntu0.5) از ubuntu_tracker ملاک است و بستهٔ نصب‌شده (0.10) بالاتر از وصله است، پس CVE رد شد."
+  },
+  {
+   "about": "شدت و CWE CVE-2023-48795",
+   "between": [
+    "nvd (MEDIUM، CWE-354)",
+    "suse_security (HIGH)",
+    "redhat_security (CWE-222)"
+   ],
+   "explanation": "شدت مبنا MEDIUM از NVD و CWE منبع مبنا ملاک قرار گرفت؛ این اختلاف بر تصمیم applicability اثری ندارد."
+  },
+  {
+   "about": "بازهٔ نسخهٔ CVE-2024-6387",
+   "between": [
+    "cve_program (in_range، مبنا)",
+    "redhat_security (out_of_range)"
+   ],
+   "explanation": "منبع مبنا in_range است، اما بستهٔ نصب‌شده دقیقاً برابر وصلهٔ Ubuntu jammy (0.10) است و طبق ubuntu_tracker وصله‌شده محسوب می‌شود؛ CVE با distro_fixed رد شد."
+  },
+  {
+   "about": "بازهٔ نسخهٔ CVE-2023-51385",
+   "between": [
+    "cve_program (unknown، مبنا)",
+    "nvd/suse_security (in_range)",
+    "redhat_security (out_of_range)"
+   ],
+   "explanation": "منبع مبنا حکم قطعی ندارد؛ وصلهٔ Ubuntu jammy (0.6) ملاک است و بستهٔ 0.10 بالاتر از آن است."
+  },
+  {
+   "about": "شدت/CVSS CVE-2023-38408",
+   "between": [
+    "nvd (CRITICAL/9.8)",
+    "suse_security (HIGH/7.5)"
+   ],
+   "explanation": "مقدار مبنا از NVD گرفته شد؛ اما CVE به‌دلیل وصلهٔ Ubuntu (0.3) و بستهٔ 0.10 رد شده است."
+  },
+  {
+   "about": "شدت/CVSS CVE-2026-3497",
+   "between": [
+    "cve_program (LOW/2.7، مبنا)",
+    "nvd (HIGH/6.9)",
+    "redhat_security (HIGH/8.2)",
+    "suse_security (MEDIUM/6.5)"
+   ],
+   "explanation": "مقدار مبنا LOW/2.7 از cve_program است؛ تصمیم تأییدشده بر پایهٔ نسخهٔ بسته (پایین‌تر از وصلهٔ 0.14) گرفته شد."
+  },
+  {
+   "about": "شدت/CVSS CVE-2026-106583",
+   "between": [
+    "cve_program (LOW/2.5، مبنا)",
+    "nvd (HIGH/2.5)",
+    "redhat_security (HIGH/7.0)",
+    "suse_security (MEDIUM/6.7)"
+   ],
+   "explanation": "مقدار مبنا از cve_program است؛ اختلاف شدت بر تصمیم applicability اثری ندارد."
+  },
+  {
+   "about": "بازهٔ نسخهٔ CVE-2016-0778",
+   "between": [
+    "openssh_security (out_of_range، مبنا)",
+    "suse_security (in_range)",
+    "cve_program (unknown)"
+   ],
+   "explanation": "منبع مبنا out_of_range است و CVE رد شد."
+  },
+  {
+   "about": "بازهٔ نسخهٔ CVE-2016-10009",
+   "between": [
+    "cve_program (همه نسخه‌ها، confidence=low)",
+    "suse_security (in_range)",
+    "redhat_security (out_of_range)",
+    "ubuntu_tracker (unaffected برای jammy)"
+   ],
+   "explanation": "بازهٔ cve_program کم‌اعتماد است؛ برای بستهٔ Ubuntu، ubuntu_tracker و وصلهٔ upstream 7.4p1 ملاک قرار گرفت و CVE رد شد."
+  },
+  {
+   "about": "CWE در CVEهای 2026-106552/59995/59996",
+   "between": [
+    "cve_program (CWE-23، مبنا)",
+    "redhat_security (CWE-22)"
+   ],
+   "explanation": "CWE منبع مبنا ملاک است؛ اختلاف بر تصمیم اثری ندارد."
+  },
+  {
+   "about": "ناهم‌خوانی داخلی در CVE-2008-1483 و CVE-2016-0777",
+   "between": [
+    "متن دلیل (نسخه خارج از بازه)",
+    "وضعیت پیش‌نیاز نسخه (unknown)"
+   ],
+   "explanation": "در فهرست پیش‌نیازها وضعیت نسخه «نامشخص» ثبت شده اما متن دلیل آن را خارج از بازه می‌داند؛ این ناهم‌خوانی باید در دور بعد یکدست شود."
+  }
+ ],
  "notes": [
-  "apply_updates claim for CVE-2024-6387 rejected: evidence ['o1'] is not a known observation",
-  "apply_updates claim for CVE-2023-48795 rejected: evidence ['o1'] is not a known observation",
-  "پروفایل فقط نسخه بالان (SSH-2.0-OpenSSH_8.9) را می‌دهد؛ در Ubuntu 22.04 نسخه بالان 8.9p1 با بسته‌های backport شده (تا 1:8.9p1-3ubuntu0.10) یکسان است، پس وضعیت واقعی فقط با dpkg -l openssh-server مشخص می‌شود.",
-  "CVE-2024-6387 (regreSSHion) و CVE-2023-48795 (Terrapin) روی خود sshd اثر دارند و پورت 22 باز است (o1)؛ این دو تا تأیید نشدن پچ backport، زنده فرض می‌شوند.",
-  "CVE-2023-38408 و CVE-2023-28531 سمت کلاینت/عامل (ssh-agent با agent forwarding / کلید اسمارت‌کارد) هستند و تا تأیید این شرایط به‌عنوان فرضی باقی می‌مانند.",
-  "پچ Ubuntu: CVE-2023-38408 در 1:8.9p1-3ubuntu0.3، CVE-2023-28531 و CVE-2023-48795 در 1:8.9p1-3ubuntu0.5، CVE-2024-6387 در 1:8.9p1-3ubuntu0.10 اصلاح شده است.",
-  "relabel CVE-2023-48795->medium by analyst evidence openssh:CVE-2023-48795::nvd::3f94db2f, openssh:CVE-2023-48795::ubuntu_tracker::9ed7dbff",
-  "relabel CVE-2023-38408->medium by analyst evidence openssh:CVE-2023-38408::nvd::432fcbcf, openssh:CVE-2023-38408::ubuntu_tracker::6e48f98e",
-  "بسته openssh-server نسخه 1:8.9p1-3ubuntu0.10 روی Ubuntu 22.04 jammy نصب است؛ نسخه اصلاح‌شده اوبونتو برای اکثر CVEهای فعال 1:8.9p1-3ubuntu0.13 تا 0.18 است، پس ارتقاء با apt upgrade هر ۱۶ یافته فعال را هم‌زمان برطرف می‌کند.",
-  "CVE-2026-3497 (CVSS 9.8) در فهرست کاندیدها بود اما به دلیل نداشتن بازه نسخه در KB ردیف نشد؛ متن آن بیان می‌کند فقط پچ‌های GSSAPI توزیع‌ها را تحت تأثیر قرار می‌دهد و پروژه upstream را نه — نیازمند بررسی جداگانه وضعیت GSSAPI در بیلد اوبونتو."
+  "CVE-2026-3497 تنها مورد تأییدشده است؛ شدت مبنا LOW/2.7 از cve_program است اما NVD/Red Hat آن را HIGH می‌دانند.",
+  "CVE-2008-1483 و CVE-2016-0777 نیازمند یکدست‌سازی وضعیت پیش‌نیاز نسخه در دور بعد هستند.",
+  "بررسی‌های پیکربندی (sshd -T، ssh -G، grep در sshd_config و authorized_keys) مستقل از نسخه‌اند و چند CVE را هم‌زمان روشن می‌کنند."
+ ],
+ "next_actions": [
+  "این دستور را اجرا کن و خروجی را بفرست: sshd -T | grep -i compression",
+  "این دستور را اجرا کن و خروجی را بفرست: sshd -T | grep -i gssapiauthentication",
+  "این دستور را اجرا کن و خروجی را بفرست: sshd -T | grep -iE 'allowtcpforwarding|permitopen'",
+  "این دستور را اجرا کن و خروجی را بفرست: grep -Rn \"DisableForwarding\" /etc/ssh/sshd_config /etc/ssh/sshd_config.d/",
+  "این دستور را اجرا کن و خروجی را بفرست: ssh -G localhost | grep -i verifyhostkeydns",
+  "این دستور را اجرا کن و خروجی را بفرست: grep -nE 'Match|none' /etc/ssh/sshd_config",
+  "این دستور را اجرا کن و خروجی را بفرست: grep -RniE 'restrict|permitopen|permitlisten' /home/*/.ssh/authorized_keys /root/.ssh/authorized_keys 2>/dev/null",
+  "این دستور را اجرا کن و خروجی را بفرست: grep -Rn \"sftp\" /etc/ssh/ssh_config /etc/ssh/ssh_config.d/ ~/.ssh/config 2>/dev/null",
+  "این دستور را اجرا کن و خروجی را بفرست: which sftp",
+  "این دستور را اجرا کن و خروجی را بفرست: which scp",
+  "این دستور را اجرا کن و خروجی را بفرست: ssh-keygen -V 2>&1 | head -1",
+  "این دستور را اجرا کن و خروجی را بفرست: ssh -V"
  ],
  "usage": {
-  "tool_calls": 31,
-  "tokens": 174646,
-  "seconds": 86.0
+  "tool_calls": 12,
+  "seconds": 139.3
  }
 }

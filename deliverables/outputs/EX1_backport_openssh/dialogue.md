@@ -1,41 +1,37 @@
-# نمونه ۱ — وصله Backport شده (OpenSSH روی Ubuntu 22.04)
+# EX1_backport_openssh — output of the current agent (rounds in order)
 
-> تولید شده با همان API چت (`POST /api/chat`)، حالت Agent. فایل‌های `round_N.json` دقیقاً همان JSON قابل دانلود از چت‌بات هستند و با `challenge/report.schema.json` اعتبارسنجی می‌شوند.
+## Round 1 (390s, status=in_progress, schema_errors=0)
+### User
+سرور Ubuntu 22.04، پورت ۲۲ باز است و OpenSSH 8.9p1 اجرا می‌کند.
+### Assistant
+جمع‌بندی: از میان CVEهای بررسی‌شده، CVE-2006-5051، CVE-2018-15473، CVE-2021-41617، CVE-2024-39894، CVE-2025-26466 و CVE-2016-0778 با شاهد نسخه/توزیع رد شده‌اند و CVE-2008-0166 نامرتبط است (مربوط به OpenSSL روی Debian، نه OpenSSH). بقیه موارد — از جمله CVE-2023-38408 (رتبه ۱)، CVE-2024-6387 (رتبه ۲)، CVE-2008-1483 (رتبه ۳)، CVE-2025-26465 (رتبه ۴)، CVE-2023-51385 (رتبه ۵) و CVE-2023-48795 (رتبه ۷) — در وضعیت «نامشخص» مانده‌اند، چون نسخهٔ دقیق بستهٔ Ubuntu jammy نصب‌شده (مثلاً 1:8.9p1-3ubuntu0.x) مشخص نیست و شاهد نسخهٔ فعلی (8.9p1) ضعیف/نامشخص است. برای CVE-2023-48795 علاوه بر نسخه، الگوریتم‌های آسیب‌پذیر (chacha20-poly1305@openssh.com یا CBC با -etm@openssh.com) هم باید بررسی شوند؛ برای CVE-2025-26465 گزینهٔ VerifyHostKeyDNS در کلاینت؛ برای CVE-2025-32728 دستور DisableForwarding؛ و برای CVEهای sftp (CVE-2026-106552، CVE-2026-59995) استفاده از کلاینت sftp. تناقض منابع: در بیشتر CVEها بازهٔ نسخه بین cve_program/NVD/Red Hat/SUSE اختلاف دارد (مثلاً CVE-2023-48795: cve_program=unknown مبنا، NVD=in_range، Red Hat=out_of_range، SUSE=in_range؛ CVE-2024-6387: cve_program=in_range مبنا، Red Hat=out_of_range؛ CVE-2023-51385: cve_program=unknown مبنا، NVD/SUSE=in_range، Red Hat=out_of_range؛ CVE-2016-0778: openssh_security=out_of_range مبنا، SUSE=in_range). همچنین شدت/CVSS و CWE در منابع متفاوت است (مثلاً CVE-2023-38408: NVD=CRITICAL/9.8 در برابر SUSE=HIGH/7.5؛ CVE-2026-3497: cve_program=LOW/2.7 در برابر NVD=HIGH/6.9 و Red Hat=HIGH/8.2؛ CVE-2026-106583: cve_program=LOW/2.5 در برابر NVD=HIGH). در همهٔ این موارد «منبع مبنا» طبق سیاست اولویت (vendor_advisory ← cve_program ← advisory_database ← NVD ← توزیع ← CERT ← KEV) انتخاب شده و حکم همان منبع مبنا قرار گرفته است؛ مثلاً برای CVE-2023-48795 و CVE-2023-51385 منبع مبنا cve_program است و چون حکم قطعی ندارد، تصمیم «نامشخص» مانده و وضعیت وصلهٔ Ubuntu jammy (1:8.9p1-3ubuntu0.5 و 0.6) ملاک بررسی بعدی است. برای CVE-2016-0778 و CVE-2006-5051 منبع مبنا openssh_security است که حکم out_of_range داده و رد شده‌اند. تغییر تصمیمی نسبت به دور قبل گزارش نشده است. تحلیل هنوز کامل نیست: پیش‌نیاز نسخهٔ بستهٔ نصب‌شده برای اکثر CVEها unknown است و با یک دستور dpkg -l openssh-server (و برای کلاینت‌ها dpkg -l openssh-client) هم‌زمان روشن می‌شود؛ بررسی‌های پیکربندی (sshd -T برای ciphers/macs و disableforwarding، ssh -G برای verifyhostkeydns) و استفاده از sftp/Git نیز مستقل‌اند. لطفاً خروجی دستورها را بفرست تا تصمیم‌ها نهایی شود.
 
-## کاربر (دور 1)
+تناقض‌های منابع (مبنای تحلیل: منبع مبنا):
+- CVE-2023-48795 — بازه نسخه آسیب‌پذیر برای 8.9p1: بین cve_program، nvd، redhat_security، suse_security — cve_program=unknown (مبنا)، nvd=in_range، redhat_security=out_of_range، suse_security=in_range؛ تصمیم بر اساس منبع مبنا (unknown) گرفته شد.
+- CVE-2023-48795 — شدت: بین nvd، suse_security — nvd=MEDIUM و suse_security=HIGH؛ مقدار مبنا MEDIUM است.
+- CWE CVE-2023-48795: بین nvd، redhat_security — CWE در منابع متفاوت است (nvd=CWE-354، redhat_security=CWE-222)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد.
+- CVE-2026-106552 — CWE: بین cve_program، redhat_security — cve_program=CWE-23 و redhat_security=CWE-22؛ مقدار مبنا CWE-23 است.
+- CVE-2025-32728 — شدت: بین cve_program، nvd — cve_program=MEDIUM و nvd=LOW؛ مقدار مبنا MEDIUM است.
+- CVE-2018-15473 — بازه نسخه: بین cve_program، nvd — cve_program=unknown (مبنا) اما nvd=out_of_range و بازه <=7.7؛ نسخه 8.9p1 خارج از بازه است.
 
-> سرور Ubuntu 22.04، پورت 22 باز است و OpenSSH 8.9p1 اجرا می‌کند.
+## Round 2 (139s, status=in_progress, schema_errors=0)
+### User
+نسخه‌ی بسته 1:8.9p1-3ubuntu0.10 است.
+### Assistant
+جمع‌بندی این دور: با تأیید نسخهٔ بستهٔ نصب‌شده (1:8.9p1-3ubuntu0.10 روی Ubuntu 22.04/jammy)، چهار مورد از حالت «نامشخص» به «ردشده» تغییر کرد: CVE-2023-38408 (وصلهٔ jammy 0.3)، CVE-2023-48795 (0.5)، CVE-2023-51385 (0.6) و CVE-2024-6387 (0.10 — بسته دقیقاً برابر وصله است). این‌ها با دلیل distro_fixed کنار گذاشته شدند. CVE-2026-3497 برعکس، چون بسته پایین‌تر از وصلهٔ 0.14 است، «تأییدشده» شد. موارد ردشدهٔ قبلی (CVE-2006-5051، CVE-2018-15473، CVE-2021-41617، CVE-2024-39894، CVE-2025-26466، CVE-2016-0778، CVE-2016-10009، CVE-2008-4109، CVE-2008-2285، CVE-2003-0682) و نامرتبط (CVE-2008-0166) بدون تغییر ماندند.
 
-## دستیار (دور 1 — status=in_progress, 15 یافته، 15 کنارگذاشته، schema_errors=0)
+نکتهٔ مهم دربارهٔ CVE-2008-1483 و CVE-2016-0777: در فهرست پیش‌نیازها وضعیت نسخه هنوز «نامشخص» ثبت شده، در حالی که متن دلیل، نسخهٔ 8.9p1 را خارج از بازه (4.3p2 و پیش از 7.1p2) می‌داند؛ این ناهم‌خوانی داخلی را باید در دور بعد یکدست کرد (فعلاً تصمیم CVE-2008-1483 «ردشده» و CVE-2016-0777 «نامشخص» است).
 
-بر اساس بررسی‌های انجام‌شده، مهم‌ترین آسیب‌پذیری‌های فعال روی سرور OpenSSH 8.9p1 شامل CVE-2023-38408، CVE-2023-48795، CVE-2024-6387 و CVE-2023-28531 هستند. این موارد به دلیل تطابق نسخه نصب‌شده با بازه‌های آسیب‌پذیر تعریف‌شده در پایگاه‌های داده شناسایی شده‌اند. نکته کلیدی این است که نسخه دقیق بسته نصب‌شده در سیستم عامل Ubuntu 22.04 هنوز نامشخص است و باید بررسی شود که آیا پچ‌های امنیتی مربوطه (مانند نسخه‌های 1:8.9p1-3ubuntu0.3، 1:8.9p1-3ubuntu0.5 و 1:8.9p1-3ubuntu0.10) اعمال شده‌اند یا خیر. همچنین دو مورد CVE-2023-48795 و CVE-2023-38408 بر اساس شواهد تحلیلی به سطح ریسک متوسط تغییر وضعیت داده شده‌اند.
+موارد نامشخص باقی‌مانده عمدتاً به پیش‌نیازهای پیکربندی/کاربری وابسته‌اند، نه نسخه: فعال بودن Compression (CVE-2026-106582 و CVE-2026-106585)، GSSAPIAuthentication (CVE-2026-106555، CVE-2026-106553، CVE-2026-60000، CVE-2026-59998)، DisableForwarding (CVE-2025-32728)، VerifyHostKeyDNS در کلاینت (CVE-2025-26465)، استفاده از sftp/scp (CVE-2026-106552، CVE-2026-59995، CVE-2026-59996)، بلوک Match با مقدار none (CVE-2026-106587)، restrict در authorized_keys (CVE-2026-73283)، AllowTcpForwarding/PermitOpen (CVE-2026-106586)، ssh-keygen برای گواهی (CVE-2026-106584) و نام کاربری نامعتمد در کلاینت ssh (CVE-2026-106583).
 
-در مقابل، تعدادی از آسیب‌پذیری‌ها از لیست خارج شده‌اند. مواردی مانند CVE-2025-26466 و CVE-2026-35386 به دلیل خارج بودن از بازه نسخه‌ای حذف شدند. همچنین موارد متعددی از جمله CVE-2026-123158، CVE-2021-41617، CVE-2023-51767، CVE-2023-25136، CVE-2019-6111، CVE-2020-14145، CVE-2026-55655، CVE-2026-55653، CVE-2021-36368، CVE-2026-55654، CVE-2026-106588، CVE-2026-106589 و CVE-2024-39894 به دلیل اعمال پچ توسط فروشنده (Ubuntu) رد شدند. دو مورد CVE-2019-16905 و CVE-2020-15778 نیز به دلیل تضاد در تعریف بازه‌های نسخه‌ای بین منابع مختلف، در وضعیت عدم قطعیت قرار دارند و فعلاً به عنوان تهدید قطعی در نظر گرفته نشده‌اند.
+تناقض منابع: در همهٔ موارد «منبع مبنا» طبق سیاست اولویت (vendor_advisory ← cve_program ← advisory_database ← NVD ← توزیع ← CERT ← KEV) انتخاب شده است. نمونه‌ها: CVE-2023-48795 (cve_program=unknown مبنا، NVD=in_range، Red Hat=out_of_range، SUSE=in_range؛ شدت NVD=MEDIUM در برابر SUSE=HIGH؛ CWE-354 در برابر CWE-222)، CVE-2024-6387 (cve_program=in_range مبنا، Red Hat=out_of_range)، CVE-2023-51385 (cve_program=unknown مبنا، NVD/SUSE=in_range، Red Hat=out_of_range)، CVE-2023-38408 (NVD=CRITICAL/9.8 در برابر SUSE=HIGH/7.5)، CVE-2026-3497 (cve_program=LOW/2.7 در برابر NVD=HIGH/6.9 و Red Hat=HIGH/8.2)، CVE-2026-106583 (cve_program=LOW/2.5 در برابر NVD=HIGH)، CVE-2016-0778 (openssh_security=out_of_range مبنا، SUSE=in_range)، CVE-2016-10009 (بازهٔ «همه نسخه‌ها» با confidence=low در cve_program؛ برای بستهٔ Ubuntu، ubuntu_tracker ملاک شد). در CVEهای 2026-106552/59995/59996 نیز CWE بین cve_program (CWE-23) و Red Hat (CWE-22) اختلاف دارد و مقدار منبع مبنا ملاک است.
 
-برای تکمیل تحلیل، اقدام بعدی حیاتی بررسی دقیق نسخه بسته نصب‌شده OpenSSH از طریق مدیر بسته سیستم (مانند دستور dpkg یا apt) است. این کار مشخص می‌کند که آیا پچ‌های اصلاحی برای CVE-2023-38408، CVE-2023-48795، CVE-2024-6387 و CVE-2023-28531
+تحلیل هنوز کامل نیست: پیش‌نیازهای پیکربندی/کاربری نامشخص‌اند و با چند بررسی خواندنی روشن می‌شوند. مهم‌ترین بررسی مشترک، خروجی `sshd -T` است که هم‌زمان Compression (دو CVE)، GSSAPIAuthentication (چهار CVE) و AllowTcpForwarding/PermitOpen (CVE-2026-106586) را روشن می‌کند. لطفاً خروجی دستورها را بفرست تا تصمیم‌ها نهایی شود.
 
----
-
-**سه رتبه‌ی اول:** 1. CVE-2023-38408 [medium, risk 10.0] · 2. CVE-2023-48795 [medium, risk 6.4] · 3. CVE-2024-6387 [low, risk 8.6]
-
-**کنارگذاشته‌شده‌ها:** CVE-2025-26466 (version_out_of_range) · CVE-2026-35386 (version_out_of_range) · CVE-2026-123158 (vendor_patch_applied) · CVE-2021-41617 (vendor_patch_applied) · CVE-2023-51767 (vendor_patch_applied) · CVE-2023-25136 (vendor_patch_applied) ...
-
-## کاربر (دور 2)
-
-> نسخه‌ی بسته 1:8.9p1-3ubuntu0.10 است.
-
-## دستیار (دور 2 — status=in_progress, 15 یافته، 21 کنارگذاشته، schema_errors=0)
-
-با توجه به نسخه بسته نصب‌شده `1:8.9p1-3ubuntu0.10`، چندین آسیب‌پذیری فعال با ریسک متوسط شناسایی شدند که پچ‌های مربوطه در نسخه‌های بالاتر ارائه شده‌اند. مهم‌ترین آن‌ها CVE-2026-60002 (ریسک 7.7) و CVE-2026-35385 (ریسک 7.5) هستند که به ترتیب در بسته‌های `1:8.9p1-3ubuntu0.16` و `1:8.9p1-3ubuntu0.15` رفع شده‌اند. همچنین CVE-2025-26465 (ریسک 6.8) که در نسخه `1:8.9p1-3ubuntu0.11` اصلاح شده، همچنان برای سیستم فعلی قابل اعمال است. سایر موارد مانند CVE-2026-60001، CVE-2026-106585 و CVE-2026-59999 نیز به دلیل پایین بودن نسخه نصب‌شده نسبت به نسخه‌های اصلاح‌شده (از 0.16 تا 0.18)، در وضعیت آسیب‌پذیر قرار دارند.
-
-در این مرحله، مواردی مانند CVE-2025-26466 و CVE-2026-35386 به دلیل خارج بودن از بازه نسخه رد شدند. همچنین تعداد زیادی از آسیب‌پذیری‌ها از جمله CVE-2026-123158، CVE-2021-41617، CVE-2023-51767 و چندین مورد دیگر به دلیل اعمال پچ توسط توزیع اوبونتو (vendor_patch_applied) از لیست حذف شدند. با این حال، باید توجه داشت که رد شدن CVE-2026-123158 تنها بر اساس پچ پلاگین انجام شده و اگر این اعمال پچ تأیید نشده باشد، نیاز به بازبینی مجدد دارد.
-
-نکات مهمی در مورد تناقضات و موارد مرزی وجود دارد. برای CVE-2019-16905 و CVE-2020-15778، اگرچه بازه‌های دقیق NVD نسخه 8.9p1 را پوشش نمی‌دهند، اما تعریف «unspecified» توسط برنامه‌های مرتبط باعث ابهام در وضعیت دقیق آن‌ها شده است. همچنین CVE-2026-3497 با نمره CVSS بسیار بالا (9.8) به دلیل عدم وجود بازه نسخه در پایگاه دانش بررسی نشد، اما متن آن اشاره به تأثیر فقط بر پچ‌های GSSAPI دارد. CVE-2026-110928 نیز به دلیل نبود بازه نسخه در کاندیدها بررسی نشد، اما اگر از قابلیت `authorized_keys restrict` برای تونل‌ها استفاده می‌کنید، این مورد حائز اهمیت است.
-
-اقدامات بعدی باید بر روی به‌روزرسانی بسته OpenSSH به حداقل
-
----
-
-**سه رتبه‌ی اول:** 1. CVE-2026-60002 [medium, risk 7.7] · 2. CVE-2026-35385 [medium, risk 7.5] · 3. CVE-2025-26465 [medium, risk 6.8]
-
-**کنارگذاشته‌شده‌ها:** CVE-2025-26466 (version_out_of_range) · CVE-2026-35386 (version_out_of_range) · CVE-2026-123158 (vendor_patch_applied) · CVE-2021-41617 (vendor_patch_applied) · CVE-2023-51767 (vendor_patch_applied) · CVE-2023-25136 (vendor_patch_applied) ...
+تناقض‌های منابع (مبنای تحلیل: منبع مبنا):
+- بازه نسخه آسیب‌پذیر CVE-2023-48795 برای نسخه 8.9p1: بین cve_program، nvd، redhat_security، suse_security — منابع در بازه آسیب‌پذیر اختلاف دارند (cve_program=unknown، nvd=in_range، redhat_security=out_of_range، suse_security=in_range)؛ منبع مبنا (cve_program) حکم «unknown» دارد. وضعیت وصله توزیع Ubuntu از ubuntu_tracker ملاک است و بسته نصب‌شده از وصله jammy بالاتر است.
+- شدت CVE-2023-48795: بین nvd، almalinux_errata، amazon_linux، redhat_security، suse_security — شدت در منابع متفاوت است (nvd=MEDIUM، almalinux_errata=MEDIUM، amazon_linux=MEDIUM، redhat_security=MEDIUM، suse_security=HIGH)؛ مقدار مبنا: MEDIUM از منبع nvd.
+- CWE CVE-2023-48795: بین nvd، redhat_security — CWE در منابع متفاوت است (nvd=CWE-354، redhat_security=CWE-222)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد.
+- CWE CVE-2026-106552: بین cve_program، nvd، redhat_security — CWE در منابع متفاوت است (cve_program=CWE-23، nvd=CWE-23، redhat_security=CWE-22)؛ CWE منبع مبنا (و در نبود آن اجتماع منابع) مبنا قرار می‌گیرد.
+- شدت CVE-2025-32728: بین cve_program، nvd، redhat_security، suse_security، amazon_linux — شدت در منابع متفاوت است (cve_program=MEDIUM، nvd=LOW، redhat_security=MEDIUM، suse_security=MEDIUM، amazon_linux=LOW)؛ مقدار مبنا: MEDIUM از منبع cve_program.
+- شدت CVE-2018-15473: بین nvd، amazon_linux، redhat_security — شدت در منابع متفاوت است (nvd=MEDIUM، amazon_linux=LOW، redhat_security=LOW)؛ مقدار مبنا: MEDIUM از منبع nvd.
